@@ -301,15 +301,19 @@ pub enum Variant {
     Klaverjas,
     /// Bazar Blot, the Belote of Armenia (US-216): bids of tens of points, contra, recontra and kaput, scored in tens.
     BazarBlot,
+    /// Pilotta, the Belote of Cyprus, and Vida, its Greek cousin (US-217): bids of tens of points, a double that closes
+    /// the auction, scored in tens.
+    Pilotta,
 }
 
 impl Variant {
     /// Whether the hints and the analysis of a round, whose search plays four hands under the Belote rules and counts
-    /// no roem, are offered: not in Klaberjass (US-219), Klaverjas (US-213) nor Bazar Blot (US-216), scored in tens.
+    /// no roem, are offered: not in Klaberjass (US-219), Klaverjas (US-213), Bazar Blot (US-216) nor Pilotta (US-217),
+    /// scored in tens.
     pub fn has_hints(self) -> bool {
         !matches!(
             self,
-            Variant::Klaberjass | Variant::Klaverjas | Variant::BazarBlot
+            Variant::Klaberjass | Variant::Klaverjas | Variant::BazarBlot | Variant::Pilotta
         )
     }
 
@@ -321,7 +325,8 @@ impl Variant {
             | Variant::Bela
             | Variant::Bulgarian
             | Variant::Klaverjas
-            | Variant::BazarBlot => 4,
+            | Variant::BazarBlot
+            | Variant::Pilotta => 4,
             Variant::Klaberjass => 2,
         }
     }
@@ -335,6 +340,7 @@ impl Variant {
             Variant::Klaberjass => "Klaberjass",
             Variant::Klaverjas => "Klaverjas",
             Variant::BazarBlot => "Bazar Blot",
+            Variant::Pilotta => "Pilotta",
         }
     }
 }
@@ -349,6 +355,27 @@ pub enum KlaverjasRules {
     Amsterdams,
     /// Rotterdam and the south (US-214): trump, and overtrump, even over a winning partner.
     Rotterdams,
+}
+
+/// The rule set of a Pilotta table (US-217): how far the double may climb. Everything else is the same in both.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum PilottaRules {
+    /// Cyprus: double ("Κλειστό") and redouble ("Ανοιχτό").
+    #[default]
+    Pilotta,
+    /// Greece: the ladder of βίδα, κόντρα βίδα, τρίτη and τέταρτη βίδα.
+    Vida,
+}
+
+impl PilottaRules {
+    /// How many steps the double may climb: 2 in Pilotta, 4 in Vida.
+    pub fn max_doublings(self) -> u8 {
+        match self {
+            PilottaRules::Pilotta => 2,
+            PilottaRules::Vida => 4,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

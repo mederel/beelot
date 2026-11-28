@@ -23,13 +23,16 @@ pub const TARGETS: [i32; 4] = [500, 1_000, 1_500, 2_000];
 /// Bazar Blot is scored in tens ("sai") and played to one of these, 301 unless the players choose another (US-216).
 pub const BAZAR_BLOT_TARGETS: [i32; 4] = [101, 151, 201, 301];
 pub const BAZAR_BLOT_DEFAULT_TARGET: i32 = 301;
+/// Pilotta is scored in tens and played to one of these, 351 unless the players choose another (US-217).
+pub const PILOTTA_TARGETS: [i32; 7] = [101, 151, 201, 251, 301, 351, 401];
+pub const PILOTTA_DEFAULT_TARGET: i32 = 351;
 
 /// The match targets players may choose for `variant`.
-pub fn targets(variant: Variant) -> [i32; 4] {
-    if variant == Variant::BazarBlot {
-        BAZAR_BLOT_TARGETS
-    } else {
-        TARGETS
+pub fn targets(variant: Variant) -> &'static [i32] {
+    match variant {
+        Variant::BazarBlot => &BAZAR_BLOT_TARGETS,
+        Variant::Pilotta => &PILOTTA_TARGETS,
+        _ => &TARGETS,
     }
 }
 
@@ -41,6 +44,9 @@ pub struct MatchScore {
     east_west: i32,
     complete: bool,
     target: i32,
+    /// Pilotta (US-217): the team whose reverse capot ended the match, whatever the score.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    won_by_capot: Option<Team>,
 }
 
 /// What a finished match looks back on: how many rounds it took, the biggest round, and the
@@ -101,6 +107,7 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::Klaberjass => KLABERJASS_DEFAULT_TARGET,
         Variant::Klaverjas => KLAVERJAS_DEFAULT_TARGET,
         Variant::BazarBlot => BAZAR_BLOT_DEFAULT_TARGET,
+        Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
     }
 }
 
@@ -121,10 +128,13 @@ impl MatchScore {
         Self::to(default_target(variant)).expect("a default target is a match target")
     }
 
-    /// A match to `target`, which must be one of [`TARGETS`] or [`BAZAR_BLOT_TARGETS`].
+    /// A match to `target`, which must be one of [`TARGETS`], [`BAZAR_BLOT_TARGETS`] or [`PILOTTA_TARGETS`].
     pub fn to(target: i32) -> Option<Self> {
-        let offered = TARGETS.contains(&target) || BAZAR_BLOT_TARGETS.contains(&target);
+        let offered = TARGETS.contains(&target)
+            || BAZAR_BLOT_TARGETS.contains(&target)
+            || PILOTTA_TARGETS.contains(&target);
         offered.then(|| Self {
+            won_by_capot: None,
             rounds: Vec::new(),
             north_south: 0,
             east_west: 0,
@@ -139,8 +149,14 @@ impl MatchScore {
             return false;
         }
         let result = round.result.clone();
+        let ends_match = round.ends_match;
+        let defence = round.declaring_team.other();
         self.rounds.push(round);
         self.record(&result);
+        if ends_match {
+            self.complete = true;
+            self.won_by_capot = Some(defence);
+        }
         self.complete
     }
 
@@ -218,6 +234,9 @@ impl MatchScore {
         if !self.complete {
             return None;
         }
+        if let Some(team) = self.won_by_capot {
+            return Some(team);
+        }
         Some(if self.north_south > self.east_west {
             Team::NorthSouth
         } else {
@@ -256,6 +275,8 @@ mod tests {
     fn summary(result: RoundResult) -> RoundSummary {
         RoundSummary {
             recontra: false,
+            doublings: 0,
+            ends_match: false,
             declaring_team: Team::NorthSouth,
             trump: Trump::Hearts,
             contract_value: Some(80),

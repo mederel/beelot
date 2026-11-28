@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use beelot_game::card::{KlaverjasRules, Variant};
+use beelot_game::card::{KlaverjasRules, PilottaRules, Variant};
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -205,6 +205,8 @@ fn a_contree_table_defaults_to_2000_points_and_a_classic_one_to_1000() {
     // Bazar Blot is scored in tens: 301, on a public table too (US-216).
     assert_eq!(private(Variant::BazarBlot).target(), 301);
     assert_eq!(public(Variant::BazarBlot).target(), 301);
+    assert_eq!(private(Variant::Pilotta).target(), 351);
+    assert_eq!(public(Variant::Pilotta).target(), 351);
 }
 
 #[test]
@@ -303,6 +305,44 @@ fn only_klaverjas_plays_the_rotterdam_rules() {
     let classic = Lobby::local(seats(), Variant::Classic, true, false, 1_000)
         .with_klaverjas_rules(KlaverjasRules::Rotterdams);
     assert_eq!(classic.klaverjas_rules(), KlaverjasRules::Amsterdams);
+}
+
+#[test]
+fn only_the_owner_of_a_private_table_chooses_the_pilotta_rules_before_the_start() {
+    let mut table = Lobby::private("Ana".into(), None, Variant::Pilotta);
+    assert_eq!(table.pilotta_rules(), PilottaRules::Pilotta);
+    let guest = table.join("Ben".into(), None).unwrap();
+    assert_eq!(
+        refusal(table.set_pilotta_rules(guest, PilottaRules::Vida)),
+        "Only the table owner can change the Pilotta rules."
+    );
+    table.set_pilotta_rules(0, PilottaRules::Vida).unwrap();
+    assert_eq!(table.pilotta_rules(), PilottaRules::Vida);
+    assert_eq!(
+        refusal(table.set_target(0, 1_000)),
+        "The match target must be 101, 151, 201, 251, 301, 351 or 401 points."
+    );
+    table.set_target(0, 251).unwrap();
+    table.set_ready(0, true).unwrap();
+    table.set_ready(guest, true).unwrap();
+    table.start_with_bots(0).unwrap();
+    assert_eq!(
+        refusal(table.set_pilotta_rules(0, PilottaRules::Pilotta)),
+        "The Pilotta rules cannot change after the game starts."
+    );
+    assert_eq!(
+        refusal(public_table().set_pilotta_rules(0, PilottaRules::Vida)),
+        "Public tables always play Pilotta with the Cypriot rules."
+    );
+    let classic = Lobby::local(
+        local_seats(None).unwrap(),
+        Variant::Classic,
+        true,
+        false,
+        1_000,
+    )
+    .with_pilotta_rules(PilottaRules::Vida);
+    assert_eq!(classic.pilotta_rules(), PilottaRules::Pilotta);
 }
 
 #[test]

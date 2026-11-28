@@ -10,7 +10,7 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 use beelot_game::bidding::{AuctionDecision, CallType, SeatCall};
-use beelot_game::{Team, Trump, Variant};
+use beelot_game::{PilottaRules, Team, Trump, Variant};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
 
@@ -113,6 +113,8 @@ pub struct Recorder {
     next: u64,
     kept: Moments,
     previous: Option<Snapshot>,
+    /// How far Pilotta's double has climbed in the deal (US-217).
+    doublings: i32,
 }
 
 impl Recorder {
@@ -123,6 +125,9 @@ impl Recorder {
             next: 1,
             kept: Moments::default(),
             previous: published.public().cloned(),
+            doublings: table
+                .bidding()
+                .map_or(0, |bidding| i32::from(bidding.doublings())),
         }
     }
 
@@ -148,9 +153,10 @@ impl Recorder {
                 .map(|seat| seat.name.clone())
                 .unwrap_or_default()
         };
+        let words = (table.lobby().variant(), table.lobby().pilotta_rules());
         let mut found: Vec<(Value, bool)> = entries
             .iter()
-            .filter_map(|entry| body_of(&entry.event, table.lobby().variant(), &name))
+            .filter_map(|entry| body_of(&entry.event, words, &name, &mut self.doublings))
             .collect();
         let public = published.public();
         let deal = found.iter().any(|(_, deal)| *deal);
@@ -179,15 +185,28 @@ impl Recorder {
 
 /// The moment an event of the table makes, or none; the second value is true for a deal. Nothing private is kept: the
 /// seeds, the accounts and the match ids stay out, and a deal is told without its cards.
+/// `doublings` follows the steps of Pilotta's double through the deal, for the calls' names (US-217).
 fn body_of(
     event: &Event,
-    variant: Variant,
+    (variant, rules): (Variant, PilottaRules),
     name: &impl Fn(usize) -> String,
+    doublings: &mut i32,
 ) -> Option<(Value, bool)> {
     match event {
-        Event::Dealt { dealer, .. } => Some((json!({"type": "deal", "dealer": dealer}), true)),
+        Event::Dealt { dealer, .. } => {
+            *doublings = 0;
+            Some((json!({"type": "deal", "dealer": dealer}), true))
+        }
         Event::Called { seat, decision, .. } => {
-            let call = super::messages::call_label(&call_of(*seat, *decision), variant);
+            let mut call = call_of(*seat, *decision);
+            if matches!(
+                decision,
+                AuctionDecision::Coinche | AuctionDecision::Recontra
+            ) {
+                *doublings += 1;
+                call.value = *doublings;
+            }
+            let call = super::messages::call_label(&call, variant, rules);
             Some((
                 json!({
                     "type": "call",

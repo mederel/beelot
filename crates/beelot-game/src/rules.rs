@@ -98,6 +98,21 @@ pub enum Trumping {
     /// Klaverjas, Rotterdam rules (US-214): as Amsterdams, but a player who cannot follow must trump,
     /// and overtrump, even when their partner is winning the trick.
     Rotterdams,
+    /// Pilotta (US-217): as Belote, but a player who cannot follow must trump, and overtrump, even when their partner
+    /// is winning the trick; one who cannot overtrump plays a lower trump.
+    Pilotta,
+}
+
+impl Trumping {
+    /// Whether a player must trump even when their partner is winning the trick.
+    fn over_partner(self) -> bool {
+        matches!(self, Trumping::Rotterdams | Trumping::Pilotta)
+    }
+
+    /// Whether a player who cannot overtrump plays a card of another suit rather than a lower trump.
+    fn avoids_undertrumping(self) -> bool {
+        matches!(self, Trumping::Amsterdams | Trumping::Rotterdams)
+    }
 }
 
 /// The cards of the hand that may be played on the given trick, in hand order. A player must
@@ -138,7 +153,7 @@ pub fn legal_cards_with(
         };
     }
     let partner_winning = winner + 2 == trick.len();
-    if (partner_winning && trumping != Trumping::Rotterdams) || !trump.suit_contract() {
+    if (partner_winning && !trumping.over_partner()) || !trump.suit_contract() {
         return hand.to_vec();
     }
     let trumps: Vec<Card> = hand
@@ -153,7 +168,7 @@ pub fn legal_cards_with(
     if !higher.is_empty() {
         return higher;
     }
-    if trumping != Trumping::Belote {
+    if trumping.avoids_undertrumping() {
         let others: Vec<Card> = hand
             .iter()
             .copied()
@@ -448,7 +463,12 @@ mod tests {
             let hand = deck[..hand_size].to_vec();
             let trick = deck[hand_size..hand_size + trick_size].to_vec();
             let trump = Trump::ALL[random.next_int(6) as usize];
-            for trumping in [Trumping::Belote, Trumping::Amsterdams, Trumping::Rotterdams] {
+            for trumping in [
+                Trumping::Belote,
+                Trumping::Amsterdams,
+                Trumping::Rotterdams,
+                Trumping::Pilotta,
+            ] {
                 let legal = legal_cards_with(&hand, &trick, trump, trumping);
                 for &card in &hand {
                     let reason = illegal_reason_with(&hand, &trick, trump, trumping, card);

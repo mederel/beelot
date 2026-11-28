@@ -64,6 +64,8 @@ fn round(
 ) -> RoundSummary {
     RoundSummary {
         recontra: false,
+        doublings: 0,
+        ends_match: false,
         declaring_team: declaring,
         trump: Trump::Hearts,
         contract_value: Some(contract),
@@ -482,6 +484,7 @@ async fn the_statistics_of_several_matches_are_pinned() {
                 {"key": "KLABERJASS", "played": 0, "won": 0, "lost": 0, "winRate": null},
                 {"key": "KLAVERJAS", "played": 0, "won": 0, "lost": 0, "winRate": null},
                 {"key": "BAZAR_BLOT", "played": 0, "won": 0, "lost": 0, "winRate": null},
+                {"key": "PILOTTA", "played": 0, "won": 0, "lost": 0, "winRate": null},
             ],
             "byDifficulty": [
                 {"key": "RELAXED", "played": 1, "won": 0, "lost": 1, "winRate": 0},

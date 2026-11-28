@@ -70,6 +70,12 @@ pub struct RoundSummary {
     /// Bazar Blot (US-216): the bidding team answered the contra with a recontra; `coinched` is also set.
     #[serde(default)]
     pub recontra: bool,
+    /// Pilotta (US-217): how far the double climbed, 0 to 4; `coinched` is set from 1 and `recontra` from 2.
+    #[serde(default)]
+    pub doublings: u8,
+    /// Pilotta: the defence took every trick, which wins it the match at once.
+    #[serde(default)]
+    pub ends_match: bool,
     pub result: RoundResult,
 }
 
@@ -87,6 +93,12 @@ pub struct Totals {
     /// Bazar Blot: the contract is no trumps ("Boy"), whose bid counts more.
     #[serde(default)]
     pub no_trumps: bool,
+    /// Pilotta (US-217): how far the double climbed, 0 to 4.
+    #[serde(default)]
+    pub doublings: u8,
+    /// Pilotta: North–South won the Jack of trumps, so a tie in the rounding goes their way.
+    #[serde(default)]
+    pub north_south_jack_of_trumps: bool,
     pub north_south_card_points: i32,
     pub east_west_card_points: i32,
     pub north_south_dix_de_der: i32,
@@ -111,6 +123,9 @@ pub fn score(totals: &Totals, declarations: &[Declaration]) -> RoundResult {
     }
     if t.variant == Variant::BazarBlot {
         return score_bazar_blot(t, declarations);
+    }
+    if t.variant == Variant::Pilotta {
+        return score_pilotta(t, declarations);
     }
     let ns_total = t
         .north_south_card_points
@@ -303,6 +318,144 @@ fn score_klaverjas(t: &Totals) -> RoundResult {
     }
 }
 
+/// The highest Pilotta bid, in tens (US-217): no source gives one; a capot counts 250.
+pub const PILOTTA_MAX_BID: i32 = 25;
+
+/// Pilotta's card points and last trick in tens (US-217), for North–South and East–West, whose points make 162: a last
+/// digit of 1 to 5 rounds down and 7 to 9 up; at 6, which both teams then end in, the team that won the Jack of trumps
+/// rounds up. The two always make 16.
+pub fn pilotta_tens(north_south_points: i32, north_south_jack_of_trumps: bool) -> (i32, i32) {
+    let digit = north_south_points.rem_euclid(10);
+    let up = match digit {
+        6 => north_south_jack_of_trumps,
+        _ => digit >= 7,
+    };
+    let north_south = north_south_points.div_euclid(10) + i32::from(up);
+    (north_south, 16 - north_south)
+}
+
+/// How many times a Pilotta bid counts: once undoubled, then 2, 4, 6 and 8 for each step of the double.
+pub fn pilotta_multiplier(doublings: u8) -> i32 {
+    if doublings == 0 {
+        1
+    } else {
+        2 * i32::from(doublings)
+    }
+}
+
+/// Pilotta (US-217), in tens. The takers must reach bid × 10 with their card points, last trick, scored declarations
+/// and Pilotta (250 for the cards when they take every trick), and have more than the defence counted the same way. The
+/// cards are worth 16 in tens, or 25 for a team taking every trick. Made: the takers score the bid, their cards in tens,
+/// their declarations and Pilotta; the defence its cards, declarations and Pilotta. Failed: the takers keep their
+/// Pilotta; the defence scores the bid, 16 (or 25), every declaration and its Pilotta. Doubled: the winner of the deal
+/// scores bid × multiplier, 16 (or 25), every declaration and every Pilotta; the loser nothing.
+fn score_pilotta(t: &Totals, declarations: &[Declaration]) -> RoundResult {
+    let ns_declares = t.north_south_declares;
+    let declaring_team = if ns_declares {
+        Team::NorthSouth
+    } else {
+        Team::EastWest
+    };
+    let ns_tricks_points = t.north_south_card_points + t.north_south_dix_de_der;
+    let ew_tricks_points = t.east_west_card_points + t.east_west_dix_de_der;
+    let capot_team = match t.north_south_tricks {
+        8 => Some(Team::NorthSouth),
+        0 => Some(Team::EastWest),
+        _ => None,
+    };
+    let (ns_tens, ew_tens) = match capot_team {
+        Some(Team::NorthSouth) => (25, 0),
+        Some(Team::EastWest) => (0, 25),
+        None => pilotta_tens(ns_tricks_points, t.north_south_jack_of_trumps),
+    };
+    let raw = |tricks_points: i32, team: Team, announcements: i32, pilotta: i32| {
+        let cards = if capot_team == Some(team) {
+            250
+        } else if capot_team.is_some() {
+            0
+        } else {
+            tricks_points
+        };
+        cards + announcements + pilotta
+    };
+    let ns_raw = raw(
+        ns_tricks_points,
+        Team::NorthSouth,
+        t.north_south_announcements,
+        t.north_south_belote,
+    );
+    let ew_raw = raw(
+        ew_tricks_points,
+        Team::EastWest,
+        t.east_west_announcements,
+        t.east_west_belote,
+    );
+    let (taker_raw, defence_raw) = if ns_declares {
+        (ns_raw, ew_raw)
+    } else {
+        (ew_raw, ns_raw)
+    };
+    let contract_made = taker_raw >= t.contract_value * 10 && taker_raw > defence_raw;
+    let bid = t.contract_value * pilotta_multiplier(t.doublings);
+    let ns_extras = (t.north_south_announcements + t.north_south_belote) / 10;
+    let ew_extras = (t.east_west_announcements + t.east_west_belote) / 10;
+    let winner = if contract_made {
+        declaring_team
+    } else {
+        declaring_team.other()
+    };
+    let (ns_awarded, ew_awarded) = if t.doublings > 0 || !contract_made {
+        // The winner of the deal takes the bid, the cards and every declaration; the loser keeps its Pilotta unless
+        // the contract was doubled.
+        let deal = if capot_team.is_some() { 25 } else { 16 };
+        let every_declaration = (t.north_south_announcements + t.east_west_announcements) / 10;
+        let (winner_pilotta, loser_pilotta) = match winner {
+            Team::NorthSouth => (t.north_south_belote / 10, t.east_west_belote / 10),
+            Team::EastWest => (t.east_west_belote / 10, t.north_south_belote / 10),
+        };
+        let (winner_awarded, loser_awarded) = if t.doublings > 0 {
+            (
+                bid + deal + every_declaration + winner_pilotta + loser_pilotta,
+                0,
+            )
+        } else {
+            (
+                bid + deal + every_declaration + winner_pilotta,
+                loser_pilotta,
+            )
+        };
+        match winner {
+            Team::NorthSouth => (winner_awarded, loser_awarded),
+            Team::EastWest => (loser_awarded, winner_awarded),
+        }
+    } else if ns_declares {
+        (bid + ns_tens + ns_extras, ew_tens + ew_extras)
+    } else {
+        (ns_tens + ns_extras, bid + ew_tens + ew_extras)
+    };
+    let (ns_bid, ew_bid) = match winner {
+        Team::NorthSouth => (bid, 0),
+        Team::EastWest => (0, bid),
+    };
+    RoundResult {
+        north_south_card_points: t.north_south_card_points,
+        east_west_card_points: t.east_west_card_points,
+        north_south_dix_de_der: t.north_south_dix_de_der,
+        east_west_dix_de_der: t.east_west_dix_de_der,
+        north_south_belote_bonus: t.north_south_belote,
+        east_west_belote_bonus: t.east_west_belote,
+        contract_made,
+        north_south_awarded: ns_awarded,
+        east_west_awarded: ew_awarded,
+        north_south_bid: ns_bid,
+        east_west_bid: ew_bid,
+        capot_team,
+        north_south_announcements: t.north_south_announcements,
+        east_west_announcements: t.east_west_announcements,
+        announcements: declarations.to_vec(),
+    }
+}
+
 /// The bid of kaput in Bazar Blot: every trick (US-216).
 pub const KAPUT_BID: i32 = 25;
 
@@ -449,6 +602,8 @@ mod tests {
             coinched: false,
             recontra: false,
             no_trumps: false,
+            doublings: 0,
+            north_south_jack_of_trumps: false,
             north_south_card_points: ns_cards,
             east_west_card_points: ew_cards,
             north_south_dix_de_der: ns_dix,
@@ -495,6 +650,8 @@ mod tests {
             coinched,
             recontra: false,
             no_trumps: false,
+            doublings: 0,
+            north_south_jack_of_trumps: false,
             ..classic(
                 ns_cards, ew_cards, ns_dix, ew_dix, ns_belote, ew_belote, ns_tricks, ns_ann, ew_ann,
             )
@@ -684,6 +841,8 @@ mod tests {
             coinched: false,
             recontra: false,
             no_trumps: false,
+            doublings: 0,
+            north_south_jack_of_trumps: false,
             north_south_card_points: ns_cards,
             east_west_card_points: 152 - ns_cards,
             north_south_dix_de_der: ns_last,

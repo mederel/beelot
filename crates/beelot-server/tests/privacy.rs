@@ -133,6 +133,8 @@ impl World {
 fn round() -> RoundSummary {
     RoundSummary {
         recontra: false,
+        doublings: 0,
+        ends_match: false,
         declaring_team: Team::NorthSouth,
         trump: Trump::Hearts,
         contract_value: Some(90),

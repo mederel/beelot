@@ -10,7 +10,7 @@ use axum::{Json, Router};
 use beelot_game::bot::hints::CardReason;
 use beelot_game::bot::review::costly_cards;
 use beelot_game::match_score::default_target;
-use beelot_game::{Difficulty, KlaverjasRules, Variant};
+use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, Variant};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -57,6 +57,8 @@ struct CreateRequest {
     all_trumps: Option<bool>,
     /// The Klaverjas rule set (US-214); Amsterdams when absent.
     klaverjas_rules: Option<KlaverjasRules>,
+    /// The Pilotta rule set (US-217); Pilotta when absent.
+    pilotta_rules: Option<PilottaRules>,
     target: Option<i32>,
     seats: Option<Vec<Option<String>>>,
     #[serde(default)]
@@ -117,6 +119,7 @@ async fn create(
                 all_trumps: request.all_trumps.unwrap_or(true),
                 target: request.target.unwrap_or_else(|| default_target(variant)),
                 klaverjas_rules: request.klaverjas_rules.unwrap_or_default(),
+                pilotta_rules: request.pilotta_rules.unwrap_or_default(),
             },
             request.seats,
             account,

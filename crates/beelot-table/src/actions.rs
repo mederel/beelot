@@ -1,6 +1,6 @@
 //! What a player can do at a table: one tagged JSON object per request.
 
-use beelot_game::{KlaverjasRules, Suit, Trump};
+use beelot_game::{KlaverjasRules, PilottaRules, Suit, Trump};
 use serde::Deserialize;
 
 use super::reactions::TableReaction;
@@ -28,6 +28,9 @@ pub enum Action {
         /// The Klaverjas rule set (US-214).
         #[serde(default)]
         klaverjas_rules: Option<KlaverjasRules>,
+        /// The Pilotta rule set (US-217).
+        #[serde(default)]
+        pilotta_rules: Option<PilottaRules>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
@@ -91,6 +94,7 @@ mod tests {
                 announcements: None,
                 all_trumps: None,
                 klaverjas_rules: None,
+                pilotta_rules: None,
                 turn_timer: Some(30),
                 target: None,
             }
