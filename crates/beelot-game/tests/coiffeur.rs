@@ -491,3 +491,180 @@ mod playing {
         assert_eq!(old.coiffeur, None);
     }
 }
+
+mod the_match {
+    use beelot_game::card::{Suit, Team, Trump, Variant};
+    use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurPlay, Order};
+    use beelot_game::match_score::{COIFFEUR_DEALS, MatchScore, default_target, targets};
+    use beelot_game::scoring::{RoundResult, RoundSummary};
+
+    fn play_of(cell: CoiffeurCell) -> CoiffeurPlay {
+        match cell {
+            CoiffeurCell::Spades => CoiffeurPlay::Suit { suit: Suit::Spades },
+            CoiffeurCell::Clubs => CoiffeurPlay::Suit { suit: Suit::Clubs },
+            CoiffeurCell::Diamonds => CoiffeurPlay::Suit {
+                suit: Suit::Diamonds,
+            },
+            CoiffeurCell::Hearts => CoiffeurPlay::Suit { suit: Suit::Hearts },
+            CoiffeurCell::Obenabe => CoiffeurPlay::Obenabe,
+            CoiffeurCell::Undenufe => CoiffeurPlay::Undenufe,
+            CoiffeurCell::Slalom => CoiffeurPlay::Slalom {
+                first: Order::TopDown,
+            },
+            _ => CoiffeurPlay::Gustav {
+                first: Order::TopDown,
+            },
+        }
+    }
+
+    /// A Coiffeur deal for `team` in `cell` that scores `award`; `last_trick` says which team took the last trick.
+    fn deal(team: Team, cell: CoiffeurCell, award: i32, last_trick: Team) -> RoundSummary {
+        let mine = |t: Team| if t == team { award } else { 0 };
+        let five = |t: Team| if t == last_trick { 5 } else { 0 };
+        RoundSummary {
+            declaring_team: team,
+            trump: Trump::NoTrumps,
+            contract_value: None,
+            coinched: false,
+            recontra: false,
+            doublings: 0,
+            ends_match: false,
+            multiplier: Some(cell.multiplier()),
+            pushed: false,
+            coiffeur: Some(CoiffeurChoice {
+                cell,
+                play: play_of(cell),
+            }),
+            result: RoundResult {
+                north_south_card_points: 76,
+                east_west_card_points: 76,
+                north_south_dix_de_der: five(Team::NorthSouth),
+                east_west_dix_de_der: five(Team::EastWest),
+                north_south_belote_bonus: 0,
+                east_west_belote_bonus: 0,
+                contract_made: true,
+                north_south_awarded: mine(Team::NorthSouth),
+                east_west_awarded: mine(Team::EastWest),
+                north_south_bid: 0,
+                east_west_bid: 0,
+                capot_team: None,
+                north_south_announcements: 0,
+                east_west_announcements: 0,
+                announcements: Vec::new(),
+            },
+        }
+    }
+
+    /// The twenty deals, the teams in turn, each cell once per team.
+    fn twenty(award: impl Fn(Team, CoiffeurCell) -> i32, last: Team) -> Vec<RoundSummary> {
+        CoiffeurCell::ALL
+            .into_iter()
+            .flat_map(|cell| [Team::NorthSouth, Team::EastWest].map(|team| (team, cell)))
+            .map(|(team, cell)| deal(team, cell, award(team, cell), last))
+            .collect()
+    }
+
+    #[test]
+    fn coiffeur_has_no_target() {
+        assert!(targets(Variant::Coiffeur).is_empty());
+        assert_eq!(default_target(Variant::Coiffeur), 0);
+        assert_eq!(
+            MatchScore::for_variant(Variant::Coiffeur),
+            MatchScore::coiffeur()
+        );
+        assert_eq!(COIFFEUR_DEALS, 20);
+    }
+
+    #[test]
+    fn the_slate_fills_from_the_rounds() {
+        let mut score = MatchScore::coiffeur();
+        score.record_summary(deal(
+            Team::NorthSouth,
+            CoiffeurCell::Hearts,
+            400,
+            Team::NorthSouth,
+        ));
+        score.record_summary(deal(
+            Team::EastWest,
+            CoiffeurCell::Obenabe,
+            500,
+            Team::EastWest,
+        ));
+        let slate = score.coiffeur_slate().unwrap();
+        assert_eq!(
+            slate.score(Team::NorthSouth, CoiffeurCell::Hearts),
+            Some(400)
+        );
+        assert_eq!(
+            slate.score(Team::EastWest, CoiffeurCell::Obenabe),
+            Some(500)
+        );
+        assert_eq!(slate.filled(), 2);
+        assert_eq!(
+            (slate.total(Team::NorthSouth), slate.total(Team::EastWest)),
+            (400, 500)
+        );
+        assert_eq!((score.north_south(), score.east_west()), (400, 500));
+        assert_eq!(MatchScore::new().coiffeur_slate(), None);
+    }
+
+    #[test]
+    fn huge_scores_do_not_end_the_match() {
+        let mut score = MatchScore::coiffeur();
+        for round in twenty(|_, _| 2570, Team::NorthSouth).into_iter().take(19) {
+            assert!(!score.record_summary(round));
+            assert!(!score.complete());
+        }
+    }
+
+    #[test]
+    fn the_twentieth_deal_ends_the_match() {
+        let mut score = MatchScore::coiffeur();
+        let rounds = twenty(
+            |team, cell| {
+                if team == Team::EastWest {
+                    cell.multiplier() * 100
+                } else {
+                    50
+                }
+            },
+            Team::NorthSouth,
+        );
+        let ended: Vec<bool> = rounds
+            .into_iter()
+            .map(|round| score.record_summary(round))
+            .collect();
+        assert_eq!(ended.iter().filter(|ended| **ended).count(), 1);
+        assert!(ended[19]);
+        assert_eq!(score.winner(), Some(Team::EastWest));
+        assert!(score.coiffeur_slate().unwrap().is_full(Team::NorthSouth));
+    }
+
+    #[test]
+    fn a_tie_goes_to_the_last_trick_of_the_last_deal() {
+        for last in [Team::NorthSouth, Team::EastWest] {
+            let mut score = MatchScore::coiffeur();
+            for round in twenty(|_, _| 300, last) {
+                score.record_summary(round);
+            }
+            assert!(score.complete());
+            assert_eq!(score.north_south(), score.east_west());
+            assert_eq!(score.winner(), Some(last));
+        }
+    }
+
+    #[test]
+    fn a_coiffeur_match_survives_serde() {
+        let mut score = MatchScore::coiffeur();
+        score.record_summary(deal(
+            Team::NorthSouth,
+            CoiffeurCell::Hearts,
+            400,
+            Team::NorthSouth,
+        ));
+        let back: MatchScore =
+            serde_json::from_str(&serde_json::to_string(&score).unwrap()).unwrap();
+        assert_eq!(back, score);
+        assert!(back.coiffeur_slate().is_some());
+    }
+}
