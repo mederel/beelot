@@ -6,6 +6,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Slalom (zuerst Obenabe)",
+  SLALOM_BOTTOM_UP: "Slalom (zuerst Undenufe)",
+  GUSTAV_TOP_DOWN: "Gustav (zuerst Obenabe)",
+  GUSTAV_BOTTOM_UP: "Gustav (zuerst Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const de: Dictionary = {
   "Beelot — Play Belote": "Beelot — Belote spielen",
@@ -880,6 +890,37 @@ export const de: Dictionary = {
     "Nord–Süd: {0} Kartenpunkte + {1} letzter Stich + {2} Weis + {3} Stöck. Ost–West: {4} Kartenpunkte + {5} letzter Stich + {6} Weis + {7} Stöck.",
   "× {0}: North–South {1}, East–West {2}.": "× {0}: Nord–Süd {1}, Ost–West {2}.",
   "North–South {0}, East–West {1}.": "Nord–Süd {0}, Ost–West {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Coiffeur",
+  "Coiffeur variant": "Variante Coiffeur",
+  "Swiss Jass: play every contract once and fill your slate": "Schweizer Jass: Spiel jede Ansage einmal und füll deine Tafel",
+  "Choose a contract of your slate or push": "Wähl eine Ansage deiner Tafel oder schieb",
+  "Your partner pushed: choose a contract": "Dein Partner hat geschoben: Wähl eine Ansage",
+  "Choose a contract your team has not played yet, or push the choice to your partner.": "Wähl eine Ansage, die dein Team noch nicht gespielt hat, oder schieb deinem Partner.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Dein Partner hat dir geschoben: Wähl eine Ansage deiner Tafel.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Eine Partie dauert zwanzig Spiele: Jedes Team spielt jede Ansage seiner Tafel einmal.",
+  "{0}: what do you play?": "{0}: Was spielst du?",
+  "Your slate": "Deine Tafel",
+  "The slate": "Die Tafel",
+  "Total": "Total",
+  "Deal {0} of {1}": "Spiel {0} von {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Stand der Partie: Nord–Süd {0}, Ost–West {1}, Spiel {2} von {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} für {1}: {2} Kartenpunkte + {3} letzter Stich × {4} = {5} im Feld {6}.",
+  "{0} in {1}": "{0} in {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Slalom",
+  "Gustav": "Gustav",
+  "Joker 1": "Joker 1",
+  "Joker 2": "Joker 2",
+  "Slalom from Obenabe": "Slalom (zuerst Obenabe)",
+  "Slalom from Undenufe": "Slalom (zuerst Undenufe)",
+  "Gustav from Obenabe": "Gustav (zuerst Obenabe)",
+  "Gustav from Undenufe": "Gustav (zuerst Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Der Coiffeur wird mit den Karten, der Rangfolge und den Spielregeln des Schiebers gespielt, aber jedes Team hat eine Tafel mit zehn Ansagen, die es je einmal spielt: Schaufel ×1, Kreuz ×2, Ecken ×3, Herz ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 und zwei Joker ×9 und ×10. Die Vorhand wählt eine offene Ansage der Tafel ihres Teams oder schiebt dem Partner, der dann eine wählen muss. Im Slalom wechseln die Stiche zwischen Obenabe und Undenufe; im Gustav werden die ersten fünf Stiche auf die eine Art gespielt und die letzten vier auf die andere; wer ansagt, bestimmt, was zuerst kommt. Ein Joker spielt jede der anderen Ansagen, mit seinem eigenen Multiplikator.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Nur das Team, das angesagt hat, schreibt: seine Kartenpunkte und den letzten Stich (157 insgesamt, 257 für einen Match), mal den Multiplikator der Ansage, in deren Feld. Es gibt keinen Weis und keinen Stöck. Eine Partie dauert zwanzig Spiele, bis beide Tafeln voll sind; das höhere Total gewinnt, bei Gleichstand das Team mit dem letzten Stich.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Der Schieber, der Schweizer Jass, gibt jedem der vier Spieler neun Karten aus einem Spiel mit 36 Karten; die Partner sitzen einander gegenüber. Die Vorhand, links vom Geber (im ersten Spiel, wer die Kreuz-7 hat), sagt die Trumpffarbe, Obenabe (ohne Trumpf, das Ass hoch) oder Undenufe (ohne Trumpf, die Sechs hoch) an oder schiebt dem Partner, der dann ansagen muss. Die Vorhand spielt aus. Im Trumpf sind der Bube (Puur) und die Neun (Nell) am höchsten; die 10 steht unter der Dame. Man darf immer stechen statt bedienen, nicht untertrumpfen, und muss den Trumpfbuben nicht spielen, wenn er der einzige Trumpf ist.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1050,5 +1091,14 @@ export const deMessages: MessageTable = {
   "schieber-rules-locked": "Die Schieber-Regeln können nach dem Spielstart nicht mehr geändert werden.",
   "schieber-target-choices": "Das Ziel der Partie muss 1500, 2500 oder 3000 Punkte sein.",
   "schieber-single-target-choices": "Ohne Multiplikatoren muss das Ziel der Partie 1000 oder 1500 Punkte sein.",
-  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "Karte" : "Karten"}`
+  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "Karte" : "Karten"}`,
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Neun Karten wurden gegeben. Wähl eine Ansage deiner Tafel, oder schieb deinem Partner.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Du sagst" : `${p.name} sagt`} ${coiffeurPlay(p.play, h)} an.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Du spielst einen Joker als" : `${p.name} spielt einen Joker als`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Eine Coiffeur-Partie hat kein Ziel: Sie endet, wenn beide Tafeln voll sind.",
+  "cell-filled": "Dein Team hat diese Ansage schon gespielt.",
+  "play-does-not-fit-cell": "Spiel die Ansage dieses Felds; nur ein Joker spielt jede Ansage.",
+  "coiffeur-choice-only-in-coiffeur": "Nur im Coiffeur wählst du eine Ansage deiner Tafel."
 };

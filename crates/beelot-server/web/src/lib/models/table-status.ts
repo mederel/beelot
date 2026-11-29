@@ -28,6 +28,11 @@ export function tableStatus({ phase, complete, roundOver, dealing, reviewingTric
 export function passHelp({ variant, round, pushed = false }: { variant: string; round: number; pushed?: boolean }): string {
   // Schieber (US-220) has no pass and no redeal: forehand chooses or pushes, and the partner pushed to must choose.
   if (variant === "SCHIEBER") return pushed ? "Your partner pushed the choice to you: choose a mode." : "Choose a mode, or push the choice to your partner, who must then choose.";
+  // Coiffeur (US-221): a contract of the team's slate, or the push.
+  if (variant === "COIFFEUR")
+    return pushed
+      ? "Your partner pushed the choice to you: choose a contract of your slate."
+      : "Choose a contract your team has not played yet, or push the choice to your partner.";
   if (variant === "CONTREE") return "Pass: you make no bid. If all four players pass, the cards are dealt again.";
   if (variant === "BELA") return "Dalje: you pass the choice of trumps to the next player. The dealer may not pass.";
   if (variant === "KLAVERJAS") return "Pass: the next player may choose trumps. The dealer may not pass.";

@@ -6,6 +6,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Սլալոմ (սկզբում Obenabe)",
+  SLALOM_BOTTOM_UP: "Սլալոմ (սկզբում Undenufe)",
+  GUSTAV_TOP_DOWN: "Գուստավ (սկզբում Obenabe)",
+  GUSTAV_BOTTOM_UP: "Գուստավ (սկզբում Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const hy: Dictionary = {
   "Beelot — Play Belote": "Beelot — Խաղա բլոտ",
@@ -872,6 +882,37 @@ export const hy: Dictionary = {
     "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} Վայս + {3} Շտյոկ։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} Վայս + {7} Շտյոկ։",
   "× {0}: North–South {1}, East–West {2}.": "× {0}՝ Հյուսիս–Հարավ {1}, Արևելք–Արևմուտք {2}։",
   "North–South {0}, East–West {1}.": "Հյուսիս–Հարավ {0}, Արևելք–Արևմուտք {1}։",
+  // Coiffeur (US-221).
+  "Coiffeur": "Կուաֆյոր",
+  "Coiffeur variant": "Կուաֆյորի տարբերակ",
+  "Swiss Jass: play every contract once and fill your slate": "Շվեյցարական ջաս․ խաղա յուրաքանչյուր խաղը մեկ անգամ և լրացրու քո աղյուսակը",
+  "Choose a contract of your slate or push": "Ընտրիր խաղ քո աղյուսակից կամ փոխանցիր",
+  "Your partner pushed: choose a contract": "Զուգընկերդ փոխանցեց․ ընտրիր խաղ",
+  "Choose a contract your team has not played yet, or push the choice to your partner.": "Ընտրիր խաղ, որը քո թիմը դեռ չի խաղացել, կամ ընտրությունը փոխանցիր զուգընկերոջդ։",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Զուգընկերդ ընտրությունը փոխանցեց քեզ․ ընտրիր խաղ քո աղյուսակից։",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Խաղը քսան բաժանում է․ յուրաքանչյուր թիմ մեկ անգամ խաղում է իր աղյուսակի յուրաքանչյուր խաղը։",
+  "{0}: what do you play?": "{0}․ ի՞նչ ես խաղում",
+  "Your slate": "Քո աղյուսակը",
+  "The slate": "Աղյուսակը",
+  "Total": "Ընդամենը",
+  "Deal {0} of {1}": "Բաժանում {0}՝ {1}-ից",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Խաղի հաշիվը՝ Հյուսիս–Հարավ {0}, Արևելք–Արևմուտք {1}, բաժանում {2}՝ {3}-ից։",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0}՝ {1}-ի համար․ {2} քարտի միավոր + {3} վերջին վերցում × {4} = {5} {6} վանդակում։",
+  "{0} in {1}": "{0}՝ {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Սլալոմ",
+  "Gustav": "Գուստավ",
+  "Joker 1": "Ջոկեր 1",
+  "Joker 2": "Ջոկեր 2",
+  "Slalom from Obenabe": "Սլալոմ (սկզբում Obenabe)",
+  "Slalom from Undenufe": "Սլալոմ (սկզբում Undenufe)",
+  "Gustav from Obenabe": "Գուստավ (սկզբում Obenabe)",
+  "Gustav from Undenufe": "Գուստավ (սկզբում Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Կուաֆյորը խաղում են Շիբերի քարտերով, կարգով և խաղի կանոններով, բայց յուրաքանչյուր թիմ ունի տասը խաղի աղյուսակ, որոնցից յուրաքանչյուրը խաղում է մեկ անգամ․ ղառ ×1, խաչ ×2, քյափ ×3, սիրտ ×4, Obenabe ×5, Undenufe ×6, Սլալոմ ×7, Գուստավ ×8 և երկու ջոկեր ×9 և ×10։ Բաժանողի ձախ կողմի խաղացողը ընտրում է իր թիմի աղյուսակի ազատ խաղերից մեկը կամ ընտրությունը փոխանցում զուգընկերոջը, որն այդ դեպքում պետք է ընտրի։ Սլալոմում վերցումները հերթափոխվում են Obenabe-ի և Undenufe-ի միջև, Գուստավում առաջին հինգ վերցումները խաղում են մի կերպ, իսկ վերջին չորսը՝ մյուս․ ընտրողն է ասում, որն է առաջինը։ Ջոկերը խաղում է մյուս խաղերից ցանկացածը՝ իր սեփական բազմապատկիչով։",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Միավոր գրում է միայն ընտրած թիմը՝ իր քարտի միավորները և վերջին վերցումը (ընդամենը 157, մաչի դեպքում 257), բազմապատկած խաղի բազմապատկիչով, այդ վանդակում։ Weis և Stöck չկան։ Խաղը քսան բաժանում է, մինչև երկու աղյուսակները լցվեն․ հաղթում է ավելի մեծ գումարը, իսկ հավասարության դեպքում՝ վերջին վերցումն արած թիմը։",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Շիբերը՝ շվեյցարական ջասը, 36 քարտանոց կապուկից բաժանում է ինը քարտ չորս խաղացողներից յուրաքանչյուրին, զուգընկերները դեմ առ դեմ։ Առաջին խաղացողը՝ բաժանողից ձախ (առաջին բաժանման ժամանակ նա, ով ունի խաչի 7-ը), ընտրում է կոզրը, Obenabe-ն (առանց կոզրի, տուզը ամենաուժեղն է) կամ Undenufe-ն (առանց կոզրի, վեցը ամենաուժեղն է), կամ ընտրությունը փոխանցում է զուգընկերոջը, որն այդ դեպքում պետք է ընտրի։ Առաջին խաղացողը սկսում է։ Կոզրում վալետը և ինը ամենաուժեղն են․ 10-ը թագուհուց ցածր է։ Միշտ կարելի է կոզրով կտրել գույնին պատասխանելու փոխարեն, չի կարելի ավելի ցածր կոզրով կտրել, և կոզրի վալետը պարտադիր չէ խաղալ, եթե այն միակ կոզրն է։",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1045,5 +1086,14 @@ export const hyMessages: MessageTable = {
   "owner-sets-schieber-rules": "Միայն սեղանի տերը կարող է փոխել Շիբերի կանոնները։",
   "schieber-rules-locked": "Շիբերի կանոնները չեն կարող փոխվել խաղի սկսվելուց հետո։",
   "schieber-target-choices": "Խաղի նպատակը պետք է լինի 1500, 2500 կամ 3000 միավոր։",
-  "schieber-single-target-choices": "Առանց բազմապատկիչների խաղի նպատակը պետք է լինի 1000 կամ 1500 միավոր։"
+  "schieber-single-target-choices": "Առանց բազմապատկիչների խաղի նպատակը պետք է լինի 1000 կամ 1500 միավոր։",
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Բաժանվել է ինը քարտ։ Ընտրիր խաղ քո աղյուսակից կամ փոխանցիր զուգընկերոջդ։",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ընտրում ես" : `${p.name}-ը ընտրում է`} ${coiffeurPlay(p.play, h)}։`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ջոկերը խաղում ես որպես" : `${p.name}-ը ջոկերը խաղում է որպես`} ${coiffeurPlay(p.play, h)}։`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Կուաֆյորի խաղը նպատակ չունի․ այն ավարտվում է, երբ երկու աղյուսակները լցվում են։",
+  "cell-filled": "Քո թիմն արդեն խաղացել է այս խաղը։",
+  "play-does-not-fit-cell": "Խաղա այս վանդակի խաղը․ միայն ջոկերը կարող է խաղալ ցանկացած խաղ։",
+  "coiffeur-choice-only-in-coiffeur": "Աղյուսակից խաղ ընտրում են միայն Կուաֆյորում։"
 };

@@ -27,6 +27,7 @@
   import RoundReview from "./RoundReview.svelte";
   import Reactions from "./Reactions.svelte";
   import CoachPanel from "./CoachPanel.svelte";
+  import CoiffeurSlate from "./CoiffeurSlate.svelte";
 
   let { id, phase }: { id: string; phase: "auction" | "online" | null } = $props();
 
@@ -187,6 +188,17 @@
     <Button size="lg" onclick={() => game.handoffReady()}>{t("I'm ready")}</Button>
   </div>
 </Sheet>
+
+{#if game.coiffeurSlate}
+  <Sheet bind:open={game.slateOpen} variant="dialog" labelledby="slate-title">
+    <div class="slate-sheet">
+      <h2 id="slate-title">{t("The slate")}</h2>
+      {#if game.coiffeurDeal}<p class="slate-deal">{t("Deal {0} of {1}", game.coiffeurDeal.deal, game.coiffeurDeal.of)}</p>{/if}
+      <CoiffeurSlate slate={game.coiffeurSlate} last={game.slateLast} teams={game.slateTeams} />
+      <Button onclick={() => (game.slateOpen = false)}>{t("Close")}</Button>
+    </div>
+  </Sheet>
+{/if}
 
 <Sheet bind:open={game.leave.open} variant="dialog" labelledby="leave-title" describedby="leave-message">
   <div class="leave">
@@ -516,6 +528,16 @@
     font-weight: 800;
   }
   .handoff p:not(.eyebrow) {
+    color: var(--color-muted);
+  }
+  .slate-sheet {
+    display: grid;
+    gap: 0.6rem;
+  }
+  .slate-sheet h2 {
+    font-size: 1.4rem;
+  }
+  .slate-deal {
     color: var(--color-muted);
   }
   .leave {

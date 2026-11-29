@@ -67,7 +67,12 @@
         {#if north.roundPoints != null}<small class="tabular">+{formatNumber(north.roundPoints)}</small>{/if}
         <span class="bar" aria-hidden="true"><i style:--progress={north.progress}></i></span>
       </div>
-      <span class="target tabular">{t("to {0}", formatNumber(game.score.target))}</span>
+      {#if game.coiffeurDeal}
+        <!-- Coiffeur (US-221) has no target: the deal of the twenty, which opens the slate. -->
+        <button type="button" class="target tabular deal" data-slate aria-haspopup="dialog" onclick={() => (game.slateOpen = true)}>{t("Deal {0} of {1}", game.coiffeurDeal.deal, game.coiffeurDeal.of)}</button>
+      {:else}
+        <span class="target tabular">{t("to {0}", formatNumber(game.score.target))}</span>
+      {/if}
       <div class="team" class:mine={east.mine} data-team="1">
         <span class="team-name">{t(east.mine ? "Us" : north.mine ? "Them" : "East–West")}</span>
         <strong class="tabular" aria-hidden={ew.current !== east.matchScore || undefined}>{formatNumber(Math.round(ew.current))}</strong>
@@ -270,6 +275,18 @@
     font-weight: 700;
     color: var(--color-faint);
     white-space: nowrap;
+  }
+  .target.deal {
+    padding: 0.15rem 0.4rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--color-ink-on-dark, #fff);
+    cursor: pointer;
+  }
+  .target.deal:focus-visible {
+    outline: 2px solid var(--color-honey-500);
+    outline-offset: 2px;
   }
   .status-row {
     display: flex;

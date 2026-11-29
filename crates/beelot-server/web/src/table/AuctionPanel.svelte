@@ -12,6 +12,7 @@
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import ChoosingPanel from "./ChoosingPanel.svelte";
   import { GAME_RANKS } from "$lib/models/auction-sheet";
+  import CoiffeurPanel from "./CoiffeurPanel.svelte";
   import type { TableGame } from "./game.svelte";
 
   let { game }: { game: TableGame } = $props();
@@ -104,13 +105,15 @@
 
     {#if model.mode === "choose"}
       <ChoosingPanel {model} {disabled} onchoose={(trump) => game.bid("choose", { trump })} onschieben={() => game.bid("schieben")} />
+    {:else if model.mode === "coiffeur"}
+      <CoiffeurPanel {model} {disabled} onchoose={(choice) => game.bid("chooseCoiffeur", choice)} onschieben={() => game.bid("schieben")} />
     {/if}
 
     <p class="reason" id="auction-reason"><SuitText text={auction.reason} /></p>
     {#if game.hintReason}<p class="hint-reason" role="status"><SuitText text={game.hintReason} /></p>{/if}
 
-    <div class="actions" class:empty={model.mode === "choose"}>
-      {#if model.mode !== "choose"}
+    <div class="actions" class:empty={model.mode === "choose" || model.mode === "coiffeur"}>
+      {#if model.mode !== "choose" && model.mode !== "coiffeur"}
       <Button variant="secondary" class={hintOn("pass") ? "hinted" : ""} disabled={model.pass.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("pass")}>{t("Pass")}</Button>
       {/if}
       {#if model.take}

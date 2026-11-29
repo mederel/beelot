@@ -7,7 +7,7 @@
 // finds its number outdated after a pause stops there.
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
 import { api, type ApiError, currentSnapshot, forgetTableSession, setPrivateSession, tableToken } from "$lib/api/client";
-import type { Bidding, Board, Card, Hint, IllegalCard, Match, Snapshot, TableInfo, TeamName, TutorialInfo } from "$lib/api/types";
+import type { Bidding, Board, Card, CoiffeurCell, CoiffeurPlay, CoiffeurSlate, Hint, IllegalCard, Match, Snapshot, TableInfo, TeamName, TutorialInfo } from "$lib/api/types";
 import { seatCountOf } from "$lib/models/seat-count";
 import type { Coded } from "$lib/i18n/types";
 import { sfx, type SoundName } from "$lib/audio/sfx";
@@ -18,6 +18,8 @@ import { cardName, formatNumber, localized, playerName, suitName, t } from "$lib
 import { countMatch, dismissOffer, loadOffer, saveOffer, shouldOffer } from "$lib/models/account-offer";
 import { auctionSheet, callsAfterOwn, KAPUT_BID, type AuctionSheetModel } from "$lib/models/auction-sheet";
 import { pilottaCallCode, pilottaMultiplier } from "$lib/models/pilotta";
+import { coiffeurCellLabel, coiffeurPlayCode, coiffeurPlayLabel, isSuitCell } from "$lib/models/coiffeur";
+import { lastFilled } from "$lib/models/coiffeur-slate";
 import { createBotExpressionState } from "$lib/models/bot-expression-state";
 import { commentFor, greetingFor } from "$lib/models/bot-lines";
 import { botEvents, expressionsFor, isThinking } from "$lib/models/bot-reactions";
@@ -60,7 +62,8 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   KLAVERJAS: [3, 2, 3],
   BAZAR_BLOT: [3, 2, 3],
   PILOTTA: [3, 2, 3],
-  SCHIEBER: [3, 3, 3]
+  SCHIEBER: [3, 3, 3],
+  COIFFEUR: [3, 3, 3]
 };
 const UNDO_SHOWN_MS = 7000;
 
@@ -264,7 +267,37 @@ function schieberScoreText(round: any, board: Board): string {
   return `${match}${points} ${scores}`;
 }
 
+// Coiffeur (US-221): what the chooser's team played, its card points and last trick, and the score its cell holds; 100
+// more for a match. The other team writes nothing.
+function coiffeurScoreText(round: any, board: Board): string {
+  const team = board.declaringTeam;
+  const northSouth = team === "North–South";
+  const match = round.capotTeam ? `${t("Match! {0} take every trick: 100 more.", t(round.capotTeam))} ` : "";
+  const choice = round.coiffeur;
+  const play = choice ? (choice.play.kind === "SUIT" ? suitName(choice.play.suit) : t(coiffeurPlayLabel(coiffeurPlayCode(choice.play)))) : "";
+  const cell = choice ? (isSuitCell(choice.cell) ? suitName(choice.cell) : t(coiffeurCellLabel(choice.cell))) : "";
+  return `${match}${t(
+    "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.",
+    play,
+    t(team),
+    northSouth ? round.northSouthCardPoints : round.eastWestCardPoints,
+    northSouth ? round.northSouthDixDeDer : round.eastWestDixDeDer,
+    round.multiplier ?? board.multiplier ?? 1,
+    northSouth ? round.northSouthAwarded : round.eastWestAwarded,
+    cell
+  )}`;
+}
+
+// Coiffeur (US-221): the round's title is what the chooser's team wrote, and in which cell.
+export function coiffeurRoundTitle(round: any, board: Pick<Board, "declaringTeam">): string {
+  const score = board.declaringTeam === "East–West" ? round.eastWestAwarded : round.northSouthAwarded;
+  const cell = round.coiffeur?.cell;
+  const name = !cell ? "" : isSuitCell(cell) ? suitName(cell) : t(coiffeurCellLabel(cell));
+  return t("{0} in {1}", formatNumber(score), name);
+}
+
 export function roundScoreText(round: any, board: Board): string {
+  if (board.variant === "COIFFEUR") return coiffeurScoreText(round, board);
   if (board.variant === "SCHIEBER") return schieberScoreText(round, board);
   if (board.variant === "KLAVERJAS") return klaverjasScoreText(round, board);
   if (board.variant === "BAZAR_BLOT") return bazarScoreText(round, board);
@@ -325,6 +358,8 @@ export class TableGame {
   status = $state("");
   statusFlash = $state(false);
   score = $state<ScoreBarModel | null>(null);
+  // Coiffeur (US-221): whether the slate's sheet is open.
+  slateOpen = $state(false);
   toast = $state<{ text: string; kind: ToastKind; key: number } | null>(null);
   declare = $state<{ label: string } | null>(null);
   declareOn = $state(true);
@@ -425,6 +460,29 @@ export class TableGame {
 
   get online(): boolean {
     return this.phase === "online";
+  }
+
+  // Coiffeur (US-221): both teams' slates, the cell the last deal filled, and which deal of the twenty is played.
+  get coiffeurSlate(): CoiffeurSlate | null {
+    return this.info?.coiffeurSlate ?? null;
+  }
+
+  get slateLast(): { team: 0 | 1; cell: CoiffeurCell } | null {
+    return lastFilled(this.snapshot?.board);
+  }
+
+  get coiffeurDeal(): { deal: number; of: number } | null {
+    const slate = this.coiffeurSlate;
+    if (!slate) return null;
+    // Once a deal is over its cell is written: it is still the deal shown until the next is dealt.
+    const over = this.snapshot?.board?.roundResult ? 0 : 1;
+    return { deal: Math.min(slate.deals + over, slate.ofDeals), of: slate.ofDeals };
+  }
+
+  // The slate's two columns, the viewer's team named "Us".
+  get slateTeams(): [string, string] {
+    const mine = this.viewer % 2;
+    return [t(mine === 0 ? "Us" : "Them"), t(mine === 1 ? "Us" : "Them")];
   }
 
   get exitPath(): string {
@@ -624,7 +682,7 @@ export class TableGame {
     const model = scoreBarModel({ match, board, myTeam });
     this.score = model;
     if (!model) return;
-    const sentence = scoreBarAnnouncement(model, t, formatNumber);
+    const sentence = scoreBarAnnouncement(model, t, formatNumber, this.coiffeurDeal);
     if (sentence !== this.scoreSentence) {
       this.scoreSentence = sentence;
       live.score = sentence;
@@ -870,7 +928,10 @@ export class TableGame {
     }
   }
 
-  async bid(action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose", body: { suit?: string; value?: number; trump?: string } = {}): Promise<void> {
+  async bid(
+    action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose" | "chooseCoiffeur",
+    body: { suit?: string; value?: number; trump?: string; cell?: CoiffeurCell; play?: CoiffeurPlay } = {}
+  ): Promise<void> {
     this.clearHint();
     if (!this.auction || this.auction.busy) return;
     if (this.online) {
@@ -893,29 +954,32 @@ export class TableGame {
             ? { code: "call-schieben", params: {} }
             : action === "choose"
               ? { code: "call-trump", params: { trump: body.trump } }
-              : pilotta && (action === "coinche" || action === "recontra")
-                ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
-                : action === "coinche"
-                  ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
-                  : action === "recontra"
-                    ? { code: "call-recontra", params: {} }
-                    : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
-                      ? { code: "call-kaput", params: { trump: body.suit } }
-                      : action === "contract"
-                        ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
-                        : { code: "call-trump", params: { trump: body.suit } };
+              : action === "chooseCoiffeur" && body.play
+                ? { code: "call-coiffeur", params: { play: coiffeurPlayCode(body.play) } }
+                : pilotta && (action === "coinche" || action === "recontra")
+                  ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
+                  : action === "coinche"
+                    ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
+                    : action === "recontra"
+                      ? { code: "call-recontra", params: {} }
+                      : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
+                        ? { code: "call-kaput", params: { trump: body.suit } }
+                        : action === "contract"
+                          ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
+                          : { code: "call-trump", params: { trump: body.suit } };
       this.showCall(this.viewer, own);
       await pause(paced("ownCall"));
       const response = (await api.act(this.id, { type: action, ...body } as any)).bidding!;
       // Only the calls made after the player's own are new, in the order they were made.
-      if (action !== "trump" && action !== "choose" && action !== "coinche" && action !== "recontra") {
+      const chose = action === "choose" || action === "chooseCoiffeur";
+      if (action !== "trump" && !chose && action !== "coinche" && action !== "recontra") {
         for (const call of callsAfterOwn(response.auction, human)) {
           if (!call.callCode || call.playerName === human) continue;
           await this.announceCall(call.playerName, call.callCode, gen);
           if (gen !== this.gen) return;
         }
       }
-      if (action === "trump" || action === "choose" || action === "recontra" || response.complete) {
+      if (action === "trump" || chose || action === "recontra" || response.complete) {
         navigate(`/play/bot/game/${this.id}`);
         return;
       }
@@ -1222,8 +1286,12 @@ export class TableGame {
     if (revealed) await pause(500);
     if (gen !== this.gen) return;
     this.round = {
-      title: match.complete ? t("{0} win the match!", t(match.winner ?? "")) : t(round.contractMade ? "Contract made" : "Contract failed"),
-      made: round.contractMade,
+      title: match.complete
+        ? t("{0} win the match!", t(match.winner ?? ""))
+        : board.variant === "COIFFEUR"
+          ? coiffeurRoundTitle(round, board)
+          : t(round.contractMade ? "Contract made" : "Contract failed"),
+      made: round.contractMade || board.variant === "COIFFEUR",
       breakdown: roundScoreText(round, board),
       next: !match.complete,
       results: match.complete,

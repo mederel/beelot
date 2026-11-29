@@ -30,6 +30,8 @@ test("the Swiss faces only show in a Jass game", () => {
   assert.equal(faceSetFor("PILOTTA", "swiss"), "french");
   assert.equal(faceSetFor("SCHIEBER", "swiss"), "swiss");
   assert.equal(faceSetFor("SCHIEBER", "french"), "french");
+  // Coiffeur (US-221) is a Jass too.
+  assert.equal(faceSetFor("COIFFEUR", "swiss"), "swiss");
   assert.equal(faceSetFor(null, "swiss"), "french");
 });
 

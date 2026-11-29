@@ -5,6 +5,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Slalom (prima Obenabe)",
+  SLALOM_BOTTOM_UP: "Slalom (prima Undenufe)",
+  GUSTAV_TOP_DOWN: "Gustav (prima Obenabe)",
+  GUSTAV_BOTTOM_UP: "Gustav (prima Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const it: Dictionary = {
   "Beelot — Play Belote": "Beelot — Gioca a Belote",
@@ -878,6 +888,38 @@ export const it: Dictionary = {
     "Nord–Sud: {0} punti carte + {1} ultima presa + {2} Weis + {3} Stöck. Est–Ovest: {4} punti carte + {5} ultima presa + {6} Weis + {7} Stöck.",
   "× {0}: North–South {1}, East–West {2}.": "× {0}: Nord–Sud {1}, Est–Ovest {2}.",
   "North–South {0}, East–West {1}.": "Nord–Sud {0}, Est–Ovest {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Coiffeur",
+  "Coiffeur variant": "Variante Coiffeur",
+  "Swiss Jass: play every contract once and fill your slate": "Jass svizzero: gioca ogni contratto una volta e riempi la tua lavagna",
+  "Choose a contract of your slate or push": "Scegli un contratto della tua lavagna o passa la scelta",
+  "Your partner pushed: choose a contract": "Il tuo compagno ha passato la scelta: scegli un contratto",
+  "Choose a contract your team has not played yet, or push the choice to your partner.":
+    "Scegli un contratto che la tua squadra non ha ancora giocato, o passa la scelta al tuo compagno.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Il tuo compagno ti ha passato la scelta: scegli un contratto della tua lavagna.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Una partita dura venti mani: ogni squadra gioca una volta ogni contratto della sua lavagna.",
+  "{0}: what do you play?": "{0}: cosa giochi?",
+  "Your slate": "La tua lavagna",
+  "The slate": "La lavagna",
+  "Total": "Totale",
+  "Deal {0} of {1}": "Mano {0} di {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Punteggio della partita: Nord–Sud {0}, Est–Ovest {1}, mano {2} di {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} per {1}: {2} punti di carte + {3} ultima presa × {4} = {5} nella casella {6}.",
+  "{0} in {1}": "{0} in {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Slalom",
+  "Gustav": "Gustav",
+  "Joker 1": "Jolly 1",
+  "Joker 2": "Jolly 2",
+  "Slalom from Obenabe": "Slalom (prima Obenabe)",
+  "Slalom from Undenufe": "Slalom (prima Undenufe)",
+  "Gustav from Obenabe": "Gustav (prima Obenabe)",
+  "Gustav from Undenufe": "Gustav (prima Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Il Coiffeur si gioca con le carte, l'ordine e le regole di gioco dello Schieber, ma ogni squadra ha una lavagna di dieci contratti da giocare una volta ciascuno: picche ×1, fiori ×2, quadri ×3, cuori ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 e due jolly ×9 e ×10. Il giocatore di mano sceglie un contratto libero della lavagna della sua squadra, o passa la scelta al compagno, che deve allora sceglierne uno. Nello Slalom le prese alternano Obenabe e Undenufe; nel Gustav le prime cinque prese si giocano in un modo e le ultime quattro nell'altro; chi sceglie dice quale viene prima. Un jolly gioca uno qualsiasi degli altri contratti, al proprio moltiplicatore.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Segna solo la squadra che ha scelto: i suoi punti di carte e l'ultima presa (157 in tutto, 257 per un match), per il moltiplicatore del contratto, scritti nella sua casella. Non ci sono Weis né Stöck. Una partita dura venti mani, finché le due lavagne sono piene; vince il totale più alto, e in caso di parità la squadra che ha fatto l'ultima presa.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Lo Schieber, il Jass svizzero, dà nove carte di un mazzo da 36 a ciascuno dei quattro giocatori, con i compagni uno di fronte all'altro. Il giocatore di mano, a sinistra del mazziere (alla prima mano, chi ha il 7 di fiori), sceglie il seme di briscola, Obenabe (senza briscola, l'asso più alto) o Undenufe (senza briscola, il sei più alto), oppure passa la scelta al compagno, che deve allora scegliere. Il giocatore di mano esce per primo. A briscola il fante e il nove sono i più alti; il 10 sta sotto la donna. Si può sempre tagliare invece di rispondere al seme, non si può sottotagliare, e il fante di briscola non va giocato quando è l'unica briscola.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1048,5 +1090,14 @@ export const itMessages: MessageTable = {
   "schieber-rules-locked": "Le regole dello Schieber non possono cambiare dopo l'inizio della partita.",
   "schieber-target-choices": "L'obiettivo della partita deve essere di 1500, 2500 o 3000 punti.",
   "schieber-single-target-choices": "Senza moltiplicatori, l'obiettivo della partita deve essere di 1000 o 1500 punti.",
-  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "carta" : "carte"}`
+  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "carta" : "carte"}`,
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Sono state distribuite nove carte. Scegli un contratto della tua lavagna, o passa la scelta al tuo compagno.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Scegli" : `${p.name} sceglie`} ${coiffeurPlay(p.play, h)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Giochi un jolly come" : `${p.name} gioca un jolly come`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Una partita di Coiffeur non ha obiettivo: finisce quando le due lavagne sono piene.",
+  "cell-filled": "La tua squadra ha già giocato questo contratto.",
+  "play-does-not-fit-cell": "Gioca il contratto di questa casella; solo un jolly gioca qualsiasi contratto.",
+  "coiffeur-choice-only-in-coiffeur": "Solo nel Coiffeur scegli un contratto della tua lavagna."
 };

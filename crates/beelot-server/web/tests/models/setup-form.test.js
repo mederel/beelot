@@ -185,7 +185,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: false,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: true
   });
   assert.deepEqual(setupBlocks("solo", "CONTREE"), {
     seats: false,
@@ -196,7 +197,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: true,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: true
   });
   assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
     seats: true,
@@ -207,7 +209,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: false,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: true
   });
   assert.deepEqual(setupBlocks("pass", "CONTREE"), {
     seats: true,
@@ -218,7 +221,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: true,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: true
   });
   assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
     seats: false,
@@ -229,7 +233,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: false,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: false
   });
   assert.deepEqual(setupBlocks("crew", "CONTREE"), {
     seats: false,
@@ -240,7 +245,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: false,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: false
   });
   // Bela always plays its declarations, so it has no switch for them (US-218).
   assert.deepEqual(setupBlocks("solo", "BELA"), {
@@ -252,7 +258,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     allTrumps: false,
     klaverjasRules: false,
     pilottaRules: false,
-    schieberRules: false
+    schieberRules: false,
+    target: true
   });
 });
 
@@ -312,4 +319,23 @@ test("a saved Schieber setup comes back with its multipliers and a target they o
     "beelot.setup.solo": JSON.stringify({ variant: "SCHIEBER", difficulty: "RELAXED", announcements: true, allTrumps: false, target: 1000, multipliers: true })
   });
   assert.deepEqual(loadSetup(mixed, "solo"), DEFAULT_SETUP, "1,000 is no target with the multipliers");
+});
+
+// Coiffeur (US-221): no target to choose (a match is twenty deals) and no announcements switch; the request sends none.
+test("a Coiffeur setup asks no target and no announcements, and sends no target", () => {
+  assert.ok(VARIANTS.includes("COIFFEUR"));
+  assert.deepEqual(targetsOf("COIFFEUR"), []);
+  const blocks = setupBlocks("solo", "COIFFEUR");
+  assert.equal(blocks.target, false);
+  assert.equal(blocks.announcements, false);
+  assert.equal(setupBlocks("solo", "SCHIEBER").target, true);
+  const request = createRequest("solo", { ...DEFAULT_SETUP, variant: "COIFFEUR", target: 1000, seats: [], playerName: "" });
+  assert.equal(request.variant, "COIFFEUR");
+  assert.equal("target" in request, false);
+  const storage = memoryStore({
+    "beelot.setup.solo": JSON.stringify({ variant: "COIFFEUR", difficulty: "CHALLENGING", announcements: true, allTrumps: false, target: 0 })
+  });
+  const setup = loadSetup(storage, "solo");
+  assert.equal(setup.variant, "COIFFEUR");
+  assert.equal(setup.difficulty, "CHALLENGING");
 });

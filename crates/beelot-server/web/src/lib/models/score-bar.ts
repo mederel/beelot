@@ -42,8 +42,15 @@ export function scoreBarModel({
 }
 
 // Words the match score for a live region; round points change too often, so they are left out.
-export function scoreBarAnnouncement(model: ScoreBarModel, t: (text: string, ...args: unknown[]) => string, format: (value: number) => string): string {
+// A Coiffeur match (US-221) has no target: `deals` gives the deal played of how many.
+export function scoreBarAnnouncement(
+  model: ScoreBarModel,
+  t: (text: string, ...args: unknown[]) => string,
+  format: (value: number) => string,
+  deals: { deal: number; of: number } | null = null
+): string {
   const [northSouth, eastWest] = model.teams;
+  if (deals) return t("Match score: North–South {0}, East–West {1}, deal {2} of {3}.", format(northSouth.matchScore), format(eastWest.matchScore), deals.deal, deals.of);
   return t("Match score: North–South {0}, East–West {1}, to {2}.", format(northSouth.matchScore), format(eastWest.matchScore), format(model.target));
 }
 

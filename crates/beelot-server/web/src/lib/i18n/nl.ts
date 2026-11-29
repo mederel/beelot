@@ -4,6 +4,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Slalom (eerst Obenabe)",
+  SLALOM_BOTTOM_UP: "Slalom (eerst Undenufe)",
+  GUSTAV_TOP_DOWN: "Gustav (eerst Obenabe)",
+  GUSTAV_BOTTOM_UP: "Gustav (eerst Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const nl: Dictionary = {
   // Document
@@ -914,6 +924,37 @@ export const nl: Dictionary = {
     "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} Weis + {3} Stöck. Oost–West: {4} kaartpunten + {5} laatste slag + {6} Weis + {7} Stöck.",
   "× {0}: North–South {1}, East–West {2}.": "× {0}: Noord–Zuid {1}, Oost–West {2}.",
   "North–South {0}, East–West {1}.": "Noord–Zuid {0}, Oost–West {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Coiffeur",
+  "Coiffeur variant": "Variant Coiffeur",
+  "Swiss Jass: play every contract once and fill your slate": "Zwitsers jassen: speel elk spel één keer en vul je lei",
+  "Choose a contract of your slate or push": "Kies een spel van je lei of schuif door",
+  "Your partner pushed: choose a contract": "Je partner schoof door: kies een spel",
+  "Choose a contract your team has not played yet, or push the choice to your partner.": "Kies een spel dat je team nog niet speelde, of schuif de keuze door naar je partner.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Je partner schoof de keuze naar jou door: kies een spel van je lei.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Een partij duurt twintig spellen: elk team speelt elk spel van zijn lei één keer.",
+  "{0}: what do you play?": "{0}: wat speel je?",
+  "Your slate": "Je lei",
+  "The slate": "De lei",
+  "Total": "Totaal",
+  "Deal {0} of {1}": "Spel {0} van {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Stand van de partij: Noord–Zuid {0}, Oost–West {1}, spel {2} van {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} voor {1}: {2} kaartpunten + {3} laatste slag × {4} = {5} in het vak {6}.",
+  "{0} in {1}": "{0} in {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Slalom",
+  "Gustav": "Gustav",
+  "Joker 1": "Joker 1",
+  "Joker 2": "Joker 2",
+  "Slalom from Obenabe": "Slalom (eerst Obenabe)",
+  "Slalom from Undenufe": "Slalom (eerst Undenufe)",
+  "Gustav from Obenabe": "Gustav (eerst Obenabe)",
+  "Gustav from Undenufe": "Gustav (eerst Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Coiffeur wordt gespeeld met de kaarten, de rangorde en de speelregels van Schieber, maar elk team heeft een lei van tien spellen die het elk één keer speelt: schoppen ×1, klaveren ×2, ruiten ×3, harten ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 en twee jokers ×9 en ×10. De voorhand kiest een open spel van de lei van zijn team, of schuift de keuze door naar zijn partner, die er dan een moet kiezen. Bij Slalom wisselen de slagen tussen Obenabe en Undenufe; bij Gustav worden de eerste vijf slagen op de ene manier gespeeld en de laatste vier op de andere; wie kiest, zegt wat eerst komt. Een joker speelt elk van de andere spellen, tegen zijn eigen vermenigvuldiger.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Alleen het team dat koos scoort: zijn kaartpunten en de laatste slag (157 in totaal, 257 voor een match), maal de vermenigvuldiger van het spel, genoteerd in dat vak. Er is geen Weis en geen Stöck. Een partij duurt twintig spellen, tot beide leien vol zijn; het hoogste totaal wint, en bij gelijkspel het team dat de laatste slag nam.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Schieber, het Zwitserse jassen, deelt elk van de vier spelers negen kaarten uit een spel van 36, de partners tegenover elkaar. De voorhand, links van de gever (bij het eerste spel wie klaveren 7 heeft), kiest de troef, Obenabe (zonder troef, de aas hoog) of Undenufe (zonder troef, de zes hoog), of schuift de keuze door naar de partner, die dan moet kiezen. De voorhand komt uit. In troef zijn de boer en de negen het hoogst; de 10 staat onder de vrouw. Je mag altijd troeven in plaats van bekennen, niet ondertroeven, en de troefboer hoeft niet gespeeld te worden als het je enige troef is.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1087,5 +1128,14 @@ export const nlMessages: MessageTable = {
   "owner-sets-schieber-rules": "Alleen de eigenaar van de tafel kan de Schieber-regels wijzigen.",
   "schieber-rules-locked": "De Schieber-regels kunnen niet meer veranderen nadat het spel is begonnen.",
   "schieber-target-choices": "Het doel van de partij moet 1.500, 2.500 of 3.000 punten zijn.",
-  "schieber-single-target-choices": "Zonder vermenigvuldigers moet het doel van de partij 1.000 of 1.500 punten zijn."
+  "schieber-single-target-choices": "Zonder vermenigvuldigers moet het doel van de partij 1.000 of 1.500 punten zijn.",
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Er zijn negen kaarten gedeeld. Kies een spel van je lei, of schuif door naar je partner.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij kiest" : `${p.name} kiest`} ${coiffeurPlay(p.play, h)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij speelt een joker als" : `${p.name} speelt een joker als`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Een partij Coiffeur heeft geen doel: ze eindigt als beide leien vol zijn.",
+  "cell-filled": "Je team heeft dit spel al gespeeld.",
+  "play-does-not-fit-cell": "Speel het spel van dit vak; alleen een joker speelt elk spel.",
+  "coiffeur-choice-only-in-coiffeur": "Alleen bij Coiffeur kies je een spel van je lei."
 };

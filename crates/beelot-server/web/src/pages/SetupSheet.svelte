@@ -141,7 +141,7 @@
     />
 
     <div class="variants" role="radiogroup" aria-label={t("Game variant")}>
-      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }] as variant (variant.value)}
+      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }, { value: "COIFFEUR", title: "Coiffeur", text: "Swiss Jass: play every contract once and fill your slate" }] as variant (variant.value)}
         <label class="variant" class:checked={setup.variant === variant.value}>
           <input type="radio" name="setup-variant" value={variant.value} checked={setup.variant === variant.value} onchange={() => changeVariant(variant.value as Setup["variant"])} />
           <strong>{t(variant.title)}</strong>
@@ -192,7 +192,11 @@
       <details class="more" transition:slide={{ duration: 220 }}>
         <summary>{t("More rules")}</summary>
         <div class="more-body">
-          <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant, setup.multipliers).map((value) => ({ value, label: formatNumber(value) }))} />
+          {#if blocks.target}
+            <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant, setup.multipliers).map((value) => ({ value, label: formatNumber(value) }))} />
+          {:else}
+            <p class="no-target">{t("A match is twenty deals: each team plays every contract of its slate once.")}</p>
+          {/if}
           {#if blocks.announcements}
           <div>
             <Segmented name="setup-announcements" label={t("Announcements")} size="sm" value={setup.announcements ? "on" : "off"} onchange={(value) => (setup.announcements = value === "on")} options={onOff} />
@@ -230,6 +234,10 @@
 </Sheet>
 
 <style>
+  .no-target {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
   .setup {
     display: grid;
     gap: 1.1rem;

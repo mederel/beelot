@@ -15,6 +15,7 @@
   import { inertPage, portal } from "$lib/ui/portal";
   import Bee from "$lib/brand/Bee.svelte";
   import type { TableGame } from "./game.svelte";
+  import CoiffeurSlate from "./CoiffeurSlate.svelte";
 
   let { game }: { game: TableGame } = $props();
   const model = $derived(game.matchEnd!);
@@ -64,6 +65,10 @@
       {/each}
     </div>
 
+    {#if game.coiffeurSlate}
+      <!-- Coiffeur (US-221): the full slate, from which the totals come. -->
+      <div class="recap glass"><CoiffeurSlate slate={game.coiffeurSlate} last={null} teams={game.slateTeams} /></div>
+    {:else}
     <div class="recap glass">
       <p>{t("{0} rounds", model.recap.rounds)}</p>
       {#if model.recap.biggestRound}
@@ -75,6 +80,7 @@
         <p>{t(team.team)}: {team.items.length ? team.items.map(({ kind, count }) => `${t(labels[kind])} ×${count}`).join(", ") : t("None")}</p>
       {/each}
     </div>
+    {/if}
 
     {#if rematch.status}<p class="rematch" role="status">{rematch.status}</p>{/if}
 

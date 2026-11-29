@@ -66,7 +66,7 @@ export function lobbyModel(
   const rules = {
     timer: table.turnTimerSeconds || 0,
     announcements: Boolean(table.announcements),
-    announcementsShown: table.variant !== "KLABERJASS" && table.variant !== "KLAVERJAS",
+    announcementsShown: table.variant !== "KLABERJASS" && table.variant !== "KLAVERJAS" && table.variant !== "COIFFEUR",
     spectators: Boolean(table.spectatorsAllowed),
     allTrumps: table.variant === "CONTREE" ? Boolean(table.allTrumps) : null,
     // The Klaverjas rule set (US-214); null at any other table.
@@ -74,7 +74,8 @@ export function lobbyModel(
     pilottaRules: table.variant === "PILOTTA" ? (table.pilottaRules ?? "PILOTTA") : null,
     // Whether a Schieber table plays the multipliers (US-220); null at any other table.
     multipliers: table.variant === "SCHIEBER" ? (table.schieberRules?.multipliers ?? true) : null,
-    target: table.target
+    // Coiffeur (US-221) has no target: a match is twenty deals.
+    target: table.variant === "COIFFEUR" ? null : table.target
   };
   return {
     waiting,
