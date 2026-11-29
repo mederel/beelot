@@ -1,9 +1,11 @@
-// Every text of the page is translated into French and Dutch: the literals given to t() in the components and the
+// Every text of the page is translated into every language: the literals given to t() in the components and the
 // texts of the tables that the components translate (themes, moments, hints, reactions, the auction's reasons, …).
+// (Croatian covers only the Bela screens, so it is not in the list.)
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
+import { ar } from "$lib/i18n/ar";
 import { bg } from "$lib/i18n/bg";
 import { de } from "$lib/i18n/de";
 import { el } from "$lib/i18n/el";
@@ -60,10 +62,11 @@ const missing = (text: string) =>
     !Object.hasOwn(hy, text) && "hy",
     !Object.hasOwn(el, text) && "el",
     !Object.hasOwn(de, text) && "de",
-    !Object.hasOwn(italian, text) && "it"
+    !Object.hasOwn(italian, text) && "it",
+    !Object.hasOwn(ar, text) && "ar"
   ].filter(Boolean);
 
-test("every literal given to t() has a French and a Dutch text", () => {
+test("every literal given to t() has a text in every language", () => {
   const problems: string[] = [];
   for (const file of files("src")) {
     for (const text of translatedLiterals(readFileSync(file, "utf8"))) {
@@ -74,7 +77,7 @@ test("every literal given to t() has a French and a Dutch text", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the texts of the tables the page translates have a French and a Dutch text", () => {
+test("the texts of the tables the page translates have a text in every language", () => {
   const texts = [
     ...Object.values(THEME_NAMES),
     ...Object.values(LOCKED_THEMES).map((theme) => theme.hint),
