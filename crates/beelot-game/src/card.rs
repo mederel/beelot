@@ -377,9 +377,17 @@ pub enum Variant {
     /// Coiffeur, the Jass of the slate (US-221): each team plays ten contracts once, multiplied ×1 to ×10, choosing or
     /// pushing as in Schieber; no Weis, no Stöck, twenty deals.
     Coiffeur,
+    /// Differenzler, the individual Jass (US-222): three or four players predict their card points and pay the
+    /// difference; no teams, no Weis, twelve deals.
+    Differenzler,
 }
 
 impl Variant {
+    /// The Swiss Jass games, played with the 36 cards: Schieber, Coiffeur and Differenzler.
+    pub fn is_jass(self) -> bool {
+        self.chooses_by_push() || self == Variant::Differenzler
+    }
+
     /// The Jass games with a choice of the trump and a push to the partner: Schieber and Coiffeur.
     pub fn chooses_by_push(self) -> bool {
         matches!(self, Variant::Schieber | Variant::Coiffeur)
@@ -397,6 +405,7 @@ impl Variant {
                 | Variant::Pilotta
                 | Variant::Schieber
                 | Variant::Coiffeur
+                | Variant::Differenzler
         )
     }
 
@@ -409,7 +418,8 @@ impl Variant {
         }
     }
 
-    /// How many seats play the variant: four, and two for Klaberjass.
+    /// How many seats play the variant: four, and two for Klaberjass. A Differenzler table may seat three instead
+    /// (US-222): its deal and board carry their own count.
     pub fn seat_count(self) -> usize {
         match self {
             Variant::Classic
@@ -420,25 +430,27 @@ impl Variant {
             | Variant::BazarBlot
             | Variant::Pilotta
             | Variant::Schieber
-            | Variant::Coiffeur => 4,
+            | Variant::Coiffeur
+            | Variant::Differenzler => 4,
             Variant::Klaberjass => 2,
         }
     }
 
     /// The deck the variant is dealt from: 32 cards, and 36 in the Jass games (US-220).
     pub fn deck_kind(self) -> DeckKind {
-        if self.chooses_by_push() {
+        if self.is_jass() {
             DeckKind::Jass36
         } else {
             DeckKind::Piquet32
         }
     }
 
-    /// How many tricks a round has: eight, and nine in Klaberjass and the Jass games.
+    /// How many tricks a round has: eight, and nine in Klaberjass and the Jass games (twelve at a three-player
+    /// Differenzler table, which its board knows).
     pub fn tricks_per_round(self) -> usize {
         if matches!(
             self,
-            Variant::Klaberjass | Variant::Schieber | Variant::Coiffeur
+            Variant::Klaberjass | Variant::Schieber | Variant::Coiffeur | Variant::Differenzler
         ) {
             9
         } else {
@@ -458,6 +470,7 @@ impl Variant {
             Variant::Pilotta => "Pilotta",
             Variant::Schieber => "Schieber",
             Variant::Coiffeur => "Coiffeur",
+            Variant::Differenzler => "Differenzler",
         }
     }
 }

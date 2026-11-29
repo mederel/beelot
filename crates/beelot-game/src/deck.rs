@@ -17,6 +17,8 @@ pub enum Gathering {
     Tricks,
     /// The hands, after everyone passed.
     Hands,
+    /// Differenzler (US-222): each player's tricks, counted, stacked in seat order; the team pile sizes are 0.
+    Seats,
 }
 
 /// The cards, top card first. The pile sizes and which pile went on top are set for cards gathered
@@ -131,6 +133,16 @@ impl Deck {
     /// When the cards are not the 32 or the 36 cards once each.
     pub fn gathered_hands(cards: Vec<Card>) -> Self {
         Deck::new(cards, Gathering::Hands, 0, 0, false)
+    }
+
+    /// Each player counts their pile of tricks, and the counted piles are stacked, seat 0's on top.
+    ///
+    /// # Panics
+    ///
+    /// When the piles do not hold the 32 or the 36 cards once each.
+    pub fn gathered_seat_piles(piles: &[Vec<Card>]) -> Self {
+        let cards = piles.iter().flat_map(|pile| count(pile)).collect();
+        Deck::new(cards, Gathering::Seats, 0, 0, false)
     }
 
     /// Each team counts its pile of tricks, which reverses it, then one counted pile goes on the

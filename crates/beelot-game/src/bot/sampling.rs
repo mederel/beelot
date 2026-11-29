@@ -122,7 +122,7 @@ impl BotStrategy for SamplingStrategy {
         if legal.len() == 1
             || matches!(
                 view.variant,
-                Variant::Klaberjass | Variant::Schieber | Variant::Coiffeur
+                Variant::Klaberjass | Variant::Schieber | Variant::Coiffeur | Variant::Differenzler
             )
             || view.tricks.len() + 1 < self.first_searched_trick
         {
@@ -525,6 +525,8 @@ mod tests {
             current_trick: Vec::new(),
             announcements,
             revealed_announcements: revealed,
+            players: 4,
+            predictions: Vec::new(),
         }
     }
 

@@ -44,6 +44,12 @@ pub enum GameError {
     PlayDoesNotFitCell,
     #[error("coiffeur-choice-only-in-coiffeur")]
     CoiffeurChoiceOnlyInCoiffeur,
+    /// Differenzler (US-222).
+    #[error("prediction-only-in-differenzler")]
+    PredictionOnlyInDifferenzler,
+    /// Differenzler: more than the 157 points of a deal.
+    #[error("prediction-too-high")]
+    PredictionTooHigh,
 }
 
 impl GameError {
@@ -70,6 +76,8 @@ impl GameError {
             GameError::CellFilled => "cell-filled",
             GameError::PlayDoesNotFitCell => "play-does-not-fit-cell",
             GameError::CoiffeurChoiceOnlyInCoiffeur => "coiffeur-choice-only-in-coiffeur",
+            GameError::PredictionOnlyInDifferenzler => "prediction-only-in-differenzler",
+            GameError::PredictionTooHigh => "prediction-too-high",
         }
     }
 }
@@ -80,7 +88,7 @@ mod tests {
 
     #[test]
     fn display_is_the_code_for_every_variant() {
-        let all: [GameError; 20] = [
+        let all: [GameError; 22] = [
             NotYourTurn,
             IllegalCard,
             RoundEnded,
@@ -101,6 +109,8 @@ mod tests {
             CellFilled,
             PlayDoesNotFitCell,
             CoiffeurChoiceOnlyInCoiffeur,
+            PredictionOnlyInDifferenzler,
+            PredictionTooHigh,
         ];
         for e in all {
             assert_eq!(e.to_string(), e.code());

@@ -99,6 +99,17 @@ pub fn winning_index(trick: &[Card], trump: Trump) -> usize {
 ///   hand holds nothing but trumps.
 /// - In Obenabe and Undenufe, a player must follow, and otherwise plays any card.
 pub fn legal_cards(hand: &[Card], trick: &[Card], trump: Trump) -> Vec<Card> {
+    legal_cards_with(hand, trick, trump, false)
+}
+
+/// [`legal_cards`]; with `free_undertrump` (Differenzler, US-222), a player holding no card of the plain suit led may
+/// play a lower trump whatever else they hold.
+pub fn legal_cards_with(
+    hand: &[Card],
+    trick: &[Card],
+    trump: Trump,
+    free_undertrump: bool,
+) -> Vec<Card> {
     let Some(first) = trick.first() else {
         return hand.to_vec();
     };
@@ -137,11 +148,12 @@ pub fn legal_cards(hand: &[Card], trick: &[Card], trump: Trump) -> Vec<Card> {
     let allowed_trump =
         |card: &Card| highest_trump.is_none_or(|highest| strength(*card, trump) > highest);
     let followed = of_suit(lead);
+    let any_trump = free_undertrump && followed.is_empty();
     hand.iter()
         .copied()
         .filter(|card| {
             if card.suit == trump_suit {
-                allowed_trump(card)
+                any_trump || allowed_trump(card)
             } else {
                 followed.is_empty() || card.suit == lead
             }
@@ -156,7 +168,18 @@ pub fn illegal_reason(
     trump: Trump,
     card: Card,
 ) -> Option<IllegalReason> {
-    if legal_cards(hand, trick, trump).contains(&card) {
+    illegal_reason_with(hand, trick, trump, false, card)
+}
+
+/// [`illegal_reason`] for [`legal_cards_with`].
+pub fn illegal_reason_with(
+    hand: &[Card],
+    trick: &[Card],
+    trump: Trump,
+    free_undertrump: bool,
+    card: Card,
+) -> Option<IllegalReason> {
+    if legal_cards_with(hand, trick, trump, free_undertrump).contains(&card) {
         return None;
     }
     let lead = trick.first()?.suit;

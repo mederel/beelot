@@ -408,6 +408,27 @@ fn score_klaverjas(t: &Totals) -> RoundResult {
     }
 }
 
+/// A Differenzler round (US-222) has no team result: every field is empty, and the round's record holds the score.
+pub fn score_individual() -> RoundResult {
+    RoundResult {
+        north_south_card_points: 0,
+        east_west_card_points: 0,
+        north_south_dix_de_der: 0,
+        east_west_dix_de_der: 0,
+        north_south_belote_bonus: 0,
+        east_west_belote_bonus: 0,
+        contract_made: true,
+        north_south_awarded: 0,
+        east_west_awarded: 0,
+        north_south_bid: 0,
+        east_west_bid: 0,
+        capot_team: None,
+        north_south_announcements: 0,
+        east_west_announcements: 0,
+        announcements: Vec::new(),
+    }
+}
+
 /// The highest Pilotta bid, in tens (US-217): no source gives one; a capot counts 250.
 pub const PILOTTA_MAX_BID: i32 = 25;
 

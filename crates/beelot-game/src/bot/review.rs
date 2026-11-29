@@ -167,6 +167,9 @@ pub fn play_reasons(
                 current_trick: on_table.to_vec(),
                 announcements: false,
                 revealed_announcements: Vec::new(),
+                // Reviews are of four-seat team rounds (`Variant::has_hints`).
+                players: 4,
+                predictions: Vec::new(),
             };
             let reason = card_reason(&view, played.card);
             if reason != CardReason::BestForRound {

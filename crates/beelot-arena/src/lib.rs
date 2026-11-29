@@ -2,6 +2,7 @@
 //! how they did, and fits the bots' all trumps and no trumps estimates.
 
 pub mod arena;
+pub mod differenzler;
 pub mod fit;
 pub mod report;
 pub mod report_format;

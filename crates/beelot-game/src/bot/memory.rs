@@ -290,6 +290,8 @@ mod tests {
             current_trick: Vec::new(),
             announcements: true,
             revealed_announcements: revealed,
+            players: 4,
+            predictions: Vec::new(),
         })
     }
 

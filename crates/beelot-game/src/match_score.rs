@@ -44,7 +44,7 @@ pub fn targets(variant: Variant) -> &'static [i32] {
         Variant::BazarBlot => &BAZAR_BLOT_TARGETS,
         Variant::Pilotta => &PILOTTA_TARGETS,
         Variant::Schieber => &SCHIEBER_TARGETS,
-        Variant::Coiffeur => &[],
+        Variant::Coiffeur | Variant::Differenzler => &[],
         _ => &TARGETS,
     }
 }
@@ -149,7 +149,7 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
         Variant::Schieber => SCHIEBER_DEFAULT_TARGET,
         // Coiffeur has no target: its match ends after twenty deals (US-221).
-        Variant::Coiffeur => 0,
+        Variant::Coiffeur | Variant::Differenzler => 0,
     }
 }
 
@@ -169,6 +169,9 @@ impl MatchScore {
     pub fn for_variant(variant: Variant) -> Self {
         if variant == Variant::Coiffeur {
             return Self::coiffeur();
+        }
+        if variant == Variant::Differenzler {
+            return Self::differenzler(variant.seat_count());
         }
         Self::to(default_target(variant)).expect("a default target is a match target")
     }

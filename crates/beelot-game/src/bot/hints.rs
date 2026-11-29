@@ -263,7 +263,9 @@ pub(crate) fn auction_reason(view: &AuctionView, decision: &AuctionDecision) -> 
     match decision {
         AuctionDecision::Trump { .. }
         | AuctionDecision::Choose { .. }
-        | AuctionDecision::ChooseCoiffeur { .. } => AuctionReason::Take,
+        | AuctionDecision::ChooseCoiffeur { .. }
+        // Differenzler offers no hints (`Variant::has_hints`).
+        | AuctionDecision::Predict { .. } => AuctionReason::Take,
         AuctionDecision::Bid { trump, .. }
             if view.partner_holds_contract() && Some(*trump) == view.highest_bid_suit =>
         {
@@ -346,6 +348,8 @@ mod tests {
             current_trick,
             announcements: false,
             revealed_announcements: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
         }
     }
 
@@ -440,6 +444,8 @@ mod tests {
             pushed: false,
             schieber_rules: Default::default(),
             coiffeur_open: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
         }
     }
 

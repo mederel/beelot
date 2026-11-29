@@ -6,6 +6,7 @@ use crate::announcements::{self, Declared};
 use crate::card::{Card, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant};
 use crate::coiffeur::CoiffeurChoice;
 use crate::deck::{self, Deck};
+use crate::differenzler::DifferenzlerRound;
 use crate::error::GameError;
 use crate::roem;
 use crate::rules::{self, Trumping};
@@ -27,6 +28,14 @@ pub struct ReviewedTrick {
     pub winner: Seat,
 }
 
+fn four() -> usize {
+    4
+}
+
+fn is_four(players: &usize) -> bool {
+    *players == 4
+}
+
 /// A seat's view of the card play, for bots: the hand in dealt order, its legal cards, the
 /// contract and every card played so far.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,6 +53,12 @@ pub struct PlayView {
     pub current_trick: Vec<SeatCard>,
     pub announcements: bool,
     pub revealed_announcements: Vec<Declaration>,
+    /// How many seats play the round.
+    #[serde(default = "four", skip_serializing_if = "is_four")]
+    pub players: usize,
+    /// Differenzler (US-222): each seat's prediction; empty in the team games.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub predictions: Vec<u16>,
 }
 
 impl PlayView {
@@ -108,6 +123,14 @@ pub struct CoiffeurContract {
     pub pushed: bool,
 }
 
+/// A Differenzler deal (US-222): the card that set the trump suit and each seat's prediction.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DifferenzlerContract {
+    pub trump_card: Card,
+    /// By seat, one for each player.
+    pub predictions: Vec<u16>,
+}
+
 #[derive(Debug, Clone)]
 pub struct GameBoard {
     hands: [Vec<Card>; 4],
@@ -134,6 +157,12 @@ pub struct GameBoard {
     tricks: Vec<Vec<SeatCard>>,
     /// The seat that won each trick of `tricks`.
     trick_winners: Vec<Seat>,
+    /// Differenzler (US-222): the contract; `None` in the team games.
+    differenzler: Option<DifferenzlerContract>,
+    /// Differenzler: each seat's card points, the last trick's included.
+    seat_points: [u16; 4],
+    /// Differenzler: each seat's tricks as a face-down pile, top card first.
+    seat_piles: [Vec<Card>; 4],
     /// Each team's tricks as a face-down pile, top card first (US-085).
     north_south_pile: Vec<Card>,
     east_west_pile: Vec<Card>,
@@ -476,7 +505,10 @@ impl GameBoard {
         // Klaverjas's king and queen of trumps are roem of the trick they fall in, not a Belote.
         let belote_suits = Suit::ALL.into_iter().filter(|&suit| {
             // Coiffeur counts card points only: no Stöck (US-221).
-            !matches!(variant, Variant::Klaverjas | Variant::Coiffeur) && trump.is_trump(suit)
+            !matches!(
+                variant,
+                Variant::Klaverjas | Variant::Coiffeur | Variant::Differenzler
+            ) && trump.is_trump(suit)
         });
         for suit in belote_suits {
             for (seat, hand) in hands.iter().enumerate() {
@@ -504,6 +536,9 @@ impl GameBoard {
             completed_trick: Vec::new(),
             tricks: Vec::new(),
             trick_winners: Vec::new(),
+            differenzler: None,
+            seat_points: [0; 4],
+            seat_piles: Default::default(),
             north_south_pile: Vec::new(),
             east_west_pile: Vec::new(),
             active: (dealer + 1) % variant.seat_count(),
@@ -534,6 +569,63 @@ impl GameBoard {
                 Trumping::Belote
             },
         }
+    }
+
+    /// A Differenzler round (US-222): as many seats as predictions, trumps the suit of the contract's card; the
+    /// player after the dealer leads.
+    pub fn from_differenzler(
+        hands: [Vec<Card>; 4],
+        contract: DifferenzlerContract,
+        dealer: Seat,
+    ) -> Self {
+        let seats = contract.predictions.len();
+        assert!(
+            (3..=4).contains(&seats) && dealer < seats,
+            "Differenzler seats three or four players."
+        );
+        assert!(
+            hands
+                .iter()
+                .enumerate()
+                .all(|(seat, hand)| { hand.len() == if seat < seats { 36 / seats } else { 0 } }),
+            "The whole deck is dealt."
+        );
+        let mut board = Self::new(
+            hands,
+            contract.trump_card.suit.into(),
+            (dealer + 1) % seats,
+            Variant::Differenzler,
+            0,
+            false,
+            dealer,
+            false,
+        );
+        board.seats = seats;
+        board.active = (dealer + 1) % seats;
+        board.trumping = Trumping::Differenzler;
+        board.differenzler = Some(contract);
+        board
+    }
+
+    /// Differenzler: each seat's prediction; empty in the team games.
+    pub fn predictions(&self) -> &[u16] {
+        self.differenzler
+            .as_ref()
+            .map_or(&[], |contract| &contract.predictions)
+    }
+
+    /// Differenzler: the card points the seat has taken so far.
+    pub fn seat_points(&self, seat: Seat) -> u16 {
+        self.seat_points[seat]
+    }
+
+    /// Differenzler: the card that set the trump suit, shown until the first card is led.
+    pub fn trump_card(&self) -> Option<Card> {
+        let untouched = self.current_trick.is_empty() && self.completed_tricks == 0;
+        self.differenzler
+            .as_ref()
+            .filter(|_| untouched)
+            .map(|contract| contract.trump_card)
     }
 
     /// How a player who cannot follow must trump in this round.
@@ -680,6 +772,8 @@ impl GameBoard {
             },
             announcements: self.announcements,
             revealed_announcements: self.revealed.clone(),
+            players: self.seats(),
+            predictions: self.predictions().to_vec(),
         }
     }
 
@@ -720,7 +814,14 @@ impl GameBoard {
             },
             pushed: self.pushed,
             coiffeur: self.coiffeur,
-            differenzler: None,
+            differenzler: self
+                .differenzler
+                .as_ref()
+                .map(|contract| DifferenzlerRound {
+                    dealer: self.dealer,
+                    predictions: contract.predictions.clone(),
+                    points: self.seat_points[..self.seats].to_vec(),
+                }),
             result: result.clone(),
         })
     }
@@ -730,8 +831,12 @@ impl GameBoard {
         self.seats
     }
 
-    /// How many tricks the round has: eight, and nine in Klaberjass.
+    /// How many tricks the round has: eight, nine in Klaberjass and the Jass games, twelve for three Differenzler
+    /// players.
     pub fn tricks_per_round(&self) -> usize {
+        if self.differenzler.is_some() {
+            return 36 / self.seats;
+        }
         self.variant.tricks_per_round()
     }
 
@@ -758,6 +863,9 @@ impl GameBoard {
     /// `None` until the round is played.
     pub fn gathered_deck(&self, next_dealer: Seat) -> Option<Deck> {
         self.round_result.as_ref()?;
+        if self.differenzler.is_some() {
+            return Some(Deck::gathered_seat_piles(&self.seat_piles[..self.seats]));
+        }
         if self.variant == Variant::Klaberjass {
             // The talon's cards were never played: the piles are not the whole deck.
             return None;
@@ -910,6 +1018,13 @@ impl GameBoard {
             }
         }
         self.next_leader = winner.seat;
+        if self.differenzler.is_some() {
+            self.seat_points[winner.seat] +=
+                u16::try_from(points).expect("a trick's points are positive");
+            self.seat_piles[winner.seat] = deck::pile_trick(&self.seat_piles[winner.seat], &cards);
+            self.finish_trick(winner.seat);
+            return;
+        }
         let pile = if self.next_leader.is_multiple_of(2) {
             &mut self.north_south_pile
         } else {
@@ -930,9 +1045,14 @@ impl GameBoard {
                 self.east_west_dix_de_der = last_trick_bonus;
             }
         }
+        self.finish_trick(winner.seat);
+    }
+
+    /// Puts the trick won by `winner` up for review, and scores the round after the last one.
+    fn finish_trick(&mut self, winner: Seat) {
         self.completed_trick = self.current_trick.clone();
         self.tricks.push(self.completed_trick.clone());
-        self.trick_winners.push(winner.seat);
+        self.trick_winners.push(winner);
         self.completed_tricks += 1;
         self.reviewing = true;
         if let Some(choice) = self.coiffeur
@@ -970,7 +1090,9 @@ impl GameBoard {
             north_south_announcements: self.north_south_announcements,
             east_west_announcements: self.east_west_announcements,
         };
-        self.round_result = Some(if let Some(choice) = self.coiffeur {
+        self.round_result = Some(if self.differenzler.is_some() {
+            scoring::score_individual()
+        } else if let Some(choice) = self.coiffeur {
             scoring::score_coiffeur(&totals, choice.cell.multiplier())
         } else if self.variant == Variant::Schieber {
             let multiplier = scoring::schieber_multiplier(self.trump, self.schieber_rules);
