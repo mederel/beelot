@@ -114,6 +114,8 @@ pub struct GameBoard {
     trump: Trump,
     declarer: Seat,
     variant: Variant,
+    /// How many seats play this round.
+    seats: usize,
     contract_value: i32,
     coinched: bool,
     /// Bazar Blot: the contra was answered with a recontra (US-216).
@@ -488,6 +490,7 @@ impl GameBoard {
             trump,
             declarer,
             variant,
+            seats: variant.seat_count(),
             contract_value,
             coinched,
             recontra: false,
@@ -723,7 +726,7 @@ impl GameBoard {
 
     /// How many seats play this round.
     pub fn seats(&self) -> usize {
-        self.variant.seat_count()
+        self.seats
     }
 
     /// How many tricks the round has: eight, and nine in Klaberjass.
