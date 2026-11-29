@@ -213,7 +213,7 @@ fn whole_matches_of_random_legal_moves_run_to_twelve_deals() {
 }
 
 mod bots {
-    use beelot_game::bidding::{AuctionDecision, BiddingState};
+    use beelot_game::bidding::BiddingState;
     use beelot_game::board::PlayView;
     use beelot_game::bot::BotStrategy;
     use beelot_game::bot::arena::arena_bot;
@@ -282,15 +282,10 @@ mod bots {
                 None,
                 players,
             );
-            let baseline = name == "random";
             while bidding.completed_board().is_none() {
                 let seat = bidding.active_seat();
                 let view = bidding.auction_view(seat);
-                let decision = if seat == tried && baseline {
-                    AuctionDecision::Predict {
-                        points: 157 / players as u16,
-                    }
-                } else if seat == tried {
+                let decision = if seat == tried {
                     bot.decide_auction(&view, &mut rng)
                 } else {
                     rules.decide_auction(&view)
