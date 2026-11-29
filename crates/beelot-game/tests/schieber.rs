@@ -772,6 +772,7 @@ mod scoring {
             multiplier: Some(multiplier),
             pushed: false,
             coiffeur: None,
+            differenzler: None,
             result: scored(parts, multiplier),
         }
     }

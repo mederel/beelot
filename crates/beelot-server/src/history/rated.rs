@@ -13,7 +13,9 @@ use crate::tables::finished::Mode;
 
 /// Whether the match is one that moves ratings.
 pub fn is_rated(stored: &StoredMatch) -> bool {
+    // An individual match (US-222) has no winning team, and no rating.
     stored.mode == Mode::Public
+        && stored.winning_team.is_some()
         && stored.seats.len() == stored.variant.seat_count()
         && stored.seats.iter().all(|seat| !seat.bot)
 }
@@ -46,7 +48,7 @@ pub async fn apply(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Resu
         };
         players.push(Player {
             account: seat.account,
-            team: seat.team,
+            team: seat.team.expect("a rated match has teams"),
             glicko: known.as_ref().map_or(Glicko::NEW, |rating| rating.glicko),
             matches: known.map_or(0, |rating| rating.matches),
         });
@@ -69,7 +71,7 @@ pub async fn apply(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Resu
         } else {
             east_west
         };
-        let score = if player.team == stored.winning_team {
+        let score = if Some(player.team) == stored.winning_team {
             1.0
         } else {
             0.0
@@ -100,7 +102,7 @@ mod tests {
             difficulty: None,
             north_south_score: 1000,
             east_west_score: 800,
-            winning_team: Team::NorthSouth,
+            winning_team: Some(Team::NorthSouth),
             announcements: false,
             all_trumps: false,
             target: 1000,
@@ -108,8 +110,10 @@ mod tests {
                 .map(|position| StoredSeat {
                     account: None,
                     name: format!("P{position}"),
-                    team: Team::of(position),
+                    team: Some(Team::of(position)),
                     bot: position < bots,
+                    score: None,
+                    place: None,
                 })
                 .collect(),
             rounds: Vec::new(),

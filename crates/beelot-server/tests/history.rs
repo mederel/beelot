@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
 use beelot_game::{Difficulty, Team, Trump, Variant};
 use beelot_server::app::router;
@@ -69,6 +70,7 @@ fn round(
         multiplier: None,
         pushed: false,
         coiffeur: None,
+        differenzler: None,
         declaring_team: declaring,
         trump: Trump::Hearts,
         contract_value: Some(contract),
@@ -95,7 +97,8 @@ fn finished(
         difficulty: Some(Difficulty::Challenging),
         north_south_score: 1010,
         east_west_score: 600,
-        winning_team: Team::NorthSouth,
+        winning_team: Some(Team::NorthSouth),
+        standings: Vec::new(),
         seats: vec![
             seat(account, "You", false),
             seat(None, "Camille", true),
@@ -149,10 +152,10 @@ async fn stores_the_match_with_its_seats_and_rounds_and_names_seats_after_their_
     assert_eq!(stored.mode, Mode::Solo);
     assert_eq!(stored.variant, Variant::Contree);
     assert_eq!(stored.difficulty, Some(Difficulty::Challenging));
-    assert_eq!(stored.winning_team, Team::NorthSouth);
+    assert_eq!(stored.winning_team, Some(Team::NorthSouth));
     let names: Vec<&str> = stored.seats.iter().map(|seat| seat.name.as_str()).collect();
     assert_eq!(names, ["Lucky Otter 42", "Camille", "Luc", "Manon"]);
-    let teams: Vec<Team> = stored.seats.iter().map(|seat| seat.team).collect();
+    let teams: Vec<Team> = stored.seats.iter().filter_map(|seat| seat.team).collect();
     assert_eq!(
         teams,
         [
@@ -165,7 +168,7 @@ async fn stores_the_match_with_its_seats_and_rounds_and_names_seats_after_their_
     assert_eq!(stored.seats[0].account, Some(chloe));
     assert!(stored.seats[1].bot);
     let first = &stored.rounds[0];
-    assert_eq!(first.declaring_team, Team::NorthSouth);
+    assert_eq!(first.declaring_team, Some(Team::NorthSouth));
     assert_eq!(first.trump, Trump::Hearts);
     assert_eq!(first.contract_value, Some(100));
     assert!(first.contract_made);
@@ -176,6 +179,100 @@ async fn stores_the_match_with_its_seats_and_rounds_and_names_seats_after_their_
     assert!(!second.contract_made);
     assert_eq!(second.capot_team, Some(Team::NorthSouth));
     assert_eq!(second.north_south_points, 520);
+}
+
+/// A three-player match with no team: Bo, then the account holder, then Cy finish first, second and third.
+fn individual(account: Uuid) -> FinishedMatch {
+    let mut match_ = finished(Some(account), Vec::new(), false);
+    match_.mode = Mode::Public;
+    match_.north_south_score = 0;
+    match_.east_west_score = 0;
+    match_.winning_team = None;
+    match_.target = 0;
+    match_.seats.truncate(3);
+    match_.seats[1].name = "Bo".into();
+    match_.seats[1].bot = false;
+    match_.standings = [(1, 4, 1), (0, 9, 2), (2, 30, 3)]
+        .map(|(seat, total, place)| Standing { seat, total, place })
+        .to_vec();
+    let mut summary = round(Team::NorthSouth, 0, false, false, None, 0, 0);
+    summary.contract_value = None;
+    summary.differenzler = Some(DifferenzlerRound {
+        dealer: 2,
+        predictions: vec![50, 40, 60],
+        points: vec![41, 44, 72],
+    });
+    match_.rounds = vec![summary];
+    match_
+}
+
+#[tokio::test]
+async fn stores_an_individual_match_with_places_predictions_and_no_team() {
+    let pool = db::test_pool().await;
+    let ana = account(&pool, "Ana").await;
+    HistoryRecorder::new(pool.clone())
+        .record(finished(
+            Some(ana),
+            vec![round(Team::NorthSouth, 100, false, true, None, 20, 0)],
+            false,
+        ))
+        .await;
+    HistoryRecorder::new(pool.clone())
+        .record(individual(ana))
+        .await;
+
+    let found = matches::played_by(&pool, ana).await.unwrap();
+    assert_eq!(found.len(), 2);
+    let team = found.iter().find(|m| m.winning_team.is_some()).unwrap();
+    assert_eq!(team.seats[0].place, None);
+    assert_eq!(team.rounds[0].declaring_team, Some(Team::NorthSouth));
+    assert!(team.rounds[0].seats.is_empty());
+    let own = found.iter().find(|m| m.winning_team.is_none()).unwrap();
+    let seats: Vec<_> = own
+        .seats
+        .iter()
+        .map(|seat| (seat.team, seat.score, seat.place))
+        .collect();
+    assert_eq!(
+        seats,
+        [
+            (None, Some(9), Some(2)),
+            (None, Some(4), Some(1)),
+            (None, Some(30), Some(3)),
+        ]
+    );
+    assert_eq!(own.rounds[0].declaring_team, None);
+    let predictions: Vec<_> = own.rounds[0]
+        .seats
+        .iter()
+        .map(|seat| (seat.prediction, seat.points))
+        .collect();
+    assert_eq!(predictions, [(50, 41), (40, 44), (60, 72)]);
+}
+
+#[tokio::test]
+async fn an_individual_match_moves_no_rating() {
+    let pool = db::test_pool().await;
+    let ana = account(&pool, "Ana").await;
+    let mut match_ = individual(ana);
+    for seat in &mut match_.seats {
+        seat.bot = false;
+    }
+    // A full, all-human public table: only the lack of a winning team keeps it unrated.
+    match_.variant = Variant::Classic;
+    match_.seats.push(FinishedSeat {
+        account: None,
+        name: "Dee".into(),
+        bot: false,
+    });
+    match_.rounds.clear();
+    HistoryRecorder::new(pool.clone()).record(match_).await;
+    assert_eq!(stored(&pool).await, 1);
+    let ratings: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM rating")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(ratings, 0);
 }
 
 #[tokio::test]
@@ -357,7 +454,7 @@ fn played(
     match_.mode = mode;
     match_.variant = variant;
     match_.difficulty = difficulty;
-    match_.winning_team = winner;
+    match_.winning_team = Some(winner);
     match_.ended_at = ended_at;
     match_
 }

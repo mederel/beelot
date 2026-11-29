@@ -174,6 +174,8 @@ pub struct DealPacket {
 
 pub struct BiddingState {
     variant: Variant,
+    /// How many seats play this deal.
+    seats: usize,
     rng: Box<dyn RandomSource + Send>,
     deals: u32,
     hands: [Vec<Card>; 4],
@@ -212,6 +214,7 @@ impl std::fmt::Debug for BiddingState {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("BiddingState")
             .field("variant", &self.variant)
+            .field("seats", &self.seats)
             .field("deals", &self.deals)
             .field("hands", &self.hands)
             .field("remaining_deck", &self.remaining_deck)
@@ -257,15 +260,27 @@ impl BiddingState {
         rng: Box<dyn RandomSource + Send>,
         deck: Option<Deck>,
     ) -> Self {
+        Self::dealt_to(variant, variant.seat_count(), dealer, rng, deck)
+    }
+
+    /// [`BiddingState::dealt_from`] at a table of `seats` players.
+    fn dealt_to(
+        variant: Variant,
+        seats: usize,
+        dealer: Seat,
+        rng: Box<dyn RandomSource + Send>,
+        deck: Option<Deck>,
+    ) -> Self {
         let mut state = BiddingState {
             variant,
+            seats,
             rng,
             deals: 0,
             hands: Default::default(),
             remaining_deck: Vec::new(),
             upturned_card: None,
             deal_summary: None,
-            dealer: dealer % variant.seat_count(),
+            dealer: dealer % seats,
             active: 0,
             round: 1,
             consecutive_passes: 0,
@@ -304,6 +319,7 @@ impl BiddingState {
         let board = GameBoard::from_bidding(hands.clone(), trump, declarer, dealer, false);
         Self {
             variant: Variant::Classic,
+            seats: 4,
             rng,
             deals: 1,
             hands,
@@ -922,9 +938,9 @@ impl BiddingState {
         });
     }
 
-    /// How many seats play this auction's variant.
+    /// How many seats play this deal.
     fn seats(&self) -> usize {
-        self.variant.seat_count()
+        self.seats
     }
 
     fn first_bidder(&self) -> Seat {

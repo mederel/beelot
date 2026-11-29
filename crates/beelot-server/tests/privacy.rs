@@ -11,6 +11,7 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
 use beelot_game::{Team, Trump, Variant};
 use beelot_server::app::{AppState, router};
@@ -138,6 +139,7 @@ fn round() -> RoundSummary {
         multiplier: None,
         pushed: false,
         coiffeur: None,
+        differenzler: None,
         declaring_team: Team::NorthSouth,
         trump: Trump::Hearts,
         contract_value: Some(90),
@@ -177,7 +179,8 @@ fn private_match(account: Uuid, other: Uuid, at: OffsetDateTime) -> FinishedMatc
         difficulty: None,
         north_south_score: 1010,
         east_west_score: 600,
-        winning_team: Team::NorthSouth,
+        winning_team: Some(Team::NorthSouth),
+        standings: Vec::new(),
         seats: vec![
             seat(Some(account), "You", false),
             seat(Some(other), "Other", false),
@@ -422,6 +425,41 @@ async fn export_holds_account_events_and_matches() {
             .await,
         1
     );
+}
+
+#[tokio::test]
+async fn export_of_an_individual_match_holds_places_and_predictions_and_no_team() {
+    let world = world().await;
+    let (account, session) = world.signed_in("Lucky Otter 42").await;
+    let other = world.account("Other Otter 7").await;
+    let mut played = private_match(account, other, world.clock.now());
+    played.winning_team = None;
+    played.seats.truncate(3);
+    played.standings = [(0, 4, 1), (1, 9, 2), (2, 30, 3)]
+        .map(|(seat, total, place)| Standing { seat, total, place })
+        .to_vec();
+    played.rounds[0].differenzler = Some(DifferenzlerRound {
+        dealer: 2,
+        predictions: vec![50, 40, 60],
+        points: vec![46, 44, 67],
+    });
+    HistoryRecorder::new(world.pool.clone())
+        .record(played)
+        .await;
+
+    let response = world
+        .send("GET", "/api/account/export", Some(&session), None)
+        .await;
+    let export = body_json(response).await;
+    let played = &export["matches"][0];
+    assert_eq!(played["won"], true);
+    assert!(played.get("yourTeam").is_none());
+    assert!(played["seats"][0].get("team").is_none());
+    assert_eq!(played["seats"][0]["place"], 1);
+    assert_eq!(played["seats"][2]["score"], 30);
+    assert!(played["rounds"][0].get("declaringTeam").is_none());
+    assert_eq!(played["rounds"][0]["seats"][1]["prediction"], 40);
+    assert_eq!(played["rounds"][0]["seats"][1]["points"], 44);
 }
 
 #[tokio::test]

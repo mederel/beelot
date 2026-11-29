@@ -1,5 +1,6 @@
-//! A match a team won, as a table hands it over for the history.
+//! A finished match, as a table hands it over for the history.
 
+use beelot_game::differenzler::Standing;
 use beelot_game::scoring::RoundSummary;
 use beelot_game::{Difficulty, Team, Variant};
 use time::OffsetDateTime;
@@ -32,7 +33,10 @@ pub struct FinishedMatch {
     pub difficulty: Option<Difficulty>,
     pub north_south_score: i32,
     pub east_west_score: i32,
-    pub winning_team: Team,
+    /// `None` in an individual match (US-222).
+    pub winning_team: Option<Team>,
+    /// An individual match: the seats in place order; empty in a team match.
+    pub standings: Vec<Standing>,
     /// In play order, North first.
     pub seats: Vec<FinishedSeat>,
     pub rounds: Vec<RoundSummary>,

@@ -4,7 +4,7 @@ use futures_util::future::BoxFuture;
 use sqlx::MySqlPool;
 
 use crate::db::accounts;
-use crate::db::matches::{self, StoredMatch, StoredRound, StoredSeat};
+use crate::db::matches::{self, StoredMatch, StoredRound, StoredRoundSeat, StoredSeat};
 use crate::history::rated;
 use crate::tables::finished::{DELETED_PLAYER, FinishedMatch, MatchSink};
 use beelot_game::Team;
@@ -50,11 +50,17 @@ impl HistoryRecorder {
                     }
                 }
             }
+            let standing = finished
+                .standings
+                .iter()
+                .find(|standing| standing.seat == position);
             seats.push(StoredSeat {
                 account,
                 name,
-                team: Team::of(position),
+                team: finished.winning_team.map(|_| Team::of(position)),
                 bot: seat.bot,
+                score: standing.map(|standing| standing.total as i32),
+                place: standing.map(|standing| standing.place as i32),
             });
         }
         let rounds = finished
@@ -63,7 +69,17 @@ impl HistoryRecorder {
             .map(|round| {
                 let result = &round.result;
                 StoredRound {
-                    declaring_team: round.declaring_team,
+                    declaring_team: finished.winning_team.map(|_| round.declaring_team),
+                    seats: round.differenzler.as_ref().map_or_else(Vec::new, |deal| {
+                        deal.predictions
+                            .iter()
+                            .zip(&deal.points)
+                            .map(|(&prediction, &points)| StoredRoundSeat {
+                                prediction: prediction.into(),
+                                points: points.into(),
+                            })
+                            .collect()
+                    }),
                     trump: round.trump,
                     contract_value: round.contract_value,
                     coinched: round.coinched,
