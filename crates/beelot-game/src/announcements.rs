@@ -415,6 +415,36 @@ mod tests {
     }
 
     #[test]
+    fn the_moroccan_announcements_table_is_the_classic_one() {
+        // US-225, rasderb.com read in full: tierce 20, quarte 50, cent and more 100; carré of
+        // jacks 200, of nines 150, of the other scoring ranks 100, none of eights or sevens.
+        // Sequences run in the order 7, 8, 9, 10, jack, queen, king, ace.
+        let tierce = single(&[card(Ten, Clubs), card(Jack, Clubs), card(Queen, Clubs)]);
+        assert_eq!((tierce.kind, tierce.value), (AnnouncementKind::Tierce, 20));
+        let cinquante = single(&[
+            card(Nine, Clubs),
+            card(Ten, Clubs),
+            card(Jack, Clubs),
+            card(Queen, Clubs),
+        ]);
+        assert_eq!((cinquante.kind, cinquante.value), (AnnouncementKind::Cinquante, 50));
+        let cent = single(&[
+            card(Eight, Clubs),
+            card(Nine, Clubs),
+            card(Ten, Clubs),
+            card(Jack, Clubs),
+            card(Queen, Clubs),
+        ]);
+        assert_eq!((cent.kind, cent.value), (AnnouncementKind::Cent, 100));
+        assert_carre(Jack, 200);
+        assert_carre(Nine, 150);
+        assert_carre(Ace, 100);
+        assert_carre(Ten, 100);
+        assert_carre(King, 100);
+        assert_carre(Queen, 100);
+    }
+
+    #[test]
     fn carres_of_eights_and_sevens_dont_count() {
         assert!(
             find(

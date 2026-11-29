@@ -305,6 +305,7 @@ pub(crate) fn outcome(
             north_south_tricks: 4,
             north_south_announcements: announcements[0],
             east_west_announcements: announcements[1],
+            capot_points: crate::scoring::default_capot_points(),
         },
         &[] as &[Declaration],
     );

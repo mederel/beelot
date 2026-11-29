@@ -123,6 +123,15 @@ pub struct Totals {
     pub north_south_tricks: i32,
     pub north_south_announcements: i32,
     pub east_west_announcements: i32,
+    /// What taking every trick scores instead of the deal's 162 (US-225): 250 in classic Belote,
+    /// 252 in Moroccan Belote. Bela overrides it with its "štiglja".
+    #[serde(default = "default_capot_points")]
+    pub capot_points: i32,
+}
+
+/// The capot score of a deal whose totals do not say (US-225): classic Belote's 250.
+pub fn default_capot_points() -> i32 {
+    250
 }
 
 /// A failed contract gives the defence 162 and every announcement that scored, and leaves the
@@ -191,8 +200,13 @@ pub fn score(totals: &Totals, declarations: &[Declaration]) -> RoundResult {
         let ns_capot = capot == Team::NorthSouth;
         let taker_capot = capot == declaring_team;
         let bonus = if taker_capot { 0 } else { all_announcements };
-        // Bela's "štiglja" adds 90 to the 162 of the cards.
-        let capot_base: i32 = if t.variant == Variant::Bela { 252 } else { 250 };
+        // Bela's "štiglja" adds 90 to the 162 of the cards; the other variants take their
+        // capot score from the totals (250 in classic, 252 in Moroccan Belote, US-225).
+        let capot_base: i32 = if t.variant == Variant::Bela {
+            252
+        } else {
+            t.capot_points
+        };
         let capot_score = capot_base.wrapping_add(bonus);
         ns_awarded = if ns_capot {
             capot_score
@@ -724,6 +738,7 @@ mod tests {
             north_south_tricks: ns_tricks,
             north_south_announcements: ns_ann,
             east_west_announcements: ew_ann,
+            capot_points: default_capot_points(),
         }
     }
 
@@ -738,6 +753,32 @@ mod tests {
         assert_eq!(result.east_west_awarded, 0);
         let classic = score(&classic(152, 0, 10, 0, 0, 0, 8, 0, 0), &[]);
         assert_eq!(classic.north_south_awarded, 250);
+    }
+
+    #[test]
+    fn a_moroccan_capot_scores_252_instead_of_250() {
+        // US-225: "الكابو" is 252 instead of 162 in Morocco; the capot score comes from the
+        // totals' capot_points.
+        let totals = Totals {
+            capot_points: 252,
+            ..classic(152, 0, 10, 0, 0, 0, 8, 0, 0)
+        };
+        let result = score(&totals, &[]);
+        assert_eq!(result.capot_team, Some(Team::NorthSouth));
+        assert_eq!(result.north_south_awarded, 252);
+        assert_eq!(result.east_west_awarded, 0);
+    }
+
+    #[test]
+    fn a_failed_contract_gives_the_defence_162_and_every_announcement_and_leaves_the_taker_its_belote() {
+        // US-225 ("دخل", rasderb.com): the taker's team does not beat the defence, so the
+        // defence scores 162 plus the announcements that scored and the taker keeps its belote.
+        let totals = classic(80, 72, 10, 0, 20, 0, 4, 0, 100);
+        let result = score(&totals, &[]);
+        assert!(!result.contract_made);
+        // North–South declared: East–West are the defence and take 162 + 100 of announcements.
+        assert_eq!(result.east_west_awarded, 262);
+        assert_eq!(result.north_south_awarded, 20, "only its belote stays with the taker");
     }
 
     /// North–South bid the contract.
@@ -963,6 +1004,7 @@ mod tests {
             north_south_tricks: ns_tricks,
             north_south_announcements: ns_roem,
             east_west_announcements: ew_roem,
+            capot_points: default_capot_points(),
         }
     }
 

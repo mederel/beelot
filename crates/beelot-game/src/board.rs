@@ -3,7 +3,10 @@
 use serde::{Deserialize, Serialize};
 
 use crate::announcements::{self, Declared};
-use crate::card::{Card, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant};
+use crate::card::{
+    Card, ClassicRules, Direction, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump,
+    Variant,
+};
 use crate::coiffeur::CoiffeurChoice;
 use crate::deck::{self, Deck};
 use crate::differenzler::DifferenzlerRound;
@@ -194,6 +197,8 @@ pub struct GameBoard {
     trick_roem: Vec<i32>,
     /// How a player who cannot follow must trump: the Belote rule, or the Klaverjas rule set's.
     trumping: Trumping,
+    /// The rule options of a Classic table (US-225): direction, capot, belote, forced jack.
+    classic_rules: ClassicRules,
 }
 
 fn has_belote(hand: &[Card], suit: Suit) -> bool {
@@ -568,6 +573,30 @@ impl GameBoard {
             } else {
                 Trumping::Belote
             },
+            classic_rules: ClassicRules::default(),
+        }
+    }
+
+    /// The rule options this round is played by (US-225); the default (classic) rules unless set.
+    /// When no card has been played yet, the first leader follows the new direction.
+    pub fn with_classic_rules(mut self, rules: ClassicRules) -> Self {
+        self.classic_rules = rules;
+        if self.completed_tricks == 0 && self.current_trick.is_empty() {
+            self.active = self.direction().next(self.dealer, self.seats());
+        }
+        self
+    }
+
+    pub fn classic_rules(&self) -> ClassicRules {
+        self.classic_rules
+    }
+
+    /// The direction the seats are played in: the Classic table's (US-225), clockwise elsewhere.
+    fn direction(&self) -> Direction {
+        if self.variant == Variant::Classic {
+            self.classic_rules.direction
+        } else {
+            Direction::Clockwise
         }
     }
 
@@ -668,7 +697,7 @@ impl GameBoard {
             .expect("a legal card is in the hand");
         self.hands[seat].remove(position);
         self.current_trick.push(SeatCard { seat, card });
-        self.active = (self.active + 1) % self.seats();
+        self.active = self.direction().next(self.active, self.seats());
         if self.current_trick.len() == self.seats() {
             self.resolve_trick();
         }
@@ -1089,6 +1118,7 @@ impl GameBoard {
             north_south_tricks: self.north_south_tricks,
             north_south_announcements: self.north_south_announcements,
             east_west_announcements: self.east_west_announcements,
+            capot_points: self.classic_rules.capot_points,
         };
         self.round_result = Some(if self.differenzler.is_some() {
             scoring::score_individual()
@@ -1168,12 +1198,13 @@ impl GameBoard {
         if !rebelote {
             return;
         }
+        let bonus = self.classic_rules.belote_points;
         if seat.is_multiple_of(2) {
-            self.north_south_score += 20;
+            self.north_south_score += bonus;
         } else {
-            self.east_west_score += 20;
+            self.east_west_score += bonus;
         }
-        self.belote_bonus_by_team[seat % 2] += 20;
+        self.belote_bonus_by_team[seat % 2] += bonus;
         self.belote_bonus = self.belote_bonus_by_team[seat % 2];
     }
 }

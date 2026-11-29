@@ -7,7 +7,8 @@ use crate::board::{
     SchieberContract,
 };
 use crate::card::{
-    Card, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant,
+    Card, ClassicRules, Direction, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit,
+    Team, Trump, Variant,
 };
 use crate::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use crate::deck::{Deck, Gathering};
@@ -233,6 +234,8 @@ pub struct BiddingState {
     coiffeur_slate: CoiffeurSlate,
     /// Differenzler (US-222): each seat's prediction, once made.
     predictions: [Option<u16>; 4],
+    /// The rule options of a Classic table (US-225): direction, capot, belote, forced jack.
+    classic_rules: ClassicRules,
 }
 
 impl std::fmt::Debug for BiddingState {
@@ -267,6 +270,7 @@ impl std::fmt::Debug for BiddingState {
             .field("schieber_rules", &self.schieber_rules)
             .field("coiffeur_slate", &self.coiffeur_slate)
             .field("predictions", &self.predictions)
+            .field("classic_rules", &self.classic_rules)
             .finish_non_exhaustive()
     }
 }
@@ -287,7 +291,19 @@ impl BiddingState {
         rng: Box<dyn RandomSource + Send>,
         deck: Option<Deck>,
     ) -> Self {
-        Self::dealt_to(variant, variant.seat_count(), dealer, rng, deck)
+        Self::dealt_from_with_rules(variant, dealer, rng, deck, ClassicRules::default())
+    }
+
+    /// [`dealt_from`] under the given Classic rule options (US-225): the options are set before
+    /// the cards are dealt, so the cut, the packets and forehand follow them.
+    pub fn dealt_from_with_rules(
+        variant: Variant,
+        dealer: Seat,
+        rng: Box<dyn RandomSource + Send>,
+        deck: Option<Deck>,
+        classic_rules: ClassicRules,
+    ) -> Self {
+        Self::dealt_to(variant, variant.seat_count(), dealer, rng, deck, classic_rules)
     }
 
     /// A Differenzler deal (US-222) at a table of three or four players.
@@ -305,7 +321,7 @@ impl BiddingState {
             (3..=4).contains(&players),
             "Differenzler seats three or four players."
         );
-        Self::dealt_to(Variant::Differenzler, players, dealer, rng, deck)
+        Self::dealt_to(Variant::Differenzler, players, dealer, rng, deck, ClassicRules::default())
     }
 
     /// [`BiddingState::dealt_from`] at a table of `seats` players.
@@ -315,6 +331,7 @@ impl BiddingState {
         dealer: Seat,
         rng: Box<dyn RandomSource + Send>,
         deck: Option<Deck>,
+        classic_rules: ClassicRules,
     ) -> Self {
         let mut state = BiddingState {
             variant,
@@ -346,6 +363,7 @@ impl BiddingState {
             schieber_rules: SchieberRules::default(),
             coiffeur_slate: CoiffeurSlate::default(),
             predictions: [None; 4],
+            classic_rules,
         };
         let deck =
             deck.unwrap_or_else(|| Deck::shuffled_kind(variant.deck_kind(), &mut *state.rng));
@@ -402,6 +420,7 @@ impl BiddingState {
             schieber_rules: SchieberRules::default(),
             coiffeur_slate: CoiffeurSlate::default(),
             predictions: [None; 4],
+            classic_rules: ClassicRules::default(),
         }
     }
 
@@ -475,6 +494,30 @@ impl BiddingState {
         self.schieber_rules
     }
 
+    /// The rule options a Classic table is played by (US-225); the default (classic) rules unless
+    /// set. When the auction has not started yet, forehand follows the new direction.
+    pub fn with_classic_rules(mut self, rules: ClassicRules) -> Self {
+        self.classic_rules = rules;
+        if self.auction.is_empty() && self.round == 1 && self.completed_board.is_none() {
+            self.active = self.first_bidder();
+        }
+        self
+    }
+
+    pub fn classic_rules(&self) -> ClassicRules {
+        self.classic_rules
+    }
+
+    /// The direction the seats are played in: the Classic table's (US-225), clockwise for every
+    /// other variant.
+    fn direction(&self) -> Direction {
+        if self.variant == Variant::Classic {
+            self.classic_rules.direction
+        } else {
+            Direction::Clockwise
+        }
+    }
+
     /// Schieber: whether forehand pushed the choice of the trump to their partner.
     pub fn pushed(&self) -> bool {
         self.pushed
@@ -507,6 +550,17 @@ impl BiddingState {
         if self.names_trump() && seat == self.dealer {
             return Err(GameError::DealerMustChooseTrump);
         }
+        // Moroccan Belote's "الفورص" (US-225): an upturned jack forces the first player to take it.
+        if self.variant == Variant::Classic
+            && self.classic_rules.forced_jack
+            && self.round == 1
+            && seat == self.first_bidder()
+            && self
+                .upturned_card
+                .is_some_and(|card| card.rank == Rank::Jack)
+        {
+            return Err(GameError::ForcedTake);
+        }
         if self.answers_contra() && self.coinched {
             self.record_call(seat, CallType::Pass, 0, None);
             self.pass_after_contra();
@@ -522,7 +576,7 @@ impl BiddingState {
             return Ok(());
         }
         self.consecutive_passes += 1;
-        self.active = (self.active + 1) % self.seats();
+        self.active = self.direction().next(self.active, self.seats());
         if self.consecutive_passes != self.seats() {
             return Ok(());
         }
@@ -562,8 +616,9 @@ impl BiddingState {
         if self.variant == Variant::Klaberjass {
             // Three more cards each, the non-dealer first; the turned-up card goes back to the
             // talon (US-219).
-            for offset in 1..=self.seats() {
-                let dealt = (self.dealer + offset) % self.seats();
+            let mut dealt = self.dealer;
+            for _ in 0..self.seats() {
+                dealt = self.direction().next(dealt, self.seats());
                 hands[dealt].extend(self.remaining_deck.drain(..3));
             }
             self.completed_board = Some(GameBoard::from_klaberjass(
@@ -574,21 +629,19 @@ impl BiddingState {
             ));
             return Ok(());
         }
-        // The taker picks up the upturned card; the dealer then deals the rest from the player
-        // after them.
+        // The taker picks up the upturned card; the dealer then deals the rest in play order,
+        // from the player after them.
         hands[seat].push(self.upturned_card.expect("Classic deals an upturned card"));
-        for offset in 1..=4 {
-            let dealt = (self.dealer + offset) % 4;
+        let mut dealt = self.dealer;
+        for _ in 0..4 {
+            dealt = self.direction().next(dealt, 4);
             let extra = if dealt == self.active { 2 } else { 3 };
             hands[dealt].extend(self.remaining_deck.drain(..extra));
         }
-        self.completed_board = Some(GameBoard::from_bidding(
-            hands,
-            trump,
-            self.active,
-            self.dealer,
-            self.announcements,
-        ));
+        self.completed_board = Some(
+            GameBoard::from_bidding(hands, trump, self.active, self.dealer, self.announcements)
+                .with_classic_rules(self.classic_rules),
+        );
         Ok(())
     }
 
@@ -1036,20 +1089,22 @@ impl BiddingState {
     }
 
     fn first_bidder(&self) -> Seat {
-        (self.dealer + 1) % self.seats()
+        self.direction().next(self.dealer, self.seats())
     }
 
-    /// After everyone passed, the dealer gathers the hands without a shuffle, from the player after
-    /// them in play order, each hand in the order it was dealt, then the upturned card and the rest
-    /// of the deck. The deal passes to the next player.
+    /// After everyone passed, the dealer gathers the hands without a shuffle, in play order from
+    /// the player after them, each hand in the order it was dealt, then the upturned card and the
+    /// rest of the deck. The deal passes to the next player in play order.
     fn redeal(&mut self) {
         let mut gathered = Vec::with_capacity(self.variant.deck_kind().size());
-        for offset in 1..=self.seats() {
-            gathered.extend_from_slice(&self.hands[(self.dealer + offset) % self.seats()]);
+        let mut seat = self.dealer;
+        for _ in 0..self.seats() {
+            seat = self.direction().next(seat, self.seats());
+            gathered.extend_from_slice(&self.hands[seat]);
         }
         gathered.extend(self.upturned_card);
         gathered.append(&mut self.remaining_deck);
-        self.dealer = (self.dealer + 1) % self.seats();
+        self.dealer = self.direction().next(self.dealer, self.seats());
         self.deal(Deck::gathered_hands(gathered));
     }
 
@@ -1057,7 +1112,9 @@ impl BiddingState {
     /// more in Contrée and Klaverjas; 3 then 3 in Bela, which deals 2 more once trumps are named) to each player, from
     /// the player after them; in classic Belote the next card is turned up.
     fn deal(&mut self, deck: Deck) {
-        let cutter = (self.dealer + self.seats() - 1) % self.seats();
+        // The player before the dealer in play order cuts (US-225: the other side when the
+        // table plays counter-clockwise).
+        let cutter = self.direction().prev(self.dealer, self.seats());
         let cut = deck.cut(&mut *self.rng);
         let mut cards = cut.cards.into_iter();
         self.deals += 1;
@@ -1077,8 +1134,9 @@ impl BiddingState {
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());
         for &size in sizes {
-            for offset in 1..=self.seats() {
-                let seat = (self.dealer + offset) % self.seats();
+            let mut seat = self.dealer;
+            for _ in 0..self.seats() {
+                seat = self.direction().next(seat, self.seats());
                 self.hands[seat].extend(cards.by_ref().take(size));
                 packets.push(DealPacket { seat, cards: size });
             }
