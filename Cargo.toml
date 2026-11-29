@@ -2,6 +2,15 @@
 members = ["crates/*"]
 resolver = "3"
 
+# Smaller builds (#533): full debug info made up most of every build unit, and the incremental caches piled up to tens
+# of GB. Line tables keep backtraces readable; the dependencies get no debug info. `test` inherits these.
+[profile.dev]
+debug = "line-tables-only"
+incremental = false
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.test]
 opt-level = 3
 overflow-checks = true
