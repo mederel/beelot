@@ -2,6 +2,7 @@
 //! hands, and strategies can be swapped without touching the rules engine.
 
 pub mod arena;
+pub mod coiffeur;
 pub mod hand_features;
 pub mod hints;
 pub mod klaberjass;

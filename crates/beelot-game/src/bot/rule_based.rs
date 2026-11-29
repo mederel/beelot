@@ -424,6 +424,9 @@ impl BotStrategy for RuleBasedStrategy {
         if view.variant == Variant::Klaberjass {
             return super::klaberjass::decide_auction(view);
         }
+        if view.variant == Variant::Coiffeur {
+            return super::coiffeur::decide_auction(view);
+        }
         if view.variant == Variant::Schieber {
             return super::schieber::decide_auction(view);
         }
@@ -457,7 +460,7 @@ impl BotStrategy for RuleBasedStrategy {
         if view.variant == Variant::Klaberjass {
             return super::klaberjass::choose_card(view);
         }
-        if view.variant == Variant::Schieber {
+        if view.variant.chooses_by_push() {
             return super::schieber::choose_card(view);
         }
         let trump = view.trump;

@@ -299,6 +299,10 @@ impl MatchScore {
         }
         self.north_south = self.north_south.wrapping_add(result.north_south_awarded);
         self.east_west = self.east_west.wrapping_add(result.east_west_awarded);
+        if self.coiffeur {
+            // A Coiffeur match ends on its twentieth round, which only `record_summary` counts.
+            return;
+        }
         self.complete = self.north_south.max(self.east_west) >= self.target
             && (self.north_south != self.east_west || self.decided_winner.is_some());
     }
