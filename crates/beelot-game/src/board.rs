@@ -516,7 +516,7 @@ impl GameBoard {
             return Err(GameError::IllegalCard);
         }
         self.register_belote(seat, card);
-        if self.announcements && declare && self.hands[seat].len() == 8 {
+        if self.announcements && declare && self.hands[seat].len() == self.tricks_per_round() {
             let found = announcements::find_for(self.variant, &self.hands[seat], self.trump);
             if !found.is_empty() {
                 self.declared.push(Declared {

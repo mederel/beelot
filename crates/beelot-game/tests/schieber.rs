@@ -380,3 +380,234 @@ mod choosing {
         );
     }
 }
+
+mod weis {
+    use std::cmp::Ordering;
+
+    use beelot_game::announcements::{self, Announcement, AnnouncementKind};
+    use beelot_game::bidding::{AuctionDecision, BiddingState};
+    use beelot_game::board::{GameBoard, SchieberContract};
+    use beelot_game::{Card, SchieberRules, SplitMix64, Trump, Variant};
+
+    use super::cards;
+
+    fn weis(hand: &str, trump: Trump) -> Vec<Announcement> {
+        announcements::find_for(Variant::Schieber, &cards(hand), trump)
+    }
+
+    fn single(hand: &str, trump: Trump) -> Announcement {
+        let found = weis(hand, trump);
+        assert_eq!(found.len(), 1, "{found:?}");
+        found.into_iter().next().unwrap()
+    }
+
+    fn compare(a: &str, b: &str, trump: Trump) -> Ordering {
+        announcements::compare_jass_strength(&single(a, trump), &single(b, trump), trump)
+    }
+
+    #[test]
+    fn jass_weis_values() {
+        assert!(
+            weis("9S 9H 9D 9C", Trump::Hearts).is_empty(),
+            "four 9s are no Weis"
+        );
+        assert_eq!(single("JS JH JD JC", Trump::Hearts).value, 200);
+        assert_eq!(single("AS AH AD AC", Trump::Hearts).value, 100);
+        assert_eq!(single("10S 10H 10D 10C", Trump::Hearts).value, 100);
+        let low = single("6S 7S 8S", Trump::Hearts);
+        assert_eq!((low.kind, low.value), (AnnouncementKind::Tierce, 20));
+        assert_eq!(single("6S 7S 8S 9S", Trump::Hearts).value, 50);
+        assert_eq!(single("6S 7S 8S 9S 10S JS QS", Trump::Hearts).value, 100);
+    }
+
+    #[test]
+    fn a_sequence_of_five_beats_four_aces() {
+        assert_eq!(
+            compare("6S 7S 8S 9S 10S", "AS AH AD AC", Trump::Hearts),
+            Ordering::Greater
+        );
+    }
+
+    #[test]
+    fn four_aces_beat_a_sequence_of_four_and_four_kings() {
+        assert_eq!(
+            compare("AS AH AD AC", "JS QS KS AS", Trump::Hearts),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare("AS AH AD AC", "KS KH KD KC", Trump::Hearts),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare("QS QH QD QC", "10S 10H 10D 10C", Trump::Hearts),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare("JS JH JD JC", "6S 7S 8S 9S 10S JS QS", Trump::Hearts),
+            Ordering::Greater
+        );
+    }
+
+    #[test]
+    fn a_longer_then_higher_sequence_wins() {
+        assert_eq!(
+            compare("6S 7S 8S 9S 10S 6H", "10H JH QH KH AH", Trump::Clubs),
+            Ordering::Less,
+            "equal length: the higher top card"
+        );
+        assert_eq!(
+            compare("6S 7S 8S 9S 10S JS", "10H JH QH KH AH", Trump::Clubs),
+            Ordering::Greater,
+            "six in a row beat five"
+        );
+    }
+
+    #[test]
+    fn a_trump_sequence_breaks_a_tie() {
+        assert_eq!(
+            compare("6H 7H 8H", "6S 7S 8S", Trump::Hearts),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare("6H 7H 8H", "6S 7S 8S", Trump::NoTrumps),
+            Ordering::Equal
+        );
+    }
+
+    #[test]
+    fn undenufe_prefers_the_lower_sequence() {
+        assert_eq!(
+            compare("6S 7S 8S", "7H 8H 9H", Trump::BottomUp),
+            Ordering::Greater
+        );
+        assert_eq!(
+            compare("6S 7S 8S", "7H 8H 9H", Trump::NoTrumps),
+            Ordering::Less
+        );
+    }
+
+    #[test]
+    fn a_run_of_nine_is_five_and_four() {
+        let found = weis("6H 7H 8H 9H 10H JH QH KH AH", Trump::Spades);
+        let mut values: Vec<(usize, i32)> = found
+            .iter()
+            .map(|weis| (weis.cards.len(), weis.value))
+            .collect();
+        values.sort_unstable();
+        assert_eq!(values, [(4, 50), (5, 100)]);
+        let five = found.iter().find(|weis| weis.cards.len() == 5).unwrap();
+        assert!(
+            five.cards.contains(&"AH".parse().unwrap()),
+            "the five from the top"
+        );
+        let found = weis("6H 7H 8H 9H 10H JH QH KH", Trump::Spades);
+        let mut values: Vec<i32> = found.iter().map(|weis| weis.value).collect();
+        values.sort_unstable();
+        assert_eq!(values, [20, 100]);
+    }
+
+    /// Forehand (seat 0, the dealer being seat 3) holds 6-7-8 of hearts (20), seat 1 a run of four spades (50), seat 2
+    /// four Kings (100), seat 3 nothing.
+    fn hands() -> [Vec<Card>; 4] {
+        [
+            cards("6H 7H 8H 10S QS 6D 9D QD AC"),
+            cards("9H JH 6S 7S 8S 9S 8D JD 7C"),
+            cards("KH KS KD KC 6C 8C 10C QC AD"),
+            cards("10H QH AH JS AS 7D 10D 9C JC"),
+        ]
+    }
+
+    fn board(trump: Trump, announcements: bool) -> GameBoard {
+        GameBoard::from_schieber(
+            hands(),
+            SchieberContract {
+                trump,
+                chooser: 0,
+                pushed: false,
+            },
+            3,
+            announcements,
+            SchieberRules::default(),
+        )
+    }
+
+    fn play_first_trick(board: &mut GameBoard) {
+        for _ in 0..4 {
+            let seat = board.active_seat();
+            let card = board.legal_cards(seat)[0];
+            board.play(seat, card, true).unwrap();
+        }
+    }
+
+    #[test]
+    fn the_best_weis_team_scores_both_partners() {
+        let mut board = board(Trump::NoTrumps, true);
+        play_first_trick(&mut board);
+        let revealed = board.revealed();
+        let scored: i32 = revealed
+            .iter()
+            .filter(|declaration| declaration.scored)
+            .flat_map(|declaration| declaration.announcements.iter())
+            .map(|weis| weis.value)
+            .sum();
+        assert_eq!(
+            scored, 120,
+            "four Kings and 6-7-8 of North–South: {revealed:?}"
+        );
+        assert!(
+            revealed
+                .iter()
+                .filter(|declaration| declaration.seat % 2 == 1)
+                .all(|declaration| !declaration.scored)
+        );
+    }
+
+    #[test]
+    fn weis_off_when_announcements_are_off() {
+        let mut board = board(Trump::NoTrumps, false);
+        play_first_trick(&mut board);
+        assert!(board.revealed().is_empty());
+    }
+
+    fn played_out(trump: Trump, seed: i64) -> Option<(usize, i32, i32)> {
+        let king: Card = "KH".parse().unwrap();
+        let queen: Card = "QH".parse().unwrap();
+        let mut state = BiddingState::new(Variant::Schieber, 0, Box::new(SplitMix64::new(seed)));
+        let holder = (0..4)
+            .find(|&seat| state.hand(seat).contains(&king) && state.hand(seat).contains(&queen))?;
+        let forehand = state.forehand();
+        state
+            .apply(forehand, AuctionDecision::Choose { trump })
+            .unwrap();
+        let mut board = state.into_board().unwrap();
+        while board.round_result().is_none() {
+            if board.reviewing_completed_trick() {
+                board.continue_after_trick().unwrap();
+                continue;
+            }
+            let seat = board.active_seat();
+            let card = board.legal_cards(seat)[0];
+            board.play(seat, card, false).unwrap();
+        }
+        let result = board.round_result().unwrap();
+        Some((
+            holder,
+            result.north_south_belote_bonus,
+            result.east_west_belote_bonus,
+        ))
+    }
+
+    #[test]
+    fn stoeck_scores_twenty_in_a_suit_and_not_in_obenabe() {
+        let seed = (1..200)
+            .find(|&seed| played_out(Trump::Hearts, seed).is_some())
+            .expect("a deal with the King and Queen of hearts in one hand");
+        let (holder, north_south, east_west) = played_out(Trump::Hearts, seed).unwrap();
+        let expected = if holder % 2 == 0 { (20, 0) } else { (0, 20) };
+        assert_eq!((north_south, east_west), expected);
+        let (_, north_south, east_west) = played_out(Trump::NoTrumps, seed).unwrap();
+        assert_eq!((north_south, east_west), (0, 0));
+        let (_, north_south, east_west) = played_out(Trump::BottomUp, seed).unwrap();
+        assert_eq!((north_south, east_west), (0, 0));
+    }
+}

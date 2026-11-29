@@ -59,6 +59,28 @@ const BAZAR_NO_TRUMPS_CARRE_VALUES: [(Rank, i32); 5] = [
     (Rank::Jack, 100),
 ];
 
+/// The Jass games' order of sequences, from the 6 (US-220).
+const JASS_SEQUENCE_ORDER: [Rank; 9] = [
+    Rank::Six,
+    Rank::Seven,
+    Rank::Eight,
+    Rank::Nine,
+    Rank::Ten,
+    Rank::Jack,
+    Rank::Queen,
+    Rank::King,
+    Rank::Ace,
+];
+
+/// The Jass games' four of a kind (US-220), strongest first: four 9s are no Weis.
+const JASS_CARRE_VALUES: [(Rank, i32); 5] = [
+    (Rank::Jack, 200),
+    (Rank::Ace, 100),
+    (Rank::King, 100),
+    (Rank::Queen, 100),
+    (Rank::Ten, 100),
+];
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AnnouncementKind {
@@ -106,6 +128,9 @@ pub fn find(hand: &[Card], trump: Trump) -> Vec<Announcement> {
 
 /// The four of a kind that score in `variant` under `trump`, strongest first.
 fn carre_values(variant: Variant, trump: Trump) -> &'static [(Rank, i32)] {
+    if variant == Variant::Schieber {
+        return &JASS_CARRE_VALUES;
+    }
     match (variant == Variant::BazarBlot, trump == Trump::NoTrumps) {
         (true, true) => &BAZAR_NO_TRUMPS_CARRE_VALUES,
         (true, false) => &BAZAR_CARRE_VALUES,
@@ -130,24 +155,41 @@ pub fn find_for(variant: Variant, hand: &[Card], trump: Trump) -> Vec<Announceme
             });
         }
     }
+    let jass = variant == Variant::Schieber;
+    let order: &[Rank] = if jass {
+        &JASS_SEQUENCE_ORDER
+    } else {
+        &SEQUENCE_ORDER
+    };
     for suit in Suit::ALL {
         let mut run = Vec::new();
-        for rank in SEQUENCE_ORDER {
+        for &rank in order {
             let card = Card::new(rank, suit);
             if left.contains(&card) {
                 run.push(card);
             } else {
-                add_sequence(&mut found, std::mem::take(&mut run), suit);
+                add_run(&mut found, std::mem::take(&mut run), suit, jass);
             }
         }
-        add_sequence(&mut found, run, suit);
+        add_run(&mut found, run, suit, jass);
     }
     found.sort_by(|a, b| compare_for(variant, a, b, trump).reverse());
     found
 }
 
+/// A run of the hand: in the Jass games, a run of 8 or 9 counts as a run of 5, from the top, and a run of 3 or 4.
+fn add_run(found: &mut Vec<Announcement>, mut run: Vec<Card>, suit: Suit, jass: bool) {
+    if jass && run.len() >= 8 {
+        let top = run.split_off(run.len() - 5);
+        add_sequence(found, top, suit);
+    }
+    add_sequence(found, run, suit);
+}
+
 fn compare_for(variant: Variant, a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
-    if variant == Variant::BazarBlot {
+    if variant == Variant::Schieber {
+        compare_jass_strength(a, b, trump)
+    } else if variant == Variant::BazarBlot {
         compare_bazar_strength(a, b, trump)
     } else if variant == Variant::Pilotta {
         compare_pilotta_strength(a, b, trump)
@@ -170,6 +212,55 @@ pub fn compare_bazar_strength(a: &Announcement, b: &Announcement, trump: Trump) 
 pub fn compare_pilotta_strength(a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
     compare_value_kind_height(Variant::Pilotta, a, b, trump)
         .then(in_trump(a, trump).cmp(&in_trump(b, trump)))
+}
+
+/// The Jass games (US-220), weakest first: a sequence of 3, of 4, four 10s, Queens, Kings, Aces, a sequence of 5 or
+/// more, four Jacks. Between sequences of the same standing, the longer wins, then the higher top card (in Undenufe,
+/// the lower), then the one in trumps. Declaring first, the last tie-break, is left to [`best_seat_for`].
+pub fn compare_jass_strength(a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
+    let standing = |weis: &Announcement| -> i32 {
+        if weis.kind == AnnouncementKind::Carre {
+            match weis.cards[0].rank {
+                Rank::Ten => 2,
+                Rank::Queen => 3,
+                Rank::King => 4,
+                Rank::Ace => 5,
+                _ => 7,
+            }
+        } else {
+            match weis.cards.len() {
+                3 => 0,
+                4 => 1,
+                _ => 6,
+            }
+        }
+    };
+    let sequence = |weis: &Announcement| weis.kind != AnnouncementKind::Carre;
+    let length = |weis: &Announcement| if sequence(weis) { weis.cards.len() } else { 0 };
+    let height = |weis: &Announcement| -> i32 {
+        if !sequence(weis) {
+            return 0;
+        }
+        let top = weis
+            .cards
+            .iter()
+            .map(|card| jass_height(card.rank))
+            .max()
+            .unwrap_or(0);
+        if trump == Trump::BottomUp { -top } else { top }
+    };
+    standing(a)
+        .cmp(&standing(b))
+        .then(length(a).cmp(&length(b)))
+        .then(height(a).cmp(&height(b)))
+        .then(in_trump(a, trump).cmp(&in_trump(b, trump)))
+}
+
+fn jass_height(rank: Rank) -> i32 {
+    JASS_SEQUENCE_ORDER
+        .iter()
+        .position(|&r| r == rank)
+        .map_or(-1, |index| index as i32)
 }
 
 fn in_trump(announcement: &Announcement, trump: Trump) -> bool {
