@@ -252,6 +252,7 @@ fn call_of(seat: usize, decision: AuctionDecision) -> SeatCall {
         AuctionDecision::Coinche => (CallType::Coinche, 0, None),
         AuctionDecision::Recontra => (CallType::Recontra, 0, None),
         AuctionDecision::Trump { suit } => (CallType::Trump, 0, Some(Trump::from(suit))),
+        AuctionDecision::Choose { trump } => (CallType::Trump, 0, Some(trump)),
     };
     SeatCall {
         seat,

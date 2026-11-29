@@ -300,6 +300,11 @@
     "params": {}
   },
   {
+    "code": "must-choose",
+    "english": "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.",
+    "params": {}
+  },
+  {
     "code": "invalid-bid",
     "english": "A Contrée bid must be from 80 to 160 in steps of 10.",
     "params": {}

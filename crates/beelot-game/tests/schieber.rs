@@ -192,3 +192,191 @@ fn an_illegal_jass_card_has_a_reason() {
     );
     assert_eq!(reason, Some(IllegalReason::MustFollow(Suit::Hearts)));
 }
+
+mod choosing {
+    use beelot_game::bidding::{AuctionDecision, BiddingState, CallType};
+    use beelot_game::deck::Deck;
+    use beelot_game::{Card, DeckKind, GameError, SplitMix64, Trump, Variant};
+
+    fn first_deal(dealer: usize, seed: i64) -> BiddingState {
+        BiddingState::new(Variant::Schieber, dealer, Box::new(SplitMix64::new(seed)))
+    }
+
+    fn seven_of_clubs() -> Card {
+        "7C".parse().unwrap()
+    }
+
+    #[test]
+    fn schieber_deals_nine_in_threes() {
+        let state = first_deal(0, 1);
+        let summary = state.deal_summary();
+        assert_eq!(summary.packets.len(), 12);
+        assert!(summary.packets.iter().all(|packet| packet.cards == 3));
+        for seat in 0..4 {
+            assert_eq!(state.hand(seat).len(), 9);
+        }
+    }
+
+    #[test]
+    fn the_holder_of_the_seven_of_clubs_chooses_first() {
+        for seed in 1..=20 {
+            let drawn = (seed % 4) as usize;
+            let state = first_deal(drawn, seed);
+            let forehand = state.forehand();
+            assert_eq!(state.active_seat(), forehand);
+            assert!(
+                state.hand(forehand).contains(&seven_of_clubs()),
+                "seed {seed}"
+            );
+            assert_eq!(state.deal_summary().dealer_seat, drawn, "seed {seed}");
+            assert_eq!(state.dealer(), (forehand + 3) % 4, "seed {seed}");
+        }
+    }
+
+    #[test]
+    fn a_gathered_deal_keeps_forehand_after_the_dealer() {
+        let shuffled = Deck::shuffled_kind(DeckKind::Jass36, &mut SplitMix64::new(5));
+        let (north_south, east_west) = shuffled.cards().split_at(18);
+        let deck = Deck::gathered_piles(north_south, east_west, true);
+        let state = BiddingState::dealt_from(
+            Variant::Schieber,
+            2,
+            Box::new(SplitMix64::new(6)),
+            Some(deck),
+        );
+        assert_eq!(state.dealer(), 2);
+        assert_eq!(state.forehand(), 3);
+        assert_eq!(state.active_seat(), 3);
+    }
+
+    #[test]
+    fn schieben_passes_the_choice_to_the_partner() {
+        let mut state = first_deal(0, 3);
+        let forehand = state.forehand();
+        assert!(!state.pushed());
+        state.apply(forehand, AuctionDecision::Pass).unwrap();
+        assert!(state.pushed());
+        assert_eq!(state.active_seat(), (forehand + 2) % 4);
+        assert_eq!(state.auction()[0].r#type, CallType::Pass);
+        assert!(state.auction_view(state.active_seat()).pushed);
+        assert!(state.completed_board().is_none());
+    }
+
+    #[test]
+    fn the_partner_cannot_push_back() {
+        let mut state = first_deal(0, 3);
+        let forehand = state.forehand();
+        state.apply(forehand, AuctionDecision::Pass).unwrap();
+        let partner = (forehand + 2) % 4;
+        assert_eq!(
+            state.apply(partner, AuctionDecision::Pass),
+            Err(GameError::MustChoose)
+        );
+    }
+
+    #[test]
+    fn every_mode_can_be_chosen() {
+        let modes = [
+            Trump::Clubs,
+            Trump::Diamonds,
+            Trump::Hearts,
+            Trump::Spades,
+            Trump::NoTrumps,
+            Trump::BottomUp,
+        ];
+        for trump in modes {
+            let mut state = first_deal(1, 4);
+            let forehand = state.forehand();
+            state
+                .apply(forehand, AuctionDecision::Choose { trump })
+                .unwrap();
+            let board = state.completed_board().expect("the trump is chosen");
+            assert_eq!(board.trump(), trump);
+            assert_eq!(board.declarer(), forehand);
+            assert_eq!(board.active_seat(), forehand, "forehand leads");
+            assert_eq!(state.auction()[0].r#type, CallType::Trump);
+        }
+    }
+
+    #[test]
+    fn the_partner_chooses_after_a_push_and_forehand_still_leads() {
+        let mut state = first_deal(1, 4);
+        let forehand = state.forehand();
+        state.apply(forehand, AuctionDecision::Pass).unwrap();
+        let partner = (forehand + 2) % 4;
+        state
+            .apply(
+                partner,
+                AuctionDecision::Choose {
+                    trump: Trump::BottomUp,
+                },
+            )
+            .unwrap();
+        let board = state.completed_board().unwrap();
+        assert_eq!(board.declarer(), partner);
+        assert_eq!(board.active_seat(), forehand);
+    }
+
+    #[test]
+    fn only_forehand_and_their_partner_choose() {
+        let mut state = first_deal(1, 4);
+        let opponent = (state.forehand() + 1) % 4;
+        assert_eq!(
+            state.apply(
+                opponent,
+                AuctionDecision::Choose {
+                    trump: Trump::Hearts
+                }
+            ),
+            Err(GameError::NotYourTurn)
+        );
+    }
+
+    #[test]
+    fn bottom_up_is_refused_outside_jass() {
+        let mut state = BiddingState::new(Variant::Contree, 0, Box::new(SplitMix64::new(1)));
+        let active = state.active_seat();
+        assert_eq!(
+            state.apply(
+                active,
+                AuctionDecision::Choose {
+                    trump: Trump::BottomUp
+                }
+            ),
+            Err(GameError::TrumpChoiceOnlyInClassic)
+        );
+    }
+
+    #[test]
+    fn the_last_trick_scores_five_and_the_cards_152() {
+        let mut state = first_deal(0, 8);
+        let forehand = state.forehand();
+        state
+            .apply(
+                forehand,
+                AuctionDecision::Choose {
+                    trump: Trump::NoTrumps,
+                },
+            )
+            .unwrap();
+        let mut board = state.into_board().unwrap();
+        while board.round_result().is_none() {
+            if board.reviewing_completed_trick() {
+                board.continue_after_trick().unwrap();
+                continue;
+            }
+            let seat = board.active_seat();
+            let card = board.legal_cards(seat)[0];
+            board.play(seat, card, false).unwrap();
+        }
+        let result = board.round_result().unwrap();
+        assert_eq!(
+            result.north_south_card_points + result.east_west_card_points,
+            152
+        );
+        assert_eq!(
+            result.north_south_dix_de_der + result.east_west_dix_de_der,
+            5
+        );
+    }
+}

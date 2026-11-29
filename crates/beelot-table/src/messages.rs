@@ -144,6 +144,7 @@ fixed_messages! {
     DEALER_MUST_CHOOSE_TRUMP = "dealer-must-choose-trump", "The dealer may not pass: name the trump suit.";
     MUST_TAKE_UPTURNED_SUIT = "must-take-upturned-suit", "In the first round, you may only accept the upturned suit.";
     MUST_CHOOSE_ANOTHER_SUIT = "must-choose-another-suit", "Choose a suit other than the upturned suit.";
+    MUST_CHOOSE = "must-choose", "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.";
     INVALID_BID = "invalid-bid", "A Contrée bid must be from 80 to 160 in steps of 10.";
     BID_TOO_LOW = "bid-too-low", "Your bid must be higher than the current contract.";
     COINCHE_NOT_ALLOWED = "coinche-not-allowed", "Only an opponent of the declaring team may coinche.";

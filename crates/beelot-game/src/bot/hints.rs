@@ -261,7 +261,7 @@ pub enum AuctionReason {
 
 pub(crate) fn auction_reason(view: &AuctionView, decision: &AuctionDecision) -> AuctionReason {
     match decision {
-        AuctionDecision::Trump { .. } => AuctionReason::Take,
+        AuctionDecision::Trump { .. } | AuctionDecision::Choose { .. } => AuctionReason::Take,
         AuctionDecision::Bid { trump, .. }
             if view.partner_holds_contract() && Some(*trump) == view.highest_bid_suit =>
         {
@@ -435,6 +435,7 @@ mod tests {
             doublings: 0,
             announcements: false,
             all_trumps: true,
+            pushed: false,
         }
     }
 

@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::announcements::{self, Declared};
-use crate::card::{Card, KlaverjasRules, Rank, Seat, Suit, Team, Trump, Variant};
+use crate::card::{Card, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant};
 use crate::deck::{self, Deck};
 use crate::error::GameError;
 use crate::roem;
@@ -91,6 +91,14 @@ pub struct PilottaContract {
     pub doublings: u8,
 }
 
+/// The contract of a Schieber deal (US-220): the mode chosen, by whom, and whether forehand pushed the choice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SchieberContract {
+    pub trump: Trump,
+    pub chooser: Seat,
+    pub pushed: bool,
+}
+
 #[derive(Debug, Clone)]
 pub struct GameBoard {
     hands: [Vec<Card>; 4],
@@ -103,6 +111,9 @@ pub struct GameBoard {
     recontra: bool,
     /// Pilotta: how far the double climbed (US-217); 0 elsewhere.
     doublings: u8,
+    /// Schieber: forehand pushed the choice of the trump (US-220).
+    pushed: bool,
+    schieber_rules: SchieberRules,
     dealer: Seat,
     announcements: bool,
     current_trick: Vec<SeatCard>,
@@ -347,6 +358,39 @@ impl GameBoard {
         board
     }
 
+    /// A Schieber round (US-220): four hands of nine cards, the mode chosen by forehand or, after a push, by their
+    /// partner; forehand (the player after the dealer) leads.
+    pub fn from_schieber(
+        hands: [Vec<Card>; 4],
+        contract: SchieberContract,
+        dealer: Seat,
+        announcements: bool,
+        rules: SchieberRules,
+    ) -> Self {
+        assert!(
+            hands.iter().all(|hand| hand.len() == 9),
+            "A Schieber table needs four hands of nine cards."
+        );
+        assert!(
+            contract.trump != Trump::AllTrumps,
+            "Schieber has no all-trumps contract."
+        );
+        let mut board = Self::new(
+            hands,
+            contract.trump,
+            contract.chooser,
+            Variant::Schieber,
+            0,
+            false,
+            dealer,
+            announcements,
+        );
+        board.pushed = contract.pushed;
+        board.schieber_rules = rules;
+        board.trumping = Trumping::Jass;
+        board
+    }
+
     /// A Klaberjass round (US-219): two seats with nine cards each; the non-dealer leads and nine
     /// tricks are played. Scored as Classic Belote, without announcements.
     pub fn from_klaberjass(
@@ -407,6 +451,8 @@ impl GameBoard {
             coinched,
             recontra: false,
             doublings: 0,
+            pushed: false,
+            schieber_rules: SchieberRules::default(),
             dealer,
             announcements,
             current_trick: Vec::new(),
@@ -523,7 +569,13 @@ impl GameBoard {
             .iter()
             .map(|played| played.card)
             .collect();
-        rules::legal_cards_with(&self.hands[seat], &trick, self.trump, self.trumping())
+        rules::legal_cards_in(
+            self.variant.ranking(),
+            &self.hands[seat],
+            &trick,
+            self.trump,
+            self.trumping(),
+        )
     }
 
     /// The seat's cards that may not be played now, with why, in hand order. Empty, like
@@ -541,8 +593,15 @@ impl GameBoard {
             .iter()
             .filter_map(|&card| {
                 let hand = &self.hands[seat];
-                rules::illegal_reason_with(hand, &trick, self.trump, self.trumping(), card)
-                    .map(|reason| (card, reason))
+                rules::illegal_reason_in(
+                    self.variant.ranking(),
+                    hand,
+                    &trick,
+                    self.trump,
+                    self.trumping(),
+                    card,
+                )
+                .map(|reason| (card, reason))
             })
             .collect()
     }
@@ -744,10 +803,29 @@ impl GameBoard {
         &self.revealed
     }
 
+    /// The last trick's bonus: 10, and 5 in the Jass games (US-220).
+    fn last_trick_bonus(&self) -> i32 {
+        if self.variant.ranking() == rules::Ranking::Jass {
+            5
+        } else {
+            10
+        }
+    }
+
+    /// Schieber: whether forehand pushed the choice of the trump (US-220).
+    pub fn pushed(&self) -> bool {
+        self.pushed
+    }
+
+    /// Schieber: the rule set the round is scored by (US-220).
+    pub fn schieber_rules(&self) -> SchieberRules {
+        self.schieber_rules
+    }
+
     fn trick_points(&self, trick: &[SeatCard]) -> i32 {
         trick
             .iter()
-            .map(|played| rules::points(played.card, self.trump))
+            .map(|played| rules::points_in(self.variant.ranking(), played.card, self.trump))
             .sum()
     }
 
@@ -757,13 +835,15 @@ impl GameBoard {
             .iter()
             .map(|played| played.card)
             .collect();
-        let winner = self.current_trick[rules::winning_index(&cards, self.trump)];
+        let winner =
+            self.current_trick[rules::winning_index_in(self.variant.ranking(), &cards, self.trump)];
         let mut points = self.trick_points(&self.current_trick);
         let last_trick = self.completed_tricks + 1 == self.tricks_per_round();
+        let last_trick_bonus = self.last_trick_bonus();
         if last_trick {
-            points += 10;
+            points += last_trick_bonus;
         }
-        let card_points = points - if last_trick { 10 } else { 0 };
+        let card_points = points - if last_trick { last_trick_bonus } else { 0 };
         if self.variant == Variant::Klaverjas {
             let roem = roem::points(&cards, self.trump);
             self.trick_roem.push(roem);
@@ -786,13 +866,13 @@ impl GameBoard {
             self.north_south_score += points;
             self.north_south_card_points += card_points;
             if last_trick {
-                self.north_south_dix_de_der = 10;
+                self.north_south_dix_de_der = last_trick_bonus;
             }
         } else {
             self.east_west_score += points;
             self.east_west_card_points += card_points;
             if last_trick {
-                self.east_west_dix_de_der = 10;
+                self.east_west_dix_de_der = last_trick_bonus;
             }
         }
         self.completed_trick = self.current_trick.clone();

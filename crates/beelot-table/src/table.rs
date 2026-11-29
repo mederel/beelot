@@ -320,6 +320,7 @@ fn auction_error(error: GameError) -> Refusal {
         GameError::DealerMustChooseTrump => msg::DEALER_MUST_CHOOSE_TRUMP,
         GameError::MustTakeUpturnedSuit => msg::MUST_TAKE_UPTURNED_SUIT,
         GameError::MustChooseAnotherSuit => msg::MUST_CHOOSE_ANOTHER_SUIT,
+        GameError::MustChoose => msg::MUST_CHOOSE,
         GameError::InvalidBid => msg::INVALID_BID,
         GameError::BidTooLow => msg::BID_TOO_LOW,
         GameError::CoincheNotAllowed => msg::COINCHE_NOT_ALLOWED,
@@ -389,6 +390,9 @@ impl HintInput {
                         BidHint::Contract { value, suit: trump }
                     }
                     AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
+                    AuctionDecision::Choose { .. } => {
+                        unreachable!("Schieber offers no hints (Variant::has_hints)")
+                    }
                 };
                 Hint::Bid {
                     action,

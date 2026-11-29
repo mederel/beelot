@@ -796,6 +796,7 @@ mod tests {
             doublings: 0,
             announcements,
             all_trumps: false,
+            pushed: false,
         }
     }
 
@@ -832,6 +833,7 @@ mod tests {
             doublings: 0,
             announcements,
             all_trumps: false,
+            pushed: false,
         }
     }
 
