@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/mederel/beelot?sort=semver)](https://github.com/mederel/beelot/releases/latest)
 ![Rust 1.100](https://img.shields.io/badge/Rust-1.100-orange?logo=rust)
 ![axum](https://img.shields.io/badge/axum-tokio-blue)
-![French, English, Dutch, Croatian, Bulgarian, Armenian](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20NL%20%C2%B7%20HR%20%C2%B7%20BG%20%C2%B7%20HY-purple)
+![French, English, Dutch, Croatian, Bulgarian, Armenian, Greek](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20NL%20%C2%B7%20HR%20%C2%B7%20BG%20%C2%B7%20HY%20%C2%B7%20EL-purple)
 
 **Four seats. One deck. Your table is ready.**
 
@@ -44,7 +44,7 @@ your friends. No account. No tracking. No cost. Open source, AGPL-3.0.
 - **Your data stays yours.** Guests play every mode. A passkey, with no password and no email address, keeps your
   stats. Download or delete your data from Settings. No analytics; two strictly necessary cookies.
 - **Looks the part.** "Honey Night": dark glass, honey gold, seven table themes, synthesised sounds, optional music,
-  vibration on phones, an effects level (full, reduced or off). French, English, Dutch, Croatian, Bulgarian and Armenian, switched on the spot.
+  vibration on phones, an effects level (full, reduced or off). French, English, Dutch, Croatian, Bulgarian, Armenian and Greek, switched on the spot.
 - **Everywhere.** Installable from the browser; the rules and the tutorial work offline. An Android app (a Trusted Web
   Activity) that you can build from this repository.
 - **Easy to run.** One Rust binary and a MariaDB database. Signed apt and dnf repositories, a multi-architecture
@@ -108,6 +108,7 @@ The reference lives on the site, one page per topic:
 | [Bela](https://mederel.github.io/beelot/docs/bela.html) | the Croatian, Bosnian and Serbian game: its rules in Beelot |
 | [Klaberjass](https://mederel.github.io/beelot/docs/klaberjass.html) | the two-player game of the family: its rules in Beelot |
 | [Klaverjas](https://mederel.github.io/beelot/docs/klaverjas.html) | the Dutch game with the Amsterdam or Rotterdam rules: roem, nat and pit |
+| [Pilotta](https://mederel.github.io/beelot/docs/pilotta.html) | the Cypriot Belote and the Greek Vida: their rules and the Greek interface |
 | [Layout tests](https://mederel.github.io/beelot/docs/layout-tests.html) | the checks that every screen fits every device |
 | [Release build](https://mederel.github.io/beelot/docs/release.html) | releases and publishing the apt repository |
 | [Bot arena](https://mederel.github.io/beelot/docs/arena.html) | pit the bots against each other |
