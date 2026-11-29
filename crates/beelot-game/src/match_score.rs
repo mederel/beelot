@@ -26,12 +26,17 @@ pub const BAZAR_BLOT_DEFAULT_TARGET: i32 = 301;
 /// Pilotta is scored in tens and played to one of these, 351 unless the players choose another (US-217).
 pub const PILOTTA_TARGETS: [i32; 7] = [101, 151, 201, 251, 301, 351, 401];
 pub const PILOTTA_DEFAULT_TARGET: i32 = 351;
+/// Schieber Jass is played to one of these, 1000 unless the players choose another (US-220; Pagat's tables play to
+/// 3000).
+pub const SCHIEBER_TARGETS: [i32; 3] = [1_000, 1_500, 3_000];
+pub const SCHIEBER_DEFAULT_TARGET: i32 = 1_000;
 
 /// The match targets players may choose for `variant`.
 pub fn targets(variant: Variant) -> &'static [i32] {
     match variant {
         Variant::BazarBlot => &BAZAR_BLOT_TARGETS,
         Variant::Pilotta => &PILOTTA_TARGETS,
+        Variant::Schieber => &SCHIEBER_TARGETS,
         _ => &TARGETS,
     }
 }
@@ -84,6 +89,15 @@ pub struct AnnouncementCounts {
     pub cinquante: u32,
     pub cent: u32,
     pub carre: u32,
+    /// Schieber Jass (US-220): sequences of six to nine in a suit.
+    #[serde(default)]
+    pub sechs: u32,
+    #[serde(default)]
+    pub sieben: u32,
+    #[serde(default)]
+    pub acht: u32,
+    #[serde(default)]
+    pub neun: u32,
 }
 
 impl AnnouncementCounts {
@@ -93,6 +107,10 @@ impl AnnouncementCounts {
             AnnouncementKind::Cinquante => &mut self.cinquante,
             AnnouncementKind::Cent => &mut self.cent,
             AnnouncementKind::Carre => &mut self.carre,
+            AnnouncementKind::Sechs => &mut self.sechs,
+            AnnouncementKind::Sieben => &mut self.sieben,
+            AnnouncementKind::Acht => &mut self.acht,
+            AnnouncementKind::Neun => &mut self.neun,
         };
         *count += 1;
     }
@@ -108,6 +126,7 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::Klaverjas => KLAVERJAS_DEFAULT_TARGET,
         Variant::BazarBlot => BAZAR_BLOT_DEFAULT_TARGET,
         Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
+        Variant::Schieber => SCHIEBER_DEFAULT_TARGET,
     }
 }
 
@@ -128,11 +147,13 @@ impl MatchScore {
         Self::to(default_target(variant)).expect("a default target is a match target")
     }
 
-    /// A match to `target`, which must be one of [`TARGETS`], [`BAZAR_BLOT_TARGETS`] or [`PILOTTA_TARGETS`].
+    /// A match to `target`, which must be one of [`TARGETS`], [`BAZAR_BLOT_TARGETS`], [`PILOTTA_TARGETS`] or
+    /// [`SCHIEBER_TARGETS`].
     pub fn to(target: i32) -> Option<Self> {
         let offered = TARGETS.contains(&target)
             || BAZAR_BLOT_TARGETS.contains(&target)
-            || PILOTTA_TARGETS.contains(&target);
+            || PILOTTA_TARGETS.contains(&target)
+            || SCHIEBER_TARGETS.contains(&target);
         offered.then(|| Self {
             won_by_capot: None,
             rounds: Vec::new(),
@@ -334,9 +355,19 @@ mod tests {
 
     #[test]
     fn refuses_a_target_that_is_not_offered() {
-        for target in [0, 750, 1_001, 3_000, -500] {
+        for target in [0, 750, 1_001, 3_500, -500] {
             assert_eq!(MatchScore::to(target), None, "{target}");
         }
+    }
+
+    #[test]
+    fn schieber_is_played_to_1000_1500_or_3000() {
+        assert_eq!(targets(Variant::Schieber), &[1_000, 1_500, 3_000]);
+        assert_eq!(default_target(Variant::Schieber), 1_000);
+        for target in [1_000, 1_500, 3_000] {
+            assert!(MatchScore::to(target).is_some(), "{target}");
+        }
+        assert_eq!(MatchScore::to(750), None);
     }
 
     #[test]

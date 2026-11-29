@@ -51,6 +51,9 @@ pub enum Event {
         /// The Pilotta rule set (US-217); absent from the events recorded before it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         pilotta_rules: Option<PilottaRules>,
+        /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); absent before it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        obenabe_undenufe: Option<bool>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },

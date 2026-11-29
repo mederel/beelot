@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::board::{BazarContract, GameBoard, PilottaContract};
+use crate::board::{BazarContract, GameBoard, PilottaContract, SchieberContract};
 use crate::card::{Card, KlaverjasRules, PilottaRules, Seat, Suit, Trump, Variant};
 use crate::deck::{Deck, Gathering};
 use crate::error::GameError;
@@ -17,6 +17,9 @@ pub fn bulgarian_rank(trump: Trump) -> i32 {
         Trump::Spades => 4,
         Trump::NoTrumps => 5,
         Trump::AllTrumps => 6,
+        // Never bid in Bulgarian belot; ranked above all trumps for completeness.
+        Trump::Obenabe => 7,
+        Trump::Undenufe => 8,
     }
 }
 
@@ -53,6 +56,8 @@ pub enum CallType {
     Coinche,
     /// Bazar Blot (US-216): the bidding team answers a contra (a `Coinche`).
     Recontra,
+    /// Schieber Jass (US-220): the seat pushes the choice of contract to its partner, who must then name one.
+    Schieben,
 }
 
 /// A call made from the given seat; `value` is set for a bid, `trump` for a bid or a chosen trump.
@@ -93,6 +98,16 @@ pub struct AuctionView {
     /// Whether bids may name all trumps or no trumps (US-063); off in fixtures recorded before.
     #[serde(default)]
     pub all_trumps: bool,
+    /// Schieber Jass (US-220): whether this seat has been schoben to and must name a contract.
+    #[serde(default)]
+    pub schoben: bool,
+    /// Schieber Jass (US-220): whether Obenabe and Undenufe may be named.
+    #[serde(default = "default_true")]
+    pub obenabe_undenufe: bool,
+}
+
+fn default_true() -> bool {
+    true
 }
 
 impl AuctionView {
@@ -125,6 +140,13 @@ pub enum AuctionDecision {
         suit: Suit,
     },
     Recontra,
+    /// Schieber Jass (US-220): push the choice of contract to the partner.
+    Schieben,
+    /// Schieber Jass (US-220): name the contract — a trump suit, Obenabe or Undenufe.
+    Contract {
+        #[serde(rename = "suit")]
+        trump: Trump,
+    },
 }
 
 /// How the cards of a deal came to the players, without showing any card (US-085): how the deck
@@ -178,6 +200,10 @@ pub struct BiddingState {
     announcements: bool,
     all_trumps: bool,
     klaverjas_rules: KlaverjasRules,
+    /// Schieber Jass (US-220): the seat that has been schoben to and must name a contract, if any.
+    schoben_to: Option<Seat>,
+    /// Schieber Jass (US-220): whether Obenabe and Undenufe may be named; on unless switched off.
+    obenabe_undenufe: bool,
 }
 
 impl std::fmt::Debug for BiddingState {
@@ -252,8 +278,11 @@ impl BiddingState {
             announcements: false,
             all_trumps: false,
             klaverjas_rules: KlaverjasRules::default(),
+            schoben_to: None,
+            obenabe_undenufe: true,
         };
-        let deck = deck.unwrap_or_else(|| Deck::shuffled(&mut *state.rng));
+        let deck = deck
+            .unwrap_or_else(|| Deck::shuffled(&mut *state.rng, variant.deck_size()));
         state.deal(deck);
         state
     }
@@ -302,6 +331,8 @@ impl BiddingState {
             announcements: false,
             all_trumps: false,
             klaverjas_rules: KlaverjasRules::default(),
+            schoben_to: None,
+            obenabe_undenufe: true,
         }
     }
 
@@ -345,6 +376,16 @@ impl BiddingState {
         self.pilotta_rules
     }
 
+    /// Schieber Jass (US-220): whether Obenabe and Undenufe may be named; on unless switched off.
+    pub fn with_obenabe_undenufe(mut self, on: bool) -> Self {
+        self.obenabe_undenufe = on;
+        self
+    }
+
+    pub fn obenabe_undenufe(&self) -> bool {
+        self.obenabe_undenufe
+    }
+
     /// Pilotta: how far the double has climbed, 0 to 4.
     pub fn doublings(&self) -> u8 {
         self.doublings
@@ -357,6 +398,9 @@ impl BiddingState {
 
     pub fn pass(&mut self, seat: Seat) -> Result<(), GameError> {
         self.require_active(seat)?;
+        if self.variant == Variant::Schieber {
+            return Err(GameError::NoPassInSchieber);
+        }
         if self.names_trump() && seat == self.dealer {
             return Err(GameError::DealerMustChooseTrump);
         }
@@ -441,6 +485,49 @@ impl BiddingState {
             self.active,
             self.dealer,
             self.announcements,
+        ));
+        Ok(())
+    }
+
+    /// Schieber Jass (US-220): the seat pushes the choice of contract to its partner, who must then name one
+    /// and may not schieben back.
+    pub fn schieben(&mut self, seat: Seat) -> Result<(), GameError> {
+        if self.variant != Variant::Schieber {
+            return Err(GameError::TrumpChoiceOnlyInClassic);
+        }
+        self.require_active(seat)?;
+        if self.schoben_to == Some(seat) {
+            return Err(GameError::MustNameAContract);
+        }
+        self.record_call(seat, CallType::Schieben, 0, None);
+        self.schoben_to = Some((seat + 2) % self.seats());
+        self.active = self.schoben_to.expect("just set");
+        Ok(())
+    }
+
+    /// Schieber Jass (US-220): the seat names the contract — a trump suit, or Obenabe or Undenufe when the table
+    /// allows them — which ends the auction. All cards have already been dealt.
+    pub fn name_contract(&mut self, seat: Seat, trump: Trump) -> Result<(), GameError> {
+        if self.variant != Variant::Schieber {
+            return Err(GameError::TrumpChoiceOnlyInClassic);
+        }
+        self.require_active(seat)?;
+        if !Trump::SCHIEBER_CONTRACTS.contains(&trump) {
+            return Err(GameError::InvalidBid);
+        }
+        if matches!(trump, Trump::Obenabe | Trump::Undenufe) && !self.obenabe_undenufe {
+            return Err(GameError::ObenabeUndenufeNotPlayed);
+        }
+        self.record_call(seat, CallType::Trump, trump.schieber_multiplier(), Some(trump));
+        self.highest_bid_suit = Some(trump);
+        self.highest_bidder = Some(seat);
+        self.completed_board = Some(GameBoard::from_schieber(
+            self.hands.clone(),
+            SchieberContract {
+                trump,
+                declarer: seat,
+            },
+            self.dealer,
         ));
         Ok(())
     }
@@ -637,6 +724,8 @@ impl BiddingState {
             AuctionDecision::Coinche => self.coinche(seat),
             AuctionDecision::Trump { suit } => self.choose_trump(seat, suit),
             AuctionDecision::Recontra => self.recontra(seat),
+            AuctionDecision::Schieben => self.schieben(seat),
+            AuctionDecision::Contract { trump } => self.name_contract(seat, trump),
         }
     }
 
@@ -658,6 +747,8 @@ impl BiddingState {
             doublings: self.doublings,
             announcements: self.announcements,
             all_trumps: self.all_trumps,
+            schoben: self.schoben_to == Some(seat),
+            obenabe_undenufe: self.obenabe_undenufe,
         }
     }
 
@@ -806,6 +897,7 @@ impl BiddingState {
             | Variant::BazarBlot
             | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
+            Variant::Schieber => &[3, 3, 3],
             Variant::Classic => &[3, 2],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());
@@ -843,6 +935,7 @@ impl BiddingState {
         self.passes_after_contra = 0;
         self.doublings = 0;
         self.completed_board = None;
+        self.schoben_to = None;
         self.auction.clear();
     }
 

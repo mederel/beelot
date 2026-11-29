@@ -326,6 +326,9 @@ fn auction_error(error: GameError) -> Refusal {
         GameError::RecontraNotAllowed => msg::RECONTRA_NOT_ALLOWED,
         GameError::BiddingClosed => msg::BIDDING_CLOSED,
         GameError::AllTrumpsNotPlayed => msg::ALL_TRUMPS_NOT_PLAYED,
+        GameError::NoPassInSchieber => msg::NO_PASS_IN_SCHIEBER,
+        GameError::MustNameAContract => msg::MUST_NAME_A_CONTRACT,
+        GameError::ObenabeUndenufeNotPlayed => msg::OBENABE_UNDENUFE_NOT_PLAYED,
         other => return board_error(other),
     };
     conflict(error.code(), message)
@@ -389,6 +392,12 @@ impl HintInput {
                         BidHint::Contract { value, suit: trump }
                     }
                     AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
+                    // Schieber Jass (US-220) has no hints; these arms only keep the match exhaustive.
+                    AuctionDecision::Schieben => BidHint::Pass,
+                    AuctionDecision::Contract { trump } => BidHint::Contract {
+                        value: trump.schieber_multiplier(),
+                        suit: trump,
+                    },
                 };
                 Hint::Bid {
                     action,
@@ -970,6 +979,7 @@ impl Table {
                 all_trumps,
                 klaverjas_rules,
                 pilotta_rules,
+                obenabe_undenufe,
                 turn_timer,
                 target,
             } => {
@@ -986,6 +996,9 @@ impl Table {
                 }
                 if let Some(rules) = pilotta_rules {
                     lobby.set_pilotta_rules(*seat, *rules)?;
+                }
+                if let Some(on) = obenabe_undenufe {
+                    lobby.set_obenabe_undenufe(*seat, *on)?;
                 }
                 if let Some(seconds) = turn_timer {
                     lobby.set_turn_timer(*seat, *seconds)?;
@@ -1166,7 +1179,8 @@ impl Table {
         .with_announcements(self.lobby.announcements())
         .with_all_trumps(self.lobby.all_trumps())
         .with_klaverjas_rules(self.lobby.klaverjas_rules())
-        .with_pilotta_rules(self.lobby.pilotta_rules());
+        .with_pilotta_rules(self.lobby.pilotta_rules())
+        .with_obenabe_undenufe(self.lobby.obenabe_undenufe());
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
         self.auction_id = deal_id(seed, self.auction_deals);
@@ -1256,6 +1270,7 @@ impl Table {
                 all_trumps,
                 klaverjas_rules,
                 pilotta_rules,
+                obenabe_undenufe,
                 turn_timer,
                 target,
             } => {
@@ -1264,6 +1279,7 @@ impl Table {
                     && all_trumps.is_none()
                     && klaverjas_rules.is_none()
                     && pilotta_rules.is_none()
+                    && obenabe_undenufe.is_none()
                     && turn_timer.is_none()
                     && target.is_none()
                 {
@@ -1277,6 +1293,7 @@ impl Table {
                         all_trumps,
                         klaverjas_rules,
                         pilotta_rules,
+                        obenabe_undenufe,
                         turn_timer,
                         target,
                     },
@@ -1294,6 +1311,10 @@ impl Table {
             }
             Action::Coinche => self.auction(actor, now, AuctionDecision::Coinche)?,
             Action::Recontra => self.auction(actor, now, AuctionDecision::Recontra)?,
+            Action::Schieben => self.auction(actor, now, AuctionDecision::Schieben)?,
+            Action::NameContract { trump } => {
+                self.auction(actor, now, AuctionDecision::Contract { trump })?
+            }
             Action::Card {
                 rank,
                 suit,

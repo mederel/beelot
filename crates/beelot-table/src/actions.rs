@@ -31,6 +31,9 @@ pub enum Action {
         /// The Pilotta rule set (US-217).
         #[serde(default)]
         pilotta_rules: Option<PilottaRules>,
+        /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220).
+        #[serde(default)]
+        obenabe_undenufe: Option<bool>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
@@ -50,6 +53,12 @@ pub enum Action {
     Coinche,
     /// Bazar Blot: the bidding team answers a contra (US-216).
     Recontra,
+    /// Schieber Jass (US-220): push the choice of contract to the partner.
+    Schieben,
+    /// Schieber Jass (US-220): name the contract: a suit, Obenabe or Undenufe.
+    NameContract {
+        trump: Trump,
+    },
     Card {
         rank: String,
         suit: Suit,
@@ -95,6 +104,7 @@ mod tests {
                 all_trumps: None,
                 klaverjas_rules: None,
                 pilotta_rules: None,
+                obenabe_undenufe: None,
                 turn_timer: Some(30),
                 target: None,
             }

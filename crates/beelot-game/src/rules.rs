@@ -25,10 +25,23 @@ pub fn strength(card: Card, trump: Trump) -> i32 {
         Rank::Ten,
         Rank::Ace,
     ];
-    let order = if trump.is_trump(card.suit) {
-        TRUMP_ORDER
-    } else {
-        NORMAL_ORDER
+    // Schieber Jass (US-220): under Undenufe the suits are inverted, the six ranking highest.
+    const UNDENUFE_ORDER: [Rank; 9] = [
+        Rank::Ace,
+        Rank::King,
+        Rank::Queen,
+        Rank::Jack,
+        Rank::Ten,
+        Rank::Nine,
+        Rank::Eight,
+        Rank::Seven,
+        Rank::Six,
+    ];
+    // The six, absent from these orders, is the lowest card: -1.
+    let order: &[Rank] = match trump {
+        Trump::Undenufe => &UNDENUFE_ORDER,
+        _ if trump.is_trump(card.suit) => &TRUMP_ORDER,
+        _ => &NORMAL_ORDER,
     };
     order
         .iter()
@@ -56,6 +69,19 @@ pub fn points(card: Card, trump: Trump) -> i32 {
                 Rank::King => 4,
                 Rank::Queen => 3,
                 Rank::Jack => 2,
+                _ => 0,
+            };
+        }
+        // Schieber Jass (US-220): under Obenabe and Undenufe the eights count 8 points each, so the pack
+        // always holds 152 card points.
+        Trump::Obenabe | Trump::Undenufe => {
+            return match card.rank {
+                Rank::Ace => 11,
+                Rank::Ten => 10,
+                Rank::King => 4,
+                Rank::Queen => 3,
+                Rank::Jack => 2,
+                Rank::Eight => 8,
                 _ => 0,
             };
         }
@@ -101,6 +127,11 @@ pub enum Trumping {
     /// Pilotta (US-217): as Belote, but a player who cannot follow must trump, and overtrump, even when their partner
     /// is winning the trick; one who cannot overtrump plays a lower trump.
     Pilotta,
+    /// Schieber Jass (US-220): follow the suit led if able, and otherwise play any card; with a trump contract a
+    /// player who can follow may instead play a trump, but once a trump has been played to a non-trump lead, a
+    /// player holding a non-trump may not undertrump; a player whose only trump is the jack need not follow a trump
+    /// lead.
+    Jass,
 }
 
 impl Trumping {
@@ -134,6 +165,9 @@ pub fn legal_cards_with(
     let Some(first) = trick.first() else {
         return hand.to_vec();
     };
+    if trumping == Trumping::Jass {
+        return legal_cards_jass(hand, trick, trump);
+    }
     let lead = first.suit;
     let winner = winning_index(trick, trump);
     let lead_cards: Vec<Card> = hand
@@ -222,6 +256,17 @@ pub fn illegal_reason_with(
     }
     // Only a non-empty trick restricts the hand.
     let lead = trick.first()?.suit;
+    if trumping == Trumping::Jass && trump.suit_contract() {
+        // A trump lead must be followed unless the hand's only trump is the Puur.
+        if trump.is_trump(lead) {
+            return Some(IllegalReason::MustFollow(lead));
+        }
+        if trump.is_trump(card.suit) {
+            // A trump that does not beat the one winning the trick, while a non-trump is held.
+            return Some(IllegalReason::MayNotUndertrump);
+        }
+        return Some(IllegalReason::MustFollow(lead));
+    }
     if hand.iter().any(|held| held.suit == lead) {
         return Some(if card.suit == lead {
             IllegalReason::MustOvertrump
@@ -250,6 +295,61 @@ fn higher_trumps(trumps: &[Card], winner: Card, trump: Trump) -> Vec<Card> {
         .copied()
         .filter(|&card| strength(card, trump) > strength(winner, trump))
         .collect()
+}
+
+/// Schieber Jass (US-220): follow the suit led if able; with a trump contract, a player who can follow may
+/// instead play a trump, and a player who cannot follow may play any card, except that once a trump has been
+/// played to a non-trump lead a player holding a non-trump card may not play a lower trump (strict
+/// undertrumping). A player whose only trump is the jack (the Puur) need not follow a trump lead. Under
+/// Obenabe and Undenufe: follow the suit led if able, otherwise any card.
+fn legal_cards_jass(hand: &[Card], trick: &[Card], trump: Trump) -> Vec<Card> {
+    let lead = trick[0].suit;
+    let lead_cards: Vec<Card> = hand
+        .iter()
+        .copied()
+        .filter(|card| card.suit == lead)
+        .collect();
+    if !trump.suit_contract() {
+        return if lead_cards.is_empty() {
+            hand.to_vec()
+        } else {
+            lead_cards
+        };
+    }
+    let trumps: Vec<Card> = hand
+        .iter()
+        .copied()
+        .filter(|card| trump.is_trump(card.suit))
+        .collect();
+    if trump.is_trump(lead) {
+        if lead_cards.is_empty() {
+            return hand.to_vec();
+        }
+        // The Puur exception: a player whose only trump is the jack may play any card on a trump lead.
+        if trumps.len() == 1 && trumps[0].rank == Rank::Jack {
+            return hand.to_vec();
+        }
+        return lead_cards;
+    }
+    let winner = trick[winning_index(trick, trump)];
+    let winner_is_trump = trump.is_trump(winner.suit);
+    // The trumps that may be played: all of them while no trump has been played, otherwise only those
+    // beating the trump winning the trick, unless the hand holds nothing but trumps.
+    let allowed_trumps = if !winner_is_trump || trumps.len() == hand.len() {
+        trumps.clone()
+    } else {
+        higher_trumps(&trumps, winner, trump)
+    };
+    let mut legal = lead_cards.clone();
+    legal.extend(allowed_trumps);
+    if lead_cards.is_empty() {
+        legal.extend(
+            hand.iter()
+                .copied()
+                .filter(|card| !trump.is_trump(card.suit)),
+        );
+    }
+    legal
 }
 
 /// The position, in play order, of the card winning the given non-empty trick.
@@ -468,6 +568,7 @@ mod tests {
                 Trumping::Amsterdams,
                 Trumping::Rotterdams,
                 Trumping::Pilotta,
+                Trumping::Jass,
             ] {
                 let legal = legal_cards_with(&hand, &trick, trump, trumping);
                 for &card in &hand {

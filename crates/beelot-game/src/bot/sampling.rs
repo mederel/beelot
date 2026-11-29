@@ -120,7 +120,7 @@ impl BotStrategy for SamplingStrategy {
     fn choose_card(&self, view: &PlayView) -> Card {
         let legal = &view.legal_cards;
         if legal.len() == 1
-            || view.variant == Variant::Klaberjass
+            || matches!(view.variant, Variant::Klaberjass | Variant::Schieber)
             || view.tricks.len() + 1 < self.first_searched_trick
         {
             return self.rules.choose_card(view);

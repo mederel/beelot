@@ -127,6 +127,9 @@ pub fn score(totals: &Totals, declarations: &[Declaration]) -> RoundResult {
     if t.variant == Variant::Pilotta {
         return score_pilotta(t, declarations);
     }
+    if t.variant == Variant::Schieber {
+        return score_schieber(t, declarations);
+    }
     let ns_total = t
         .north_south_card_points
         .wrapping_add(t.north_south_dix_de_der)
@@ -140,7 +143,7 @@ pub fn score(totals: &Totals, declarations: &[Declaration]) -> RoundResult {
     let ns_declares = t.north_south_declares;
     let taker_total = if ns_declares { ns_total } else { ew_total };
     let defence_total = if ns_declares { ew_total } else { ns_total };
-    let every_trick = if t.variant == Variant::Klaberjass {
+    let every_trick = if matches!(t.variant, Variant::Klaberjass | Variant::Schieber) {
         9
     } else {
         8
@@ -449,6 +452,60 @@ fn score_pilotta(t: &Totals, declarations: &[Declaration]) -> RoundResult {
         east_west_awarded: ew_awarded,
         north_south_bid: ns_bid,
         east_west_bid: ew_bid,
+        capot_team,
+        north_south_announcements: t.north_south_announcements,
+        east_west_announcements: t.east_west_announcements,
+        announcements: declarations.to_vec(),
+    }
+}
+
+/// The bonus for taking every trick of a Schieber Jass round ("match", US-220): 100 on top of the 157.
+pub const SCHIEBER_MATCH_BONUS: i32 = 100;
+
+/// Schieber Jass (US-220), per Pagat's Schieber: there is no made or failed contract — each team scores its own
+/// card points, the 5 of the last trick, 100 more when it took all nine tricks, its Stöck and its Weis when it
+/// holds the best, all multiplied by the contract's factor (1 or 2 for a suit, 3 Obenabe, 4 Undenufe). The two
+/// card totals make 157. `contract_made` only reports whether the declaring team took more points than the defence.
+fn score_schieber(t: &Totals, declarations: &[Declaration]) -> RoundResult {
+    let factor = t.contract_value.max(1);
+    let capot_team = match t.north_south_tricks {
+        9 => Some(Team::NorthSouth),
+        0 => Some(Team::EastWest),
+        _ => None,
+    };
+    let ns_raw = t.north_south_card_points
+        + t.north_south_dix_de_der
+        + if capot_team == Some(Team::NorthSouth) {
+            SCHIEBER_MATCH_BONUS
+        } else {
+            0
+        };
+    let ew_raw = t.east_west_card_points
+        + t.east_west_dix_de_der
+        + if capot_team == Some(Team::EastWest) {
+            SCHIEBER_MATCH_BONUS
+        } else {
+            0
+        };
+    let ns_awarded = (ns_raw + t.north_south_belote + t.north_south_announcements) * factor;
+    let ew_awarded = (ew_raw + t.east_west_belote + t.east_west_announcements) * factor;
+    let (taker_raw, defence_raw) = if t.north_south_declares {
+        (ns_raw, ew_raw)
+    } else {
+        (ew_raw, ns_raw)
+    };
+    RoundResult {
+        north_south_card_points: t.north_south_card_points,
+        east_west_card_points: t.east_west_card_points,
+        north_south_dix_de_der: t.north_south_dix_de_der,
+        east_west_dix_de_der: t.east_west_dix_de_der,
+        north_south_belote_bonus: t.north_south_belote,
+        east_west_belote_bonus: t.east_west_belote,
+        contract_made: taker_raw > defence_raw,
+        north_south_awarded: ns_awarded,
+        east_west_awarded: ew_awarded,
+        north_south_bid: 0,
+        east_west_bid: 0,
         capot_team,
         north_south_announcements: t.north_south_announcements,
         east_west_announcements: t.east_west_announcements,

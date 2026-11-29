@@ -270,6 +270,9 @@ pub(crate) fn auction_reason(view: &AuctionView, decision: &AuctionDecision) -> 
         AuctionDecision::Bid { .. } => AuctionReason::BidHandValue,
         AuctionDecision::Coinche | AuctionDecision::Recontra => AuctionReason::Coinche,
         AuctionDecision::Pass => AuctionReason::PassWeak,
+        // Schieber Jass (US-220) has no hints; these arms only keep the match exhaustive.
+        AuctionDecision::Schieben => AuctionReason::PassWeak,
+        AuctionDecision::Contract { .. } => AuctionReason::Take,
     }
 }
 
@@ -435,6 +438,8 @@ mod tests {
             doublings: 0,
             announcements: false,
             all_trumps: true,
+            schoben: false,
+            obenabe_undenufe: true,
         }
     }
 

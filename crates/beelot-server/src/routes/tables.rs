@@ -59,6 +59,8 @@ struct CreateRequest {
     klaverjas_rules: Option<KlaverjasRules>,
     /// The Pilotta rule set (US-217); Pilotta when absent.
     pilotta_rules: Option<PilottaRules>,
+    /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); on when absent.
+    obenabe_undenufe: Option<bool>,
     target: Option<i32>,
     seats: Option<Vec<Option<String>>>,
     #[serde(default)]
@@ -120,6 +122,7 @@ async fn create(
                 target: request.target.unwrap_or_else(|| default_target(variant)),
                 klaverjas_rules: request.klaverjas_rules.unwrap_or_default(),
                 pilotta_rules: request.pilotta_rules.unwrap_or_default(),
+                obenabe_undenufe: request.obenabe_undenufe.unwrap_or(true),
             },
             request.seats,
             account,

@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::card::Card;
+use crate::card::{Card, Rank};
 use crate::rng::{RandomSource, shuffle};
 
 /// How a deck was put together.
@@ -67,22 +67,30 @@ pub struct Cut {
 }
 
 pub const SIZE: usize = 32;
+/// The size of the Jass pack (US-220).
+pub const SIZE36: usize = 36;
 /// Each part of a cut keeps at least this many cards.
 pub const MIN_CUT: usize = 3;
 
-const NOT_A_DECK: &str = "A deck holds the 32 cards once each.";
+const NOT_A_DECK: &str = "A deck holds its cards once each: the 32 of a Belote pack, or the 36 of a Jass pack.";
 
+/// Whether the cards are a whole pack once each: 32 without a six, or 36 with each six once.
 fn holds_every_card_once(cards: &[Card]) -> bool {
     let mut sorted = cards.to_vec();
     sorted.sort_by_key(|card| (card.suit.ordinal(), card.rank as usize));
     sorted.dedup();
-    cards.len() == SIZE && sorted.len() == SIZE
+    let expected = if cards.iter().any(|card| card.rank == Rank::Six) {
+        SIZE36
+    } else {
+        SIZE
+    };
+    cards.len() == expected && sorted.len() == expected
 }
 
 impl Deck {
     /// # Panics
     ///
-    /// When the cards are not the 32 cards once each.
+    /// When the cards are not a whole pack once each.
     fn new(
         cards: Vec<Card>,
         gathering: Gathering,
@@ -100,10 +108,14 @@ impl Deck {
         }
     }
 
-    /// A shuffled deck, for the first deal of a match: the same seeded generator gives the same
-    /// deck.
-    pub fn shuffled(rng: &mut dyn RandomSource) -> Self {
-        let mut cards = Card::deck();
+    /// A shuffled deck of `size` cards (`SIZE` or `SIZE36`), for the first deal of a match: the same seeded
+    /// generator gives the same deck.
+    pub fn shuffled(rng: &mut dyn RandomSource, size: usize) -> Self {
+        let mut cards = if size == SIZE36 {
+            Card::deck36()
+        } else {
+            Card::deck()
+        };
         shuffle(&mut cards, rng);
         Deck::new(cards, Gathering::Shuffled, 0, 0, false)
     }
@@ -112,7 +124,7 @@ impl Deck {
     ///
     /// # Panics
     ///
-    /// When the cards are not the 32 cards once each.
+    /// When the cards are not a whole pack once each.
     pub fn gathered_hands(cards: Vec<Card>) -> Self {
         Deck::new(cards, Gathering::Hands, 0, 0, false)
     }
@@ -122,7 +134,7 @@ impl Deck {
     ///
     /// # Panics
     ///
-    /// When the piles do not hold the 32 cards once each.
+    /// When the piles do not hold a whole pack once each.
     pub fn gathered_piles(
         north_south_pile: &[Card],
         east_west_pile: &[Card],
@@ -166,7 +178,8 @@ impl Deck {
 
     /// Cuts at a random point, keeping at least three cards in each part.
     pub fn cut(&self, rng: &mut dyn RandomSource) -> Cut {
-        let lifted = MIN_CUT + rng.next_int((SIZE - 2 * MIN_CUT + 1) as i32) as usize;
+        let size = self.cards.len();
+        let lifted = MIN_CUT + rng.next_int((size - 2 * MIN_CUT + 1) as i32) as usize;
         self.cut_at(lifted)
     }
 
@@ -176,8 +189,9 @@ impl Deck {
     ///
     /// When either part would keep fewer than three cards.
     pub fn cut_at(&self, lifted: usize) -> Cut {
+        let size = self.cards.len();
         assert!(
-            (MIN_CUT..=SIZE - MIN_CUT).contains(&lifted),
+            (MIN_CUT..=size - MIN_CUT).contains(&lifted),
             "Each part of a cut keeps at least {MIN_CUT} cards."
         );
         let mut cards = self.cards[lifted..].to_vec();

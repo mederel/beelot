@@ -30,7 +30,8 @@ use crate::error::AppError;
 pub use super::task::{TableHandle, TokenHash, viewer_of};
 
 /// The options a solo or pass-and-play table is created with: announcements (US-060), tout-atout
-/// and sans-atout (US-063), the match target (US-062), the Klaverjas rule set (US-214) and the Pilotta one (US-217).
+/// and sans-atout (US-063), the match target (US-062), the Klaverjas rule set (US-214), the Pilotta one (US-217)
+/// and Obenabe/Undenufe (US-220).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LocalOptions {
     pub announcements: bool,
@@ -38,6 +39,7 @@ pub struct LocalOptions {
     pub target: i32,
     pub klaverjas_rules: KlaverjasRules,
     pub pilotta_rules: PilottaRules,
+    pub obenabe_undenufe: bool,
 }
 
 impl Default for LocalOptions {
@@ -48,6 +50,7 @@ impl Default for LocalOptions {
             target: DEFAULT_TARGET,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            obenabe_undenufe: true,
         }
     }
 }
@@ -402,7 +405,8 @@ impl TableRegistry {
                 target,
             )
             .with_klaverjas_rules(options.klaverjas_rules)
-            .with_pilotta_rules(options.pilotta_rules),
+            .with_pilotta_rules(options.pilotta_rules)
+            .with_obenabe_undenufe(options.obenabe_undenufe),
             self.table_setup(),
             self.now(),
         );

@@ -61,6 +61,10 @@ pub enum Trump {
     Spades,
     AllTrumps,
     NoTrumps,
+    /// Schieber Jass (US-220): no trumps, cards rank from the ace down to the six; the eights count 8 points.
+    Obenabe,
+    /// Schieber Jass (US-220): no trumps, the suits inverted, the six ranking highest; the eights count 8 points.
+    Undenufe,
 }
 
 impl From<Suit> for Trump {
@@ -84,14 +88,24 @@ impl Trump {
         Trump::NoTrumps,
     ];
 
-    /// The trump suit, or none under all trumps and no trumps.
+    /// The contracts a Schieber Jass auction may name (US-220): the four suits, Obenabe and Undenufe.
+    pub const SCHIEBER_CONTRACTS: [Trump; 6] = [
+        Trump::Clubs,
+        Trump::Diamonds,
+        Trump::Hearts,
+        Trump::Spades,
+        Trump::Obenabe,
+        Trump::Undenufe,
+    ];
+
+    /// The trump suit, or none under all trumps, no trumps, Obenabe and Undenufe.
     pub fn suit(self) -> Option<Suit> {
         match self {
             Trump::Clubs => Some(Suit::Clubs),
             Trump::Diamonds => Some(Suit::Diamonds),
             Trump::Hearts => Some(Suit::Hearts),
             Trump::Spades => Some(Suit::Spades),
-            Trump::AllTrumps | Trump::NoTrumps => None,
+            Trump::AllTrumps | Trump::NoTrumps | Trump::Obenabe | Trump::Undenufe => None,
         }
     }
 
@@ -113,7 +127,21 @@ impl Trump {
         match self {
             Trump::AllTrumps => "All trumps",
             Trump::NoTrumps => "No trumps",
+            Trump::Obenabe => "Obenabe",
+            Trump::Undenufe => "Undenufe",
             suit => suit.suit().expect("a suit contract").display_name(),
+        }
+    }
+
+    /// The contract's multiplier in Schieber Jass (US-220): the black suits score single, the red ones double,
+    /// Obenabe treble and Undenufe quadruple (Pagat's Schieber).
+    pub fn schieber_multiplier(self) -> i32 {
+        match self {
+            Trump::Clubs | Trump::Spades => 1,
+            Trump::Diamonds | Trump::Hearts => 2,
+            Trump::Obenabe => 3,
+            Trump::Undenufe => 4,
+            Trump::AllTrumps | Trump::NoTrumps => 1,
         }
     }
 }
@@ -129,9 +157,13 @@ pub enum Rank {
     Queen,
     King,
     Ace,
+    /// The six of the Jass pack (US-220). Declared last so the other ranks keep their `as usize` values,
+    /// which the bots' card sets index with.
+    Six,
 }
 
 impl Rank {
+    /// The ranks of the Belote pack, 7 to ace.
     pub const ALL: [Rank; 8] = [
         Rank::Seven,
         Rank::Eight,
@@ -143,8 +175,22 @@ impl Rank {
         Rank::Ace,
     ];
 
+    /// The ranks of the Jass pack (US-220), 6 to ace.
+    pub const ALL_NINE: [Rank; 9] = [
+        Rank::Seven,
+        Rank::Eight,
+        Rank::Nine,
+        Rank::Ten,
+        Rank::Jack,
+        Rank::Queen,
+        Rank::King,
+        Rank::Ace,
+        Rank::Six,
+    ];
+
     pub fn label(self) -> &'static str {
         match self {
+            Rank::Six => "6",
             Rank::Seven => "7",
             Rank::Eight => "8",
             Rank::Nine => "9",
@@ -160,6 +206,7 @@ impl Rank {
     /// mixes it into its seeds, so the values must not change.
     pub fn label_hash(self) -> i32 {
         match self {
+            Rank::Six => 54,
             Rank::Seven => 55,
             Rank::Eight => 56,
             Rank::Nine => 57,
@@ -172,13 +219,16 @@ impl Rank {
     }
 
     fn from_label(label: &str) -> Option<Rank> {
-        Rank::ALL.into_iter().find(|rank| rank.label() == label)
+        Rank::ALL_NINE
+            .into_iter()
+            .find(|rank| rank.label() == label)
     }
 
     /// Position in the hand display order, trump suit or not.
     fn display_position(self, trump_suit: bool) -> usize {
-        let order: [Rank; 8] = if trump_suit {
+        let order: [Rank; 9] = if trump_suit {
             [
+                Rank::Six,
                 Rank::Seven,
                 Rank::Eight,
                 Rank::Queen,
@@ -190,6 +240,7 @@ impl Rank {
             ]
         } else {
             [
+                Rank::Six,
                 Rank::Seven,
                 Rank::Eight,
                 Rank::Nine,
@@ -220,9 +271,18 @@ impl Card {
 
     /// The 32 cards: suits in order, then ranks from 7 to ace.
     pub fn deck() -> Vec<Card> {
+        Self::of_ranks(&Rank::ALL)
+    }
+
+    /// The 36 cards of the Jass pack (US-220): suits in order, then ranks from 6 to ace.
+    pub fn deck36() -> Vec<Card> {
+        Self::of_ranks(&Rank::ALL_NINE)
+    }
+
+    fn of_ranks(ranks: &[Rank]) -> Vec<Card> {
         Suit::ALL
             .into_iter()
-            .flat_map(|suit| Rank::ALL.into_iter().map(move |rank| Card::new(rank, suit)))
+            .flat_map(|suit| ranks.iter().map(move |&rank| Card::new(rank, suit)))
             .collect()
     }
 
@@ -304,16 +364,22 @@ pub enum Variant {
     /// Pilotta, the Belote of Cyprus, and Vida, its Greek cousin (US-217): bids of tens of points, a double that closes
     /// the auction, scored in tens.
     Pilotta,
+    /// Schieber Jass, the Swiss national game (US-220): 36 cards, schieben, Obenabe and Undenufe.
+    Schieber,
 }
 
 impl Variant {
     /// Whether the hints and the analysis of a round, whose search plays four hands under the Belote rules and counts
-    /// no roem, are offered: not in Klaberjass (US-219), Klaverjas (US-213), Bazar Blot (US-216) nor Pilotta (US-217),
-    /// scored in tens.
+    /// no roem, are offered: not in Klaberjass (US-219), Klaverjas (US-213), Bazar Blot (US-216), Pilotta (US-217)
+    /// nor Schieber (US-220), played with 36 cards.
     pub fn has_hints(self) -> bool {
         !matches!(
             self,
-            Variant::Klaberjass | Variant::Klaverjas | Variant::BazarBlot | Variant::Pilotta
+            Variant::Klaberjass
+                | Variant::Klaverjas
+                | Variant::BazarBlot
+                | Variant::Pilotta
+                | Variant::Schieber
         )
     }
 
@@ -326,8 +392,33 @@ impl Variant {
             | Variant::Bulgarian
             | Variant::Klaverjas
             | Variant::BazarBlot
-            | Variant::Pilotta => 4,
+            | Variant::Pilotta
+            | Variant::Schieber => 4,
             Variant::Klaberjass => 2,
+        }
+    }
+
+    /// How many cards the deck of the variant holds: 36 for Schieber Jass, 32 elsewhere.
+    pub fn deck_size(self) -> usize {
+        match self {
+            Variant::Schieber => 36,
+            _ => 32,
+        }
+    }
+
+    /// How many cards each seat is dealt: nine in Schieber Jass and Klaberjass, eight elsewhere.
+    pub fn cards_per_hand(self) -> usize {
+        match self {
+            Variant::Schieber | Variant::Klaberjass => 9,
+            _ => 8,
+        }
+    }
+
+    /// The points of the last trick: 5 in Schieber Jass, 10 elsewhere.
+    pub fn last_trick_bonus(self) -> i32 {
+        match self {
+            Variant::Schieber => 5,
+            _ => 10,
         }
     }
 
@@ -341,6 +432,7 @@ impl Variant {
             Variant::Klaverjas => "Klaverjas",
             Variant::BazarBlot => "Bazar Blot",
             Variant::Pilotta => "Pilotta",
+            Variant::Schieber => "Schieber Jass",
         }
     }
 }

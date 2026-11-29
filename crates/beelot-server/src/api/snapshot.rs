@@ -146,6 +146,9 @@ pub struct TableView {
     /// The rule set of a Pilotta table (US-217); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pilotta_rules: Option<PilottaRules>,
+    /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub obenabe_undenufe: Option<bool>,
     pub kind: TableKind,
     pub difficulty: Option<Difficulty>,
     pub difficulty_label: Option<&'static str>,
@@ -256,6 +259,11 @@ pub struct BiddingView {
     /// Pilotta: how far the double has climbed, 1 to 4; absent before a double and in the other variants.
     #[serde(skip_serializing_if = "is_zero")]
     pub doublings: u8,
+    /// Schieber Jass (US-220): the viewer has been schoben to and must name a contract.
+    #[serde(default)]
+    pub schoben: bool,
+    /// Schieber Jass (US-220): Obenabe and Undenufe may be named at this table.
+    pub obenabe_undenufe: bool,
     pub complete: bool,
     pub dealer_index: usize,
     /// Each player's latest call of the deal, in table order.
@@ -549,6 +557,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         target: lobby.target(),
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
         pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
+        obenabe_undenufe: (lobby.variant() == Variant::Schieber).then(|| lobby.obenabe_undenufe()),
         kind: table.kind,
         difficulty: table.difficulty,
         difficulty_label: table.difficulty.map(difficulty_label),
@@ -598,6 +607,8 @@ fn bidding_view(
         recontra_allowed: you.is_some_and(|you| bidding.can_recontra(you)),
         contra: matches!(variant, Variant::BazarBlot | Variant::Pilotta) && bidding.coinched(),
         doublings: bidding.doublings(),
+        schoben: you.is_some_and(|you| bidding.auction_view(you).schoben),
+        obenabe_undenufe: bidding.obenabe_undenufe(),
         complete: bidding.completed_board().is_some(),
         dealer_index: bidding.dealer(),
         calls: (0..table.lobby().seat_count())

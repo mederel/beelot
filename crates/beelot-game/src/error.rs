@@ -34,6 +34,12 @@ pub enum GameError {
     RecontraNotAllowed,
     #[error("bidding-closed")]
     BiddingClosed,
+    #[error("no-pass-in-schieber")]
+    NoPassInSchieber,
+    #[error("must-name-a-contract")]
+    MustNameAContract,
+    #[error("obenabe-undenufe-not-played")]
+    ObenabeUndenufeNotPlayed,
 }
 
 impl GameError {
@@ -56,6 +62,9 @@ impl GameError {
             GameError::DealerMustChooseTrump => "dealer-must-choose-trump",
             GameError::RecontraNotAllowed => "recontra-not-allowed",
             GameError::BiddingClosed => "bidding-closed",
+            GameError::NoPassInSchieber => "no-pass-in-schieber",
+            GameError::MustNameAContract => "must-name-a-contract",
+            GameError::ObenabeUndenufeNotPlayed => "obenabe-undenufe-not-played",
         }
     }
 }
@@ -66,7 +75,7 @@ mod tests {
 
     #[test]
     fn display_is_the_code_for_every_variant() {
-        let all: [GameError; 16] = [
+        let all: [GameError; 19] = [
             NotYourTurn,
             IllegalCard,
             RoundEnded,
@@ -83,6 +92,9 @@ mod tests {
             DealerMustChooseTrump,
             RecontraNotAllowed,
             BiddingClosed,
+            NoPassInSchieber,
+            MustNameAContract,
+            ObenabeUndenufeNotPlayed,
         ];
         for e in all {
             assert_eq!(e.to_string(), e.code());

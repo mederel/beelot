@@ -9,8 +9,9 @@ use serde::{Deserialize, Serialize};
 use crate::card::{Card, Rank, Seat, Suit, Trump, Variant};
 
 /// The order of sequences, whatever the trump; also the order of top cards when announcements are
-/// compared.
-const SEQUENCE_ORDER: [Rank; 8] = [
+/// compared. The Jass pack's six comes first (US-220).
+const SEQUENCE_ORDER: [Rank; 9] = [
+    Rank::Six,
     Rank::Seven,
     Rank::Eight,
     Rank::Nine,
@@ -66,6 +67,14 @@ pub enum AnnouncementKind {
     Cinquante,
     Cent,
     Carre,
+    /// Schieber Jass (US-220): a sequence of six in a suit, 150 points.
+    Sechs,
+    /// Schieber Jass (US-220): a sequence of seven in a suit, 200 points.
+    Sieben,
+    /// Schieber Jass (US-220): a sequence of eight in a suit, 250 points.
+    Acht,
+    /// Schieber Jass (US-220): a sequence of nine in a suit, 300 points.
+    Neun,
 }
 
 /// A tierce, cinquante, cent or carré. A sequence lists its cards from the lowest; a carré has no
@@ -114,14 +123,25 @@ fn carre_values(variant: Variant, trump: Trump) -> &'static [(Rank, i32)] {
     }
 }
 
-/// Every announcement of the hand in `variant`, strongest first: Bazar Blot has its own four of a kind (US-216).
+/// Schieber Jass's four of a kind (US-220): the same under every contract, suits and Obenabe/Undenufe alike.
+const SCHIEBER_CARRE_VALUES: [(Rank, i32); 6] = CARRE_VALUES;
+
+/// Every announcement of the hand in `variant`, strongest first: Bazar Blot has its own four of a kind (US-216);
+/// Schieber Jass uses the large Weis (US-220), where the same card may count in both a four and a sequence.
 pub fn find_for(variant: Variant, hand: &[Card], trump: Trump) -> Vec<Announcement> {
     let mut found = Vec::new();
     let mut left: Vec<Card> = hand.to_vec();
-    for &(rank, value) in carre_values(variant, trump) {
+    let carres = if variant == Variant::Schieber {
+        &SCHIEBER_CARRE_VALUES
+    } else {
+        carre_values(variant, trump)
+    };
+    for &(rank, value) in carres {
         let four: Vec<Card> = left.iter().copied().filter(|c| c.rank == rank).collect();
         if four.len() == 4 {
-            left.retain(|card| !four.contains(card));
+            if variant != Variant::Schieber {
+                left.retain(|card| !four.contains(card));
+            }
             found.push(Announcement {
                 kind: AnnouncementKind::Carre,
                 cards: four,
@@ -137,10 +157,10 @@ pub fn find_for(variant: Variant, hand: &[Card], trump: Trump) -> Vec<Announceme
             if left.contains(&card) {
                 run.push(card);
             } else {
-                add_sequence(&mut found, std::mem::take(&mut run), suit);
+                add_sequence_for(variant, &mut found, std::mem::take(&mut run), suit);
             }
         }
-        add_sequence(&mut found, run, suit);
+        add_sequence_for(variant, &mut found, run, suit);
     }
     found.sort_by(|a, b| compare_for(variant, a, b, trump).reverse());
     found
@@ -151,9 +171,32 @@ fn compare_for(variant: Variant, a: &Announcement, b: &Announcement, trump: Trum
         compare_bazar_strength(a, b, trump)
     } else if variant == Variant::Pilotta {
         compare_pilotta_strength(a, b, trump)
+    } else if variant == Variant::Schieber {
+        compare_schieber_strength(a, b, trump)
     } else {
         compare_strength(a, b, Some(trump))
     }
+}
+
+/// Schieber Jass's large Weis (US-220), weakest first: the value; at an equal value, a sequence beats a four of a
+/// kind; then the length; then the top card in the Weis order A K Q J 10 9 8 7 6 — reversed under Undenufe; then a
+/// sequence in trumps. A full tie is left to [`best_seat_for`], which keeps the earliest declarer.
+pub fn compare_schieber_strength(a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
+    let carre = |announcement: &Announcement| announcement.kind == AnnouncementKind::Carre;
+    let height = |announcement: &Announcement| {
+        let rank = announcement.top_card().rank;
+        if trump == Trump::Undenufe {
+            -rank_height(rank)
+        } else {
+            rank_height(rank)
+        }
+    };
+    a.value
+        .cmp(&b.value)
+        .then(carre(b).cmp(&carre(a)))
+        .then(a.cards.len().cmp(&b.cards.len()))
+        .then(height(a).cmp(&height(b)))
+        .then(in_trump(a, trump).cmp(&in_trump(b, trump)))
 }
 
 /// Bazar Blot, weakest first: the value; at an equal value, four of a kind beats a sequence; then the top card (four of
@@ -267,13 +310,21 @@ pub fn rank_height(rank: Rank) -> i32 {
         .map_or(-1, |index| index as i32)
 }
 
-fn add_sequence(found: &mut Vec<Announcement>, run: Vec<Card>, suit: Suit) {
+/// Sequences of three or more in a suit: 20, 50 and 100 in Belote; in Schieber Jass (US-220), 3 to 9 in a row
+/// score 20, 50, 100, 150, 200, 250 and 300.
+fn add_sequence_for(variant: Variant, found: &mut Vec<Announcement>, run: Vec<Card>, suit: Suit) {
     if run.len() < 3 {
         return;
     }
     let (kind, value) = match run.len() {
         3 => (AnnouncementKind::Tierce, 20),
         4 => (AnnouncementKind::Cinquante, 50),
+        5 => (AnnouncementKind::Cent, 100),
+        6 if variant == Variant::Schieber => (AnnouncementKind::Sechs, 150),
+        7 if variant == Variant::Schieber => (AnnouncementKind::Sieben, 200),
+        8 if variant == Variant::Schieber => (AnnouncementKind::Acht, 250),
+        9 if variant == Variant::Schieber => (AnnouncementKind::Neun, 300),
+        _ if variant == Variant::Schieber => (AnnouncementKind::Cent, 100),
         _ => (AnnouncementKind::Cent, 100),
     };
     found.push(Announcement {

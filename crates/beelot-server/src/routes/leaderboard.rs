@@ -70,6 +70,7 @@ async fn leaderboard(
         Some("KLAVERJAS") => "KLAVERJAS",
         Some("BAZAR_BLOT") => "BAZAR_BLOT",
         Some("PILOTTA") => "PILOTTA",
+        Some("SCHIEBER") => "SCHIEBER",
         Some(_) => return Err(AppError::BadRequest),
     };
     let entries = state
@@ -165,6 +166,7 @@ async fn set_visibility(
         "KLAVERJAS",
         "BAZAR_BLOT",
         "PILOTTA",
+        "SCHIEBER",
     ] {
         state.leaderboards.invalidate(variant);
     }

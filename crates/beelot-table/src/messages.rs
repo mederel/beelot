@@ -112,6 +112,13 @@ fixed_messages! {
     TARGET_LOCKED = "target-locked", "The match target cannot change after the game starts.";
     TARGET_CHOICES = "target-choices", "The match target must be 500, 1,000, 1,500 or 2,000 points.";
     PILOTTA_TARGET_CHOICES = "pilotta-target-choices", "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.";
+    SCHIEBER_TARGET_CHOICES = "schieber-target-choices", "The match target must be 1,000, 1,500 or 3,000 points.";
+    PUBLIC_OBENABE_UNDENUFE = "public-obenabe-undenufe", "Public tables always play with Obenabe and Undenufe.";
+    OWNER_SETS_OBENABE_UNDENUFE = "owner-sets-obenabe-undenufe", "Only the table owner can change Obenabe and Undenufe.";
+    OBENABE_UNDENUFE_LOCKED = "obenabe-undenufe-locked", "Obenabe and Undenufe cannot change after the game starts.";
+    NO_PASS_IN_SCHIEBER = "no-pass-in-schieber", "In Schieber Jass there is no pass: name a contract or schieben.";
+    MUST_NAME_A_CONTRACT = "must-name-a-contract", "You have been schoben to: name a contract.";
+    OBENABE_UNDENUFE_NOT_PLAYED = "obenabe-undenufe-not-played", "Obenabe and Undenufe are not played at this table.";
     BAZAR_BLOT_TARGET_CHOICES = "bazar-blot-target-choices", "The match target must be 101, 151, 201 or 301 points.";
     BOT_TOOK_OVER = "bot-took-over", "A bot has taken over this seat for the rest of the match.";
 
@@ -218,6 +225,33 @@ pub fn call_recontra() -> Message {
     Message::fixed("call-recontra", "Recontra!")
 }
 
+/// `Schieben!`, Schieber Jass's shove to the partner (US-220).
+pub fn call_schieben() -> Message {
+    Message::fixed("call-schieben", "Schieben!")
+}
+
+/// Schieber Jass (US-220): the contract the seat named, with its multiplier: `Obenabe ×3`.
+pub fn auction_contract(name: &str, trump: Option<Trump>, multiplier: i32) -> Message {
+    Message::with(
+        "auction-contract",
+        format!("{name} names {} (×{multiplier}).", trump_display(trump)),
+        [
+            ("name", name.to_owned()),
+            ("trump", trump_param(trump)),
+            ("value", multiplier.to_string()),
+        ],
+    )
+}
+
+/// Schieber Jass (US-220): the seat pushed the choice of contract to its partner.
+pub fn auction_schieben(name: &str) -> Message {
+    Message::with(
+        "auction-schieben",
+        format!("{name} schiebt: the partner must name the contract."),
+        [("name", name.to_owned())],
+    )
+}
+
 /// Pilotta's double (US-217), by step: 1 the double, 2 the redouble, and in Vida 3 and 4 the third and fourth.
 fn call_double(step: i32, rules: PilottaRules) -> Message {
     match (rules, step) {
@@ -276,6 +310,7 @@ pub fn call_label(call: &SeatCall, variant: Variant, rules: PilottaRules) -> Mes
         CallType::Coinche if variant == Variant::BazarBlot => call_contra(),
         CallType::Coinche => call_coinche(),
         CallType::Recontra => call_recontra(),
+        CallType::Schieben => call_schieben(),
     }
 }
 
@@ -314,6 +349,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-pilotta",
             "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
         ),
+        Variant::Schieber => Message::fixed(
+            "auction-dealt-schieber",
+            "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.",
+        ),
     }
 }
 
@@ -344,6 +383,11 @@ pub fn auction_redealt(variant: Variant) -> Message {
         Variant::Klaberjass => Message::fixed(
             "auction-redealt-klaberjass",
             "Both players passed twice. The cards have been redealt.",
+        ),
+        // A Schieber auction never redeals: the partner of a schieben must name a contract.
+        Variant::Schieber => Message::fixed(
+            "auction-redealt-schieber",
+            "The cards have been redealt.",
         ),
     }
 }
@@ -495,6 +539,24 @@ pub fn declared_repilotta(name: &str) -> Message {
     )
 }
 
+/// Schieber Jass (US-220): the King and Queen of trumps, the Stöck.
+pub fn declared_stoeck(name: &str) -> Message {
+    Message::with(
+        "declared-stoeck",
+        format!("{name} declares Stöck."),
+        [("name", name.to_owned())],
+    )
+}
+
+/// Schieber Jass (US-220): the second of the Stöck's cards.
+pub fn declared_stoeck_again(name: &str) -> Message {
+    Message::with(
+        "declared-stoeck-again",
+        format!("{name} confirms Stöck: 20 bonus points."),
+        [("name", name.to_owned())],
+    )
+}
+
 /// What the auction says now, after each call. Choosing a trump leaves the message
 /// as it was.
 pub fn auction_message(
@@ -503,6 +565,17 @@ pub fn auction_message(
     name: impl Fn(usize) -> String,
 ) -> Message {
     let auction = bidding.auction();
+    if variant == Variant::Schieber {
+        if let Some(call) = auction.last() {
+            match call.r#type {
+                CallType::Schieben => return auction_schieben(&name(call.seat)),
+                CallType::Trump if bidding.completed_board().is_some() => {
+                    return auction_contract(&name(call.seat), call.trump, call.value);
+                }
+                _ => {}
+            }
+        }
+    }
     let Some(index) = auction
         .iter()
         .rposition(|call| call.r#type != CallType::Trump)
@@ -549,6 +622,7 @@ pub fn auction_message(
         {
             auction_accepted(variant, bidding.highest_bid(), bidding.highest_bid_suit())
         }
+        CallType::Schieben => auction_schieben(&name(call.seat)),
         CallType::Pass | CallType::Trump => deciding(),
     }
 }
@@ -568,6 +642,8 @@ pub fn trump_name(trump: Trump) -> &'static str {
     match trump {
         Trump::AllTrumps => "ALL_TRUMPS",
         Trump::NoTrumps => "NO_TRUMPS",
+        Trump::Obenabe => "OBENABE",
+        Trump::Undenufe => "UNDENUFE",
         suit => suit_name(suit.suit().expect("a suit contract")),
     }
 }
@@ -577,11 +653,13 @@ pub fn declaration(board: &GameBoard, name: impl Fn(usize) -> String) -> Option<
     board
         .last_belote()
         .map(|BeloteDeclaration { seat, rebelote }| {
-            match (board.variant() == Variant::Pilotta, rebelote) {
-                (false, false) => declared_belote(&name(seat)),
-                (false, true) => declared_rebelote(&name(seat)),
-                (true, false) => declared_pilotta(&name(seat)),
-                (true, true) => declared_repilotta(&name(seat)),
+            match (board.variant(), rebelote) {
+                (Variant::Pilotta, false) => declared_pilotta(&name(seat)),
+                (Variant::Pilotta, true) => declared_repilotta(&name(seat)),
+                (Variant::Schieber, false) => declared_stoeck(&name(seat)),
+                (Variant::Schieber, true) => declared_stoeck_again(&name(seat)),
+                (_, false) => declared_belote(&name(seat)),
+                (_, true) => declared_rebelote(&name(seat)),
             }
         })
 }
@@ -599,6 +677,7 @@ pub fn catalogue() -> Vec<Message> {
     ];
     let mut all = fixed_messages();
     all.push(call_pass());
+    all.push(call_schieben());
     all.push(call_coinche());
     all.push(call_contra());
     all.push(call_recontra());
@@ -634,6 +713,7 @@ pub fn catalogue() -> Vec<Message> {
         Variant::Klaberjass,
         Variant::BazarBlot,
         Variant::Pilotta,
+        Variant::Schieber,
     ] {
         all.push(auction_dealt(variant));
         all.push(auction_redealt(variant));
@@ -650,6 +730,12 @@ pub fn catalogue() -> Vec<Message> {
         all.push(declared_rebelote(name));
         all.push(declared_pilotta(name));
         all.push(declared_repilotta(name));
+        all.push(declared_stoeck(name));
+        all.push(declared_stoeck_again(name));
+        all.push(auction_schieben(name));
+        for trump in [Trump::Clubs, Trump::Obenabe, Trump::Undenufe] {
+            all.push(auction_contract(name, Some(trump), trump.schieber_multiplier()));
+        }
         for trump in TRUMPS {
             for value in [1, 90, 160] {
                 all.push(auction_bid(Variant::Contree, name, value, Some(trump)));

@@ -88,6 +88,10 @@ fn conflict(code: &'static str, message: Message) -> Refusal {
     Refusal::conflict(code, message)
 }
 
+fn default_true() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Lobby {
     seats: [Option<Seat>; 4],
@@ -102,6 +106,9 @@ pub struct Lobby {
     /// The rule set of a Pilotta table (US-217); a table stored before it plays the Cypriot rules.
     #[serde(default)]
     pilotta_rules: PilottaRules,
+    /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); on in tables stored before it.
+    #[serde(default = "default_true")]
+    obenabe_undenufe: bool,
     target: i32,
     turn_timer_seconds: u32,
     /// Whether people may watch the game (US-071); the owner of a private table allows it before the start.
@@ -122,6 +129,7 @@ impl Lobby {
             all_trumps: true,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            obenabe_undenufe: true,
             target: default_target(variant),
             turn_timer_seconds: 0,
             spectators: false,
@@ -171,6 +179,7 @@ impl Lobby {
             all_trumps,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            obenabe_undenufe: true,
             target,
             turn_timer_seconds: 0,
             spectators: false,
@@ -253,6 +262,17 @@ impl Lobby {
         } else {
             PilottaRules::default()
         }
+    }
+
+    /// Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); off at any other table.
+    pub fn obenabe_undenufe(&self) -> bool {
+        self.variant == Variant::Schieber && self.obenabe_undenufe
+    }
+
+    /// A local table with Obenabe and Undenufe on or off, chosen in the setup sheet (US-220).
+    pub fn with_obenabe_undenufe(mut self, on: bool) -> Self {
+        self.obenabe_undenufe = on;
+        self
     }
 
     /// A local table with the given Pilotta rule set, chosen in the setup sheet (US-217).
@@ -561,6 +581,22 @@ impl Lobby {
         Ok(())
     }
 
+    /// Before the game starts, the owner of a private table may switch Obenabe and Undenufe off (US-220).
+    pub fn set_obenabe_undenufe(&mut self, position: usize, on: bool) -> Result<(), Refusal> {
+        if self.is_public() {
+            return Err(conflict(
+                "public-obenabe-undenufe",
+                msg::PUBLIC_OBENABE_UNDENUFE,
+            ));
+        }
+        self.owned_by(position, msg::OWNER_SETS_OBENABE_UNDENUFE)?;
+        if self.status != Status::WaitingForPlayers {
+            return Err(conflict("settings-locked", msg::OBENABE_UNDENUFE_LOCKED));
+        }
+        self.obenabe_undenufe = on;
+        Ok(())
+    }
+
     /// Before the game starts, the owner of a private table may choose the match target.
     pub fn set_target(&mut self, position: usize, target: i32) -> Result<(), Refusal> {
         if self.is_public() {
@@ -584,6 +620,8 @@ pub fn valid_target(variant: Variant, target: i32) -> Result<i32, Refusal> {
         Err(conflict("invalid-target", msg::BAZAR_BLOT_TARGET_CHOICES))
     } else if variant == Variant::Pilotta {
         Err(conflict("invalid-target", msg::PILOTTA_TARGET_CHOICES))
+    } else if variant == Variant::Schieber {
+        Err(conflict("invalid-target", msg::SCHIEBER_TARGET_CHOICES))
     } else {
         Err(conflict("invalid-target", msg::TARGET_CHOICES))
     }

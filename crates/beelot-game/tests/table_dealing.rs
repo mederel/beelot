@@ -187,15 +187,15 @@ fn the_same_seed_cuts_at_the_same_point() {
 
 #[test]
 fn a_shuffled_deck_holds_every_card_once_and_depends_on_the_seed() {
-    let first = Deck::shuffled(&mut SplitMix64::new(5));
+    let first = Deck::shuffled(&mut SplitMix64::new(5), deck::SIZE);
 
     assert_eq!(
         first.cards().iter().copied().collect::<HashSet<_>>(),
         ordered().into_iter().collect::<HashSet<_>>()
     );
     assert_eq!(first.gathering(), Gathering::Shuffled);
-    assert_eq!(first, Deck::shuffled(&mut SplitMix64::new(5)));
-    assert_ne!(first, Deck::shuffled(&mut SplitMix64::new(6)));
+    assert_eq!(first, Deck::shuffled(&mut SplitMix64::new(5), deck::SIZE));
+    assert_ne!(first, Deck::shuffled(&mut SplitMix64::new(6), deck::SIZE));
 }
 
 #[test]
@@ -303,7 +303,7 @@ fn after_the_auction_the_taker_gets_the_turned_card_and_two_more_and_the_others_
 #[test]
 fn the_first_deal_of_a_match_is_shuffled_then_cut() {
     let mut random = SplitMix64::new(9);
-    let shuffled = Deck::shuffled(&mut random);
+    let shuffled = Deck::shuffled(&mut random, deck::SIZE);
     let cut = shuffled.cut(&mut random);
 
     let bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(9)));
@@ -439,7 +439,7 @@ fn the_same_seed_deals_the_same_cards_from_the_same_deck() {
 fn several_deals_in_a_row_keep_every_card_once() {
     let rules = RuleBasedStrategy::new();
     let mut random = SplitMix64::new(3);
-    let mut deck = Deck::shuffled(&mut random);
+    let mut deck = Deck::shuffled(&mut random, deck::SIZE);
     for round in 0..12 {
         let variant = if round % 2 == 0 {
             Variant::Classic
