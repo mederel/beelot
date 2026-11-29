@@ -618,11 +618,7 @@ impl GameBoard {
 
     /// How many tricks the round has: eight, and nine in Klaberjass.
     pub fn tricks_per_round(&self) -> usize {
-        if self.variant == Variant::Klaberjass {
-            9
-        } else {
-            8
-        }
+        self.variant.tricks_per_round()
     }
 
     pub fn active_seat(&self) -> Seat {

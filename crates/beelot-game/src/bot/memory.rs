@@ -34,7 +34,7 @@ impl CardSet {
 
     /// The cards of the set, by suit then rank.
     fn cards(self) -> impl Iterator<Item = Card> {
-        Card::deck()
+        Card::jass_deck()
             .into_iter()
             .filter(move |&card| self.contains(card))
     }
@@ -51,7 +51,7 @@ pub(crate) struct CardMemory {
 impl CardMemory {
     pub(crate) fn new(view: &PlayView) -> Self {
         let mut unseen = CardSet::default();
-        for card in Card::deck() {
+        for card in view.variant.deck_kind().cards() {
             unseen.insert(card);
         }
         for &card in &view.hand {

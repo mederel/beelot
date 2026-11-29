@@ -227,6 +227,37 @@ impl Rank {
     }
 }
 
+/// The deck a variant is dealt from (US-220).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum DeckKind {
+    /// The 32 cards from 7 to ace of the Belote games.
+    Piquet32,
+    /// The 36 cards from 6 to ace of the Jass games.
+    Jass36,
+}
+
+impl DeckKind {
+    /// The ranks of each suit.
+    pub fn ranks(self) -> &'static [Rank] {
+        match self {
+            DeckKind::Piquet32 => &Rank::ALL,
+            DeckKind::Jass36 => &Rank::JASS,
+        }
+    }
+
+    pub fn size(self) -> usize {
+        4 * self.ranks().len()
+    }
+
+    /// Every card once: suits in order, then ranks from the lowest.
+    pub fn cards(self) -> Vec<Card> {
+        match self {
+            DeckKind::Piquet32 => Card::deck(),
+            DeckKind::Jass36 => Card::jass_deck(),
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct Card {
     pub rank: Rank,
@@ -361,6 +392,16 @@ impl Variant {
             | Variant::Pilotta => 4,
             Variant::Klaberjass => 2,
         }
+    }
+
+    /// The deck the variant is dealt from: 32 cards, until the Jass games (US-220).
+    pub fn deck_kind(self) -> DeckKind {
+        DeckKind::Piquet32
+    }
+
+    /// How many tricks a round has: eight, and nine in Klaberjass.
+    pub fn tricks_per_round(self) -> usize {
+        if self == Variant::Klaberjass { 9 } else { 8 }
     }
 
     pub fn display_name(self) -> &'static str {
