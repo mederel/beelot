@@ -1,7 +1,7 @@
 <script lang="ts">
   // The table's header (US-106): the menu (hint, help, leave), the one status line, Undo (US-146), the spectators (US-071)
   // and the score of each team with the target and their progress (US-091, US-109). A rising score counts up.
-  import { Eye, HelpCircle, Lightbulb, LogOut, Menu, Undo2 } from "@lucide/svelte";
+  import { Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Undo2 } from "@lucide/svelte";
   import { fly, scale } from "$lib/ui/motion";
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
@@ -52,6 +52,9 @@
         {#if game.hintAvailable}
           <button type="button" onclick={() => { closeMenu(true); game.askHint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Hint")}</button>
         {/if}
+        {#if game.coiffeurSlate}
+          <button type="button" data-menu-slate onclick={() => { closeMenu(); game.slateOpen = true; }}><Table2 size={18} aria-hidden="true" />{t("The slate")}</button>
+        {/if}
         <button type="button" onclick={() => { closeMenu(); onRules(); }}><HelpCircle size={18} aria-hidden="true" />{t("Help")}</button>
         <a href={game.exitPath} data-confirm-leave onclick={() => closeMenu()}><LogOut size={18} aria-hidden="true" />{t("Leave table")}</a>
       </div>
@@ -67,7 +70,12 @@
         {#if north.roundPoints != null}<small class="tabular">+{formatNumber(north.roundPoints)}</small>{/if}
         <span class="bar" aria-hidden="true"><i style:--progress={north.progress}></i></span>
       </div>
-      <span class="target tabular">{t("to {0}", formatNumber(game.score.target))}</span>
+      {#if game.coiffeurDeal}
+        <!-- Coiffeur (US-221) has no target: the deal of the twenty, which opens the slate. -->
+        <button type="button" class="target tabular deal" data-slate aria-haspopup="dialog" aria-label={t("Deal {0} of {1}", game.coiffeurDeal.deal, game.coiffeurDeal.of)} title={t("Deal {0} of {1}", game.coiffeurDeal.deal, game.coiffeurDeal.of)} onclick={() => (game.slateOpen = true)}>{game.coiffeurDeal.deal}/{game.coiffeurDeal.of}</button>
+      {:else}
+        <span class="target tabular">{t("to {0}", formatNumber(game.score.target))}</span>
+      {/if}
       <div class="team" class:mine={east.mine} data-team="1">
         <span class="team-name">{t(east.mine ? "Us" : north.mine ? "Them" : "East–West")}</span>
         <strong class="tabular" aria-hidden={ew.current !== east.matchScore || undefined}>{formatNumber(Math.round(ew.current))}</strong>
@@ -270,6 +278,27 @@
     font-weight: 700;
     color: var(--color-faint);
     white-space: nowrap;
+  }
+  .target.deal {
+    /* A touch target of 44 px showing "13/20", whatever the language: the words are its name. It stays above a team's round
+       points when the largest of them run past their box, so it can always be tapped. */
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0.15rem 0.4rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 0.8rem;
+    background: rgb(255 255 255 / 0.06);
+    color: var(--color-ink-on-dark, #fff);
+    cursor: pointer;
+  }
+  .target.deal:focus-visible {
+    outline: 2px solid var(--color-honey-500);
+    outline-offset: 2px;
   }
   .status-row {
     display: flex;

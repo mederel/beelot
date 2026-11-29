@@ -117,3 +117,11 @@ test("a non-finite score or target gives progress 0", () => {
     [0, 0]
   );
 });
+
+// Coiffeur (US-221) has no target: the live region says which deal of the twenty is played.
+test("a match without a target is announced by its deal", () => {
+  const model = scoreBarModel({ match: { northSouth: 1200, eastWest: 310, target: 0 }, board: null, myTeam: 0 });
+  const t = (text, ...args) => args.reduce((out, arg, index) => out.replace(`{${index}}`, arg), text);
+  const text = scoreBarAnnouncement(model, t, (value) => value.toLocaleString("en"), { deal: 3, of: 20 });
+  assert.equal(text, "Match score: North–South 1,200, East–West 310, deal 3 of 20.");
+});

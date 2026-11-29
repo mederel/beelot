@@ -313,6 +313,7 @@ mod tests {
             east_west_points: east_west,
             north_south_announcements: 0,
             east_west_announcements: 0,
+            coiffeur_cell: None,
         }
     }
 

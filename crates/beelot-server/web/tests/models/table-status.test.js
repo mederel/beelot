@@ -33,3 +33,10 @@ test("the line under Schieber's choice tells what pushing does", async () => {
   assert.equal(passHelp({ variant: "SCHIEBER", round: 1 }), "Choose a mode, or push the choice to your partner, who must then choose.");
   assert.equal(passHelp({ variant: "SCHIEBER", round: 1, pushed: true }), "Your partner pushed the choice to you: choose a mode.");
 });
+
+// Coiffeur (US-221): forehand chooses a contract of the team's slate or pushes.
+test("the line under Coiffeur's choice tells what a cell and pushing do", async () => {
+  const { passHelp } = await import("$lib/models/table-status");
+  assert.equal(passHelp({ variant: "COIFFEUR", round: 1 }), "Choose a contract your team has not played yet, or push the choice to your partner.");
+  assert.equal(passHelp({ variant: "COIFFEUR", round: 1, pushed: true }), "Your partner pushed the choice to you: choose a contract of your slate.");
+});

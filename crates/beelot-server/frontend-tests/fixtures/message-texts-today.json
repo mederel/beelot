@@ -1358,5 +1358,170 @@
     "en": "Chloe chooses Undenufe.",
     "fr": "Chloe choisit Undenufe.",
     "nl": "Chloe kiest Undenufe."
+  },
+  "A Coiffeur match has no target: it ends when both slates are full.": {
+    "en": "A Coiffeur match has no target: it ends when both slates are full.",
+    "fr": "Une partie de Coiffeur n'a pas d'objectif : elle finit quand les deux ardoises sont pleines.",
+    "nl": "Een partij Coiffeur heeft geen doel: ze eindigt als beide leien vol zijn."
+  },
+  "Your team has already played this contract.": {
+    "en": "Your team has already played this contract.",
+    "fr": "Votre équipe a déjà joué ce contrat.",
+    "nl": "Je team heeft dit spel al gespeeld."
+  },
+  "Play this cell's own contract; only a joker plays any contract.": {
+    "en": "Play this cell's own contract; only a joker plays any contract.",
+    "fr": "Jouez le contrat de cette case ; seul un joker joue n'importe quel contrat.",
+    "nl": "Speel het spel van dit vak; alleen een joker speelt elk spel."
+  },
+  "Only in Coiffeur do you choose a contract of your slate.": {
+    "en": "Only in Coiffeur do you choose a contract of your slate.",
+    "fr": "On ne choisit un contrat de son ardoise qu'au Coiffeur.",
+    "nl": "Alleen bij Coiffeur kies je een spel van je lei."
+  },
+  "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.": {
+    "en": "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+    "fr": "Neuf cartes ont été distribuées. Choisissez un contrat de votre ardoise, ou chibrez à votre partenaire.",
+    "nl": "Er zijn negen kaarten gedeeld. Kies een spel van je lei, of schuif door naar je partner."
+  },
+  "Obenabe": {
+    "en": "Obenabe",
+    "fr": "Obenabe",
+    "nl": "Obenabe"
+  },
+  "Undenufe": {
+    "en": "Undenufe",
+    "fr": "Undenufe",
+    "nl": "Undenufe"
+  },
+  "Slalom from Obenabe": {
+    "en": "Slalom from Obenabe",
+    "fr": "Slalom (Obenabe d'abord)",
+    "nl": "Slalom (eerst Obenabe)"
+  },
+  "Slalom from Undenufe": {
+    "en": "Slalom from Undenufe",
+    "fr": "Slalom (Undenufe d'abord)",
+    "nl": "Slalom (eerst Undenufe)"
+  },
+  "Gustav from Obenabe": {
+    "en": "Gustav from Obenabe",
+    "fr": "Gustav (Obenabe d'abord)",
+    "nl": "Gustav (eerst Obenabe)"
+  },
+  "Gustav from Undenufe": {
+    "en": "Gustav from Undenufe",
+    "fr": "Gustav (Undenufe d'abord)",
+    "nl": "Gustav (eerst Undenufe)"
+  },
+  "You chooses Slalom from Obenabe.": {
+    "en": "You chooses Slalom from Obenabe.",
+    "fr": "Vous choisissez Slalom (Obenabe d'abord).",
+    "nl": "Jij kiest Slalom (eerst Obenabe)."
+  },
+  "You chooses Slalom from Undenufe.": {
+    "en": "You chooses Slalom from Undenufe.",
+    "fr": "Vous choisissez Slalom (Undenufe d'abord).",
+    "nl": "Jij kiest Slalom (eerst Undenufe)."
+  },
+  "You chooses Gustav from Obenabe.": {
+    "en": "You chooses Gustav from Obenabe.",
+    "fr": "Vous choisissez Gustav (Obenabe d'abord).",
+    "nl": "Jij kiest Gustav (eerst Obenabe)."
+  },
+  "You chooses Gustav from Undenufe.": {
+    "en": "You chooses Gustav from Undenufe.",
+    "fr": "Vous choisissez Gustav (Undenufe d'abord).",
+    "nl": "Jij kiest Gustav (eerst Undenufe)."
+  },
+  "You plays a joker as Hearts.": {
+    "en": "You plays a joker as Hearts.",
+    "fr": "Vous jouez un joker en cœur.",
+    "nl": "Jij speelt een joker als harten."
+  },
+  "You plays a joker as Obenabe.": {
+    "en": "You plays a joker as Obenabe.",
+    "fr": "Vous jouez un joker en Obenabe.",
+    "nl": "Jij speelt een joker als Obenabe."
+  },
+  "You plays a joker as Undenufe.": {
+    "en": "You plays a joker as Undenufe.",
+    "fr": "Vous jouez un joker en Undenufe.",
+    "nl": "Jij speelt een joker als Undenufe."
+  },
+  "You plays a joker as Slalom from Obenabe.": {
+    "en": "You plays a joker as Slalom from Obenabe.",
+    "fr": "Vous jouez un joker en Slalom (Obenabe d'abord).",
+    "nl": "Jij speelt een joker als Slalom (eerst Obenabe)."
+  },
+  "You plays a joker as Slalom from Undenufe.": {
+    "en": "You plays a joker as Slalom from Undenufe.",
+    "fr": "Vous jouez un joker en Slalom (Undenufe d'abord).",
+    "nl": "Jij speelt een joker als Slalom (eerst Undenufe)."
+  },
+  "You plays a joker as Gustav from Obenabe.": {
+    "en": "You plays a joker as Gustav from Obenabe.",
+    "fr": "Vous jouez un joker en Gustav (Obenabe d'abord).",
+    "nl": "Jij speelt een joker als Gustav (eerst Obenabe)."
+  },
+  "You plays a joker as Gustav from Undenufe.": {
+    "en": "You plays a joker as Gustav from Undenufe.",
+    "fr": "Vous jouez un joker en Gustav (Undenufe d'abord).",
+    "nl": "Jij speelt een joker als Gustav (eerst Undenufe)."
+  },
+  "Chloe chooses Slalom from Obenabe.": {
+    "en": "Chloe chooses Slalom from Obenabe.",
+    "fr": "Chloe choisit Slalom (Obenabe d'abord).",
+    "nl": "Chloe kiest Slalom (eerst Obenabe)."
+  },
+  "Chloe chooses Slalom from Undenufe.": {
+    "en": "Chloe chooses Slalom from Undenufe.",
+    "fr": "Chloe choisit Slalom (Undenufe d'abord).",
+    "nl": "Chloe kiest Slalom (eerst Undenufe)."
+  },
+  "Chloe chooses Gustav from Obenabe.": {
+    "en": "Chloe chooses Gustav from Obenabe.",
+    "fr": "Chloe choisit Gustav (Obenabe d'abord).",
+    "nl": "Chloe kiest Gustav (eerst Obenabe)."
+  },
+  "Chloe chooses Gustav from Undenufe.": {
+    "en": "Chloe chooses Gustav from Undenufe.",
+    "fr": "Chloe choisit Gustav (Undenufe d'abord).",
+    "nl": "Chloe kiest Gustav (eerst Undenufe)."
+  },
+  "Chloe plays a joker as Hearts.": {
+    "en": "Chloe plays a joker as Hearts.",
+    "fr": "Chloe joue un joker en cœur.",
+    "nl": "Chloe speelt een joker als harten."
+  },
+  "Chloe plays a joker as Obenabe.": {
+    "en": "Chloe plays a joker as Obenabe.",
+    "fr": "Chloe joue un joker en Obenabe.",
+    "nl": "Chloe speelt een joker als Obenabe."
+  },
+  "Chloe plays a joker as Undenufe.": {
+    "en": "Chloe plays a joker as Undenufe.",
+    "fr": "Chloe joue un joker en Undenufe.",
+    "nl": "Chloe speelt een joker als Undenufe."
+  },
+  "Chloe plays a joker as Slalom from Obenabe.": {
+    "en": "Chloe plays a joker as Slalom from Obenabe.",
+    "fr": "Chloe joue un joker en Slalom (Obenabe d'abord).",
+    "nl": "Chloe speelt een joker als Slalom (eerst Obenabe)."
+  },
+  "Chloe plays a joker as Slalom from Undenufe.": {
+    "en": "Chloe plays a joker as Slalom from Undenufe.",
+    "fr": "Chloe joue un joker en Slalom (Undenufe d'abord).",
+    "nl": "Chloe speelt een joker als Slalom (eerst Undenufe)."
+  },
+  "Chloe plays a joker as Gustav from Obenabe.": {
+    "en": "Chloe plays a joker as Gustav from Obenabe.",
+    "fr": "Chloe joue un joker en Gustav (Obenabe d'abord).",
+    "nl": "Chloe speelt een joker als Gustav (eerst Obenabe)."
+  },
+  "Chloe plays a joker as Gustav from Undenufe.": {
+    "en": "Chloe plays a joker as Gustav from Undenufe.",
+    "fr": "Chloe joue un joker en Gustav (Undenufe d'abord).",
+    "nl": "Chloe speelt een joker als Gustav (eerst Undenufe)."
   }
 }

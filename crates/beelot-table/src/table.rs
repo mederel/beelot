@@ -327,6 +327,9 @@ fn auction_error(error: GameError) -> Refusal {
         GameError::RecontraNotAllowed => msg::RECONTRA_NOT_ALLOWED,
         GameError::BiddingClosed => msg::BIDDING_CLOSED,
         GameError::AllTrumpsNotPlayed => msg::ALL_TRUMPS_NOT_PLAYED,
+        GameError::CellFilled => msg::CELL_FILLED,
+        GameError::PlayDoesNotFitCell => msg::PLAY_DOES_NOT_FIT_CELL,
+        GameError::CoiffeurChoiceOnlyInCoiffeur => msg::COIFFEUR_CHOICE_ONLY_IN_COIFFEUR,
         other => return board_error(other),
     };
     conflict(error.code(), message)
@@ -390,8 +393,8 @@ impl HintInput {
                         BidHint::Contract { value, suit: trump }
                     }
                     AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
-                    AuctionDecision::Choose { .. } => {
-                        unreachable!("Schieber offers no hints (Variant::has_hints)")
+                    AuctionDecision::Choose { .. } | AuctionDecision::ChooseCoiffeur { .. } => {
+                        unreachable!("Schieber and Coiffeur offer no hints (Variant::has_hints)")
                     }
                 };
                 Hint::Bid {
@@ -1175,7 +1178,13 @@ impl Table {
         .with_all_trumps(self.lobby.all_trumps())
         .with_klaverjas_rules(self.lobby.klaverjas_rules())
         .with_pilotta_rules(self.lobby.pilotta_rules())
-        .with_schieber_rules(self.lobby.schieber_rules());
+        .with_schieber_rules(self.lobby.schieber_rules())
+        .with_coiffeur_slate(
+            self.game
+                .as_ref()
+                .and_then(|game| game.score.coiffeur_slate())
+                .unwrap_or_default(),
+        );
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
         self.auction_id = deal_id(seed, self.auction_deals);
@@ -1307,7 +1316,7 @@ impl Table {
             Action::Coinche => self.auction(actor, now, AuctionDecision::Coinche)?,
             Action::Recontra => self.auction(actor, now, AuctionDecision::Recontra)?,
             Action::Schieben => {
-                if self.lobby.variant() != Variant::Schieber {
+                if !self.lobby.variant().chooses_by_push() {
                     return Err(conflict(
                         "schieben-only-in-schieber",
                         msg::SCHIEBEN_ONLY_IN_SCHIEBER,
@@ -1317,6 +1326,9 @@ impl Table {
             }
             Action::Choose { trump } => {
                 self.auction(actor, now, AuctionDecision::Choose { trump })?
+            }
+            Action::ChooseCoiffeur { choice } => {
+                self.auction(actor, now, AuctionDecision::ChooseCoiffeur { choice })?
             }
             Action::Card {
                 rank,
@@ -1469,6 +1481,9 @@ impl Table {
 
     /// A match to the table's target: the next round and a rematch keep it.
     fn new_match_score(&self) -> MatchScore {
+        if self.lobby.variant() == Variant::Coiffeur {
+            return MatchScore::coiffeur();
+        }
         MatchScore::to(self.lobby.target()).expect("the lobby holds a valid target")
     }
 

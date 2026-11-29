@@ -4,6 +4,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Slalom (Obenabe d'abord)",
+  SLALOM_BOTTOM_UP: "Slalom (Undenufe d'abord)",
+  GUSTAV_TOP_DOWN: "Gustav (Obenabe d'abord)",
+  GUSTAV_BOTTOM_UP: "Gustav (Undenufe d'abord)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const fr: Dictionary = {
   // Document
@@ -919,6 +929,38 @@ export const fr: Dictionary = {
     "Nord–Sud : {0} points de cartes + {1} de dernier pli + {2} d'annonces + {3} de stöck. Est–Ouest : {4} points de cartes + {5} de dernier pli + {6} d'annonces + {7} de stöck.",
   "× {0}: North–South {1}, East–West {2}.": "× {0} : Nord–Sud {1}, Est–Ouest {2}.",
   "North–South {0}, East–West {1}.": "Nord–Sud {0}, Est–Ouest {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Coiffeur",
+  "Coiffeur variant": "Variante Coiffeur",
+  "Swiss Jass: play every contract once and fill your slate": "Jass suisse : joue chaque contrat une fois et remplis ton ardoise",
+  "Choose a contract of your slate or push": "Choisis un contrat de ton ardoise ou chibre",
+  "Your partner pushed: choose a contract": "Ton partenaire a chibré : choisis un contrat",
+  "Choose a contract your team has not played yet, or push the choice to your partner.":
+    "Choisissez un contrat que votre équipe n'a pas encore joué, ou chibrez à votre partenaire.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Votre partenaire vous a chibré : choisissez un contrat de votre ardoise.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Une partie dure vingt donnes : chaque équipe joue une fois chaque contrat de son ardoise.",
+  "{0}: what do you play?": "{0} : que jouez-vous ?",
+  "Your slate": "Ton ardoise",
+  "The slate": "L'ardoise",
+  "Total": "Total",
+  "Deal {0} of {1}": "Donne {0} sur {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Score de la partie : Nord–Sud {0}, Est–Ouest {1}, donne {2} sur {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} pour {1} : {2} points de cartes + {3} de dernier pli × {4} = {5} dans la case {6}.",
+  "{0} in {1}": "{0} en {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Slalom",
+  "Gustav": "Gustav",
+  "Joker 1": "Joker 1",
+  "Joker 2": "Joker 2",
+  "Slalom from Obenabe": "Slalom (Obenabe d'abord)",
+  "Slalom from Undenufe": "Slalom (Undenufe d'abord)",
+  "Gustav from Obenabe": "Gustav (Obenabe d'abord)",
+  "Gustav from Undenufe": "Gustav (Undenufe d'abord)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Le Coiffeur se joue avec les cartes, l'ordre et les règles de jeu du Chibre, mais chaque équipe a une ardoise de dix contrats à jouer une fois chacun : pique ×1, trèfle ×2, carreau ×3, cœur ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 et deux jokers ×9 et ×10. Le joueur à gauche du donneur choisit un contrat libre de l'ardoise de son équipe, ou chibre à son partenaire, qui doit alors en choisir un. Au Slalom, les plis alternent entre Obenabe et Undenufe ; au Gustav, les cinq premiers plis se jouent dans un sens et les quatre derniers dans l'autre ; celui qui choisit dit lequel vient d'abord. Un joker joue n'importe lequel des autres contrats, à son propre multiplicateur.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Seule l'équipe qui a choisi marque : ses points de cartes et le dernier pli (157 en tout, 257 pour un match), multipliés par le multiplicateur du contrat, inscrits dans sa case. Il n'y a ni annonces ni stöck. Une partie dure vingt donnes, jusqu'à ce que les deux ardoises soient pleines ; le plus grand total gagne, et en cas d'égalité l'équipe qui a fait le dernier pli.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Le Chibre, le jass suisse, distribue neuf cartes d'un jeu de 36 à chacun des quatre joueurs, les partenaires face à face. Le joueur à gauche du donneur (à la première donne, celui qui tient le 7 de trèfle) choisit l'atout, Obenabe (sans atout, l'as en tête) ou Undenufe (sans atout, le six en tête), ou chibre le choix à son partenaire, qui doit alors choisir. Il joue la première carte. À l'atout, le valet et le neuf sont les plus forts ; le 10 est sous la dame. On peut toujours couper au lieu de fournir, on ne peut pas sous-couper, et le valet d'atout seul n'a pas à être joué.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1092,5 +1134,14 @@ export const frMessages: MessageTable = {
   "owner-sets-schieber-rules": "Seul le propriétaire de la table peut changer les règles du Chibre.",
   "schieber-rules-locked": "Les règles du Chibre ne peuvent plus changer une fois la partie commencée.",
   "schieber-target-choices": "L'objectif de la partie doit être de 1 500, 2 500 ou 3 000 points.",
-  "schieber-single-target-choices": "Sans multiplicateurs, l'objectif de la partie doit être de 1 000 ou 1 500 points."
+  "schieber-single-target-choices": "Sans multiplicateurs, l'objectif de la partie doit être de 1 000 ou 1 500 points.",
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Neuf cartes ont été distribuées. Choisissez un contrat de votre ardoise, ou chibrez à votre partenaire.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous choisissez" : `${p.name} choisit`} ${coiffeurPlay(p.play, h)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous jouez un joker en" : `${p.name} joue un joker en`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Une partie de Coiffeur n'a pas d'objectif : elle finit quand les deux ardoises sont pleines.",
+  "cell-filled": "Votre équipe a déjà joué ce contrat.",
+  "play-does-not-fit-cell": "Jouez le contrat de cette case ; seul un joker joue n'importe quel contrat.",
+  "coiffeur-choice-only-in-coiffeur": "On ne choisit un contrat de son ardoise qu'au Coiffeur."
 };

@@ -7,19 +7,31 @@
   import { settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import type { TableGame } from "./game.svelte";
+  import CoiffeurSlate from "./CoiffeurSlate.svelte";
 
   let { game }: { game: TableGame } = $props();
   const round = $derived(game.round!);
   let details = $state(false);
   const myTeam = $derived(game.viewer % 2);
+  // Coiffeur (US-221): the cell just written is scrolled into view in the slate.
+  let slateBox = $state<HTMLDivElement>();
+  $effect(() => {
+    const just = slateBox?.querySelector<HTMLElement>("[data-just]");
+    if (slateBox && just) slateBox.scrollTop = Math.max(0, just.offsetTop - slateBox.clientHeight / 2);
+  });
 </script>
 
-<section class="result glass" class:made={round.made} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
+<section class="result glass" class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
   <h2 id="round-title">{round.title}</h2>
+  {#if game.coiffeurSlate}
+    <!-- Coiffeur (US-221): the slate with the cell just written, in place of the round's points. -->
+    <div class="slate" bind:this={slateBox}><CoiffeurSlate slate={game.coiffeurSlate} last={game.slateLast} teams={game.slateTeams} /></div>
+  {:else}
   <div class="teams">
     <div class="team" class:mine={myTeam === 0}><small>{t(myTeam === 0 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(round.northSouth)}</strong></div>
     <div class="team" class:mine={myTeam === 1}><small>{t(myTeam === 1 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(round.eastWest)}</strong></div>
   </div>
+  {/if}
   <button class="details-toggle" type="button" aria-expanded={details} onclick={() => (details = !details)}>{t("Details")} <ChevronDown size={16} aria-hidden="true" class={details ? "open" : ""} /></button>
   {#if details}<p class="breakdown" transition:slide={{ duration: 220 }}>{round.breakdown}</p>{/if}
   <p class="visually-hidden">{round.breakdown}</p>
@@ -45,6 +57,21 @@
     text-align: center;
     /* Opaque: the last trick is still on the felt behind the panel and must not show through the text. */
     background: linear-gradient(180deg, rgb(32 28 66), rgb(17 15 36));
+  }
+  .slate {
+    position: relative;
+    max-height: 30dvh;
+    overflow-y: auto;
+    text-align: left;
+  }
+  /* The slate makes the panel taller: centred, it stays clear of the status line above it. */
+  .result.coiffeur {
+    translate: -50% -50%;
+  }
+  @media (max-height: 640px) {
+    .result.coiffeur .slate {
+      max-height: 22dvh;
+    }
   }
   h2 {
     font-size: 1.6rem;

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::announcements::AnnouncementKind;
 use crate::card::{SchieberRules, Team, Variant};
+use crate::coiffeur::CoiffeurSlate;
 use crate::scoring::{RoundResult, RoundSummary};
 
 /// The points a Classic Belote match is played to when the players choose nothing else.
@@ -33,12 +34,16 @@ pub const SCHIEBER_DEFAULT_TARGET: i32 = 2_500;
 pub const SCHIEBER_SINGLE_TARGETS: [i32; 2] = [1_000, 1_500];
 pub const SCHIEBER_SINGLE_DEFAULT_TARGET: i32 = 1_000;
 
+/// A Coiffeur match is twenty deals, the ten cells of both teams' slates (US-221); it has no target.
+pub const COIFFEUR_DEALS: usize = 20;
+
 /// The match targets players may choose for `variant`.
 pub fn targets(variant: Variant) -> &'static [i32] {
     match variant {
         Variant::BazarBlot => &BAZAR_BLOT_TARGETS,
         Variant::Pilotta => &PILOTTA_TARGETS,
         Variant::Schieber => &SCHIEBER_TARGETS,
+        Variant::Coiffeur => &[],
         _ => &TARGETS,
     }
 }
@@ -74,6 +79,9 @@ pub struct MatchScore {
     /// Schieber (US-220): the team the Stöck–Weis–Stich order gave the match to, whatever the totals.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     decided_winner: Option<Team>,
+    /// Coiffeur (US-221): the match ends after twenty deals, whatever the totals, and its rounds fill the slates.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    coiffeur: bool,
 }
 
 /// What a finished match looks back on: how many rounds it took, the biggest round, and the
@@ -136,6 +144,8 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::BazarBlot => BAZAR_BLOT_DEFAULT_TARGET,
         Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
         Variant::Schieber => SCHIEBER_DEFAULT_TARGET,
+        // Coiffeur has no target: its match ends after twenty deals (US-221).
+        Variant::Coiffeur => 0,
     }
 }
 
@@ -153,7 +163,41 @@ impl MatchScore {
 
     /// A match to the default target of `variant`.
     pub fn for_variant(variant: Variant) -> Self {
+        if variant == Variant::Coiffeur {
+            return Self::coiffeur();
+        }
         Self::to(default_target(variant)).expect("a default target is a match target")
+    }
+
+    /// A Coiffeur match (US-221): twenty deals and no target.
+    pub fn coiffeur() -> Self {
+        Self {
+            won_by_capot: None,
+            rounds: Vec::new(),
+            north_south: 0,
+            east_west: 0,
+            complete: false,
+            target: 0,
+            decided_winner: None,
+            coiffeur: true,
+        }
+    }
+
+    /// Coiffeur: both teams' slates as the rounds filled them; `None` in the other variants.
+    pub fn coiffeur_slate(&self) -> Option<CoiffeurSlate> {
+        self.coiffeur.then(|| {
+            let mut slate = CoiffeurSlate::default();
+            for round in &self.rounds {
+                if let Some(choice) = round.coiffeur {
+                    let award = match round.declaring_team {
+                        Team::NorthSouth => round.result.north_south_awarded,
+                        Team::EastWest => round.result.east_west_awarded,
+                    };
+                    slate.fill(round.declaring_team, choice.cell, award);
+                }
+            }
+            slate
+        })
     }
 
     /// A match to `target`, which must be one of [`TARGETS`], [`BAZAR_BLOT_TARGETS`] or [`PILOTTA_TARGETS`].
@@ -170,6 +214,7 @@ impl MatchScore {
             complete: false,
             target,
             decided_winner: None,
+            coiffeur: false,
         })
     }
 
@@ -181,6 +226,21 @@ impl MatchScore {
         let result = round.result.clone();
         let ends_match = round.ends_match;
         let defence = round.declaring_team.other();
+        if self.coiffeur {
+            self.rounds.push(round);
+            self.north_south = self.north_south.wrapping_add(result.north_south_awarded);
+            self.east_west = self.east_west.wrapping_add(result.east_west_awarded);
+            self.complete = self.rounds.len() >= COIFFEUR_DEALS;
+            if self.complete && self.north_south == self.east_west {
+                // A tie goes to the team that took the last trick of the last deal.
+                self.decided_winner = Some(if result.north_south_dix_de_der > 0 {
+                    Team::NorthSouth
+                } else {
+                    Team::EastWest
+                });
+            }
+            return self.complete;
+        }
         if let Some(multiplier) = round.multiplier {
             self.decided_winner = self.stoeck_weis_stich(&result, multiplier);
         }
@@ -239,6 +299,10 @@ impl MatchScore {
         }
         self.north_south = self.north_south.wrapping_add(result.north_south_awarded);
         self.east_west = self.east_west.wrapping_add(result.east_west_awarded);
+        if self.coiffeur {
+            // A Coiffeur match ends on its twentieth round, which only `record_summary` counts.
+            return;
+        }
         self.complete = self.north_south.max(self.east_west) >= self.target
             && (self.north_south != self.east_west || self.decided_winner.is_some());
     }
@@ -352,6 +416,7 @@ mod tests {
             ends_match: false,
             multiplier: None,
             pushed: false,
+            coiffeur: None,
             declaring_team: Team::NorthSouth,
             trump: Trump::Hearts,
             contract_value: Some(80),

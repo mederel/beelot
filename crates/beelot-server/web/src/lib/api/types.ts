@@ -3,7 +3,7 @@ import type { Coded } from "$lib/i18n/types";
 
 export type Suit = "CLUBS" | "DIAMONDS" | "HEARTS" | "SPADES";
 export type Contract = Suit | "NO_TRUMPS" | "ALL_TRUMPS";
-export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER";
+export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR";
 /** How a Klaverjas player who cannot follow must trump (US-214). */
 export type KlaverjasRules = "AMSTERDAMS" | "ROTTERDAMS";
 /** How far a Pilotta double may climb: Cyprus's double and redouble, or the Greek Vida ladder (US-217). */
@@ -11,6 +11,28 @@ export type PilottaRules = "PILOTTA" | "VIDA";
 /** Whether a Schieber table's contracts multiply the scores (US-220). */
 export interface SchieberRules {
   multipliers: boolean;
+}
+/** Coiffeur (US-221): the ten cells of a team's slate, in slate order (×1 to ×10). */
+export type CoiffeurCell = "SPADES" | "CLUBS" | "DIAMONDS" | "HEARTS" | "OBENABE" | "UNDENUFE" | "SLALOM" | "GUSTAV" | "JOKER1" | "JOKER2";
+/** Which order a Slalom or Gustav plays first: Obenabe's (top down) or Undenufe's (bottom up). */
+export type CoiffeurOrder = "TOP_DOWN" | "BOTTOM_UP";
+/** What is played in a Coiffeur cell. */
+export type CoiffeurPlay =
+  | { kind: "SUIT"; suit: Suit }
+  | { kind: "OBENABE" }
+  | { kind: "UNDENUFE" }
+  | { kind: "SLALOM"; first: CoiffeurOrder }
+  | { kind: "GUSTAV"; first: CoiffeurOrder };
+export interface CoiffeurChoice {
+  cell: CoiffeurCell;
+  play: CoiffeurPlay;
+}
+/** Both teams' slates, North–South first: each cell's score or null, the totals, and the deals played of twenty. */
+export interface CoiffeurSlate {
+  cells: [(number | null)[], (number | null)[]];
+  totals: [number, number];
+  deals: number;
+  ofDeals: number;
 }
 export type Difficulty = "RELAXED" | "CHALLENGING";
 export type TeamName = "North–South" | "East–West";
@@ -49,6 +71,8 @@ export interface Bidding {
   doublings?: number;
   // Schieber (US-220): forehand pushed the choice of the trump to their partner.
   pushed?: boolean;
+  // Coiffeur (US-221): the cells the viewer's team has still to play.
+  coiffeurOpen?: CoiffeurCell[];
   complete: boolean;
   dealerIndex: number;
   calls: Call[];
@@ -97,6 +121,8 @@ export interface RoundResult {
   // Schieber (US-220): what the contract multiplied the scores by, and whether forehand pushed the choice.
   multiplier?: number;
   pushed?: boolean;
+  // Coiffeur (US-221): the cell the round filled and what was played in it.
+  coiffeur?: CoiffeurChoice;
   northSouthCardPoints: number;
   eastWestCardPoints: number;
   northSouthDixDeDer: number;
@@ -147,6 +173,8 @@ export interface Board {
   // Schieber (US-220): what the contract multiplies the scores by, and whether forehand pushed the choice.
   multiplier?: number;
   pushed?: boolean;
+  // Coiffeur (US-221): the cell and its play; `trump` is the current trick's mode.
+  coiffeur?: CoiffeurChoice;
   currentPlayer: string;
   currentPlayerIndex: number;
   activePlayerIndex: number;
@@ -204,6 +232,8 @@ export interface TableInfo {
   pilottaRules?: PilottaRules;
   /** The rule set of a Schieber table (US-220); absent at any other table. */
   schieberRules?: SchieberRules;
+  /** Both teams' Coiffeur slates (US-221); absent at any other table. */
+  coiffeurSlate?: CoiffeurSlate;
   kind: "LOCAL" | "PRIVATE" | "PUBLIC" | string;
   difficulty: Difficulty | null;
   difficultyLabel: string | null;
@@ -274,6 +304,7 @@ export type Action =
   | { type: "trump"; suit: string }
   | { type: "schieben" }
   | { type: "choose"; trump: string }
+  | ({ type: "chooseCoiffeur" } & CoiffeurChoice)
   | { type: "contract"; value: number; suit: string }
   | { type: "coinche" }
   | { type: "card"; rank: string; suit: string; declare?: boolean }

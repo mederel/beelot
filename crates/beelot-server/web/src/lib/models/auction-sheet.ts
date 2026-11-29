@@ -1,6 +1,7 @@
 // The model of the auction sheet (US-120): what the sheet shows and which choices are open, from a `bidding` snapshot.
 // It touches no DOM and translates nothing: texts are English keys, `reasonValue` is the value for their {0}.
-import type { Bidding, Call } from "$lib/api/types";
+import type { Bidding, Call, CoiffeurCell } from "$lib/api/types";
+import { COIFFEUR_CELLS } from "./coiffeur";
 
 export const BID_VALUES = [80, 90, 100, 110, 120, 130, 140, 150, 160];
 // Bazar Blot (US-216): a number of tens from 8 to 24, and 25 for kaput, the bid of every trick.
@@ -37,7 +38,7 @@ export const REASONS = {
   dealerPlays: "The dealer must play: choose trumps"
 };
 
-export type AuctionMode = "bid" | "suit" | "take" | "choose";
+export type AuctionMode = "bid" | "suit" | "take" | "choose" | "coiffeur";
 
 // Schieber (US-220): the six modes a chooser may name, and what each multiplies the scores by when the table plays the
 // multipliers (Eicheln and Rosen once, Schellen and Schilten twice, Obenabe three and Undenufe four times).
@@ -88,16 +89,19 @@ export interface AuctionSheetModel {
   bid: { value: number; suit: string; disabled: boolean; reason: string | null } | null;
   // Schieber: forehand may push the choice to their partner, who must choose.
   schieben: { shown: boolean; disabled: boolean };
+  // Coiffeur (US-221): the ten cells of the chooser's slate; `filled` ones were played already.
+  coiffeur?: { cell: CoiffeurCell; multiplier: number; filled: boolean; disabled: boolean }[];
 }
 
 type AuctionInput = Pick<Bidding, "variant" | "round" | "playerTurn" | "complete" | "activePlayer" | "highestBid" | "coincheAllowed"> &
-  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings" | "pushed">>;
+  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings" | "pushed" | "coiffeurOpen">>;
 
 export function auctionSheet(
   bidding: AuctionInput,
   options: { allTrumps?: boolean; suit?: string | null; pilottaRules?: string | null; multipliers?: boolean } = {}
 ): AuctionSheetModel {
   if (bidding.variant === "SCHIEBER") return schieberSheet(bidding, options.multipliers !== false);
+  if (bidding.variant === "COIFFEUR") return coiffeurSheet(bidding);
   const ranked = bidding.variant === "BULGARIAN";
   // Bazar Blot (US-216) bids tens of points, from 8 to 24 or kaput, in a suit or no trumps; after a contra nobody bids.
   const bazar = bidding.variant === "BAZAR_BLOT";
@@ -197,6 +201,19 @@ function schieberSheet(bidding: AuctionInput, multipliers: boolean): AuctionShee
     closed: false,
     bid: null,
     schieben: { shown: !pushed, disabled: !enabled }
+  };
+}
+
+// Coiffeur (US-221): the cells of the chooser's slate, those already played disabled, and Schieben for forehand.
+function coiffeurSheet(bidding: AuctionInput): AuctionSheetModel {
+  const sheet = schieberSheet(bidding, false);
+  const open = new Set(bidding.coiffeurOpen ?? []);
+  return {
+    ...sheet,
+    mode: "coiffeur",
+    title: bidding.pushed ? "Your partner pushed: choose a contract" : "Choose a contract of your slate or push",
+    suits: [],
+    coiffeur: COIFFEUR_CELLS.map(({ cell, multiplier }) => ({ cell, multiplier, filled: !open.has(cell), disabled: !sheet.enabled || !open.has(cell) }))
   };
 }
 

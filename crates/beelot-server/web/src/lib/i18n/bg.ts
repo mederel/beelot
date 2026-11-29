@@ -4,6 +4,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Слалом (първо Obenabe)",
+  SLALOM_BOTTOM_UP: "Слалом (първо Undenufe)",
+  GUSTAV_TOP_DOWN: "Густав (първо Obenabe)",
+  GUSTAV_BOTTOM_UP: "Густав (първо Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const bg: Dictionary = {
   // Document
@@ -909,6 +919,38 @@ export const bg: Dictionary = {
     "Север–Юг: {0} точки от карти + {1} последна ръка + {2} вайс + {3} щьок. Изток–Запад: {4} точки от карти + {5} последна ръка + {6} вайс + {7} щьок.",
   "× {0}: North–South {1}, East–West {2}.": "× {0}: Север–Юг {1}, Изток–Запад {2}.",
   "North–South {0}, East–West {1}.": "Север–Юг {0}, Изток–Запад {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Коафьор",
+  "Coiffeur variant": "Вариант Коафьор",
+  "Swiss Jass: play every contract once and fill your slate": "Швейцарски джас: изиграйте всяка игра веднъж и попълнете таблото си",
+  "Choose a contract of your slate or push": "Изберете игра от таблото си или прехвърлете",
+  "Your partner pushed: choose a contract": "Партньорът ви прехвърли: изберете игра",
+  "Choose a contract your team has not played yet, or push the choice to your partner.":
+    "Изберете игра, която отборът ви още не е изиграл, или прехвърлете избора на партньора си.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Партньорът ви прехвърли избора на вас: изберете игра от таблото си.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Партията е двадесет раздавания: всеки отбор изиграва веднъж всяка игра от таблото си.",
+  "{0}: what do you play?": "{0}: какво играете?",
+  "Your slate": "Вашето табло",
+  "The slate": "Таблото",
+  "Total": "Общо",
+  "Deal {0} of {1}": "Раздаване {0} от {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Резултат от партията: Север–Юг {0}, Изток–Запад {1}, раздаване {2} от {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} за {1}: {2} точки от карти + {3} последна взятка × {4} = {5} в клетка {6}.",
+  "{0} in {1}": "{0} в {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Слалом",
+  "Gustav": "Густав",
+  "Joker 1": "Жокер 1",
+  "Joker 2": "Жокер 2",
+  "Slalom from Obenabe": "Слалом (първо Obenabe)",
+  "Slalom from Undenufe": "Слалом (първо Undenufe)",
+  "Gustav from Obenabe": "Густав (първо Obenabe)",
+  "Gustav from Undenufe": "Густав (първо Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Коафьор се играе с картите, реда и правилата на игра на шибер, но всеки отбор има табло с десет игри, които изиграва по веднъж: пика ×1, спатия ×2, каро ×3, купа ×4, Obenabe ×5, Undenufe ×6, Слалом ×7, Густав ×8 и два жокера ×9 и ×10. Първият след раздаващия избира свободна игра от таблото на отбора си или прехвърля избора на партньора си, който тогава трябва да избере. В Слалом взятките се редуват между Obenabe и Undenufe; в Густав първите пет взятки се играят по единия начин, а последните четири по другия; избиращият казва кое е първо. Жокерът играе която и да е от другите игри със своя множител.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Точки пише само отборът, който е избрал: точките му от карти и последната взятка (общо 157, 257 при мач), умножени по множителя на играта, в нейната клетка. Няма Weis и няма Stöck. Партията е двадесет раздавания, докато двете табла се напълнят; печели по-големият сбор, а при равенство отборът, взел последната взятка.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Шибер, швейцарският джас, раздава по девет карти от тесте от 36 на всеки от четиримата играчи, партньорите един срещу друг. Първият играч, отляво на раздаващия (в първото раздаване този със 7 спатия), избира коз, Obenabe (без коз, асото най-силно) или Undenufe (без коз, шестицата най-силна), или прехвърля избора на партньора си, който тогава трябва да избере. Първият играч започва. В коза валето и деветката са най-силни; 10 е под дамата. Винаги може да се цака вместо да се отговаря, не може да се подцаква, а валето коз не е задължително, когато е единственият коз.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1082,5 +1124,14 @@ export const bgMessages: MessageTable = {
   "owner-sets-schieber-rules": "Само собственикът на масата може да промени правилата на шибера.",
   "schieber-rules-locked": "Правилата на шибера не могат да се променят след началото на играта.",
   "schieber-target-choices": "Целта на партията трябва да е 1500, 2500 или 3000 точки.",
-  "schieber-single-target-choices": "Без множители целта на партията трябва да е 1000 или 1500 точки."
+  "schieber-single-target-choices": "Без множители целта на партията трябва да е 1000 или 1500 точки.",
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Раздадени са девет карти. Изберете игра от таблото си или прехвърлете на партньора си.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие избирате" : `${p.name} избира`} ${coiffeurPlay(p.play, h)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие играете жокер като" : `${p.name} играе жокер като`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Партия Коафьор няма цел: тя свършва, когато двете табла се напълнят.",
+  "cell-filled": "Отборът ви вече е изиграл тази игра.",
+  "play-does-not-fit-cell": "Играйте играта на тази клетка; само жокерът играе всяка игра.",
+  "coiffeur-choice-only-in-coiffeur": "Само в Коафьор избирате игра от таблото си."
 };

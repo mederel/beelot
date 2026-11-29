@@ -68,7 +68,7 @@
     if (model.summary.pilottaRules !== null) parts.push(t(model.summary.pilottaRules === "VIDA" ? "Pilotta is played with the Vida rules of Greece." : "Pilotta is played with the rules of Cyprus."));
     if (model.summary.klaverjasRules !== null) parts.push(t(model.summary.klaverjasRules === "ROTTERDAMS" ? "Klaverjas is played with the Rotterdam rules." : "Klaverjas is played with the Amsterdam rules."));
     if (model.summary.spectators) parts.push(t("Spectators are allowed."));
-    parts.push(t("The match is played to {0} points.", formatNumber(model.summary.target)));
+    parts.push(model.summary.target === null ? t("A match is twenty deals: each team plays every contract of its slate once.") : t("The match is played to {0} points.", formatNumber(model.summary.target)));
     return parts.join(" ");
   });
   const onOff = $derived([
@@ -155,7 +155,9 @@
         {#if model.rules.multipliers !== null}
           <Segmented name="lobby-multipliers" label={t("Multipliers")} size="sm" value={model.rules.multipliers ? "on" : "off"} onchange={(value) => game.onlineAction({ type: "settings", schieberRules: { multipliers: value === "on" } })} options={onOff} />
         {/if}
-        <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant, model.rules.multipliers ?? true).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
+        {#if model.rules.target !== null}
+          <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant, model.rules.multipliers ?? true).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
+        {/if}
       </div>
     </details>
   {/if}

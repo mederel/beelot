@@ -160,6 +160,42 @@ test("a Pilotta round's score text says what the bid did, the double and the sco
   assert.match(module.roundScoreText({ ...round, contractMade: false, capotTeam: "East–West" }, pilotta), /^Reverse capot! East–West take every trick and win the match\. /);
 });
 
+test("a Coiffeur round's score text names the cell, the chooser's points and what the cell holds (US-221)", () => {
+  const { roundResult, ...board } = read("round_over_with_announcements").board;
+  const coiffeur = { ...board, variant: "COIFFEUR", declaringTeam: "East–West", coinched: false, multiplier: 7 };
+  const round = {
+    ...roundResult,
+    contractMade: true,
+    capotTeam: null,
+    multiplier: 7,
+    coiffeur: { cell: "SLALOM", play: { kind: "SLALOM", first: "BOTTOM_UP" } },
+    northSouthCardPoints: 60,
+    northSouthDixDeDer: 0,
+    northSouthAwarded: 0,
+    eastWestCardPoints: 92,
+    eastWestDixDeDer: 5,
+    eastWestAwarded: 679
+  };
+  assert.equal(module.roundScoreText(round, coiffeur), "Slalom from Undenufe for East–West: 92 card points + 5 last trick × 7 = 679 in the Slalom cell.");
+  const match = {
+    ...round,
+    capotTeam: "East–West",
+    coiffeur: { cell: "JOKER1", play: { kind: "SUIT", suit: "HEARTS" } },
+    multiplier: 9,
+    eastWestCardPoints: 152,
+    eastWestAwarded: 2313
+  };
+  assert.equal(
+    module.roundScoreText(match, coiffeur),
+    "Match! East–West take every trick: 100 more. Hearts for East–West: 152 card points + 5 last trick × 9 = 2313 in the Joker 1 cell."
+  );
+});
+
+test("a Coiffeur round's title names the score and its cell (US-221)", () => {
+  const round = { coiffeur: { cell: "JOKER1", play: { kind: "OBENABE" } }, eastWestAwarded: 1395, northSouthAwarded: 0 };
+  assert.equal(module.coiffeurRoundTitle(round, { declaringTeam: "East–West" }), "1,395 in Joker 1");
+});
+
 test("a Schieber round's score text names the multiplier and the match (US-220)", () => {
   const { roundResult, ...board } = read("round_over_with_announcements").board;
   const schieber = { ...board, variant: "SCHIEBER", declaringTeam: "North–South", coinched: false, multiplier: 2 };

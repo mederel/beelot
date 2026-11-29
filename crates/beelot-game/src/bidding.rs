@@ -2,10 +2,11 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::board::{BazarContract, GameBoard, PilottaContract, SchieberContract};
+use crate::board::{BazarContract, CoiffeurContract, GameBoard, PilottaContract, SchieberContract};
 use crate::card::{
-    Card, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit, Trump, Variant,
+    Card, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant,
 };
+use crate::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use crate::deck::{Deck, Gathering};
 use crate::error::GameError;
 use crate::rng::RandomSource;
@@ -102,6 +103,9 @@ pub struct AuctionView {
     /// Schieber: whether the contracts multiply the scores, which the bots weigh when choosing.
     #[serde(default)]
     pub schieber_rules: SchieberRules,
+    /// Coiffeur (US-221): the cells this seat's team has still to play; empty in the other variants.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub coiffeur_open: Vec<CoiffeurCell>,
 }
 
 impl AuctionView {
@@ -138,6 +142,10 @@ pub enum AuctionDecision {
     Choose {
         #[serde(rename = "suit")]
         trump: Trump,
+    },
+    /// Coiffeur (US-221): a cell of the team's slate and what is played in it.
+    ChooseCoiffeur {
+        choice: CoiffeurChoice,
     },
 }
 
@@ -195,6 +203,8 @@ pub struct BiddingState {
     /// Schieber: forehand pushed the choice to their partner (US-220).
     pushed: bool,
     schieber_rules: SchieberRules,
+    /// Coiffeur: both teams' slates, which say what each may still choose (US-221).
+    coiffeur_slate: CoiffeurSlate,
 }
 
 impl std::fmt::Debug for BiddingState {
@@ -226,6 +236,7 @@ impl std::fmt::Debug for BiddingState {
             .field("klaverjas_rules", &self.klaverjas_rules)
             .field("pushed", &self.pushed)
             .field("schieber_rules", &self.schieber_rules)
+            .field("coiffeur_slate", &self.coiffeur_slate)
             .finish_non_exhaustive()
     }
 }
@@ -273,6 +284,7 @@ impl BiddingState {
             klaverjas_rules: KlaverjasRules::default(),
             pushed: false,
             schieber_rules: SchieberRules::default(),
+            coiffeur_slate: CoiffeurSlate::default(),
         };
         let deck =
             deck.unwrap_or_else(|| Deck::shuffled_kind(variant.deck_kind(), &mut *state.rng));
@@ -326,6 +338,7 @@ impl BiddingState {
             klaverjas_rules: KlaverjasRules::default(),
             pushed: false,
             schieber_rules: SchieberRules::default(),
+            coiffeur_slate: CoiffeurSlate::default(),
         }
     }
 
@@ -375,6 +388,26 @@ impl BiddingState {
         self
     }
 
+    /// The slates a Coiffeur deal is chosen from (US-221): forehand chooses, or the next seat when forehand's team has
+    /// filled its slate.
+    pub fn with_coiffeur_slate(mut self, slate: CoiffeurSlate) -> Self {
+        self.coiffeur_slate = slate;
+        if self.auction.is_empty() {
+            self.active = self.coiffeur_chooser();
+        }
+        self
+    }
+
+    /// The seat that chooses a Coiffeur deal's cell, before any push.
+    fn coiffeur_chooser(&self) -> Seat {
+        let forehand = self.first_bidder();
+        if self.variant == Variant::Coiffeur && self.coiffeur_slate.is_full(Team::of(forehand)) {
+            (forehand + 1) % 4
+        } else {
+            forehand
+        }
+    }
+
     pub fn schieber_rules(&self) -> SchieberRules {
         self.schieber_rules
     }
@@ -402,7 +435,7 @@ impl BiddingState {
 
     pub fn pass(&mut self, seat: Seat) -> Result<(), GameError> {
         self.require_active(seat)?;
-        if self.variant == Variant::Schieber {
+        if self.variant.chooses_by_push() {
             return self.schieben(seat);
         }
         if self.names_trump() && seat == self.dealer {
@@ -686,6 +719,7 @@ impl BiddingState {
             AuctionDecision::Trump { suit } => self.choose_trump(seat, suit),
             AuctionDecision::Recontra => self.recontra(seat),
             AuctionDecision::Choose { trump } => self.choose(seat, trump),
+            AuctionDecision::ChooseCoiffeur { choice } => self.choose_coiffeur(seat, choice),
         }
     }
 
@@ -725,6 +759,35 @@ impl BiddingState {
         Ok(())
     }
 
+    /// Coiffeur (US-221): the seat chooses an open cell of its team's slate and what to play in it; forehand leads.
+    pub fn choose_coiffeur(&mut self, seat: Seat, choice: CoiffeurChoice) -> Result<(), GameError> {
+        if self.variant != Variant::Coiffeur {
+            return Err(GameError::CoiffeurChoiceOnlyInCoiffeur);
+        }
+        self.require_active(seat)?;
+        if !choice.fits() {
+            return Err(GameError::PlayDoesNotFitCell);
+        }
+        if self
+            .coiffeur_slate
+            .score(Team::of(seat), choice.cell)
+            .is_some()
+        {
+            return Err(GameError::CellFilled);
+        }
+        self.record_call(seat, CallType::Trump, 0, Some(choice.play.mode(0)));
+        self.completed_board = Some(GameBoard::from_coiffeur(
+            self.hands.clone(),
+            CoiffeurContract {
+                choice,
+                chooser: seat,
+                pushed: self.pushed,
+            },
+            self.dealer,
+        ));
+        Ok(())
+    }
+
     /// What the given seat can see when making a call: its own hand, the upturned card and the auction.
     pub fn auction_view(&self, seat: Seat) -> AuctionView {
         AuctionView {
@@ -745,6 +808,11 @@ impl BiddingState {
             all_trumps: self.all_trumps,
             pushed: self.pushed,
             schieber_rules: self.schieber_rules,
+            coiffeur_open: if self.variant == Variant::Coiffeur {
+                self.coiffeur_slate.open(Team::of(seat))
+            } else {
+                Vec::new()
+            },
         }
     }
 
@@ -893,7 +961,7 @@ impl BiddingState {
             | Variant::BazarBlot
             | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
-            Variant::Schieber => &[3, 3, 3],
+            Variant::Schieber | Variant::Coiffeur => &[3, 3, 3],
             Variant::Classic => &[3, 2],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());
@@ -920,7 +988,7 @@ impl BiddingState {
             cut_lifted: cut.lifted,
             packets,
         });
-        if self.variant == Variant::Schieber && deck.gathering() == Gathering::Shuffled {
+        if self.variant.chooses_by_push() && deck.gathering() == Gathering::Shuffled {
             // A match's first deal: the holder of the 7 of clubs (Rosen) is forehand, and deals the next one.
             let seven_of_clubs = Card::new(Rank::Seven, Suit::Clubs);
             let holder = (0..4)
@@ -928,7 +996,7 @@ impl BiddingState {
                 .expect("the 7 of clubs is dealt");
             self.dealer = (holder + 3) % 4;
         }
-        self.active = self.first_bidder();
+        self.active = self.coiffeur_chooser();
         self.pushed = false;
         self.round = 1;
         self.consecutive_passes = 0;

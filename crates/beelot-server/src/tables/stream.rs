@@ -206,7 +206,11 @@ fn body_of(
                 *doublings += 1;
                 call.value = *doublings;
             }
-            let call = super::messages::call_label(&call, variant, rules);
+            let coiffeur = match decision {
+                AuctionDecision::ChooseCoiffeur { choice } => Some(*choice),
+                _ => None,
+            };
+            let call = super::messages::call_label(&call, variant, rules, coiffeur);
             Some((
                 json!({
                     "type": "call",
@@ -253,6 +257,9 @@ fn call_of(seat: usize, decision: AuctionDecision) -> SeatCall {
         AuctionDecision::Recontra => (CallType::Recontra, 0, None),
         AuctionDecision::Trump { suit } => (CallType::Trump, 0, Some(Trump::from(suit))),
         AuctionDecision::Choose { trump } => (CallType::Trump, 0, Some(trump)),
+        AuctionDecision::ChooseCoiffeur { choice } => {
+            (CallType::Trump, 0, Some(choice.play.mode(0)))
+        }
     };
     SeatCall {
         seat,

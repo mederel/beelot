@@ -5,6 +5,7 @@
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
 import { TABLE } from "./table-layout";
+import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 const EXEMPTIONS: Exemption[] = [
@@ -81,6 +82,44 @@ test.describe("the table", () => {
     await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
     await expect(page.locator('button[data-choice="schieben"]')).toHaveCount(0);
     await expectLayout(page, "the Schieber choice after a push", TABLE);
+  });
+
+  test("the Coiffeur choice, with the ten cells of the slate, Schieben, and the second steps", async ({ page }) => {
+    // Forehand chooses an open cell or pushes (US-221); Slalom asks its start, a joker the contract it plays.
+    const table = coiffeurChoice(fixture("classic_auction_round_2"), ["CLUBS", "HEARTS", "SLALOM", "GUSTAV", "JOKER1", "JOKER2"]);
+    await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator("[data-multiplier]")).toHaveCount(10);
+    await expect(page.locator('button[data-choice="SPADES"]')).toBeDisabled();
+    await expect(page.locator('button[data-choice="schieben"]')).toBeVisible();
+    await expectLayout(page, "the Coiffeur choice", TABLE);
+    await page.locator('button[data-choice="SLALOM"]').click();
+    await expect(page.locator("[data-play]")).toHaveCount(2);
+    await expectLayout(page, "the Slalom's start", TABLE);
+    await page.locator('button[data-choice="back"]').click();
+    await page.locator('button[data-choice="JOKER2"]').click();
+    await expect(page.locator("[data-play]")).toHaveCount(10);
+    await expectLayout(page, "the joker's contract", TABLE);
+  });
+
+  test("the Coiffeur round result with the slate, and the slate from the header", async ({ page }) => {
+    await openTable(page, coiffeurResult(fixture("round_over_with_announcements")), `/play/bot/game/${TABLE_ID}`);
+    const result = page.locator("section.result");
+    await expect(result).toBeVisible();
+    await expect(result.locator("tbody tr")).toHaveCount(10);
+    await expect(result.locator("[data-just]")).toHaveCount(1);
+    await expectLayout(page, "the Coiffeur round result", TABLE);
+    // The table menu opens it too, where the account button may cover the header on a phone (table-layout.ts).
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.locator("button[data-menu-slate]").click();
+    await expect(page.getByRole("dialog", { name: /slate/i })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog", { name: /slate/i })).toHaveCount(0);
+    await page.locator("button[data-slate]").click();
+    const sheet = page.getByRole("dialog", { name: /slate/i });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.locator("tbody tr")).toHaveCount(10);
+    await expectLayout(page, "the Coiffeur slate", TABLE);
   });
 
   test("the Klaberjass auction, two seats with the opponent across the felt", async ({ page }) => {

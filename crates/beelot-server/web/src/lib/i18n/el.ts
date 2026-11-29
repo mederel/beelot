@@ -7,6 +7,16 @@ import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Σλάλομ (πρώτα Obenabe)",
+  SLALOM_BOTTOM_UP: "Σλάλομ (πρώτα Undenufe)",
+  GUSTAV_TOP_DOWN: "Γκούσταβ (πρώτα Obenabe)",
+  GUSTAV_BOTTOM_UP: "Γκούσταβ (πρώτα Undenufe)"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 export const el: Dictionary = {
   "Beelot — Play Belote": "Beelot — Παίξε Μπελότ",
@@ -883,6 +893,38 @@ export const el: Dictionary = {
     "Βορράς–Νότος: {0} πόντοι φύλλων + {1} τελευταία μπάζα + {2} Βάις + {3} Στεκ. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} τελευταία μπάζα + {6} Βάις + {7} Στεκ.",
   "× {0}: North–South {1}, East–West {2}.": "× {0}: Βορράς–Νότος {1}, Ανατολή–Δύση {2}.",
   "North–South {0}, East–West {1}.": "Βορράς–Νότος {0}, Ανατολή–Δύση {1}.",
+  // Coiffeur (US-221).
+  "Coiffeur": "Κουαφέρ",
+  "Coiffeur variant": "Παραλλαγή Κουαφέρ",
+  "Swiss Jass: play every contract once and fill your slate": "Ελβετικό τζας: παίξε κάθε παιχνίδι μία φορά και γέμισε τον πίνακά σου",
+  "Choose a contract of your slate or push": "Διάλεξε παιχνίδι από τον πίνακά σου ή δώσε την επιλογή",
+  "Your partner pushed: choose a contract": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε παιχνίδι",
+  "Choose a contract your team has not played yet, or push the choice to your partner.":
+    "Διάλεξε παιχνίδι που η ομάδα σου δεν έχει παίξει ακόμα, ή δώσε την επιλογή στον συμπαίκτη σου.",
+  "Your partner pushed the choice to you: choose a contract of your slate.": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε παιχνίδι από τον πίνακά σου.",
+  "A match is twenty deals: each team plays every contract of its slate once.": "Μια παρτίδα είναι είκοσι μοιρασιές: κάθε ομάδα παίζει μία φορά κάθε παιχνίδι του πίνακά της.",
+  "{0}: what do you play?": "{0}: τι παίζεις;",
+  "Your slate": "Ο πίνακάς σου",
+  "The slate": "Ο πίνακας",
+  "Total": "Σύνολο",
+  "Deal {0} of {1}": "Μοιρασιά {0} από {1}",
+  "Match score: North–South {0}, East–West {1}, deal {2} of {3}.": "Σκορ της παρτίδας: Βορράς–Νότος {0}, Ανατολή–Δύση {1}, μοιρασιά {2} από {3}.",
+  "{0} for {1}: {2} card points + {3} last trick × {4} = {5} in the {6} cell.": "{0} για {1}: {2} πόντοι φύλλων + {3} τελευταία μπάζα × {4} = {5} στο κουτί {6}.",
+  "{0} in {1}": "{0} στο {1}",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Slalom": "Σλάλομ",
+  "Gustav": "Γκούσταβ",
+  "Joker 1": "Τζόκερ 1",
+  "Joker 2": "Τζόκερ 2",
+  "Slalom from Obenabe": "Σλάλομ (πρώτα Obenabe)",
+  "Slalom from Undenufe": "Σλάλομ (πρώτα Undenufe)",
+  "Gustav from Obenabe": "Γκούσταβ (πρώτα Obenabe)",
+  "Gustav from Undenufe": "Γκούσταβ (πρώτα Undenufe)",
+  "Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.":
+    "Το Κουαφέρ παίζεται με τα φύλλα, την ιεραρχία και τους κανόνες παιχνιδιού του Σίμπερ, αλλά κάθε ομάδα έχει έναν πίνακα με δέκα παιχνίδια που παίζει από μία φορά: μπαστούνι ×1, σπαθί ×2, καρό ×3, κούπα ×4, Obenabe ×5, Undenufe ×6, Σλάλομ ×7, Γκούσταβ ×8 και δύο τζόκερ ×9 και ×10. Ο παίκτης αριστερά του μοιραστή διαλέγει ένα ελεύθερο παιχνίδι από τον πίνακα της ομάδας του, ή δίνει την επιλογή στον συμπαίκτη του, που τότε πρέπει να διαλέξει. Στο Σλάλομ οι μπάζες εναλλάσσονται μεταξύ Obenabe και Undenufe· στο Γκούσταβ οι πρώτες πέντε μπάζες παίζονται με τον έναν τρόπο και οι τελευταίες τέσσερις με τον άλλο· όποιος διαλέγει λέει ποιο έρχεται πρώτο. Ένα τζόκερ παίζει οποιοδήποτε από τα άλλα παιχνίδια, με τον δικό του πολλαπλασιαστή.",
+  "Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.":
+    "Γράφει μόνο η ομάδα που διάλεξε: τους πόντους φύλλων της και την τελευταία μπάζα (157 συνολικά, 257 για ματς), επί τον πολλαπλασιαστή του παιχνιδιού, στο κουτί του. Δεν υπάρχουν Weis ούτε Stöck. Μια παρτίδα είναι είκοσι μοιρασιές, μέχρι να γεμίσουν και οι δύο πίνακες· κερδίζει το μεγαλύτερο σύνολο, και σε ισοπαλία η ομάδα που πήρε την τελευταία μπάζα.",
   "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
     "Το Σίμπερ, το ελβετικό τζας, μοιράζει εννέα φύλλα από τράπουλα 36 φύλλων σε καθέναν από τους τέσσερις παίκτες, με τους συμπαίκτες αντικριστά. Ο πρώτος παίκτης, αριστερά του μοιράστη (στο πρώτο μοίρασμα όποιος έχει το 7 σπαθί), διαλέγει ατού, Obenabe (χωρίς ατού, ο άσος ψηλότερα) ή Undenufe (χωρίς ατού, το εξάρι ψηλότερα), ή δίνει την επιλογή στον συμπαίκτη του, που τότε πρέπει να διαλέξει. Ο πρώτος παίκτης ανοίγει. Στο ατού ο βαλές και το εννιάρι είναι τα ψηλότερα· το 10 είναι κάτω από τη ντάμα. Μπορείς πάντα να κόψεις αντί να ακολουθήσεις, δεν μπορείς να υποκόψεις, και ο βαλές ατού δεν χρειάζεται να παιχτεί όταν είναι το μόνο σου ατού.",
   "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
@@ -1060,5 +1102,14 @@ export const elMessages: MessageTable = {
   "owner-sets-schieber-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κανόνες του Σίμπερ.",
   "schieber-rules-locked": "Οι κανόνες του Σίμπερ δεν μπορούν να αλλάξουν αφού αρχίσει το παιχνίδι.",
   "schieber-target-choices": "Ο στόχος της παρτίδας πρέπει να είναι 1.500, 2.500 ή 3.000 πόντοι.",
-  "schieber-single-target-choices": "Χωρίς πολλαπλασιαστές, ο στόχος της παρτίδας πρέπει να είναι 1.000 ή 1.500 πόντοι."
+  "schieber-single-target-choices": "Χωρίς πολλαπλασιαστές, ο στόχος της παρτίδας πρέπει να είναι 1.000 ή 1.500 πόντοι.",
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Μοιράστηκαν εννέα φύλλα. Διάλεξε παιχνίδι από τον πίνακά σου ή δώσε την επιλογή στον συμπαίκτη σου.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Διαλέγεις" : `${p.name} διαλέγει`} ${coiffeurPlay(p.play, h)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${h.you(p.name) ? "Παίζεις ένα τζόκερ ως" : `${p.name} παίζει ένα τζόκερ ως`} ${coiffeurPlay(p.play, h)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "Μια παρτίδα Κουαφέρ δεν έχει στόχο: τελειώνει όταν γεμίσουν και οι δύο πίνακες.",
+  "cell-filled": "Η ομάδα σου έχει ήδη παίξει αυτό το παιχνίδι.",
+  "play-does-not-fit-cell": "Παίξε το παιχνίδι αυτού του κουτιού· μόνο ένα τζόκερ παίζει οποιοδήποτε παιχνίδι.",
+  "coiffeur-choice-only-in-coiffeur": "Μόνο στο Κουαφέρ διαλέγεις παιχνίδι από τον πίνακά σου."
 };

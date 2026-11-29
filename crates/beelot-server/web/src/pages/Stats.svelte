@@ -29,6 +29,7 @@
     BAZAR_BLOT: "Bazar Blot",
     PILOTTA: "Pilotta",
     SCHIEBER: "Schieber",
+    COIFFEUR: "Coiffeur",
     RELAXED: "Relaxed",
     CHALLENGING: "Challenging",
     SOLO: "Against bots",

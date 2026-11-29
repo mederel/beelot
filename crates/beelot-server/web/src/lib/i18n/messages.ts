@@ -2,6 +2,16 @@ import type { Helpers, MessageTable, Params } from "./types";
 
 // A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
 const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+// Coiffeur (US-221): a play as named in the language: the suit, Obenabe, Undenufe, Slalom or Gustav with its start.
+const COIFFEUR_PLAYS: Record<string, string> = {
+  OBENABE: "Obenabe",
+  UNDENUFE: "Undenufe",
+  SLALOM_TOP_DOWN: "Slalom from Obenabe",
+  SLALOM_BOTTOM_UP: "Slalom from Undenufe",
+  GUSTAV_TOP_DOWN: "Gustav from Obenabe",
+  GUSTAV_BOTTOM_UP: "Gustav from Undenufe"
+};
+const coiffeurPlay = (play: string, h: Helpers, capitalise = false) => COIFFEUR_PLAYS[play] ?? h.suit(play, capitalise);
 
 // The texts the server sends as codes (US-170), in each language, keyed by the code. A text is a sentence, or a
 // function of the parameters of its message and of `h`: `h.you(name)` is true for the built-in "You" seat, and
@@ -173,5 +183,14 @@ export const englishMessages: MessageTable = {
   "schieber-target-choices": "The match target must be 1,500, 2,500 or 3,000 points.",
   "schieber-single-target-choices": "Without multipliers, the match target must be 1,000 or 1,500 points.",
   // Written by the page, not sent by the server.
-  "cards-count": (p: Params) => `${p.count} cards`
+  "cards-count": (p: Params) => `${p.count} cards`,
+  // Coiffeur (US-221).
+  "auction-dealt-coiffeur": "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+  "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${p.name} chooses ${coiffeurPlay(p.play, h, true)}.`,
+  "auction-joker": (p: Params, h: Helpers) => `${p.name} plays a joker as ${coiffeurPlay(p.play, h, true)}.`,
+  "call-coiffeur": (p: Params, h: Helpers) => coiffeurPlay(p.play, h, true),
+  "coiffeur-no-target": "A Coiffeur match has no target: it ends when both slates are full.",
+  "cell-filled": "Your team has already played this contract.",
+  "play-does-not-fit-cell": "Play this cell's own contract; only a joker plays any contract.",
+  "coiffeur-choice-only-in-coiffeur": "Only in Coiffeur do you choose a contract of your slate."
 };

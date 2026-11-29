@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
 import { SCREENSHOT_SIZES } from "../e2e/devices";
-import { IMAGES, SCREENS, TRANSLATED } from "../e2e/screenshot-list";
+import { ENGLISH_EXTRAS, IMAGES, SCREENS, TRANSLATED } from "../e2e/screenshot-list";
 
 const WEB = join(__dirname, "..");
 const IMAGES_DIR = join(WEB, "e2e/screenshots");
@@ -16,7 +16,9 @@ test("the story's screens and sizes: eight screens on six sizes, and one screen 
   assert.equal(Object.keys(TRANSLATED).length, 6);
   assert.equal(TRANSLATED.de, "schieber-trick", "the Swiss-faced hand of a Schieber trick, in German (US-220)");
   assert.equal(SCREENSHOT_SIZES.length, 6);
-  assert.equal(IMAGES.length, 14);
+  // Coiffeur's slate (US-221) is photographed in English, without the accessibility checks of the eight screens.
+  assert.deepEqual([...ENGLISH_EXTRAS], ["coiffeur-slate"]);
+  assert.equal(IMAGES.length, 15);
 });
 
 test("Playwright is pinned to an exact version, and the container's image is taken from it", () => {

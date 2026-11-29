@@ -190,6 +190,26 @@
     "params": {}
   },
   {
+    "code": "coiffeur-no-target",
+    "english": "A Coiffeur match has no target: it ends when both slates are full.",
+    "params": {}
+  },
+  {
+    "code": "cell-filled",
+    "english": "Your team has already played this contract.",
+    "params": {}
+  },
+  {
+    "code": "play-does-not-fit-cell",
+    "english": "Play this cell's own contract; only a joker plays any contract.",
+    "params": {}
+  },
+  {
+    "code": "coiffeur-choice-only-in-coiffeur",
+    "english": "Only in Coiffeur do you choose a contract of your slate.",
+    "params": {}
+  },
+  {
     "code": "bot-took-over",
     "english": "A bot has taken over this seat for the rest of the match.",
     "params": {}
@@ -1122,6 +1142,11 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-coiffeur",
+    "english": "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+    "params": {}
+  },
+  {
     "code": "auction-deciding",
     "english": "You is deciding.",
     "params": {
@@ -1221,6 +1246,167 @@
     "params": {
       "name": "You",
       "trump": "BOTTOM_UP"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Hearts",
+    "params": {
+      "play": "HEARTS"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Obenabe",
+    "params": {
+      "play": "OBENABE"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Undenufe",
+    "params": {
+      "play": "UNDENUFE"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Slalom from Obenabe",
+    "params": {
+      "play": "SLALOM_TOP_DOWN"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Slalom from Undenufe",
+    "params": {
+      "play": "SLALOM_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Gustav from Obenabe",
+    "params": {
+      "play": "GUSTAV_TOP_DOWN"
+    }
+  },
+  {
+    "code": "call-coiffeur",
+    "english": "Gustav from Undenufe",
+    "params": {
+      "play": "GUSTAV_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Hearts.",
+    "params": {
+      "name": "You",
+      "play": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "OBENABE"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "UNDENUFE"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Slalom from Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "SLALOM_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Slalom from Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "SLALOM_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Gustav from Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "GUSTAV_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "You chooses Gustav from Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "GUSTAV_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Hearts.",
+    "params": {
+      "name": "You",
+      "play": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "OBENABE"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "UNDENUFE"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Slalom from Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "SLALOM_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Slalom from Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "SLALOM_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Gustav from Obenabe.",
+    "params": {
+      "name": "You",
+      "play": "GUSTAV_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "You plays a joker as Gustav from Undenufe.",
+    "params": {
+      "name": "You",
+      "play": "GUSTAV_BOTTOM_UP"
     }
   },
   {
@@ -1527,6 +1713,118 @@
     "params": {
       "name": "Chloe",
       "trump": "BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Hearts.",
+    "params": {
+      "name": "Chloe",
+      "play": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "OBENABE"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "UNDENUFE"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Slalom from Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "SLALOM_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Slalom from Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "SLALOM_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Gustav from Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "GUSTAV_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-chooses-coiffeur",
+    "english": "Chloe chooses Gustav from Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "GUSTAV_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Hearts.",
+    "params": {
+      "name": "Chloe",
+      "play": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "OBENABE"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "UNDENUFE"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Slalom from Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "SLALOM_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Slalom from Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "SLALOM_BOTTOM_UP"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Gustav from Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "play": "GUSTAV_TOP_DOWN"
+    }
+  },
+  {
+    "code": "auction-joker",
+    "english": "Chloe plays a joker as Gustav from Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "play": "GUSTAV_BOTTOM_UP"
     }
   },
   {

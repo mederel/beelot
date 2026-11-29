@@ -108,3 +108,11 @@ test("not waiting: nothing to start", () => {
   assert.equal(m.ready.shown, false);
   assert.equal(m.start.shown, false);
 });
+
+// Coiffeur (US-221): no target and no announcements switch; a match is twenty deals.
+test("a Coiffeur lobby has no target and no announcements", () => {
+  const m = lobbyModel(table({ variant: "COIFFEUR", target: 0 }));
+  assert.equal(m.rules.target, null);
+  assert.equal(m.rules.announcementsShown, false);
+  assert.equal(lobbyModel(table()).rules.target, 1000);
+});

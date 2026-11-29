@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use beelot_game::Trump;
 use beelot_game::bidding::{BiddingState, CallType, SeatCall};
 use beelot_game::board::{BeloteDeclaration, GameBoard};
+use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurPlay, Order};
 use beelot_game::scoring::KAPUT_BID;
 use beelot_game::{PilottaRules, Variant};
 use serde::Serialize;
@@ -119,6 +120,10 @@ fixed_messages! {
     BAZAR_BLOT_TARGET_CHOICES = "bazar-blot-target-choices", "The match target must be 101, 151, 201 or 301 points.";
     SCHIEBER_TARGET_CHOICES = "schieber-target-choices", "The match target must be 1,500, 2,500 or 3,000 points.";
     SCHIEBER_SINGLE_TARGET_CHOICES = "schieber-single-target-choices", "Without multipliers, the match target must be 1,000 or 1,500 points.";
+    COIFFEUR_NO_TARGET = "coiffeur-no-target", "A Coiffeur match has no target: it ends when both slates are full.";
+    CELL_FILLED = "cell-filled", "Your team has already played this contract.";
+    PLAY_DOES_NOT_FIT_CELL = "play-does-not-fit-cell", "Play this cell's own contract; only a joker plays any contract.";
+    COIFFEUR_CHOICE_ONLY_IN_COIFFEUR = "coiffeur-choice-only-in-coiffeur", "Only in Coiffeur do you choose a contract of your slate.";
     BOT_TOOK_OVER = "bot-took-over", "A bot has taken over this seat for the rest of the match.";
 
     NAME_REQUIRED = "name-required", "Enter a player name.";
@@ -276,10 +281,19 @@ pub fn call_trump(trump: Option<Trump>) -> Message {
 }
 
 /// A call as players read it: `Pass`, `90 Hearts`, `Hearts` for a chosen trump, `Coinche!`, in Bazar Blot `Contra!`
-/// and `Recontra!`, and in Pilotta the step of the double its call's value holds, named by the rule set (US-217).
-pub fn call_label(call: &SeatCall, variant: Variant, rules: PilottaRules) -> Message {
+/// and `Recontra!`, and in Pilotta the step of the double its call's value holds, named by the rule set (US-217). In
+/// Coiffeur (US-221), the choice is named by its play, given in `coiffeur`: the call holds only the first trick's mode.
+pub fn call_label(
+    call: &SeatCall,
+    variant: Variant,
+    rules: PilottaRules,
+    coiffeur: Option<CoiffeurChoice>,
+) -> Message {
     match call.r#type {
-        CallType::Pass if variant == Variant::Schieber => call_schieben(),
+        CallType::Trump if variant == Variant::Coiffeur && coiffeur.is_some() => {
+            call_coiffeur(coiffeur.expect("a Coiffeur choice").play)
+        }
+        CallType::Pass if variant.chooses_by_push() => call_schieben(),
         CallType::Pass => call_pass(),
         CallType::Bid => call_bid(variant, call.value, call.trump),
         CallType::Trump => call_trump(call.trump),
@@ -331,6 +345,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-schieber",
             "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
         ),
+        Variant::Coiffeur => Message::fixed(
+            "auction-dealt-coiffeur",
+            "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+        ),
     }
 }
 
@@ -355,12 +373,14 @@ pub fn auction_redealt(variant: Variant) -> Message {
         ),
         // A Bela or Klaverjas dealer cannot pass, and a Schieber trump is always chosen, so their auctions are never
         // redealt; the text is the Classic one.
-        Variant::Bela | Variant::Klaverjas | Variant::Schieber | Variant::Classic => {
-            Message::fixed(
-                "auction-redealt-classic",
-                "Everyone passed twice. The cards have been redealt.",
-            )
-        }
+        Variant::Bela
+        | Variant::Klaverjas
+        | Variant::Schieber
+        | Variant::Coiffeur
+        | Variant::Classic => Message::fixed(
+            "auction-redealt-classic",
+            "Everyone passed twice. The cards have been redealt.",
+        ),
         Variant::Klaberjass => Message::fixed(
             "auction-redealt-klaberjass",
             "Both players passed twice. The cards have been redealt.",
@@ -499,6 +519,80 @@ pub fn auction_chooses(name: &str, trump: Option<Trump>) -> Message {
     )
 }
 
+/// Coiffeur (US-221): the play's upper-case name, the parameter the frontend names it from: a suit, `OBENABE`,
+/// `UNDENUFE`, or `SLALOM_TOP_DOWN`, `GUSTAV_BOTTOM_UP` and the like with the order played first.
+pub fn coiffeur_play_name(play: CoiffeurPlay) -> &'static str {
+    match play {
+        CoiffeurPlay::Suit { suit } => suit_name(suit),
+        CoiffeurPlay::Obenabe => "OBENABE",
+        CoiffeurPlay::Undenufe => "UNDENUFE",
+        CoiffeurPlay::Slalom {
+            first: Order::TopDown,
+        } => "SLALOM_TOP_DOWN",
+        CoiffeurPlay::Slalom {
+            first: Order::BottomUp,
+        } => "SLALOM_BOTTOM_UP",
+        CoiffeurPlay::Gustav {
+            first: Order::TopDown,
+        } => "GUSTAV_TOP_DOWN",
+        CoiffeurPlay::Gustav {
+            first: Order::BottomUp,
+        } => "GUSTAV_BOTTOM_UP",
+    }
+}
+
+/// A Coiffeur play as players name it in English.
+fn coiffeur_play_display(play: CoiffeurPlay) -> &'static str {
+    match play {
+        CoiffeurPlay::Suit { suit } => Trump::from(suit).display_name(),
+        CoiffeurPlay::Obenabe => "Obenabe",
+        CoiffeurPlay::Undenufe => "Undenufe",
+        CoiffeurPlay::Slalom {
+            first: Order::TopDown,
+        } => "Slalom from Obenabe",
+        CoiffeurPlay::Slalom {
+            first: Order::BottomUp,
+        } => "Slalom from Undenufe",
+        CoiffeurPlay::Gustav {
+            first: Order::TopDown,
+        } => "Gustav from Obenabe",
+        CoiffeurPlay::Gustav {
+            first: Order::BottomUp,
+        } => "Gustav from Undenufe",
+    }
+}
+
+/// Coiffeur: the call of a choice, named by its play: `Slalom from Obenabe`.
+pub fn call_coiffeur(play: CoiffeurPlay) -> Message {
+    Message::with(
+        "call-coiffeur",
+        coiffeur_play_display(play).to_owned(),
+        [("play", coiffeur_play_name(play).to_owned())],
+    )
+}
+
+/// Coiffeur: the chooser named a cell of the slate, or played a joker as another contract.
+pub fn auction_chooses_coiffeur(name: &str, choice: CoiffeurChoice) -> Message {
+    let play = coiffeur_play_display(choice.play);
+    let params = [
+        ("name", name.to_owned()),
+        ("play", coiffeur_play_name(choice.play).to_owned()),
+    ];
+    if choice.cell.is_joker() {
+        Message::with(
+            "auction-joker",
+            format!("{name} plays a joker as {play}."),
+            params,
+        )
+    } else {
+        Message::with(
+            "auction-chooses-coiffeur",
+            format!("{name} chooses {play}."),
+            params,
+        )
+    }
+}
+
 /// A Jass mode as players name it: the suit, Obenabe or Undenufe.
 fn jass_mode_display(trump: Option<Trump>) -> &'static str {
     match trump {
@@ -559,10 +653,16 @@ pub fn auction_message(
     name: impl Fn(usize) -> String,
 ) -> Message {
     let auction = bidding.auction();
-    if variant == Variant::Schieber {
+    if variant.chooses_by_push() {
         return match auction.last() {
             None => auction_dealt(variant),
             Some(call) if call.r#type == CallType::Pass => auction_schieben(&name(call.seat)),
+            Some(call) if variant == Variant::Coiffeur => {
+                match bidding.completed_board().and_then(GameBoard::coiffeur) {
+                    Some(choice) => auction_chooses_coiffeur(&name(call.seat), choice),
+                    None => auction_dealt(variant),
+                }
+            }
             Some(call) => auction_chooses(&name(call.seat), call.trump),
         };
     }
@@ -710,6 +810,7 @@ pub fn catalogue() -> Vec<Message> {
     all.push(auction_dealt(Variant::Bela));
     all.push(auction_dealt(Variant::Klaverjas));
     all.push(auction_dealt(Variant::Schieber));
+    all.push(auction_dealt(Variant::Coiffeur));
     for name in ["You", "Chloe"] {
         all.push(auction_deciding(name));
         all.push(auction_coinche(name));
@@ -728,6 +829,58 @@ pub fn catalogue() -> Vec<Message> {
             Trump::BottomUp,
         ] {
             all.push(auction_chooses(name, Some(trump)));
+        }
+        // The two jokers say the same: the first stands for both.
+        // The call names the play alone.
+        if name == "You" {
+            for play in [
+                CoiffeurPlay::Suit {
+                    suit: beelot_game::Suit::Hearts,
+                },
+                CoiffeurPlay::Obenabe,
+                CoiffeurPlay::Undenufe,
+                CoiffeurPlay::Slalom {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Slalom {
+                    first: Order::BottomUp,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::BottomUp,
+                },
+            ] {
+                all.push(call_coiffeur(play));
+            }
+        }
+        for cell in &CoiffeurCell::ALL[..9] {
+            let cell = *cell;
+            for play in [
+                CoiffeurPlay::Suit {
+                    suit: beelot_game::Suit::Hearts,
+                },
+                CoiffeurPlay::Obenabe,
+                CoiffeurPlay::Undenufe,
+                CoiffeurPlay::Slalom {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Slalom {
+                    first: Order::BottomUp,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::BottomUp,
+                },
+            ] {
+                let choice = CoiffeurChoice { cell, play };
+                if choice.fits() {
+                    all.push(auction_chooses_coiffeur(name, choice));
+                }
+            }
         }
         for trump in TRUMPS {
             for value in [1, 90, 160] {

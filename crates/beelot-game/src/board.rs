@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::announcements::{self, Declared};
 use crate::card::{Card, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant};
+use crate::coiffeur::CoiffeurChoice;
 use crate::deck::{self, Deck};
 use crate::error::GameError;
 use crate::roem;
@@ -99,6 +100,14 @@ pub struct SchieberContract {
     pub pushed: bool,
 }
 
+/// The contract of a Coiffeur deal (US-221): the cell and its play, who chose, and whether forehand pushed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CoiffeurContract {
+    pub choice: CoiffeurChoice,
+    pub chooser: Seat,
+    pub pushed: bool,
+}
+
 #[derive(Debug, Clone)]
 pub struct GameBoard {
     hands: [Vec<Card>; 4],
@@ -114,6 +123,8 @@ pub struct GameBoard {
     /// Schieber: forehand pushed the choice of the trump (US-220).
     pushed: bool,
     schieber_rules: SchieberRules,
+    /// Coiffeur: the cell and its play (US-221); `trump` follows the play's mode trick by trick.
+    coiffeur: Option<CoiffeurChoice>,
     dealer: Seat,
     announcements: bool,
     current_trick: Vec<SeatCard>,
@@ -391,6 +402,35 @@ impl GameBoard {
         board
     }
 
+    /// A Coiffeur round (US-221): as Schieber, with the cell's play deciding each trick's mode, no Weis and no Stöck;
+    /// forehand (the player after the dealer) leads.
+    pub fn from_coiffeur(hands: [Vec<Card>; 4], contract: CoiffeurContract, dealer: Seat) -> Self {
+        assert!(
+            hands.iter().all(|hand| hand.len() == 9),
+            "A Coiffeur table needs four hands of nine cards."
+        );
+        assert!(contract.choice.fits(), "The play is the cell's contract.");
+        let mut board = Self::new(
+            hands,
+            contract.choice.play.mode(0),
+            contract.chooser,
+            Variant::Coiffeur,
+            0,
+            false,
+            dealer,
+            false,
+        );
+        board.pushed = contract.pushed;
+        board.coiffeur = Some(contract.choice);
+        board.trumping = Trumping::Jass;
+        board
+    }
+
+    /// Coiffeur: the cell and what is played in it (US-221).
+    pub fn coiffeur(&self) -> Option<CoiffeurChoice> {
+        self.coiffeur
+    }
+
     /// A Klaberjass round (US-219): two seats with nine cards each; the non-dealer leads and nine
     /// tricks are played. Scored as Classic Belote, without announcements.
     pub fn from_klaberjass(
@@ -432,9 +472,10 @@ impl GameBoard {
         );
         let mut belotes = Vec::new();
         // Klaverjas's king and queen of trumps are roem of the trick they fall in, not a Belote.
-        let belote_suits = Suit::ALL
-            .into_iter()
-            .filter(|&suit| variant != Variant::Klaverjas && trump.is_trump(suit));
+        let belote_suits = Suit::ALL.into_iter().filter(|&suit| {
+            // Coiffeur counts card points only: no Stöck (US-221).
+            !matches!(variant, Variant::Klaverjas | Variant::Coiffeur) && trump.is_trump(suit)
+        });
         for suit in belote_suits {
             for (seat, hand) in hands.iter().enumerate() {
                 if has_belote(hand, suit) {
@@ -453,6 +494,7 @@ impl GameBoard {
             doublings: 0,
             pushed: false,
             schieber_rules: SchieberRules::default(),
+            coiffeur: None,
             dealer,
             announcements,
             current_trick: Vec::new(),
@@ -654,7 +696,9 @@ impl GameBoard {
     pub fn round_summary(&self) -> Option<RoundSummary> {
         self.round_result.as_ref().map(|result| RoundSummary {
             declaring_team: Team::of(self.declarer),
-            trump: self.trump,
+            trump: self
+                .coiffeur
+                .map_or(self.trump, |choice| choice.play.mode(0)),
             contract_value: matches!(
                 self.variant,
                 Variant::Contree | Variant::BazarBlot | Variant::Pilotta
@@ -666,9 +710,13 @@ impl GameBoard {
             // Pilotta (US-217): a defence taking every trick wins the match.
             ends_match: self.variant == Variant::Pilotta
                 && result.capot_team == Some(Team::of(self.declarer).other()),
-            multiplier: (self.variant == Variant::Schieber)
-                .then(|| scoring::schieber_multiplier(self.trump, self.schieber_rules)),
+            multiplier: match self.coiffeur {
+                Some(choice) => Some(choice.cell.multiplier()),
+                None => (self.variant == Variant::Schieber)
+                    .then(|| scoring::schieber_multiplier(self.trump, self.schieber_rules)),
+            },
             pushed: self.pushed,
+            coiffeur: self.coiffeur,
             result: result.clone(),
         })
     }
@@ -883,6 +931,12 @@ impl GameBoard {
         self.trick_winners.push(winner.seat);
         self.completed_tricks += 1;
         self.reviewing = true;
+        if let Some(choice) = self.coiffeur
+            && self.completed_tricks < self.tricks_per_round()
+        {
+            // Slalom and Gustav change the order from trick to trick (US-221).
+            self.trump = choice.play.mode(self.completed_tricks);
+        }
         if self.completed_tricks == 1 {
             self.reveal_announcements();
         }
@@ -912,7 +966,9 @@ impl GameBoard {
             north_south_announcements: self.north_south_announcements,
             east_west_announcements: self.east_west_announcements,
         };
-        self.round_result = Some(if self.variant == Variant::Schieber {
+        self.round_result = Some(if let Some(choice) = self.coiffeur {
+            scoring::score_coiffeur(&totals, choice.cell.multiplier())
+        } else if self.variant == Variant::Schieber {
             let multiplier = scoring::schieber_multiplier(self.trump, self.schieber_rules);
             scoring::score_schieber(&totals, &self.revealed, multiplier)
         } else {

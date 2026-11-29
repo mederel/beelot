@@ -1,6 +1,7 @@
 //! The match history tables: `match_record`, `match_seat` and `match_round`. Teams are stored as NORTH_SOUTH or
 //! EAST_WEST, the rest as the enums' upper-case names.
 
+use beelot_game::coiffeur::CoiffeurCell;
 use std::collections::HashMap;
 
 use beelot_game::{Difficulty, Team, Trump, Variant};
@@ -32,6 +33,8 @@ pub struct StoredRound {
     pub east_west_points: i32,
     pub north_south_announcements: i32,
     pub east_west_announcements: i32,
+    /// Coiffeur (US-221): the cell of the slate the round filled.
+    pub coiffeur_cell: Option<CoiffeurCell>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -97,6 +100,7 @@ pub fn variant_code(variant: Variant) -> &'static str {
         Variant::BazarBlot => "BAZAR_BLOT",
         Variant::Pilotta => "PILOTTA",
         Variant::Schieber => "SCHIEBER",
+        Variant::Coiffeur => "COIFFEUR",
     }
 }
 
@@ -110,6 +114,7 @@ fn variant(code: &str) -> Variant {
         "BAZAR_BLOT" => Variant::BazarBlot,
         "PILOTTA" => Variant::Pilotta,
         "SCHIEBER" => Variant::Schieber,
+        "COIFFEUR" => Variant::Coiffeur,
         _ => Variant::Classic,
     }
 }
@@ -139,6 +144,28 @@ fn trump(code: &str) -> Trump {
         "BOTTOM_UP" => Trump::BottomUp,
         _ => Trump::Hearts,
     }
+}
+
+/// A Coiffeur cell's stored name, its wire name: `SPADES` to `JOKER2`.
+pub fn cell_name(cell: CoiffeurCell) -> &'static str {
+    match cell {
+        CoiffeurCell::Spades => "SPADES",
+        CoiffeurCell::Clubs => "CLUBS",
+        CoiffeurCell::Diamonds => "DIAMONDS",
+        CoiffeurCell::Hearts => "HEARTS",
+        CoiffeurCell::Obenabe => "OBENABE",
+        CoiffeurCell::Undenufe => "UNDENUFE",
+        CoiffeurCell::Slalom => "SLALOM",
+        CoiffeurCell::Gustav => "GUSTAV",
+        CoiffeurCell::Joker1 => "JOKER1",
+        CoiffeurCell::Joker2 => "JOKER2",
+    }
+}
+
+fn cell(code: &str) -> Option<CoiffeurCell> {
+    CoiffeurCell::ALL
+        .into_iter()
+        .find(|cell| cell_name(*cell) == code)
 }
 
 pub async fn exists(db: &mut MySqlConnection, match_id: Uuid) -> sqlx::Result<bool> {
@@ -191,8 +218,8 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
                 "INSERT INTO match_round (match_id, round_index, declaring_team, trump, \
             contract_value, coinched, \
              contract_made, capot_team, belote_team, north_south_points, east_west_points, \
-             north_south_announcements, east_west_announcements) VALUES (?, ?, ?, ?, ?, ?, ?, \
-             ?, ?, ?, ?, ?, ?)",
+             north_south_announcements, east_west_announcements, coiffeur_cell) \
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             )
             .bind(id(stored.id))
             .bind(index as i32)
@@ -207,6 +234,7 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
             .bind(round.east_west_points)
             .bind(round.north_south_announcements)
             .bind(round.east_west_announcements)
+            .bind(round.coiffeur_cell.map(cell_name))
             .execute(&mut *db)
             .await?;
         }
@@ -253,6 +281,7 @@ struct RoundRow {
     east_west_points: i32,
     north_south_announcements: i32,
     east_west_announcements: i32,
+    coiffeur_cell: Option<String>,
 }
 
 /// How many matches one query reads: the seats and rounds are asked for by at most this many ids.
@@ -334,8 +363,8 @@ pub async fn played_by_page(
         let mut rounds = QueryBuilder::new(
             "SELECT match_id, declaring_team, trump, contract_value, coinched, contract_made, \
         capot_team, belote_team, \
-         north_south_points, east_west_points, north_south_announcements, east_west_announcements \
-         FROM match_round WHERE match_id IN (",
+         north_south_points, east_west_points, north_south_announcements, east_west_announcements, \
+         coiffeur_cell FROM match_round WHERE match_id IN (",
         );
         ids(&mut rounds);
         rounds.push(" ORDER BY match_id, round_index");
@@ -361,6 +390,7 @@ pub async fn played_by_page(
                 east_west_points: row.east_west_points,
                 north_south_announcements: row.north_south_announcements,
                 east_west_announcements: row.east_west_announcements,
+                coiffeur_cell: row.coiffeur_cell.as_deref().and_then(cell),
             });
         }
         Ok(matches)

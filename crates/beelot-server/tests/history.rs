@@ -68,6 +68,7 @@ fn round(
         ends_match: false,
         multiplier: None,
         pushed: false,
+        coiffeur: None,
         declaring_team: declaring,
         trump: Trump::Hearts,
         contract_value: Some(contract),
@@ -694,4 +695,32 @@ async fn a_signed_in_players_solo_match_is_stored_when_won() {
             .map(|round| round.north_south_points)
             .sum::<i32>()
     );
+}
+
+#[tokio::test]
+async fn a_coiffeur_match_keeps_its_variant_and_each_rounds_cell() {
+    use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurPlay, Order};
+    let pool = db::test_pool().await;
+    let player = account(&pool, "Swiss Otter 7").await;
+    let mut slalom = round(Team::NorthSouth, 0, false, true, None, 700, 0);
+    slalom.contract_value = None;
+    slalom.trump = Trump::BottomUp;
+    slalom.multiplier = Some(7);
+    slalom.coiffeur = Some(CoiffeurChoice {
+        cell: CoiffeurCell::Slalom,
+        play: CoiffeurPlay::Slalom {
+            first: Order::BottomUp,
+        },
+    });
+    let mut plain = round(Team::EastWest, 0, false, true, None, 0, 300);
+    plain.contract_value = None;
+    let mut match_ = finished(Some(player), vec![slalom, plain], false);
+    match_.variant = Variant::Coiffeur;
+    match_.target = 0;
+    HistoryRecorder::new(pool.clone()).record(match_).await;
+    let found = matches::played_by(&pool, player).await.unwrap();
+    assert_eq!(found[0].variant, Variant::Coiffeur);
+    assert_eq!(found[0].rounds[0].coiffeur_cell, Some(CoiffeurCell::Slalom));
+    assert_eq!(found[0].rounds[0].trump, Trump::BottomUp);
+    assert_eq!(found[0].rounds[1].coiffeur_cell, None);
 }
