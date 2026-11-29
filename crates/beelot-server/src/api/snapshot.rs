@@ -52,6 +52,65 @@ pub struct Snapshot {
     /// What a tutorial table says to its player (US-199); absent at every other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tutorial: Option<TutorialView>,
+    /// A Differenzler match (US-222): its predictions and penalties; absent at any other table and before the start.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub differenzler: Option<DifferenzlerView>,
+}
+
+/// Differenzler (US-222): the deal being played of the twelve, the dealer's last card while it is exposed, and each
+/// seat in play order.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DifferenzlerView {
+    pub deal: usize,
+    pub deals: usize,
+    /// The card that named the trump, shown until the first card is led.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trump_card: Option<CardView>,
+    pub seats: Vec<DifferenzlerSeatView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DifferenzlerSeatView {
+    /// None until the seat has predicted in this deal.
+    pub prediction: Option<u16>,
+    /// The card points taken in this deal.
+    pub taken: u16,
+    /// The penalties of the deals played.
+    pub total: u32,
+    /// The final place, once the match is complete.
+    pub place: Option<u32>,
+}
+
+fn differenzler_view(table: &Table) -> Option<DifferenzlerView> {
+    let score = table.match_score()?;
+    let standings = score.standings()?;
+    let bidding = table.bidding()?;
+    let board = table.board();
+    let played = score.rounds().len();
+    let round_over = board.is_some_and(|board| board.round_result().is_some());
+    let led = board
+        .is_some_and(|board| board.completed_tricks() > 0 || !board.visible_trick().is_empty());
+    let predictions = bidding.predictions();
+    Some(DifferenzlerView {
+        deal: if round_over { played } else { played + 1 },
+        deals: beelot_game::differenzler::DEALS,
+        trump_card: bidding.upturned_card().filter(|_| !led).map(CardView::from),
+        seats: (0..table.lobby().seat_count())
+            .map(|seat| {
+                let standing = standings.iter().find(|standing| standing.seat == seat);
+                DifferenzlerSeatView {
+                    prediction: predictions[seat],
+                    taken: board.map_or(0, |board| board.seat_points(seat)),
+                    total: standing.map_or(0, |standing| standing.total),
+                    place: standing
+                        .filter(|_| score.complete())
+                        .map(|standing| standing.place),
+                }
+            })
+            .collect(),
+    })
 }
 
 /// A tutorial table: its lesson (none in the free game), whether the lesson is done, and what the coach says when it is
@@ -150,6 +209,9 @@ pub struct TableView {
     /// The rule set of a Schieber table (US-220); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schieber_rules: Option<SchieberRules>,
+    /// How many play a Differenzler table (US-222); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub differenzler_players: Option<usize>,
     /// Both teams' Coiffeur slates (US-221); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coiffeur_slate: Option<CoiffeurSlateView>,
@@ -469,8 +531,13 @@ pub struct ReactionView {
     pub reaction: TableReaction,
 }
 
-fn team_name(seat: usize) -> &'static str {
-    Team::of(seat).display_name()
+/// The team a seat plays for, or nothing in Differenzler, where everyone plays for themselves (US-222).
+fn team_name(variant: Variant, seat: usize) -> &'static str {
+    if variant == Variant::Differenzler {
+        ""
+    } else {
+        Team::of(seat).display_name()
+    }
 }
 
 fn status_name(status: Status) -> &'static str {
@@ -533,7 +600,8 @@ pub fn snapshot(table: &Table, viewer: Viewer, now: OffsetDateTime) -> Snapshot 
             complete: score.complete(),
             winner: score.winner(),
             target: score.target(),
-            recap: score.complete().then(|| score.recap()),
+            // The recap looks back on what the teams did: an individual match shows its places instead.
+            recap: (score.complete() && score.standings().is_none()).then(|| score.recap()),
             rematch_voted: table.rematch_voted().to_vec(),
             rematch_pending: if table.rematch_voted().is_empty() {
                 Vec::new()
@@ -550,6 +618,7 @@ pub fn snapshot(table: &Table, viewer: Viewer, now: OffsetDateTime) -> Snapshot 
                 reaction: reaction.reaction,
             })
             .collect(),
+        differenzler: differenzler_view(table),
         tutorial: if viewer == Viewer::Device {
             tutorial_view(table)
         } else {
@@ -593,6 +662,8 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
         pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
         schieber_rules: (lobby.variant() == Variant::Schieber).then(|| lobby.schieber_rules()),
+        differenzler_players: (lobby.variant() == Variant::Differenzler)
+            .then(|| lobby.differenzler_players()),
         coiffeur_slate: (lobby.variant() == Variant::Coiffeur).then(|| {
             CoiffeurSlateView::of(
                 &table
@@ -656,7 +727,13 @@ fn bidding_view(
     let auction_message = messages::auction_message(bidding, variant, name);
     let coiffeur = bidding.completed_board().and_then(GameBoard::coiffeur);
     BiddingView {
-        hand: you.map_or_else(Vec::new, |you| sorted(bidding.hand(you), None, variant)),
+        hand: you.map_or_else(Vec::new, |you| {
+            // Differenzler's trump is known from the deal (US-222).
+            let trump = (variant == Variant::Differenzler)
+                .then(|| bidding.upturned_card().map(|card| Trump::from(card.suit)))
+                .flatten();
+            sorted(bidding.hand(you), trump, variant)
+        }),
         dealt: you.map_or_else(Vec::new, |you| cards(bidding.hand(you).iter().copied())),
         upturned_card: bidding.upturned_card().map(CardView::from),
         round: bidding.round(),
@@ -714,7 +791,7 @@ fn declaration_view(declaration: &Declaration, name: &impl Fn(usize) -> String) 
     DeclarationView {
         seat: declaration.seat,
         player: name(declaration.seat),
-        team: team_name(declaration.seat),
+        team: Team::of(declaration.seat).display_name(),
         announcements: declaration
             .announcements
             .iter()
@@ -797,11 +874,11 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
                 name: name(seat),
                 card_count: board.hand(seat).len(),
                 active: seat == active,
-                team: team_name(seat),
+                team: team_name(board.variant(), seat),
             })
             .collect(),
         trump: trump.display_name(),
-        declaring_team: team_name(board.declarer()),
+        declaring_team: team_name(board.variant(), board.declarer()),
         active_player: name(active),
         completed_tricks: board.completed_tricks(),
         north_south_score,

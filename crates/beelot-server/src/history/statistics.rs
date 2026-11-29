@@ -117,7 +117,7 @@ impl Tally {
 pub struct Accumulator {
     account: Uuid,
     overall: Tally,
-    by_variant: [Tally; 9],
+    by_variant: [Tally; 10],
     by_difficulty: [Tally; 2],
     recent: Vec<RecentMatch>,
     contracts: Contracts,
@@ -140,6 +140,7 @@ impl Accumulator {
                 Tally::new("BAZAR_BLOT"),
                 Tally::new("PILOTTA"),
                 Tally::new("SCHIEBER"),
+                Tally::new("DIFFERENZLER"),
             ],
             by_difficulty: [Tally::new("RELAXED"), Tally::new("CHALLENGING")],
             recent: Vec::new(),
@@ -444,7 +445,8 @@ mod tests {
                 record("KLAVERJAS", 0, 0, 0, None),
                 record("BAZAR_BLOT", 0, 0, 0, None),
                 record("PILOTTA", 0, 0, 0, None),
-                record("SCHIEBER", 0, 0, 0, None)
+                record("SCHIEBER", 0, 0, 0, None),
+                record("DIFFERENZLER", 0, 0, 0, None)
             ]
         );
         assert_eq!(
