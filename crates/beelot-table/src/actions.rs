@@ -1,7 +1,7 @@
 //! What a player can do at a table: one tagged JSON object per request.
 
 use beelot_game::coiffeur::CoiffeurChoice;
-use beelot_game::{KlaverjasRules, PilottaRules, SchieberRules, Suit, Trump};
+use beelot_game::{ClassicRules, KlaverjasRules, PilottaRules, SchieberRules, Suit, Trump};
 use serde::Deserialize;
 
 use super::reactions::TableReaction;
@@ -38,6 +38,9 @@ pub enum Action {
         /// How many play a Differenzler table, three or four (US-222).
         #[serde(default)]
         differenzler_players: Option<usize>,
+        /// The Classic rule options (US-225).
+        #[serde(default)]
+        classic_rules: Option<ClassicRules>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
@@ -120,6 +123,7 @@ mod tests {
                 pilotta_rules: None,
                 schieber_rules: None,
                 differenzler_players: None,
+                classic_rules: None,
                 turn_timer: Some(30),
                 target: None,
             }

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use beelot_game::card::{KlaverjasRules, PilottaRules, Variant};
+use beelot_game::card::{ClassicRules, KlaverjasRules, PilottaRules, Variant};
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -343,6 +343,57 @@ fn only_the_owner_of_a_private_table_chooses_the_pilotta_rules_before_the_start(
     )
     .with_pilotta_rules(PilottaRules::Vida);
     assert_eq!(classic.pilotta_rules(), PilottaRules::Pilotta);
+}
+
+#[test]
+fn only_the_owner_of_a_private_table_chooses_the_classic_rules_before_the_start() {
+    let mut table = Lobby::private("Ana".into(), None, Variant::Classic);
+    assert_eq!(table.classic_rules(), ClassicRules::default());
+    let guest = table.join("Ben".into(), None).unwrap();
+    assert_eq!(
+        refusal(table.set_classic_rules(guest, ClassicRules::moroccan())),
+        "Only the table owner can change the Classic rules."
+    );
+    table
+        .set_classic_rules(0, ClassicRules::moroccan())
+        .unwrap();
+    assert_eq!(table.classic_rules(), ClassicRules::moroccan());
+    table.set_ready(0, true).unwrap();
+    table.set_ready(guest, true).unwrap();
+    table.start_with_bots(0).unwrap();
+    assert_eq!(
+        refusal(table.set_classic_rules(0, ClassicRules::default())),
+        "The Classic rules cannot change after the game starts."
+    );
+    assert_eq!(
+        refusal(public_table().set_classic_rules(0, ClassicRules::moroccan())),
+        "Public tables always play Classic Belote with the classic rules."
+    );
+}
+
+#[test]
+fn only_classic_plays_the_moroccan_rules() {
+    let seats = || local_seats(None).unwrap();
+    let classic = Lobby::local(seats(), Variant::Classic, true, false, 1_000);
+    assert_eq!(classic.classic_rules(), ClassicRules::default());
+    let moroccan = classic.with_classic_rules(ClassicRules::moroccan());
+    assert_eq!(moroccan.classic_rules(), ClassicRules::moroccan());
+    let contree = Lobby::local(seats(), Variant::Contree, true, true, 2_000)
+        .with_classic_rules(ClassicRules::moroccan());
+    assert_eq!(contree.classic_rules(), ClassicRules::default());
+}
+
+#[test]
+fn a_table_stored_before_the_classic_rules_plays_the_classic_ones() {
+    let mut table = Lobby::private("Ana".into(), None, Variant::Classic);
+    table
+        .set_classic_rules(0, ClassicRules::moroccan())
+        .unwrap();
+    let mut stored = serde_json::to_value(&table).unwrap();
+    let fields = stored.as_object_mut().unwrap();
+    assert!(fields.remove("classic_rules").is_some());
+    let read: Lobby = serde_json::from_value(stored).unwrap();
+    assert_eq!(read.classic_rules(), ClassicRules::default());
 }
 
 #[test]
