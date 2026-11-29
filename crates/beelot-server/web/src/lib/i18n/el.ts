@@ -4,6 +4,7 @@
 // (trump), μπάζα (trick), πάσο, καπό, κλειστό and ανοιχτό (the double and redouble), βίδα, Πιλόττα and Ρε-Πιλόττα;
 // the other games keep their own names in the Latin script.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const el: Dictionary = {
   "Beelot — Play Belote": "Beelot — Παίξε Μπελότ",
@@ -865,7 +866,34 @@ export const el: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Γράφει μόνο η ομάδα με την καλύτερη δήλωση: τρία στη σειρά 20, τέσσερα 50, πέντε ή περισσότερα 100, τέσσερα ίδια 100 έως 200· όταν οι καλύτερες των δύο ομάδων είναι ίσες και καμία δεν είναι στο ατού, δεν μετρά καμία. Ο ρήγας και η ντάμα του ατού, που λέγονται Πιλόττα και Ρε-Πιλόττα, αξίζουν 20. Η ομάδα που δήλωσε πρέπει να φτάσει τη δήλωσή της και να κάνει περισσότερα από τους αντιπάλους. Το σκορ κρατιέται σε δεκάδες (το 6 πάει στην ομάδα που έχει τον βαλέ του ατού): η ομάδα που δήλωσε προσθέτει τη δήλωσή της· μια δήλωση που πέφτει δίνει τη δήλωση, τα φύλλα και κάθε δήλωση συνδυασμών στους αντιπάλους· ένα μοίρασμα με κλειστό τα δίνει όλα στον νικητή, με τη δήλωση δύο ή τέσσερις φορές. Το καπό αξίζει 25, και μια άμυνα που παίρνει όλες τις μπάζες κερδίζει την παρτίδα. Η Πιλόττα παίζεται στους 351 από προεπιλογή.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Η Βίδα, η ελληνική της ξαδέρφη, επιλέγεται στους κανόνες του τραπεζιού: το κλειστό, που λέγεται βίδα, ανεβαίνει σε κόντρα βίδα, τρίτη και τέταρτη βίδα, με τη δήλωση να μετρά δύο, τέσσερις, έξι και οκτώ φορές. Οι ελληνικές πηγές παίζουν επίσης δεξιόστροφα, μερικές φορές αφήνουν την ομάδα που δήλωσε να κερδίσει μόνο φτάνοντας τη δήλωσή της, και κρατούν το σκορ σε πόντους· το Beelot όχι."
+    "Η Βίδα, η ελληνική της ξαδέρφη, επιλέγεται στους κανόνες του τραπεζιού: το κλειστό, που λέγεται βίδα, ανεβαίνει σε κόντρα βίδα, τρίτη και τέταρτη βίδα, με τη δήλωση να μετρά δύο, τέσσερις, έξι και οκτώ φορές. Οι ελληνικές πηγές παίζουν επίσης δεξιόστροφα, μερικές φορές αφήνουν την ομάδα που δήλωσε να κερδίσει μόνο φτάνοντας τη δήλωσή της, και κρατούν το σκορ σε πόντους· το Beelot όχι.",
+  // Schieber Jass and the Swiss card faces (US-220)
+  "Schieber Jass": "Schieber Jass",
+  "Schieber Jass variant": "Παραλλαγή Schieber Jass",
+  "Schieber Jass, the Swiss national game, is played with the 36-card pack: the sixes join the sevens to the aces, and nine cards are dealt to each of the four players, with no card turned up. Starting left of the dealer, the forehand names a contract — a trump suit, or Obenabe or Undenufe when the table plays them — or schiebt (pushes) the choice to their partner, who must then name a contract. There is no pass and no redeal.":
+    "Το Schieber Jass, το ελβετικό εθνικό παιχνίδι, παίζεται με την τράπουλα των 36 φύλλων: τα εξάρια προστίθενται στα εφτάρια μέχρι τους άσσους, και μοιράζονται εννέα φύλλα σε καθέναν από τους τέσσερις παίκτες, χωρίς ανοιχτό φύλλο. Αριστερά από τον μοιραστή, ο πρώτος παίκτης ονομάζει ένα συμβόλαιο — ένα χρώμα ατού, ή Οbenabe ή Undenufe αν το τραπέζι τα παίζει — ή κάνει schieben τη επιλογή στον σύντροφό του, που πρέπει τότε να ονομάσει συμβόλαιο. Δεν υπάρχει πάσο και δεν ξαναμοιράζονται τα φύλλα.",
+  "In a trump contract, follow the suit; when you cannot, you may trump, but may not undertrump while you hold a non-trump card, and a lone jack of trumps (Puur) need not follow a trump lead. Under Obenabe the aces are high and the sixes low; under Undenufe the order is reversed and the eights count 8 points. The last trick is worth 5 points, and taking every trick is a capot worth 100.":
+    "Σε συμβόλαιο ατού, ακολουθείς το χρώμα που ζητήθηκε· αν δεν μπορείς, μπορείς να κάνεις briscola, αλλά δεν μπορείς να παίξεις χαμηλότερο ατού όσο κρατάς φύλλο άλλου χρώματος, και ένας μονός βαλές ατού (Puur) δεν υποχρεούται να ακολουθήσει την έξοδο ατού. Στο Οbenabe οι άσσοι είναι υψηλοί και τα εξάρια χαμηλά· στο Undenufe η σειρά αντιστρέφεται και τα οκτάρια μετράνε 8 πόντους. Η τελευταία μπάζα αξίζει 5 πόντους, και το να τις πάρεις όλες είναι καπό αξίας 100.",
+  "Weis are declared on the first card played: three to nine cards in sequence score 20 to 300, and four jacks 200, four nines 150, four aces, kings, queens or tens 100. The king and queen of trumps (Stöck) are worth 20, announced on the queen. Each team scores what it took — cards, the last trick, capot, Stöck and Weis — times the contract's factor: clubs and spades ×1, hearts and diamonds ×2, Obenabe ×3, Undenufe ×4. Schieber Jass is played to 1,000 points by default.":
+    "Τα Weis δηλώνονται στο πρώτο φύλλο που παίζεται: τρία έως εννέα φύλλα σε σειρά δίνουν 20 έως 300, και τέσσερις βαλέδες 200, τέσσερα εννιάρια 150, τέσσερις άσσοι, ρηγάδες, ντάμες ή δέκα 100. Ο ρηγάς και η ντάμα του ατού (Stöck) αξίζουν 20, δηλωμένοι στη ντάμα. Κάθε ομάδα παίρνει ό,τι πήρε — φύλλα, τελευταία μπάζα, καπό, Stöck και Weis — επί τον συντελεστή του συμβολαίου: σπαθιά και μπαστούνια ×1, κούπες και καρά ×2, Οbenabe ×3, Undenufe ×4. Το Schieber Jass παίζεται έως 1.000 πόντους.",
+  "Card faces": "Όψεις καρτών",
+  "French-suited": "με γαλλικά σύμβολα",
+  "Swiss-suited": "με ελβετικά σύμβολα",
+  "The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.":
+    "Οι ελβετικές όψεις σχεδιάζουν το τριαντάφυλλο, το κουδούνι, το βελανίδι και την ασπίδα, και ονομάζουν τα χρώματα όπως στην Ελβετία.",
+  "Obenabe and Undenufe": "Οbenabe και Undenufe",
+  "Obenabe": "Οbenabe",
+  "Undenufe": "Undenufe",
+  "Schieben": "Schieben",
+  "Obenabe and Undenufe are played.": "Παίζονται Οbenabe και Undenufe.",
+  "Capot! {0} take every trick: 100 points before the factor.": "Καπό! {0} παίρνουν όλες τις μπάζες: 100 πόντοι πριν τον συντελεστή.",
+  "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.":
+    "Βορράς–Νότος: {0} πόντοι φύλλων + {1} τελευταία μπάζα + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. Ανατολή–Δύση: {7} πόντοι φύλλων + {8} τελευταία μπάζα + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.",
+  "Round scored": "Ο γύρος καταμετρήθηκε",
+  "You have been schoben to: name a contract": "Σας έκαναν schieben: ονομάστε ένα συμβόλαιο",
+  "Name a contract or schieben": "Ονομάστε ένα συμβόλαιο ή schieben",
+  "Schieben: your partner must then name the contract; there is no pass.": "Schieben: ο σύντροφός σου πρέπει τότε να ονομάσει το συμβόλαιο· δεν υπάρχει πάσο.",
+  "Swiss rules: schieben, Obenabe and Undenufe, scored with factors": "Ελβετικοί κανόνες: schieben, Οbenabe και Undenufe, με συντελεστές"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1020,5 +1048,38 @@ export const elMessages: MessageTable = {
   "owner-sets-pilotta-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κανόνες της Πιλόττας.",
   "pilotta-rules-locked": "Οι κανόνες της Πιλόττας δεν αλλάζουν αφού ξεκινήσει το παιχνίδι.",
   // Written by the page, not sent by the server.
-  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "φύλλο" : "φύλλα"}`
+  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "φύλλο" : "φύλλα"}`,
+  // Schieber Jass (US-220)
+  "call-schieben": "Schieben!",
+  "auction-schieben": (p: Params, h: Helpers) => `${h.you(p.name) ? "Λες" : `${p.name} λέει`} schieben: ο σύντροφός σου πρέπει να ονομάσει το συμβόλαιο.`,
+  "auction-contract": (p: Params, h: Helpers) => `${h.you(p.name) ? "Ονομάζεις" : `${p.name} ονομάζει`} ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "Μοιράστηκαν εννέα φύλλα. Ονομάστε ένα συμβόλαιο — ένα χρώμα ατού, Οbenabe ή Undenufe — ή πείτε schieben.",
+  "auction-redealt-schieber": "Τα φύλλα ξαναμοιράστηκαν.",
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Δηλώνεις" : `${p.name} δηλώνει`} Stöck.`,
+  "declared-stoeck-again": (p: Params, h: Helpers) => `${h.you(p.name) ? "Επιβεβαιώνεις" : `${p.name} επιβεβαιώνει`} Stöck: 20 πόντοι μπόνους.`,
+  "schieber-target-choices": "Ο στόχος της παρτίδας πρέπει να είναι 1.000, 1.500 ή 3.000 πόντοι.",
+  "public-obenabe-undenufe": "Τα δημόσια τραπέζια παίζουν πάντα με Οbenabe και Undenufe.",
+  "owner-sets-obenabe-undenufe": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τα Οbenabe και Undenufe.",
+  "obenabe-undenufe-locked": "Τα Οbenabe και Undenufe δεν αλλάζουν αφού ξεκινήσει το παιχνίδι.",
+  "no-pass-in-schieber": "Στο Schieber Jass δεν υπάρχει πάσο: ονομάστε ένα συμβόλαιο ή πείτε schieben.",
+  "must-name-a-contract": "Σας έκαναν schieben: ονομάστε ένα συμβόλαιο.",
+  "obenabe-undenufe-not-played": "Τα Οbenabe και Undenufe δεν παίζονται σε αυτό το τραπέζι."
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
+
+export const elLocale: LocaleMeta = {
+    suits: {
+      clubs: "σπαθί",
+      diamonds: "καρό",
+      hearts: "κούπα",
+      spades: "μπαστούνι",
+      "all trumps": "όλα ατού",
+      "no trumps": "χωρίς ατού",
+      "obenabe": "Οbenabe",
+      "undenufe": "Undenufe"
+    },
+    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
+    cardName: (rank: string, suit: string) => capitalise(`${greekRankNames[rank] ?? rank} ${suit}`)
 };

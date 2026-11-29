@@ -34,7 +34,9 @@ export const REASONS = {
   suit: "That suit was passed on the first round",
   waiting: "Waiting for {0}…",
   dealer: "The dealer may not say dalje: name the trump suit",
-  dealerPlays: "The dealer must play: choose trumps"
+  dealerPlays: "The dealer must play: choose trumps",
+  // Schieber Jass (US-220): after a schieben the partner must name a contract; there is no pass.
+  schoben: "You have been schoben to: name a contract"
 };
 
 export type AuctionMode = "bid" | "suit" | "take";
@@ -66,6 +68,8 @@ export interface AuctionSheetModel {
   suits: SuitChoice[];
   values: ValueChoice[] | null;
   pass: { disabled: boolean; reason: string | null; reasonValue?: string };
+  // Schieber Jass (US-220): the schieben button, shown instead of pass; disabled when the player has been schoben to.
+  schieben: { shown: boolean; disabled: boolean; reason: string | null };
   // `label` is "Coinche", or "Contra" in Bazar Blot, where the bidding team may answer with recontra, or the double's first
   // step in Pilotta, whose next steps `recontra` names (US-217).
   coinche: { shown: boolean; disabled: boolean; label: string };
@@ -76,7 +80,7 @@ export interface AuctionSheetModel {
 }
 
 type AuctionInput = Pick<Bidding, "variant" | "round" | "playerTurn" | "complete" | "activePlayer" | "highestBid" | "coincheAllowed"> &
-  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings">>;
+  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings" | "schoben" | "obenabeUndenufe">>;
 
 export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boolean; suit?: string | null; pilottaRules?: string | null } = {}): AuctionSheetModel {
   const ranked = bidding.variant === "BULGARIAN";
@@ -90,7 +94,9 @@ export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boole
   const bela = bidding.variant === "BELA";
   // Klaverjas (US-213) is the same auction among eight cards: play, naming the trump suit, or pass.
   const klaverjas = bidding.variant === "KLAVERJAS";
-  const namesTrump = bela || klaverjas;
+  // Schieber Jass (US-220): name a contract — a suit, Obenabe or Undenufe — or schieben; there is no pass.
+  const schieber = bidding.variant === "SCHIEBER";
+  const namesTrump = bela || klaverjas || schieber;
   const mode: AuctionMode = contree || ranked ? "bid" : namesTrump || bidding.round === 2 ? "suit" : "take";
   const enabled = Boolean(bidding.playerTurn) && !bidding.complete;
   const waiting = enabled ? null : REASONS.waiting;
@@ -99,11 +105,19 @@ export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boole
   const dealerMustName = namesTrump && enabled && bidding.currentPlayerIndex !== undefined && bidding.currentPlayerIndex === bidding.dealerIndex;
   const upturnedSuit = bidding.upturnedCard?.suit ?? null;
 
-  const suitNames = pilotta ? SUITS : bazar ? [...SUITS, "NO_TRUMPS"] : ranked || (contree && options.allTrumps) ? [...SUITS, "NO_TRUMPS", "ALL_TRUMPS"] : SUITS;
+  const suitNames = schieber
+    ? [...SUITS, ...(bidding.obenabeUndenufe ? ["OBENABE", "UNDENUFE"] : [])]
+    : pilotta
+      ? SUITS
+      : bazar
+        ? [...SUITS, "NO_TRUMPS"]
+        : ranked || (contree && options.allTrumps)
+          ? [...SUITS, "NO_TRUMPS", "ALL_TRUMPS"]
+          : SUITS;
   const suits = suitNames.map((suit) => {
     const refused = mode === "suit" && suit === upturnedSuit;
     const low = ranked && GAME_RANKS[suit] <= bidding.highestBid;
-    return { suit, disabled: !enabled || refused || low || closed, reason: !enabled ? null : refused ? REASONS.suit : low ? REASONS.higher : null };
+    return { suit, disabled: !enabled || refused || low || (closed && !schieber), reason: !enabled ? null : refused ? REASONS.suit : low ? REASONS.higher : null };
   });
 
   const values: ValueChoice[] | null = contree
@@ -142,14 +156,26 @@ export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boole
   return {
     mode,
     ranked,
-    title: mode === "take" ? "Take {0}?" : bela ? "Name the trump suit or say dalje" : klaverjas ? "Choose trumps or pass" : mode === "suit" ? "Choose a trump suit" : "Your call",
+    title:
+      mode === "take"
+        ? "Take {0}?"
+        : schieber
+          ? "Name a contract or schieben"
+          : bela
+            ? "Name the trump suit or say dalje"
+            : klaverjas
+              ? "Choose trumps or pass"
+              : mode === "suit"
+                ? "Choose a trump suit"
+                : "Your call",
     titleSuit: mode === "take" ? upturnedSuit : null,
     history: bidding.auction ?? [],
     enabled,
     take: mode === "take" ? { suit: upturnedSuit, disabled: !enabled } : null,
     suits: mode === "take" ? [] : suits,
     values,
-    pass: { disabled: !enabled || dealerMustName, reason: dealerMustName ? (klaverjas ? REASONS.dealerPlays : REASONS.dealer) : waiting, reasonValue: waitingFor },
+    pass: { disabled: !enabled || dealerMustName || schieber, reason: dealerMustName ? (klaverjas ? REASONS.dealerPlays : REASONS.dealer) : waiting, reasonValue: waitingFor },
+    schieben: { shown: schieber, disabled: !enabled || Boolean(bidding.schoben), reason: enabled && bidding.schoben ? REASONS.schoben : waiting },
     coinche: { shown: Boolean(bidding.coincheAllowed), disabled: !enabled, label: bazar ? "Contra" : pilotta ? doubleStep(options.pilottaRules, 1) : "Coinche" },
     recontra: { shown: Boolean(bidding.recontraAllowed), disabled: !enabled, label: pilotta ? doubleStep(options.pilottaRules, (bidding.doublings ?? 1) + 1) : "Recontra" },
     closed,

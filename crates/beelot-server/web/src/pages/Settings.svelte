@@ -15,6 +15,8 @@
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
+  import Suit from "$lib/cards/Suit.svelte";
+  import { currentCardFace, setCardFace, type CardFace } from "$lib/models/card-face.svelte";
   import Switch from "$lib/ui/Switch.svelte";
   import CardBack from "$lib/cards/CardBack.svelte";
   import SignInPanel from "./SignInPanel.svelte";
@@ -36,7 +38,7 @@
     if (account.name) displayName = account.name;
   });
 
-  const languageNames: Record<Language, string> = { en: "English", fr: "Français", nl: "Nederlands", hr: "Hrvatski", bg: "Български", hy: "Հայերեն", el: "Ελληνικά" };
+  const languageNames: Record<Language, string> = { en: "English", fr: "Français", nl: "Nederlands", hr: "Hrvatski", bg: "Български", hy: "Հայերեն", el: "Ελληνικά", de: "Deutsch", it: "Italiano" };
 
   async function saveName(event: SubmitEvent) {
     event.preventDefault();
@@ -186,6 +188,22 @@
         {/each}
       </div>
     </div>
+    <Segmented
+      name="card-face"
+      label={t("Card faces")}
+      value={currentCardFace()}
+      onchange={(value) => setCardFace(value as CardFace)}
+      options={[
+        { value: "french", label: t("French-suited") },
+        { value: "swiss", label: t("Swiss-suited") }
+      ]}
+    />
+    <div class="face-preview" aria-hidden="true">
+      {#each ["CLUBS", "DIAMONDS", "HEARTS", "SPADES"] as suit (suit)}
+        <Suit suit={suit} />
+      {/each}
+    </div>
+    <small class="hint">{t("The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.")}</small>
     <Segmented name="effects" label={t("Effects")} value={settings.effects} onchange={setEffects} options={[{ value: "full", label: t("Full") }, { value: "reduced", label: t("Reduced") }, { value: "off", label: t("No effects") }]} />
     <Segmented name="pace" label={t("Pace")} value={settings.pace} onchange={setPace} options={[{ value: "relaxed", label: t("Relaxed") }, { value: "normal", label: t("Normal") }, { value: "quick", label: t("Quick") }]} />
     <small class="hint">{t("Choose how fast the bots play and the table moves.")}</small>
@@ -391,5 +409,19 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
+  }
+  .face-preview {
+    display: flex;
+    gap: 0.5rem;
+    font-size: 1.6rem;
+    color: var(--color-honey-300);
+  }
+  .face-preview :global(.suit) {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .face-preview :global(.suit:nth-child(2)),
+  .face-preview :global(.suit:nth-child(3)) {
+    color: var(--color-suit-red-dark);
   }
 </style>

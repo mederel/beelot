@@ -1,11 +1,13 @@
-// Every text of the page is translated into French and Dutch: the literals given to t() in the components and the
+// Every text of the page is translated into every language: the literals given to t() in the components and the
 // texts of the tables that the components translate (themes, moments, hints, reactions, the auction's reasons, …).
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
 import { bg } from "$lib/i18n/bg";
+import { de } from "$lib/i18n/de";
 import { el } from "$lib/i18n/el";
+import { it } from "$lib/i18n/it";
 import { hy } from "$lib/i18n/hy";
 import { fr } from "$lib/i18n/fr";
 import { nl } from "$lib/i18n/nl";
@@ -51,11 +53,17 @@ function translatedLiterals(source: string): string[] {
 }
 
 const missing = (text: string) =>
-  [!Object.hasOwn(fr, text) && "fr", !Object.hasOwn(nl, text) && "nl", !Object.hasOwn(bg, text) && "bg", !Object.hasOwn(hy, text) && "hy", !Object.hasOwn(el, text) && "el"].filter(
-    Boolean
-  );
+  [
+    !Object.hasOwn(fr, text) && "fr",
+    !Object.hasOwn(nl, text) && "nl",
+    !Object.hasOwn(bg, text) && "bg",
+    !Object.hasOwn(hy, text) && "hy",
+    !Object.hasOwn(el, text) && "el",
+    !Object.hasOwn(de, text) && "de",
+    !Object.hasOwn(it, text) && "it"
+  ].filter(Boolean);
 
-test("every literal given to t() has a French and a Dutch text", () => {
+test("every literal given to t() has a text in every language", () => {
   const problems: string[] = [];
   for (const file of files("src")) {
     for (const text of translatedLiterals(readFileSync(file, "utf8"))) {
@@ -66,7 +74,7 @@ test("every literal given to t() has a French and a Dutch text", () => {
   assert.deepEqual(problems, []);
 });
 
-test("the texts of the tables the page translates have a French and a Dutch text", () => {
+test("the texts of the tables the page translates have a text in every language", () => {
   const texts = [
     ...Object.values(THEME_NAMES),
     ...Object.values(LOCKED_THEMES).map((theme) => theme.hint),

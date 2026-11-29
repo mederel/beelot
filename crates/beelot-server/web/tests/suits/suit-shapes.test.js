@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { flushSync, mount, unmount } from "svelte";
 import { expect, test } from "vitest";
 import Suit from "$lib/cards/Suit.svelte";
-import { SUIT_SHAPES } from "$lib/cards/suit-shapes";
+import { SUIT_SHAPES, SUIT_SHAPES_SWISS } from "$lib/cards/suit-shapes";
+import { setCardFace } from "$lib/models/card-face.svelte";
 
 function draw(suit) {
   const target = document.createElement("div");
@@ -79,4 +80,94 @@ test("the shapes' data are pinned", () => {
       },
     }
   `);
+});
+
+// The Swiss card faces (US-220): the same four keys draw the rose, the bell, the acorn and the shield.
+test("the Swiss suits are pinned: rose petals for hearts, bell for diamonds, acorn for clubs, shield for spades", () => {
+  expect(SUIT_SHAPES_SWISS).toMatchInlineSnapshot(`
+    {
+      "clubs": {
+        "lobes": [
+          [
+            50,
+            30,
+            24,
+          ],
+          [
+            50,
+            8,
+            5,
+          ],
+        ],
+        "path": "M27 36c1 20 11 32 23 40 12-8 22-20 23-40-7 5-15 7-23 7s-16-2-23-7z",
+      },
+      "diamonds": {
+        "lobes": [
+          [
+            50,
+            10,
+            6,
+          ],
+          [
+            50,
+            84,
+            9,
+          ],
+        ],
+        "path": "M50 14c-15 0-25 12-25 29 0 12-4 20-12 27h74c-8-7-12-15-12-27 0-17-10-29-25-29z",
+      },
+      "hearts": {
+        "lobes": [
+          [
+            50,
+            50,
+            17,
+          ],
+          [
+            50,
+            24,
+            14,
+          ],
+          [
+            74,
+            42,
+            14,
+          ],
+          [
+            65,
+            70,
+            14,
+          ],
+          [
+            35,
+            70,
+            14,
+          ],
+          [
+            26,
+            42,
+            14,
+          ],
+        ],
+        "path": "M50 64c-1 12-4 20-10 30h20c-6-10-9-18-10-30z",
+      },
+      "spades": {
+        "lobes": [],
+        "path": "M50 4C63 11 79 14 92 14v39c0 22-17 36-42 43C25 89 8 75 8 53V14c13 0 29-3 42-10z",
+      },
+    }
+  `);
+});
+
+test("the same suit draws the Swiss shape under the Swiss card faces, and the French one otherwise", () => {
+  setCardFace("swiss");
+  const swiss = draw("HEARTS");
+  assert.equal(swiss.svg.querySelectorAll("circle[data-lobe]").length, 6, "the rose's petals");
+  assert.notEqual(swiss.svg.querySelector("path[data-body]").getAttribute("d"), SUIT_SHAPES.hearts.path);
+  swiss.done();
+  setCardFace("french");
+  const french = draw("HEARTS");
+  assert.equal(french.svg.querySelectorAll("circle[data-lobe]").length, 0);
+  assert.equal(french.svg.querySelector("path[data-body]").getAttribute("d"), SUIT_SHAPES.hearts.path);
+  french.done();
 });

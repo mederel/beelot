@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/mederel/beelot?sort=semver)](https://github.com/mederel/beelot/releases/latest)
 ![Rust 1.100](https://img.shields.io/badge/Rust-1.100-orange?logo=rust)
 ![axum](https://img.shields.io/badge/axum-tokio-blue)
-![French, English, Dutch, Croatian, Bulgarian, Armenian, Greek](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20NL%20%C2%B7%20HR%20%C2%B7%20BG%20%C2%B7%20HY%20%C2%B7%20EL-purple)
+![French, English, Dutch, Croatian, Bulgarian, Armenian, Greek, German, Italian](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20NL%20%C2%B7%20HR%20%C2%B7%20BG%20%C2%B7%20HY%20%C2%B7%20EL%20%C2%B7%20DE%20%C2%B7%20IT-purple)
 
 **Four seats. One deck. Your table is ready.**
 
@@ -109,6 +109,7 @@ The reference lives on the site, one page per topic:
 | [Klaberjass](https://mederel.github.io/beelot/docs/klaberjass.html) | the two-player game of the family: its rules in Beelot |
 | [Klaverjas](https://mederel.github.io/beelot/docs/klaverjas.html) | the Dutch game with the Amsterdam or Rotterdam rules: roem, nat and pit |
 | [Pilotta](https://mederel.github.io/beelot/docs/pilotta.html) | the Cypriot Belote and the Greek Vida: their rules and the Greek interface |
+| [Schieber Jass](https://mederel.github.io/beelot/docs/schieber-jass.html) | the Swiss national game: its rules, the Swiss card faces and the German and Italian interfaces |
 | [Layout tests](https://mederel.github.io/beelot/docs/layout-tests.html) | the checks that every screen fits every device |
 | [Release build](https://mederel.github.io/beelot/docs/release.html) | releases and publishing the apt repository |
 | [Bot arena](https://mederel.github.io/beelot/docs/arena.html) | pit the bots against each other |

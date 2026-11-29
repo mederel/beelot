@@ -10,8 +10,9 @@ import { serveApi, TABLE_ID } from "./mock";
 import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, MAX_NAME_LENGTH, worstCase } from "./extremes";
 
 // Bulgarian (US-215) is Cyrillic, wider than Latin in some places, Armenian (US-216) has the longest words and Greek (US-217)
-// long compound words in its own script: all three run through every worst case.
-const LANGUAGES = ["en", "fr", "nl", "hr", "bg", "hy", "el"] as const;
+// long compound words in its own script: all three run through every worst case. German and Italian (US-220) are the
+// site's two newest Latin languages.
+const LANGUAGES = ["en", "fr", "nl", "hr", "bg", "hy", "el", "de", "it"] as const;
 
 const EXEMPTIONS: Exemption[] = [
   {
@@ -118,6 +119,18 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Pilotta auction at the third vida in ${language}`, TABLE);
+      // Schieber Jass (US-220): six contracts, the four suits plus Obenabe and Undenufe, and schieben instead of pass;
+      // then, schoben to, schieben disabled and its reason shown.
+      const schieber = worstCase("schieber_auction");
+      await serveApi(page, { table: schieber });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.auction")).toBeVisible();
+      await expectFits(page, `the Schieber Jass auction in ${language}`, TABLE);
+      const schoben = worstCase("schieber_schieben");
+      await serveApi(page, { table: schoben });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.auction")).toBeVisible();
+      await expectFits(page, `the Schieber Jass auction, schoben to, in ${language}`, TABLE);
     });
 
     test("mid-trick, with eight cards in hand", async ({ page }) => {

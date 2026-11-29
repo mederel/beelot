@@ -58,7 +58,8 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   KLABERJASS: [3, 3],
   KLAVERJAS: [3, 2, 3],
   BAZAR_BLOT: [3, 2, 3],
-  PILOTTA: [3, 2, 3]
+  PILOTTA: [3, 2, 3],
+  SCHIEBER: [3, 3, 3]
 };
 const UNDO_SHOWN_MS = 7000;
 
@@ -239,10 +240,38 @@ function pilottaScoreText(round: any, board: Board): string {
   return `${outcome}${doubled} ${points} ${tens}`;
 }
 
+// Schieber Jass (US-220): both teams score what they took — cards, the last trick's 5, a capot's 100, Stöck, Weis —
+// times the contract's factor; there is no made or failed contract.
+function schieberScoreText(round: any, board: Board): string {
+  const factor = board.contractValue || 1;
+  const capot = round.capotTeam ? ` ${t("Capot! {0} take every trick: 100 points before the factor.", t(round.capotTeam))}` : "";
+  return (
+    capot +
+    " " +
+    t(
+      "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.",
+      round.northSouthCardPoints,
+      round.northSouthDixDeDer,
+      round.northSouthBeloteBonus,
+      round.northSouthAnnouncements,
+      round.northSouthCardPoints + round.northSouthDixDeDer + round.northSouthBeloteBonus + round.northSouthAnnouncements,
+      factor,
+      round.northSouthAwarded,
+      round.eastWestCardPoints,
+      round.eastWestDixDeDer,
+      round.eastWestBeloteBonus,
+      round.eastWestAnnouncements,
+      round.eastWestCardPoints + round.eastWestDixDeDer + round.eastWestBeloteBonus + round.eastWestAnnouncements,
+      round.eastWestAwarded
+    )
+  );
+}
+
 export function roundScoreText(round: any, board: Board): string {
   if (board.variant === "KLAVERJAS") return klaverjasScoreText(round, board);
   if (board.variant === "BAZAR_BLOT") return bazarScoreText(round, board);
   if (board.variant === "PILOTTA") return pilottaScoreText(round, board);
+  if (board.variant === "SCHIEBER") return schieberScoreText(round, board);
   const capot = !round.capotTeam ? "" : `${t("Capot! {0} take every trick and score 250.", t(round.capotTeam))} `;
   const detail =
     capot +
@@ -844,13 +873,15 @@ export class TableGame {
     }
   }
 
-  async bid(action: "pass" | "trump" | "contract" | "coinche" | "recontra", body: { suit?: string; value?: number } = {}): Promise<void> {
+  async bid(action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "nameContract", body: { suit?: string; value?: number } = {}): Promise<void> {
     this.clearHint();
     if (!this.auction || this.auction.busy) return;
+    // Schieber Jass (US-220) names the contract with the `trump` field, not `suit`.
+    const wire = (action === "nameContract" ? { type: "nameContract", trump: body.suit } : { type: action, ...body }) as any;
     if (this.online) {
       // The sheet is hidden until the table is redrawn, so the other players' calls are what shows.
       this.auction.open = false;
-      await this.onlineAction({ type: action, ...body } as any);
+      await this.onlineAction(wire);
       return;
     }
     const gen = ++this.gen;
@@ -873,19 +904,21 @@ export class TableGame {
                   ? { code: "call-kaput", params: { trump: body.suit } }
                   : action === "contract"
                     ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
-                    : { code: "call-trump", params: { trump: body.suit } };
+                    : action === "schieben"
+                      ? { code: "call-schieben", params: {} }
+                      : { code: "call-trump", params: { trump: body.suit } };
       this.showCall(this.viewer, own);
       await pause(paced("ownCall"));
-      const response = (await api.act(this.id, { type: action, ...body } as any)).bidding!;
+      const response = (await api.act(this.id, wire)).bidding!;
       // Only the calls made after the player's own are new, in the order they were made.
-      if (action !== "trump" && action !== "coinche" && action !== "recontra") {
+      if (action !== "trump" && action !== "coinche" && action !== "recontra" && action !== "nameContract") {
         for (const call of callsAfterOwn(response.auction, human)) {
           if (!call.callCode || call.playerName === human) continue;
           await this.announceCall(call.playerName, call.callCode, gen);
           if (gen !== this.gen) return;
         }
       }
-      if (action === "trump" || action === "recontra" || response.complete) {
+      if (action === "trump" || action === "recontra" || action === "nameContract" || response.complete) {
         navigate(`/play/bot/game/${this.id}`);
         return;
       }
@@ -1192,7 +1225,12 @@ export class TableGame {
     if (revealed) await pause(500);
     if (gen !== this.gen) return;
     this.round = {
-      title: match.complete ? t("{0} win the match!", t(match.winner ?? "")) : t(round.contractMade ? "Contract made" : "Contract failed"),
+      // Schieber Jass (US-220) has no made or failed contract: both teams score, so the round is simply scored.
+      title: match.complete
+        ? t("{0} win the match!", t(match.winner ?? ""))
+        : board.variant === "SCHIEBER"
+          ? t("Round scored")
+          : t(round.contractMade ? "Contract made" : "Contract failed"),
       made: round.contractMade,
       breakdown: roundScoreText(round, board),
       next: !match.complete,

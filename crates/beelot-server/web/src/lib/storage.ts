@@ -13,6 +13,8 @@ export const KEYS = {
   musicVolume: "beelot.music-volume",
   vibration: "beelot.vibration",
   theme: "beelot.theme",
+  // The card faces (US-220): "french" or "swiss".
+  cardFace: "beelot.card-face",
   effects: "beelot.effects",
   // The older "reduce motion" setting: read when no effects level is stored, removed once the level is chosen.
   reducedMotion: "beelot.reduced-motion",

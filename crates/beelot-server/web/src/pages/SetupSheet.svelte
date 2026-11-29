@@ -78,8 +78,8 @@
     busy = true;
     const values = { ...setup, seats: [...seats], playerName: owner };
     try {
-      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules } = setup;
-      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules });
+      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, obenabeUndenufe } = setup;
+      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, obenabeUndenufe });
       const access = await api.createTable(createRequest(mode, values));
       if (mode === "crew") {
         setPrivateSession(access);
@@ -131,7 +131,7 @@
     />
 
     <div class="variants" role="radiogroup" aria-label={t("Game variant")}>
-      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }] as variant (variant.value)}
+      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber Jass", text: "Swiss rules: schieben, Obenabe and Undenufe, scored with factors" }] as variant (variant.value)}
         <label class="variant" class:checked={setup.variant === variant.value}>
           <input type="radio" name="setup-variant" value={variant.value} checked={setup.variant === variant.value} onchange={() => changeVariant(variant.value as Setup["variant"])} />
           <strong>{t(variant.title)}</strong>
@@ -203,6 +203,9 @@
             <Segmented name="setup-pilotta-rules" label={t("Pilotta rules")} size="sm" bind:value={setup.pilottaRules} options={pilottaRuleChoices} />
             <p class="note">{t("In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.")}</p>
           </div>
+          {/if}
+          {#if blocks.obenabeUndenufe}
+            <Segmented name="setup-obenabe-undenufe" label={t("Obenabe and Undenufe")} size="sm" value={setup.obenabeUndenufe ? "on" : "off"} onchange={(value) => (setup.obenabeUndenufe = value === "on")} options={onOff} />
           {/if}
         </div>
       </details>

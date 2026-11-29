@@ -50,7 +50,7 @@ export function contractFromBoard(board: Pick<Board, "declaringPlayerIndex" | "s
   if (index == null || index < 0) return null;
   return {
     player: board.seats[index].name,
-    value: board.variant === "CONTREE" ? board.contractValue : null,
+    value: board.variant === "CONTREE" || board.variant === "SCHIEBER" ? board.contractValue : null,
     suit: board.trump,
     coinched: Boolean(board.coinched)
   };

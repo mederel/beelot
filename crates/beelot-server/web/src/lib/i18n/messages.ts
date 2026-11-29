@@ -156,6 +156,21 @@ export const englishMessages: MessageTable = {
   "public-pilotta-rules": "Public tables always play Pilotta with the Cypriot rules.",
   "owner-sets-pilotta-rules": "Only the table owner can change the Pilotta rules.",
   "pilotta-rules-locked": "The Pilotta rules cannot change after the game starts.",
+  // Schieber Jass (US-220)
+  "call-schieben": "Schieben!",
+  "auction-schieben": (p: Params) => `${p.name} schiebt: the partner must name the contract.`,
+  "auction-contract": (p: Params, h: Helpers) => `${p.name} names ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.",
+  "auction-redealt-schieber": "The cards have been redealt.",
+  "declared-stoeck": (p: Params) => `${p.name} declares Stöck.`,
+  "declared-stoeck-again": (p: Params) => `${p.name} confirms Stöck: 20 bonus points.`,
+  "schieber-target-choices": "The match target must be 1,000, 1,500 or 3,000 points.",
+  "public-obenabe-undenufe": "Public tables always play with Obenabe and Undenufe.",
+  "owner-sets-obenabe-undenufe": "Only the table owner can change Obenabe and Undenufe.",
+  "obenabe-undenufe-locked": "Obenabe and Undenufe cannot change after the game starts.",
+  "no-pass-in-schieber": "In Schieber Jass there is no pass: name a contract or schieben.",
+  "must-name-a-contract": "You have been schoben to: name a contract.",
+  "obenabe-undenufe-not-played": "Obenabe and Undenufe are not played at this table.",
   // Written by the page, not sent by the server.
   "cards-count": (p: Params) => `${p.count} cards`
 };

@@ -2,8 +2,8 @@
 import type { Coded } from "$lib/i18n/types";
 
 export type Suit = "CLUBS" | "DIAMONDS" | "HEARTS" | "SPADES";
-export type Contract = Suit | "NO_TRUMPS" | "ALL_TRUMPS";
-export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA";
+export type Contract = Suit | "NO_TRUMPS" | "ALL_TRUMPS" | "OBENABE" | "UNDENUFE";
+export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER";
 /** How a Klaverjas player who cannot follow must trump (US-214). */
 export type KlaverjasRules = "AMSTERDAMS" | "ROTTERDAMS";
 /** How far a Pilotta double may climb: Cyprus's double and redouble, or the Greek Vida ladder (US-217). */
@@ -43,6 +43,10 @@ export interface Bidding {
   contra?: boolean;
   // Pilotta (US-217): how far the double has climbed, 1 to 4; absent before a double.
   doublings?: number;
+  // Schieber Jass (US-220): the viewer has been schoben to and must name a contract.
+  schoben?: boolean;
+  // Schieber Jass (US-220): Obenabe and Undenufe may be named at this table.
+  obenabeUndenufe?: boolean;
   complete: boolean;
   dealerIndex: number;
   calls: Call[];
@@ -190,6 +194,8 @@ export interface TableInfo {
   klaverjasRules?: KlaverjasRules;
   /** The rule set of a Pilotta table (US-217); absent at any other table. */
   pilottaRules?: PilottaRules;
+  /** Whether a Schieber Jass table plays Obenabe and Undenufe (US-220); absent at any other table. */
+  obenabeUndenufe?: boolean;
   kind: "LOCAL" | "PRIVATE" | "PUBLIC" | string;
   difficulty: Difficulty | null;
   difficultyLabel: string | null;
@@ -245,10 +251,21 @@ export type Action =
   | { type: "ready"; ready: boolean }
   | { type: "seat"; position: number }
   | { type: "start"; fillWithBots: boolean }
-  | { type: "settings"; announcements?: boolean; allTrumps?: boolean; klaverjasRules?: KlaverjasRules; pilottaRules?: PilottaRules; turnTimer?: number; target?: number }
+  | {
+      type: "settings";
+      announcements?: boolean;
+      allTrumps?: boolean;
+      klaverjasRules?: KlaverjasRules;
+      pilottaRules?: PilottaRules;
+      obenabeUndenufe?: boolean;
+      turnTimer?: number;
+      target?: number;
+    }
   | { type: "spectators"; allowed: boolean }
   | { type: "pass" }
   | { type: "trump"; suit: string }
+  | { type: "schieben" }
+  | { type: "nameContract"; trump: Contract }
   | { type: "contract"; value: number; suit: string }
   | { type: "coinche" }
   | { type: "card"; rank: string; suit: string; declare?: boolean }

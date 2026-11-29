@@ -1,6 +1,7 @@
 // Bulgarian (US-215): the English text is the key (see i18n.svelte.ts). The terms of the game follow the usual Bulgarian
 // vocabulary: белот, коз, без коз, всичко коз, обява, пас, вътре. To be checked with a Bulgarian player before release.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const bg: Dictionary = {
   // Document
@@ -891,7 +892,34 @@ export const bg: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Точки печели само отборът с най-силния анонс: три поред 20, четири 50, пет или повече 100, четири еднакви карти от 100 до 200; когато най-силните на двата отбора са равни и никой не е коз, не се брои нито един. Поп и дама коз, обявени като пилота и ре-пилота, носят 20. Обявилият отбор трябва да изпълни обявата си и да вземе повече от противниците. Резултатът се води в десетици (шестицата отива при отбора с валето коз): обявилият отбор добавя обявата си; паднала обява дава обявата, картите и всички анонси на противниците; контрирано раздаване дава всичко на победителя, а обявата се брои два или четири пъти. Капото носи 25, а защита, която вземе всички ръце, печели мача. Пилотата се играе до 351 по подразбиране.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Вида, гръцката ѝ братовчедка, се избира в правилата на масата: контрата, наречена вида, продължава с контра вида, трета и четвърта вида, като обявата се брои два, четири, шест и осем пъти. Гръцките източници играят и по часовниковата стрелка, понякога оставят обявилия отбор да спечели само с изпълнената обява и водят резултата в точки; Beelot не го прави."
+    "Вида, гръцката ѝ братовчедка, се избира в правилата на масата: контрата, наречена вида, продължава с контра вида, трета и четвърта вида, като обявата се брои два, четири, шест и осем пъти. Гръцките източници играят и по часовниковата стрелка, понякога оставят обявилия отбор да спечели само с изпълнената обява и водят резултата в точки; Beelot не го прави.",
+  // Schieber Jass and the Swiss card faces (US-220)
+  "Schieber Jass": "Шибър джас",
+  "Schieber Jass variant": "Вариант „Шибър джас“",
+  "Schieber Jass, the Swiss national game, is played with the 36-card pack: the sixes join the sevens to the aces, and nine cards are dealt to each of the four players, with no card turned up. Starting left of the dealer, the forehand names a contract — a trump suit, or Obenabe or Undenufe when the table plays them — or schiebt (pushes) the choice to their partner, who must then name a contract. There is no pass and no redeal.":
+    "Шибър джас, швейцарската национална игра, се играе с тесте от 36 карти: шестиците се нареждат след седмиците до асата, и на всеки от четиримата играчи се раздават по девет карти, без обърната карта. Вляво от раздавача първият играч назовава контракт — коз, или Обенабе или Ундернуфе, ако масата ги играе — или шибва избора към партньора, който трябва да назове контракт. Няма пас и няма прераздаване.",
+  "In a trump contract, follow the suit; when you cannot, you may trump, but may not undertrump while you hold a non-trump card, and a lone jack of trumps (Puur) need not follow a trump lead. Under Obenabe the aces are high and the sixes low; under Undenufe the order is reversed and the eights count 8 points. The last trick is worth 5 points, and taking every trick is a capot worth 100.":
+    "В козов договор се следва исканата боя; ако не можете, може да козирате, но не може да играете по-нисък коз, докато държите карта от друга боя, а самият поп коз (Puur) не е длъжен да следва козов изход. При Обенабе асата са високи, а шестиците — ниски; при Ундернуфе редът е обърнат и осмиците носят 8 точки. Последната взятка носи 5 точки, а вземането на всички взятки е капо за 100.",
+  "Weis are declared on the first card played: three to nine cards in sequence score 20 to 300, and four jacks 200, four nines 150, four aces, kings, queens or tens 100. The king and queen of trumps (Stöck) are worth 20, announced on the queen. Each team scores what it took — cards, the last trick, capot, Stöck and Weis — times the contract's factor: clubs and spades ×1, hearts and diamonds ×2, Obenabe ×3, Undenufe ×4. Schieber Jass is played to 1,000 points by default.":
+    "Вайс се обявява при първата изиграна карта: от три до девет карти поред носят от 20 до 300, а четири попа 200, четири деветки 150, четири descrito, царе, дами или десетки 100. Попът и дамата коз (Щьок) носят 20, обявени на дамата. Всеки отбор получава колкото е взел — карти, последна взятка, капо, Щьок и Вайс — по фактора на контракта: спатия и пика ×1, купа и каро ×2, Обенабе ×3, Ундернуфе ×4. Шибър джас се играе до 1 000 точки по подразбиране.",
+  "Card faces": "Лица на картите",
+  "French-suited": "с френски бои",
+  "Swiss-suited": "със швейцарски бои",
+  "The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.":
+    "Швейцарските лица рисуват роза, камбана, жълъд и щит, и наричат боите както в Швейцария.",
+  "Obenabe and Undenufe": "Обенабе и Ундернуфе",
+  "Obenabe": "Обенабе",
+  "Undenufe": "Ундернуфе",
+  "Schieben": "Шибен",
+  "Obenabe and Undenufe are played.": "Обенабе и Ундернуфе се играят.",
+  "Capot! {0} take every trick: 100 points before the factor.": "Капо! {0} вземат всички взятки: 100 точки преди фактора.",
+  "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.":
+    "Север–Юг: {0} точки от карти + {1} последна взятка + {2} Щьок + {3} Вайс = {4}, ×{5} = {6}. Изток–Запад: {7} точки от карти + {8} последна взятка + {9} Щьок + {10} Вайс = {11}, ×{5} = {12}.",
+  "Round scored": "Рундът е отчетен",
+  "You have been schoben to: name a contract": "Бяхте шибнат: назовете контракт",
+  "Name a contract or schieben": "Назовете контракт или шибвайте",
+  "Schieben: your partner must then name the contract; there is no pass.": "Шибен: партньорът трябва да назове контракта; няма пас.",
+  "Swiss rules: schieben, Obenabe and Undenufe, scored with factors": "Швейцарски правила: шибен, Обенабе и Ундернуфе, оценени с фактори"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1042,5 +1070,29 @@ export const bgMessages: MessageTable = {
   "pilotta-target-choices": "Целта на мача трябва да е 101, 151, 201, 251, 301, 351 или 401 точки.",
   "public-pilotta-rules": "Публичните маси винаги играят пилота с кипърските правила.",
   "owner-sets-pilotta-rules": "Само собственикът на масата може да промени правилата на пилотата.",
-  "pilotta-rules-locked": "Правилата на пилотата не могат да се променят след началото на играта."
+  "pilotta-rules-locked": "Правилата на пилотата не могат да се променят след началото на играта.",
+  // Schieber Jass (US-220)
+  "call-schieben": "Шибен!",
+  "auction-schieben": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие шибвате" : `${p.name} шибва`}: партньорът трябва да назове контракта.`,
+  "auction-contract": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие назовавате" : `${p.name} назовава`} ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "Девет карти бяха раздадени. Назовете контракт — коз, Обенабе или Ундернуфе — или шибвайте.",
+  "auction-redealt-schieber": "Картите бяха раздадени отново.",
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} Щьок.`,
+  "declared-stoeck-again": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие потвърждавате" : `${p.name} потвърждава`} Щьок: 20 бонус точки.`,
+  "schieber-target-choices": "Целта на мача трябва да е 1 000, 1 500 или 3 000 точки.",
+  "public-obenabe-undenufe": "Публичните маси винаги играят с Обенабе и Ундернуфе.",
+  "owner-sets-obenabe-undenufe": "Само собственикът на масата може да промени Обенабе и Ундернуфе.",
+  "obenabe-undenufe-locked": "Обенабе и Ундернуфе не могат да се променят след началото на играта.",
+  "no-pass-in-schieber": "В шибър джас няма пас: назовете контракт или шибвайте.",
+  "must-name-a-contract": "Бяхте шибнат: назовете контракт.",
+  "obenabe-undenufe-not-played": "Обенабе и Ундернуфе не се играят на тази маса."
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const bulgarianRankNames: Record<string, string> = { A: "асо", K: "поп", Q: "дама", J: "вале" };
+
+export const bgLocale: LocaleMeta = {
+    suits: { clubs: "спатия", diamonds: "каро", hearts: "купа", spades: "пика", "all trumps": "всичко коз", "no trumps": "без коз", "obenabe": "Обенабе", "undenufe": "Ундернуфе" },
+    rankLabels: { A: "А", K: "П", Q: "Д", J: "В" },
+    cardName: (rank: string, suit: string) => capitalise(`${bulgarianRankNames[rank] ?? rank} ${suit}`)
 };

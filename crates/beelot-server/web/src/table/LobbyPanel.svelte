@@ -67,6 +67,7 @@
     if (model.summary.allTrumps !== null) parts.push(t(model.summary.allTrumps ? "Tout-atout and sans-atout are played." : "Only the four suits are played."));
     if (model.summary.pilottaRules !== null) parts.push(t(model.summary.pilottaRules === "VIDA" ? "Pilotta is played with the Vida rules of Greece." : "Pilotta is played with the rules of Cyprus."));
     if (model.summary.klaverjasRules !== null) parts.push(t(model.summary.klaverjasRules === "ROTTERDAMS" ? "Klaverjas is played with the Rotterdam rules." : "Klaverjas is played with the Amsterdam rules."));
+    if (model.summary.obenabeUndenufe !== null) parts.push(t(model.summary.obenabeUndenufe ? "Obenabe and Undenufe are played." : "Only the four suits are played."));
     if (model.summary.spectators) parts.push(t("Spectators are allowed."));
     parts.push(t("The match is played to {0} points.", formatNumber(model.summary.target)));
     return parts.join(" ");
@@ -151,6 +152,9 @@
         {/if}
         {#if model.rules.pilottaRules !== null}
           <Segmented name="lobby-pilotta-rules" label={t("Pilotta rules")} size="sm" value={model.rules.pilottaRules} onchange={(value) => game.onlineAction({ type: "settings", pilottaRules: value as PilottaRules })} options={[{ value: "PILOTTA", label: t("Cyprus") }, { value: "VIDA", label: t("Vida (Greece)") }]} />
+        {/if}
+        {#if model.rules.obenabeUndenufe !== null}
+          <Segmented name="lobby-obenabe-undenufe" label={t("Obenabe and Undenufe")} size="sm" value={model.rules.obenabeUndenufe ? "on" : "off"} onchange={(value) => game.onlineAction({ type: "settings", obenabeUndenufe: value === "on" })} options={onOff} />
         {/if}
         <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
       </div>

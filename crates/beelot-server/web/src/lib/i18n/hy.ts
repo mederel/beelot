@@ -3,6 +3,7 @@
 // docs/superpowers/specs/2026-11-27-bazar-blot-design.md). The card words follow the Armenian blot tables: կոզր (trump),
 // կաշառք (trick), պաս, կոնտրա, կապուտ.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const hy: Dictionary = {
   "Beelot — Play Belote": "Beelot — Խաղա բլոտ",
@@ -854,7 +855,34 @@ export const hy: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Միավոր է ստանում միայն լավագույն հայտարարությունն ունեցող թիմը՝ երեք հաջորդական 20, չորս 50, հինգ կամ ավելի 100, չորս միանման քարտ 100-ից 200․ երբ երկու թիմերի լավագույնները հավասար են, և ոչ մեկը կոզով չէ, ոչ մեկը չի հաշվվում։ Կոզի թագավորն ու թագուհին՝ Պիլոտա և Ռե-Պիլոտա, արժեն 20։ Հայտարարող թիմը պետք է հասնի իր հայտին և ավելի շատ վաստակի, քան հակառակորդները։ Հաշիվը պահվում է տասնյակներով (6-ը գնում է կոզի վալետն ունեցող թիմին)․ հայտարարող թիմն ավելացնում է իր հայտը, ձախողված հայտը հակառակորդներին է տալիս հայտը, քարտերը և բոլոր հայտարարությունները, իսկ կոնտրայով բաժանումը ամեն ինչ տալիս է հաղթողին՝ հայտը կրկնակի կամ քառապատիկ։ Կապուտն արժե 25, իսկ բոլոր կաշառքները վերցնող պաշտպանությունը հաղթում է խաղը։ Պիլոտան լռելյայն խաղացվում է մինչև 351։",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Վիդան՝ նրա հունական զարմիկը, ընտրվում է սեղանի կանոններում․ կոնտրան, որ կոչվում է վիդա, շարունակվում է կոնտրա վիդայով, երրորդ և չորրորդ վիդայով, և հայտը հաշվվում է երկու, չորս, վեց և ութ անգամ։ Հունական աղբյուրները նաև խաղում են ժամացույցի սլաքի ուղղությամբ, երբեմն թույլ են տալիս հայտարարող թիմին հաղթել միայն իր հայտին հասնելով և հաշիվը պահում են միավորներով․ Beelot-ը՝ ոչ։"
+    "Վիդան՝ նրա հունական զարմիկը, ընտրվում է սեղանի կանոններում․ կոնտրան, որ կոչվում է վիդա, շարունակվում է կոնտրա վիդայով, երրորդ և չորրորդ վիդայով, և հայտը հաշվվում է երկու, չորս, վեց և ութ անգամ։ Հունական աղբյուրները նաև խաղում են ժամացույցի սլաքի ուղղությամբ, երբեմն թույլ են տալիս հայտարարող թիմին հաղթել միայն իր հայտին հասնելով և հաշիվը պահում են միավորներով․ Beelot-ը՝ ոչ։",
+  // Schieber Jass and the Swiss card faces (US-220)
+  "Schieber Jass": "շիբեր ջասս",
+  "Schieber Jass variant": "շիբեր ջասս variant",
+  "Schieber Jass, the Swiss national game, is played with the 36-card pack: the sixes join the sevens to the aces, and nine cards are dealt to each of the four players, with no card turned up. Starting left of the dealer, the forehand names a contract — a trump suit, or Obenabe or Undenufe when the table plays them — or schiebt (pushes) the choice to their partner, who must then name a contract. There is no pass and no redeal.":
+    "Schieber Jass-u shveytsarakan azgayin khagh e, 36 kartic: vesterin miavorvum en yot tan het minchev asnerin, amen khaghoghits 9 kard e stanum, bacvats kart chka. Banoghicy heto arajiny anvanum e kontrakt — koz, kam Obenabe kam Undenufe, ete seghanum khaghum en — kam schiebt e push talis partnerin, vory petk e anvani kontrakt. Pas chka, nor bazhanum chka.",
+  "In a trump contract, follow the suit; when you cannot, you may trump, but may not undertrump while you hold a non-trump card, and a lone jack of trumps (Puur) need not follow a trump lead. Under Obenabe the aces are high and the sixes low; under Undenufe the order is reversed and the eights count 8 points. The last trick is worth 5 points, and taking every trick is a capot worth 100.":
+    "Koz kontraktum hajordel e vara boyin; ete ches karogh, karogh es trumpnel, bayts chi karogh nmandz trump khaghal, qani derdzac chka myus boyatsi kart. Miay Puur (mekh trump) petk chka hajordel trumpin. Obenabe-um asnery bardzr en, vesterne tsakr; Undenufe-um shrjordy hakarak e, ev utyaky 8 keter e. Verjin bacvatsy 5 keter e, bolor bacvatsnery vercnely 100 keteri kapot e.",
+  "Weis are declared on the first card played: three to nine cards in sequence score 20 to 300, and four jacks 200, four nines 150, four aces, kings, queens or tens 100. The king and queen of trumps (Stöck) are worth 20, announced on the queen. Each team scores what it took — cards, the last trick, capot, Stöck and Weis — times the contract's factor: clubs and spades ×1, hearts and diamonds ×2, Obenabe ×3, Undenufe ×4. Schieber Jass is played to 1,000 points by default.":
+    "Weis haytararvum e araji khaghatsy kartic: 3-9 kart shrjathy 20-300 keter e talis, 4 Puur 200, 4 iny 150, 4 as/king/queen/10 100. Koz-i king u queen (Stöck) 20 e, haytararvum e queen-i vra. Amen tim vercnum e inchy vercnel e — kart, verjin bacvats, kapot, Stöck u Weis — kontrakt-i faktorov. Schieber Jass default 1 000 keter e khaghvum.",
+  "Card faces": "Card faces",
+  "French-suited": "French-suited",
+  "Swiss-suited": "Swiss-suited",
+  "The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.":
+    "Swiss card-ery nkarum en Rosen, Schellen, Eicheln u Schilten, u boyinery anvanum Channel kes Shveytsariaum.",
+  "Obenabe and Undenufe": "Obenabe u Undenufe",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Schieben": "Schieben",
+  "Obenabe and Undenufe are played.": "Obenabe u Undenufe khaghum en.",
+  "Capot! {0} take every trick: 100 points before the factor.": "Kapot! {0} vercnum en bolor bacvatsnery: 100 keter faktoric araj.",
+  "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.":
+    "North–South: {0} kart keter + {1} verjin bacvats + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} kart keter + {8} verjin bacvats + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.",
+  "Round scored": "Round scored",
+  "You have been schoben to: name a contract": "Mez schieben en anum: anvanel kontrakt",
+  "Name a contract or schieben": "Anvanel kontrakt kam schieben",
+  "Schieben: your partner must then name the contract; there is no pass.": "Schieben: partnery petk e anvani kontrakt; pas chka.",
+  "Swiss rules: schieben, Obenabe and Undenufe, scored with factors": "Swiss kanonner: schieben, Obenabe u Undenufe, hashvats faktornerov"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1005,5 +1033,29 @@ export const hyMessages: MessageTable = {
   "pilotta-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201, 251, 301, 351 կամ 401 միավոր։",
   "public-pilotta-rules": "Հանրային սեղանները միշտ խաղում են Պիլոտա Կիպրոսի կանոններով։",
   "owner-sets-pilotta-rules": "Միայն սեղանի տերը կարող է փոխել Պիլոտայի կանոնները։",
-  "pilotta-rules-locked": "Պիլոտայի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։"
+  "pilotta-rules-locked": "Պիլոտայի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։",
+  // Schieber Jass (US-220)
+  "call-schieben": "Schieben!",
+  "auction-schieben": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} schieben: զուգընկերոջդ պետք է անվանել կոնթրակթ.`,
+  "auction-contract": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "ինե քարտ բաժանվել են. անվանել կոնթրակթ — Obenabe կամ Undenufe — կամ schieben.",
+  "auction-redealt-schieber": "նորից",
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} Stöck.`,
+  "declared-stoeck-again": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} Stöck: 20 բոնւս միավոր։.`,
+  "schieber-target-choices": "Խաղի նպատակը պետք է լինի 1 000, 1 500 կամ 3 000 միավոր։",
+  "public-obenabe-undenufe": "հանրային սեղաներն միշթ խաղւմ են Obenabe u Undenufe.",
+  "owner-sets-obenabe-undenufe": "միայն սեղանի թերւ կարող է պոխել Obenabe u Undenufe.",
+  "obenabe-undenufe-locked": "Obenabe u Undenufe ճի կարող պոխել, aysinqn խաղւմ sksvelits heto.",
+  "no-pass-in-schieber": "Schieber Jass-um ճկա պաս: անվանել կոնթրակթ, 401 schieben.",
+  "must-name-a-contract": "մեզ schieben: պետք է անվանել կոնթրակթ.",
+  "obenabe-undenufe-not-played": "Obenabe u Undenufe այս սեղանւմ ճի խաղւմ."
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագավոր", Q: "թագուհի", J: "վալետ" };
+
+export const hyLocale: LocaleMeta = {
+    suits: { clubs: "խաչ", diamonds: "ղառ", hearts: "սիրտ", spades: "պիկ", "all trumps": "ամբողջ կոզր", "no trumps": "անկոզր", "obenabe": "Օբենաբե", "undenufe": "Ундернуфе" },
+    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
+    cardName: (rank: string, suit: string) => capitalise(`${armenianRankNames[rank] ?? rank} ${suit}`)
 };

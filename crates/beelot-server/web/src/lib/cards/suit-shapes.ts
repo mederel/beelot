@@ -33,6 +33,45 @@ export const SUIT_SHAPES: Record<SuitKey, SuitShape> = {
   }
 };
 
+// The Swiss-suited faces (US-220): the same four keys draw Rosen, Schellen, Eicheln and Schilten — the rose for hearts,
+// the bell for diamonds, the acorn for clubs, the shield for spades, as on the Swiss German-suited cards. Chosen in the
+// settings; the shapes are drawn the same way, on the same 100 x 100 box.
+export const SUIT_SHAPES_SWISS: Record<SuitKey, SuitShape> = {
+  // Eicheln, the acorn: a round cap with a small stem on top, and a pointed body below.
+  clubs: {
+    lobes: [
+      [50, 30, 24],
+      [50, 8, 5]
+    ],
+    path: "M27 36c1 20 11 32 23 40 12-8 22-20 23-40-7 5-15 7-23 7s-16-2-23-7z"
+  },
+  // Schellen, the bell: a dome with a flared skirt, a knob on top and the clapper below.
+  diamonds: {
+    lobes: [
+      [50, 10, 6],
+      [50, 84, 9]
+    ],
+    path: "M50 14c-15 0-25 12-25 29 0 12-4 20-12 27h74c-8-7-12-15-12-27 0-17-10-29-25-29z"
+  },
+  // Rosen, the rose: a heart of petals around a round heart, on a short stem.
+  hearts: {
+    lobes: [
+      [50, 50, 17],
+      [50, 24, 14],
+      [74, 42, 14],
+      [65, 70, 14],
+      [35, 70, 14],
+      [26, 42, 14]
+    ],
+    path: "M50 64c-1 12-4 20-10 30h20c-6-10-9-18-10-30z"
+  },
+  // Schilten, the shield: a heater shield with a slightly pointed top.
+  spades: {
+    lobes: [],
+    path: "M50 4C63 11 79 14 92 14v39c0 22-17 36-42 43C25 89 8 75 8 53V14c13 0 29-3 42-10z"
+  }
+};
+
 export function suitKey(suit: string): SuitKey {
   const key = String(suit).toLowerCase();
   return key === "hearts" || key === "diamonds" || key === "spades" ? key : "clubs";

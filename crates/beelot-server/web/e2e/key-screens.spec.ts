@@ -65,6 +65,15 @@ test.describe("the table", () => {
     await expectLayout(page, "the Klaverjas auction", TABLE);
   });
 
+  test("the Schieber Jass auction, with the six contracts and schieben instead of pass (US-220)", async ({ page }) => {
+    await openTable(page, fixture("schieber_auction"), `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator(".hand")).toBeVisible();
+    await expect(page.locator("button.trump")).toHaveCount(6);
+    await expect(page.getByRole("button", { name: /^Schieben/ })).toBeVisible();
+    await expectLayout(page, "the Schieber Jass auction", TABLE);
+  });
+
   test("the Klaberjass auction, two seats with the opponent across the felt", async ({ page }) => {
     await openTable(page, fixture("klaberjass_auction"), `/play/bot/bidding/${TABLE_ID}`);
     await expect(page.locator("section.auction")).toBeVisible();
@@ -292,6 +301,11 @@ test.describe("the sheets", () => {
     // Pilotta (US-217): its seven targets and its rules, Cyprus or Vida.
     await page.locator("label.variant", { hasText: "Pilotta" }).click();
     await expectLayout(page, "the setup sheet, Pilotta", { exemptions: EXEMPTIONS });
+    // Schieber Jass (US-220): its three targets and the Obenabe and Undenufe switch, among the more rules.
+    await page.locator("label.variant", { hasText: "Schieber Jass" }).click();
+    await expectLayout(page, "the setup sheet, Schieber Jass", { exemptions: EXEMPTIONS });
+    await page.locator("details.more summary").click();
+    await expectLayout(page, "the setup sheet, Schieber Jass rules", { exemptions: EXEMPTIONS });
   });
 
   test("the setup sheet of a private table and of pass and play", async ({ page }) => {

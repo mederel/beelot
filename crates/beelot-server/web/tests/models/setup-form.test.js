@@ -25,7 +25,8 @@ test("the modes are solo, pass and crew and the defaults are a relaxed 1,000-poi
     allTrumps: true,
     target: 1000,
     klaverjasRules: "AMSTERDAMS",
-    pilottaRules: "PILOTTA"
+    pilottaRules: "PILOTTA",
+    obenabeUndenufe: true
   });
 });
 
@@ -35,7 +36,7 @@ test("with nothing saved every mode loads the defaults", () => {
 
 test("choices are remembered per mode and do not leak into another mode", () => {
   const storage = memoryStorage();
-  const solo = { variant: "CONTREE", difficulty: "CHALLENGING", announcements: false, allTrumps: false, target: 500, klaverjasRules: "ROTTERDAMS", pilottaRules: "PILOTTA" };
+  const solo = { variant: "CONTREE", difficulty: "CHALLENGING", announcements: false, allTrumps: false, target: 500, klaverjasRules: "ROTTERDAMS", pilottaRules: "PILOTTA", obenabeUndenufe: true };
   saveSetup(storage, "solo", solo);
   assert.deepEqual(loadSetup(storage, "solo"), solo);
   assert.deepEqual(loadSetup(storage, "pass"), DEFAULT_SETUP);
@@ -146,6 +147,26 @@ test("Pilotta is played in tens to 101 … 401, 351 by default, by the rules of 
   assert.equal(loadSetup(storage, "solo").pilottaRules, "PILOTTA");
 });
 
+test("Schieber Jass is played to 1,000, 1,500 or 3,000 points, 1,000 by default, with Obenabe and Undenufe on (US-220)", () => {
+  assert.equal(defaultTarget("SCHIEBER"), 1000);
+  assert.deepEqual(targetsOf("SCHIEBER"), [1000, 1500, 3000]);
+  assert.equal(seatCountOf("SCHIEBER"), 4);
+  assert.equal(setupBlocks("solo", "SCHIEBER").obenabeUndenufe, true);
+  assert.equal(setupBlocks("pass", "SCHIEBER").obenabeUndenufe, true);
+  assert.equal(setupBlocks("crew", "SCHIEBER").obenabeUndenufe, false);
+  assert.equal(setupBlocks("solo", "CLASSIC").obenabeUndenufe, false);
+  const values = { ...DEFAULT_SETUP, variant: "SCHIEBER", target: 1500, obenabeUndenufe: false, seats: [], playerName: "" };
+  assert.equal(createRequest("solo", values).obenabeUndenufe, false);
+  assert.equal("obenabeUndenufe" in createRequest("solo", { ...values, variant: "CLASSIC" }), false);
+  const storage = memoryStorage();
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "SCHIEBER", target: 3000, obenabeUndenufe: false });
+  assert.equal(loadSetup(storage, "solo").obenabeUndenufe, false);
+  assert.equal(loadSetup(storage, "solo").target, 3000);
+  // A setup saved before the switch existed plays with Obenabe and Undenufe.
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "SCHIEBER", target: 1000 });
+  assert.equal(loadSetup(storage, "solo").obenabeUndenufe, true);
+});
+
 test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
   assert.deepEqual(setupBlocks("solo", "CLASSIC"), {
     seats: false,
@@ -155,7 +176,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   assert.deepEqual(setupBlocks("solo", "CONTREE"), {
     seats: false,
@@ -165,7 +187,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: true,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
     seats: true,
@@ -175,7 +198,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   assert.deepEqual(setupBlocks("pass", "CONTREE"), {
     seats: true,
@@ -185,7 +209,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: true,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
     seats: false,
@@ -195,7 +220,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   assert.deepEqual(setupBlocks("crew", "CONTREE"), {
     seats: false,
@@ -205,7 +231,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
   // Bela always plays its declarations, so it has no switch for them (US-218).
   assert.deepEqual(setupBlocks("solo", "BELA"), {
@@ -216,7 +243,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    obenabeUndenufe: false
   });
 });
 

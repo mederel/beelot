@@ -10,6 +10,7 @@
   import SuitText from "$lib/ui/SuitText.svelte";
   import Suit from "$lib/cards/Suit.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
+  import { GAME_RANKS } from "$lib/models/auction-sheet";
   import type { TableGame } from "./game.svelte";
 
   let { game }: { game: TableGame } = $props();
@@ -38,7 +39,12 @@
   const hintOn = (kind: string, choice?: string) =>
     Boolean(hint) && (hint!.type === kind || (kind === "take" && hint!.type === "trump" && model.mode === "take")) && (choice === undefined || hint!.suit === choice);
   const disabled = $derived(auction.busy);
-  const contractName = (key: string) => (key === "NO_TRUMPS" || key === "ALL_TRUMPS" ? t(key === "NO_TRUMPS" ? "No trumps" : "All trumps") : suitName(key));
+  const contractName = (key: string) =>
+    key === "NO_TRUMPS" || key === "ALL_TRUMPS"
+      ? t(key === "NO_TRUMPS" ? "No trumps" : "All trumps")
+      : key === "OBENABE" || key === "UNDENUFE"
+        ? t(key === "OBENABE" ? "Obenabe" : "Undenufe")
+        : suitName(key);
   // Bazar Blot's bid of every trick reads "Kaput" (US-216).
   const valueName = (bid: number | null) => model.values?.find((item) => item.value === bid)?.label ? t("Kaput") : String(bid);
   const isRed = (key: string) => key === "HEARTS" || key === "DIAMONDS";
@@ -46,6 +52,8 @@
   // Pilotta's eighteen values sit the same way, its four suits in the usual row (US-217).
   const sixValues = $derived(auction.bidding.variant === "BAZAR_BLOT" || auction.bidding.variant === "PILOTTA");
   const bazar = $derived(auction.bidding.variant === "BAZAR_BLOT");
+  // Schieber Jass (US-220): the contract is named, not taken; schieben replaces pass.
+  const schieber = $derived(auction.bidding.variant === "SCHIEBER");
   const title = $derived(model.titleSuit ? t(model.title, suitName(model.titleSuit)) : t(model.title));
 </script>
 
@@ -91,10 +99,17 @@
     {/if}
 
     {#if model.mode === "suit"}
-      <div class="trumps">
+      <div class="trumps" class:words={schieber}>
         {#each model.suits as item (item.suit)}
-          <button type="button" class="trump" class:red={isRed(item.suit)} class:hinted={hintOn("trump", item.suit)} disabled={item.disabled || disabled} onclick={() => game.bid("trump", { suit: item.suit })}>
-            <Suit suit={item.suit} /><span>{contractName(item.suit)}</span>
+          <button
+            type="button"
+            class="trump"
+            class:red={isRed(item.suit)}
+            class:hinted={hintOn("trump", item.suit)}
+            disabled={item.disabled || disabled}
+            onclick={() => (schieber ? game.bid("nameContract", { suit: item.suit }) : game.bid("trump", { suit: item.suit }))}
+          >
+            {#if item.suit === "OBENABE" || item.suit === "UNDENUFE"}<span class="word">{contractName(item.suit)}</span>{:else}<Suit suit={item.suit} /><span>{contractName(item.suit)}</span>{/if}
           </button>
         {/each}
       </div>
@@ -104,14 +119,18 @@
     {#if game.hintReason}<p class="hint-reason" role="status"><SuitText text={game.hintReason} /></p>{/if}
 
     <div class="actions">
-      <Button variant="secondary" class={hintOn("pass") ? "hinted" : ""} disabled={model.pass.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("pass")}>{t("Pass")}</Button>
+      {#if model.schieben.shown}
+        <Button variant="secondary" disabled={model.schieben.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("schieben")}>{t("Schieben")}</Button>
+      {:else}
+        <Button variant="secondary" class={hintOn("pass") ? "hinted" : ""} disabled={model.pass.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("pass")}>{t("Pass")}</Button>
+      {/if}
       {#if model.take}
         <Button class={hintOn("take") ? "hinted" : ""} disabled={model.take.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("trump", { suit: model.take!.suit! })}>
           <SuitText text={t("Take {0}", suitName(model.take.suit))} />
         </Button>
       {/if}
       {#if model.bid && !model.closed}
-        <Button class={hintOn("contract") ? "bid hinted" : "bid"} disabled={model.bid.disabled || disabled || (!model.ranked && value === null) || suit === null} aria-describedby="auction-reason" onclick={() => game.bid("contract", { value: model.ranked ? model.bid!.value : value!, suit: suit! })}>
+        <Button class={hintOn("contract") ? "bid hinted" : "bid"} disabled={model.bid.disabled || disabled || (!model.ranked && value === null) || suit === null} aria-describedby="auction-reason" onclick={() => game.bid("contract", { value: model.ranked ? GAME_RANKS[suit!] : value!, suit: suit! })}>
           <SuitText text={t("Bid {0}", model.ranked ? contractName(suit ?? "") : `${valueName(value)} ${contractName(suit ?? "")}`)} />
         </Button>
       {/if}
@@ -259,6 +278,13 @@
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.4rem;
+  }
+  .trumps.words {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .trumps .word {
+    font-size: 0.9rem;
+    font-weight: 700;
   }
   .trump {
     display: flex;

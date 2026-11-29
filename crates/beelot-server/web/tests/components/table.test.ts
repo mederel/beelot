@@ -172,6 +172,35 @@ test("choosing a value and a suit then Bid sends that contract", async () => {
   assert.equal(sent.suit, suits[0].value);
 });
 
+// Bulgarian Belote (issue #530): the bid is the chosen game alone, so the value sent must be the rank of the suit the
+// player selected, not of the first game still open.
+test("a Bulgarian bid sends the rank of the chosen game, whatever game is open first", async () => {
+  const snapshot = read("contree_bidding");
+  snapshot.table.variant = "BULGARIAN";
+  snapshot.bidding.variant = "BULGARIAN";
+  snapshot.bidding.highestBid = 3;
+  snapshot.bidding.highestBidSuit = "HEARTS";
+  snapshot.bidding.auction = [{ call: "Hearts", callCode: { code: "call-bid", params: { trump: "HEARTS", value: "3" } }, playerName: "Luc" }];
+  const { target, flushSync } = await draw(snapshot, `/play/bot/bidding/${ID}`, "AuctionPanel");
+  // Hearts (3) was bid: spades, no trumps and all trumps are open, clubs to hearts are not.
+  const suits = [...target.querySelectorAll<HTMLInputElement>("input[name=auction-suit]")];
+  assert.deepEqual(
+    suits.map((input) => [input.value, input.disabled]),
+    [["CLUBS", true], ["DIAMONDS", true], ["HEARTS", true], ["SPADES", false], ["NO_TRUMPS", false], ["ALL_TRUMPS", false]]
+  );
+  const wanted = suits[suits.length - 1];
+  wanted.click();
+  wanted.dispatchEvent(new Event("change", { bubbles: true }));
+  flushSync();
+  act.mockResolvedValue({ bidding: { auction: [], complete: false } });
+  [...target.querySelectorAll("button")].find((button) => button.textContent?.trim().startsWith("Bid"))!.click();
+  await vi.advanceTimersByTimeAsync(1100);
+  const sent = act.mock.calls[0][1];
+  assert.equal(sent.type, "contract");
+  assert.equal(sent.suit, "ALL_TRUMPS");
+  assert.equal(sent.value, 6);
+});
+
 test("the Classic auction offers to take the upturned card or pass", async () => {
   const { target } = await draw(read("classic_auction_round_2"), `/play/bot/bidding/${ID}`, "AuctionPanel");
   const text = target.textContent!;

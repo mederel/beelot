@@ -2,6 +2,7 @@
 // auction, the table, the rules and the settings. A text it has not got shows in English, as in every language. The Latin
 // script also serves Bosnian and Serbian (Latin), see docs/superpowers/specs/2026-11-26-bela-design.md.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const hr: Dictionary = {
   // Document and navigation
@@ -108,4 +109,14 @@ export const hrMessages: MessageTable = {
   "call-trump": (p: Params, h: Helpers) => h.suit(p.trump),
   "declared-belote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Zoveš" : `${p.name} zove`} belu.`,
   "declared-rebelote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Zoveš" : `${p.name} zove`} belu: 20 bodova.`
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const croatianRankNames: Record<string, string> = { A: "as", K: "kralj", Q: "dama", J: "dečko" };
+
+export const hrLocale: LocaleMeta = {
+    suits: { clubs: "tref", diamonds: "karo", hearts: "herc", spades: "pik", "all trumps": "svi aduti", "no trumps": "bez aduta", "obenabe": "Obenabe", "undenufe": "Undenufe" },
+    rankLabels: { A: "A", K: "K", Q: "D", J: "J" },
+    // "Kralj herc", "Dečko pik", "10 karo".
+    cardName: (rank: string, suit: string) => capitalise(`${croatianRankNames[rank] ?? rank} ${suit}`)
 };

@@ -183,7 +183,6 @@ fn schieber_auction() {
 fn schieber_schieben() {
     let table = (0..)
         .map(|seed| {
-            let table = solo(Variant::Schieber, seed);
             Table::local(
                 TABLE_ID,
                 Difficulty::Relaxed,
@@ -196,8 +195,7 @@ fn schieber_schieben() {
                 ),
                 setup(seed).with_seeded_first_dealer(seed),
                 T0,
-            );
-            table
+            )
         })
         .find(|table| {
             table.bidding().is_some_and(|b| {

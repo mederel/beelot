@@ -30,6 +30,7 @@ export function passHelp({ variant, round }: { variant: string; round: number })
   if (variant === "BELA") return "Dalje: you pass the choice of trumps to the next player. The dealer may not pass.";
   if (variant === "KLAVERJAS") return "Pass: the next player may choose trumps. The dealer may not pass.";
   if (variant === "KLABERJASS") return round === 2 ? "Pass: if both players pass, the cards are dealt again." : "Pass: your opponent may take the card.";
+  if (variant === "SCHIEBER") return "Schieben: your partner must then name the contract; there is no pass.";
   if (variant !== "CLASSIC") return "Pass: you make no bid. If all four players pass, the cards are dealt again.";
   return round === 2 ? "Pass: if all four players pass, the cards are dealt again." : "Pass: the next player may take the card.";
 }

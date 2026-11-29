@@ -1253,5 +1253,115 @@
     "en": "Chloe declares Re-Pilotta: 20 bonus points.",
     "fr": "Chloe annonce Re-Pilotta : 20 points de bonus.",
     "nl": "Chloe meldt Re-Pilotta: 20 bonuspunten."
+  },
+  "The match target must be 1,000, 1,500 or 3,000 points.": {
+    "en": "The match target must be 1,000, 1,500 or 3,000 points.",
+    "fr": "L'objectif de la partie doit être 1 000, 1 500 ou 3 000 points.",
+    "nl": "Het doel van de partij moet 1.000, 1.500 of 3.000 punten zijn."
+  },
+  "Public tables always play with Obenabe and Undenufe.": {
+    "en": "Public tables always play with Obenabe and Undenufe.",
+    "fr": "Les tables publiques jouent toujours avec Obenabe et Undenufe.",
+    "nl": "Openbare tafels spelen altijd met Obenabe en Undenufe."
+  },
+  "Only the table owner can change Obenabe and Undenufe.": {
+    "en": "Only the table owner can change Obenabe and Undenufe.",
+    "fr": "Seul le propriétaire de la table peut changer Obenabe et Undenufe.",
+    "nl": "Alleen de eigenaar van de tafel kan Obenabe en Undenufe wijzigen."
+  },
+  "Obenabe and Undenufe cannot change after the game starts.": {
+    "en": "Obenabe and Undenufe cannot change after the game starts.",
+    "fr": "Obenabe et Undenufe ne peuvent plus changer une fois la partie commencée.",
+    "nl": "Obenabe en Undenufe kunnen niet meer veranderen nadat het spel is begonnen."
+  },
+  "In Schieber Jass there is no pass: name a contract or schieben.": {
+    "en": "In Schieber Jass there is no pass: name a contract or schieben.",
+    "fr": "Au Schieber Jass, pas de passe : annoncez un contrat ou schiebez.",
+    "nl": "In Schieber Jass is er geen pas: noem een contract of schieb."
+  },
+  "You have been schoben to: name a contract.": {
+    "en": "You have been schoben to: name a contract.",
+    "fr": "On vous a schoben : annoncez un contrat.",
+    "nl": "Je bent geschoven: noem een contract."
+  },
+  "Obenabe and Undenufe are not played at this table.": {
+    "en": "Obenabe and Undenufe are not played at this table.",
+    "fr": "Obenabe et Undenufe ne se jouent pas à cette table.",
+    "nl": "Obenabe en Undenufe worden aan deze tafel niet gespeeld."
+  },
+  "Schieben!": {
+    "en": "Schieben!",
+    "fr": "Schieben !",
+    "nl": "Schieben!"
+  },
+  "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.": {
+    "en": "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.",
+    "fr": "Neuf cartes ont été distribuées. Annoncez un contrat — une couleur d'atout, Obenabe ou Undenufe — ou schiebez.",
+    "nl": "Negen kaarten zijn gedeeld. Noem een contract — een troefkleur, Obenabe of Undenufe — of schieb."
+  },
+  "The cards have been redealt.": {
+    "en": "The cards have been redealt.",
+    "fr": "Les cartes ont été redistribuées.",
+    "nl": "De kaarten zijn opnieuw gedeeld."
+  },
+  "You declares Stöck.": {
+    "en": "You declares Stöck.",
+    "fr": "Vous annoncez Stöck.",
+    "nl": "Jij meldt Stöck."
+  },
+  "You confirms Stöck: 20 bonus points.": {
+    "en": "You confirms Stöck: 20 bonus points.",
+    "fr": "Vous confirmez Stöck : 20 points de bonus.",
+    "nl": "Jij bevestigt Stöck: 20 bonuspunten."
+  },
+  "You schiebt: the partner must name the contract.": {
+    "en": "You schiebt: the partner must name the contract.",
+    "fr": "Vous schiebez : le partenaire doit annoncer le contrat.",
+    "nl": "Jij schiebt: de partner moet het contract noemen."
+  },
+  "You names Clubs (×1).": {
+    "en": "You names Clubs (×1).",
+    "fr": "Vous annoncez Trèfle (×1).",
+    "nl": "Jij noemt Klaveren (×1)."
+  },
+  "You names Obenabe (×3).": {
+    "en": "You names Obenabe (×3).",
+    "fr": "Vous annoncez Obenabe (×3).",
+    "nl": "Jij noemt Obenabe (×3)."
+  },
+  "You names Undenufe (×4).": {
+    "en": "You names Undenufe (×4).",
+    "fr": "Vous annoncez Undenufe (×4).",
+    "nl": "Jij noemt Undenufe (×4)."
+  },
+  "Chloe declares Stöck.": {
+    "en": "Chloe declares Stöck.",
+    "fr": "Chloe annonce Stöck.",
+    "nl": "Chloe meldt Stöck."
+  },
+  "Chloe confirms Stöck: 20 bonus points.": {
+    "en": "Chloe confirms Stöck: 20 bonus points.",
+    "fr": "Chloe confirme Stöck : 20 points de bonus.",
+    "nl": "Chloe bevestigt Stöck: 20 bonuspunten."
+  },
+  "Chloe schiebt: the partner must name the contract.": {
+    "en": "Chloe schiebt: the partner must name the contract.",
+    "fr": "Chloe schiebe : le partenaire doit annoncer le contrat.",
+    "nl": "Chloe schiebt: de partner moet het contract noemen."
+  },
+  "Chloe names Clubs (×1).": {
+    "en": "Chloe names Clubs (×1).",
+    "fr": "Chloe annonce Trèfle (×1).",
+    "nl": "Chloe noemt Klaveren (×1)."
+  },
+  "Chloe names Obenabe (×3).": {
+    "en": "Chloe names Obenabe (×3).",
+    "fr": "Chloe annonce Obenabe (×3).",
+    "nl": "Chloe noemt Obenabe (×3)."
+  },
+  "Chloe names Undenufe (×4).": {
+    "en": "Chloe names Undenufe (×4).",
+    "fr": "Chloe annonce Undenufe (×4).",
+    "nl": "Chloe noemt Undenufe (×4)."
   }
 }

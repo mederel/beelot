@@ -20,7 +20,16 @@
   });
 
   const mine = $derived(game.contract?.player === seat.name ? game.contract : null);
-  const contractText = $derived(mine ? (mine.value == null ? suitName(mine.suit, false) : `${mine.value} ${suitName(mine.suit, false)}`) : "");
+  // Schieber Jass (US-220) shows the contract's factor after the suit: "hearts ×2".
+  const contractText = $derived(
+    !mine
+      ? ""
+      : game.info?.variant === "SCHIEBER" && mine.value != null
+        ? `${suitName(mine.suit, false)} ×${mine.value}`
+        : mine.value == null
+          ? suitName(mine.suit, false)
+          : `${mine.value} ${suitName(mine.suit, false)}`
+  );
   const count = $derived(localized({ code: "cards-count", params: { count: seat.cardCount } }));
   const label = $derived(
     t("{0}, {1}, {2}{3}", playerName(seat.name), t(seat.team), count, seat.active ? t(", active player") : "") +

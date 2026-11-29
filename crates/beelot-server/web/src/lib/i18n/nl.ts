@@ -1,6 +1,7 @@
 // Dutch: the English text is the key (see i18n.svelte.ts). Ported from the page before US-198; new texts are added
 // at the end, under the section of the page they belong to.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const nl: Dictionary = {
   // Document
@@ -896,7 +897,34 @@ export const nl: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Alleen het team met de beste melding scoort: drie op volgorde 20, vier 50, vijf of meer 100, vier gelijke kaarten 100 tot 200; als de beste van beide teams gelijk zijn en geen van beide in troef is, telt er geen. Heer en vrouw van troef, gemeld als Pilotta en Re-Pilotta, zijn 20 waard. Het biedende team moet zijn bod halen en meer scoren dan de tegenstanders. De score wordt in tientallen bijgehouden (een 6 gaat naar het team met de troefboer): het biedende team krijgt zijn bod erbij; een nat bod geeft het bod, de kaarten en alle meldingen aan de tegenstanders; een gedoubleerd spel geeft alles aan de winnaar, het bod twee of vier keer. Een capot is 25 waard, en een verdediging die alle slagen haalt wint de partij. Pilotta wordt standaard tot 351 gespeeld.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Vida, de Griekse neef, kies je in de regels van de tafel: het doublet, vida genoemd, gaat verder naar kontra vida, derde en vierde vida, waarbij het bod twee, vier, zes en acht keer telt. De Griekse bronnen spelen ook met de klok mee, laten het biedende team soms winnen door alleen zijn bod te halen, en tellen in punten; Beelot niet."
+    "Vida, de Griekse neef, kies je in de regels van de tafel: het doublet, vida genoemd, gaat verder naar kontra vida, derde en vierde vida, waarbij het bod twee, vier, zes en acht keer telt. De Griekse bronnen spelen ook met de klok mee, laten het biedende team soms winnen door alleen zijn bod te halen, en tellen in punten; Beelot niet.",
+  // Schieber Jass and the Swiss card faces (US-220)
+  "Schieber Jass": "Schieber Jass",
+  "Schieber Jass variant": "Schieber Jass-variant",
+  "Schieber Jass, the Swiss national game, is played with the 36-card pack: the sixes join the sevens to the aces, and nine cards are dealt to each of the four players, with no card turned up. Starting left of the dealer, the forehand names a contract — a trump suit, or Obenabe or Undenufe when the table plays them — or schiebt (pushes) the choice to their partner, who must then name a contract. There is no pass and no redeal.":
+    "Schieber Jass, het nationale Zwitserse spel, wordt gespeeld met het kaartspel van 36 kaarten: de zesjes sluiten aan bij de zevenen tot de azen, en elke van de vier spelers krijgt negen kaarten, zonder open kaart. Links van de deler noemt de voorste een contract — een troefkleur, of Obenabe of Undenufe als de tafel die speelt — of schiebt (schuift) de keuze door naar de partner, die dan een contract moet noemen. Er is geen pas en geen nieuwe deling.",
+  "In a trump contract, follow the suit; when you cannot, you may trump, but may not undertrump while you hold a non-trump card, and a lone jack of trumps (Puur) need not follow a trump lead. Under Obenabe the aces are high and the sixes low; under Undenufe the order is reversed and the eights count 8 points. The last trick is worth 5 points, and taking every trick is a capot worth 100.":
+    "In een troefcontract volg je de gevraagde kleur; kun je niet, dan mag je troeven, maar je mag geen lagere troef spelen zolang je een kaart van een andere kleur hebt, en een enkele troefboer (Puur) hoeft een troefuitkomst niet te volgen. Bij Obenabe zijn de azen hoog en de zesjes laag; bij Undenufe is de volgorde omgekeerd en tellen de achten 8 punten. De laatste slag is 5 punten waard, en alle slagen nemen is een kapot van 100.",
+  "Weis are declared on the first card played: three to nine cards in sequence score 20 to 300, and four jacks 200, four nines 150, four aces, kings, queens or tens 100. The king and queen of trumps (Stöck) are worth 20, announced on the queen. Each team scores what it took — cards, the last trick, capot, Stöck and Weis — times the contract's factor: clubs and spades ×1, hearts and diamonds ×2, Obenabe ×3, Undenufe ×4. Schieber Jass is played to 1,000 points by default.":
+    "Weis wordt aangekondigd bij de eerste gespeelde kaart: drie tot negen kaarten in reeks scoren 20 tot 300, en vier boeren 200, vier negens 150, vier azen, heren, dames of tienen 100. De heer en dame van troef (Stöck) zijn 20 waard, aangekondigd op de dame. Elk team scoort wat het pakte — kaarten, de laatste slag, kapot, Stöck en Weis — maal de factor van het contract: klaveren en schoppen ×1, harten en ruiten ×2, Obenabe ×3, Undenufe ×4. Schieber Jass wordt tot 1.000 punten gespeeld.",
+  "Card faces": "Kaartenbeelden",
+  "French-suited": "met Franse tekens",
+  "Swiss-suited": "met Zwitserse tekens",
+  "The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.":
+    "De Zwitserse beelden tekenen de roos, de bel, de eikel en het schild, en noemen de kleuren zoals in Zwitserland.",
+  "Obenabe and Undenufe": "Obenabe en Undenufe",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Schieben": "Schieben",
+  "Obenabe and Undenufe are played.": "Obenabe en Undenufe worden gespeeld.",
+  "Capot! {0} take every trick: 100 points before the factor.": "Kapot! {0} nemen alle slagen: 100 punten vóór de factor.",
+  "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.":
+    "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. Oost–West: {7} kaartpunten + {8} laatste slag + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.",
+  "Round scored": "Ronde geteld",
+  "You have been schoben to: name a contract": "Je bent geschoven: noem een contract",
+  "Name a contract or schieben": "Noem een contract of schieb",
+  "Schieben: your partner must then name the contract; there is no pass.": "Schieben: je partner moet dan het contract noemen; er is geen pas.",
+  "Swiss rules: schieben, Obenabe and Undenufe, scored with factors": "Zwitserse regels: schieben, Obenabe en Undenufe, gescoord met factoren"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1047,5 +1075,39 @@ export const nlMessages: MessageTable = {
   "pilotta-target-choices": "Het doel van de partij moet 101, 151, 201, 251, 301, 351 of 401 punten zijn.",
   "public-pilotta-rules": "Openbare tafels spelen Pilotta altijd met de Cypriotische regels.",
   "owner-sets-pilotta-rules": "Alleen de eigenaar van de tafel kan de Pilotta-regels wijzigen.",
-  "pilotta-rules-locked": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen."
+  "pilotta-rules-locked": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen.",
+  // Schieber Jass (US-220)
+  "call-schieben": "Schieben!",
+  "auction-schieben": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij schiebt" : `${p.name} schiebt`}: de partner moet het contract noemen.`,
+  "auction-contract": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij noemt" : `${p.name} noemt`} ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "Negen kaarten zijn gedeeld. Noem een contract — een troefkleur, Obenabe of Undenufe — of schieb.",
+  "auction-redealt-schieber": "De kaarten zijn opnieuw gedeeld.",
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Stöck.`,
+  "declared-stoeck-again": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij bevestigt" : `${p.name} bevestigt`} Stöck: 20 bonuspunten.`,
+  "schieber-target-choices": "Het doel van de partij moet 1.000, 1.500 of 3.000 punten zijn.",
+  "public-obenabe-undenufe": "Openbare tafels spelen altijd met Obenabe en Undenufe.",
+  "owner-sets-obenabe-undenufe": "Alleen de eigenaar van de tafel kan Obenabe en Undenufe wijzigen.",
+  "obenabe-undenufe-locked": "Obenabe en Undenufe kunnen niet meer veranderen nadat het spel is begonnen.",
+  "no-pass-in-schieber": "In Schieber Jass is er geen pas: noem een contract of schieb.",
+  "must-name-a-contract": "Je bent geschoven: noem een contract.",
+  "obenabe-undenufe-not-played": "Obenabe en Undenufe worden aan deze tafel niet gespeeld."
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const dutchRankNames: Record<string, string> = { A: "aas", K: "heer", Q: "vrouw", J: "boer" };
+
+export const nlLocale: LocaleMeta = {
+    suits: {
+      clubs: "klaveren",
+      diamonds: "ruiten",
+      hearts: "harten",
+      spades: "schoppen",
+      "all trumps": "alles troef",
+      "no trumps": "geen troef",
+      "obenabe": "Obenabe",
+      "undenufe": "Undenufe"
+    },
+    rankLabels: { A: "A", K: "H", Q: "V", J: "B" },
+    // Faces read as one word ("Hartenboer"), pip cards as "Harten 10".
+    cardName: (rank: string, suit: string) => capitalise(dutchRankNames[rank] ? `${suit}${dutchRankNames[rank]}` : `${suit} ${rank}`)
 };

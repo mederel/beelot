@@ -37,6 +37,7 @@ test("every key is a unique beelot.* name, and the names players already have ar
     [
       "beelot.account-offer",
       "beelot.bot-comments",
+      "beelot.card-face",
       "beelot.bot-game",
       "beelot.effects",
       "beelot.goals",

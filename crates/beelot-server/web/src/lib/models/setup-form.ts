@@ -8,13 +8,15 @@ import type { SetupMode } from "./routes";
 export const SETUP_MODES: SetupMode[] = ["solo", "pass", "crew"];
 
 export interface Setup {
-  variant: "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA";
+  variant: "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER";
   difficulty: "RELAXED" | "CHALLENGING";
   announcements: boolean;
   allTrumps: boolean;
   target: number;
   klaverjasRules: KlaverjasRules;
   pilottaRules: PilottaRules;
+  /** Whether a Schieber Jass table plays Obenabe and Undenufe (US-220). */
+  obenabeUndenufe: boolean;
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -24,11 +26,12 @@ export const DEFAULT_SETUP: Setup = {
   allTrumps: true,
   target: 1000,
   klaverjasRules: "AMSTERDAMS",
-  pilottaRules: "PILOTTA"
+  pilottaRules: "PILOTTA",
+  obenabeUndenufe: true
 };
 export const KLAVERJAS_RULES: KlaverjasRules[] = ["AMSTERDAMS", "ROTTERDAMS"];
 export const PILOTTA_RULES: PilottaRules[] = ["PILOTTA", "VIDA"];
-export const VARIANTS = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT", "PILOTTA"];
+export const VARIANTS = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT", "PILOTTA", "SCHIEBER"];
 export const TARGETS = [500, 1000, 1500, 2000];
 // Bazar Blot is scored in tens ("sai"), so its targets are smaller (US-216).
 export const BAZAR_BLOT_TARGETS = [101, 151, 201, 301];
@@ -36,16 +39,22 @@ export const BAZAR_BLOT_TARGETS = [101, 151, 201, 301];
 // Pilotta is scored in tens too, from 101 to 401 (US-217).
 export const PILOTTA_TARGETS = [101, 151, 201, 251, 301, 351, 401];
 
+// Schieber Jass (US-220) is played to 1,000, 1,500 or 3,000 points.
+export const SCHIEBER_TARGETS = [1000, 1500, 3000];
+
 // The match targets players may choose for the variant.
 export function targetsOf(variant: string): number[] {
   if (variant === "BAZAR_BLOT") return BAZAR_BLOT_TARGETS;
-  return variant === "PILOTTA" ? PILOTTA_TARGETS : TARGETS;
+  if (variant === "PILOTTA") return PILOTTA_TARGETS;
+  return variant === "SCHIEBER" ? SCHIEBER_TARGETS : TARGETS;
 }
 
 // The points a match is played to when the players choose nothing else: 2,000 in Contrée, 1,000 in Classic (US-130), 500 in
-// Klaberjass (US-219), 1,500 in Klaverjas (US-213), 301 in Bazar Blot (US-216), 351 in Pilotta (US-217).
+// Klaberjass (US-219), 1,500 in Klaverjas (US-213), 301 in Bazar Blot (US-216), 351 in Pilotta (US-217), 1,000 in Schieber
+// Jass (US-220).
 export function defaultTarget(variant: string): number {
   if (variant === "PILOTTA") return 351;
+  if (variant === "SCHIEBER") return 1000;
   if (variant === "BAZAR_BLOT") return 301;
   if (variant === "KLABERJASS") return 500;
   if (variant === "KLAVERJAS") return 1500;
@@ -82,7 +91,9 @@ export function loadSetup(storage: Store, mode: SetupMode): Setup {
   const klaverjasRules = KLAVERJAS_RULES.includes(saved.klaverjasRules) ? saved.klaverjasRules : DEFAULT_SETUP.klaverjasRules;
   // And one saved before the Pilotta rule sets (US-217), the Cypriot rules.
   const pilottaRules = PILOTTA_RULES.includes(saved.pilottaRules) ? saved.pilottaRules : DEFAULT_SETUP.pilottaRules;
-  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules };
+  // And one saved before Schieber Jass had Obenabe and Undenufe (US-220), which plays them.
+  const obenabeUndenufe = typeof saved.obenabeUndenufe === "boolean" ? saved.obenabeUndenufe : DEFAULT_SETUP.obenabeUndenufe;
+  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, obenabeUndenufe };
 }
 
 // Storage may be blocked: the next setup then starts from the defaults.
@@ -103,7 +114,8 @@ export function setupBlocks(mode: SetupMode, variant: string) {
     announcements: played && variant !== "BELA" && variant !== "KLABERJASS" && variant !== "KLAVERJAS",
     allTrumps: played && variant === "CONTREE",
     klaverjasRules: played && variant === "KLAVERJAS",
-    pilottaRules: played && variant === "PILOTTA"
+    pilottaRules: played && variant === "PILOTTA",
+    obenabeUndenufe: played && variant === "SCHIEBER"
   };
 }
 
@@ -124,7 +136,8 @@ export function createRequest(mode: SetupMode, values: SetupValues): Record<stri
     allTrumps: values.allTrumps,
     target: values.target,
     ...(values.variant === "KLAVERJAS" ? { klaverjasRules: values.klaverjasRules } : {}),
-    ...(values.variant === "PILOTTA" ? { pilottaRules: values.pilottaRules } : {})
+    ...(values.variant === "PILOTTA" ? { pilottaRules: values.pilottaRules } : {}),
+    ...(values.variant === "SCHIEBER" ? { obenabeUndenufe: values.obenabeUndenufe } : {})
   };
   const names = values.seats.slice(0, seatCountOf(values.variant)).map(trimmedOrNull);
   return mode === "pass" ? { ...request, seats: names } : request;

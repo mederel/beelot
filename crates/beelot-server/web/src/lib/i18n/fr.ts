@@ -1,6 +1,7 @@
 // French: the English text is the key (see i18n.svelte.ts). Ported from the page before US-198; new texts are added
 // at the end, under the section of the page they belong to.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
+import { capitalise, type LocaleMeta } from "./locale-meta";
 
 export const fr: Dictionary = {
   // Document
@@ -901,7 +902,34 @@ export const fr: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Seule l'équipe qui a la meilleure déclaration marque : trois cartes qui se suivent 20, quatre 50, cinq ou plus 100, quatre cartes de même rang de 100 à 200 ; quand les meilleures des deux équipes sont égales et qu'aucune n'est à l'atout, aucune ne compte. Le roi et la dame d'atout, annoncés Pilotta et Re-Pilotta, valent 20. L'équipe qui a annoncé doit atteindre son annonce et marquer plus que ses adversaires. Les scores se comptent en dizaines (un 6 va à l'équipe qui a le valet d'atout) : l'équipe qui a annoncé ajoute son annonce ; une annonce chutée donne l'annonce, les cartes et toutes les déclarations aux adversaires ; une donne contrée donne tout à son gagnant, l'annonce comptant deux ou quatre fois. Un capot vaut 25, et une défense qui remporte tous les plis gagne la partie. La Pilotta se joue en 351 par défaut.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "La Vida, sa cousine grecque, se choisit dans les règles de la table : le contre, appelé vida, monte encore à kontra vida, troisième et quatrième vida, l'annonce comptant deux, quatre, six et huit fois. Les sources grecques jouent aussi dans le sens des aiguilles d'une montre, laissent parfois gagner l'équipe qui a annoncé dès qu'elle atteint son annonce, et comptent en points ; pas Beelot."
+    "La Vida, sa cousine grecque, se choisit dans les règles de la table : le contre, appelé vida, monte encore à kontra vida, troisième et quatrième vida, l'annonce comptant deux, quatre, six et huit fois. Les sources grecques jouent aussi dans le sens des aiguilles d'une montre, laissent parfois gagner l'équipe qui a annoncé dès qu'elle atteint son annonce, et comptent en points ; pas Beelot.",
+  // Schieber Jass and the Swiss card faces (US-220)
+  "Schieber Jass": "Schieber Jass",
+  "Schieber Jass variant": "Variante Schieber Jass",
+  "Schieber Jass, the Swiss national game, is played with the 36-card pack: the sixes join the sevens to the aces, and nine cards are dealt to each of the four players, with no card turned up. Starting left of the dealer, the forehand names a contract — a trump suit, or Obenabe or Undenufe when the table plays them — or schiebt (pushes) the choice to their partner, who must then name a contract. There is no pass and no redeal.":
+    "Le Schieber Jass, le jeu national suisse, se joue avec le jeu de 36 cartes : les six rejoignent les sept aux as, et neuf cartes sont distribuées à chacun des quatre joueurs, sans carte retournée. À gauche du donneur, le joueur en tête annonce un contrat — une couleur d'atout, ou Obenabe ou Undenufe si la table les joue — ou schiebe (pousse) le choix à son partenaire, qui doit alors annoncer un contrat. Il n'y a ni passe ni redistribution.",
+  "In a trump contract, follow the suit; when you cannot, you may trump, but may not undertrump while you hold a non-trump card, and a lone jack of trumps (Puur) need not follow a trump lead. Under Obenabe the aces are high and the sixes low; under Undenufe the order is reversed and the eights count 8 points. The last trick is worth 5 points, and taking every trick is a capot worth 100.":
+    "Dans un contrat d'atout, suivez la couleur demandée ; quand vous ne pouvez pas, vous pouvez couper, mais ne pouvez jouer un atout plus faible tant que vous tenez une carte d'une autre couleur, et un valet d'atout seul (Puur) n'est pas obligé de suivre l'atout. À Obenabe, les as sont hauts et les six bas ; à Undenufe, l'ordre est inversé et les huit comptent 8 points. La dernière levée vaut 5 points, et prendre toutes les levées est un capot valant 100.",
+  "Weis are declared on the first card played: three to nine cards in sequence score 20 to 300, and four jacks 200, four nines 150, four aces, kings, queens or tens 100. The king and queen of trumps (Stöck) are worth 20, announced on the queen. Each team scores what it took — cards, the last trick, capot, Stöck and Weis — times the contract's factor: clubs and spades ×1, hearts and diamonds ×2, Obenabe ×3, Undenufe ×4. Schieber Jass is played to 1,000 points by default.":
+    "Les Weis sont annoncés à la première carte jouée : trois à neuf cartes en séquence rapportent 20 à 300, et quatre valets 200, quatre neufs 150, quatre as, rois, dames ou dix 100. Le roi et la dame d'atout (Stöck) valent 20, annoncés sur la dame. Chaque équipe marque ce qu'elle a pris — cartes, dernière levée, capot, Stöck et Weis — multiplié par le facteur du contrat : trèfle et pique ×1, cœur et carreau ×2, Obenabe ×3, Undenufe ×4. Le Schieber Jass se joue à 1 000 points par défaut.",
+  "Card faces": "Faces des cartes",
+  "French-suited": "à enseignes françaises",
+  "Swiss-suited": "à enseignes suisses",
+  "The Swiss faces draw Rosen, Schellen, Eicheln and Schilten, and name the suits as in Switzerland.":
+    "Les faces suisses dessinent la rose, la clochette, le gland et le bouclier, et nomment les couleurs comme en Suisse.",
+  "Obenabe and Undenufe": "Obenabe et Undenufe",
+  "Obenabe": "Obenabe",
+  "Undenufe": "Undenufe",
+  "Schieben": "Schieben",
+  "Obenabe and Undenufe are played.": "Obenabe et Undenufe sont joués.",
+  "Capot! {0} take every trick: 100 points before the factor.": "Capot ! {0} remportent toutes les levées : 100 points avant le facteur.",
+  "North–South: {0} card points + {1} last trick + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. East–West: {7} card points + {8} last trick + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.":
+    "Nord–Sud : {0} points de cartes + {1} dernière levée + {2} Stöck + {3} Weis = {4}, ×{5} = {6}. Est–Ouest : {7} points de cartes + {8} dernière levée + {9} Stöck + {10} Weis = {11}, ×{5} = {12}.",
+  "Round scored": "Manche comptabilisée",
+  "You have been schoben to: name a contract": "On vous a schoben : annoncez un contrat",
+  "Name a contract or schieben": "Annoncez un contrat ou schiebez",
+  "Schieben: your partner must then name the contract; there is no pass.": "Schieben : votre partenaire doit alors annoncer le contrat ; il n'y a pas de passe.",
+  "Swiss rules: schieben, Obenabe and Undenufe, scored with factors": "Règles suisses : schieben, Obenabe et Undenufe, comptés avec des facteurs"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1052,5 +1080,40 @@ export const frMessages: MessageTable = {
   "pilotta-target-choices": "L'objectif de la partie doit être 101, 151, 201, 251, 301, 351 ou 401 points.",
   "public-pilotta-rules": "Les tables publiques jouent toujours la Pilotta avec les règles chypriotes.",
   "owner-sets-pilotta-rules": "Seul le propriétaire de la table peut changer les règles de la Pilotta.",
-  "pilotta-rules-locked": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée."
+  "pilotta-rules-locked": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée.",
+  // Schieber Jass (US-220)
+  "call-schieben": "Schieben !",
+  "auction-schieben": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous schiebez" : `${p.name} schiebe`} : le partenaire doit annoncer le contrat.`,
+  "auction-contract": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} ${h.suit(p.trump)} (×${p.value}).`,
+  "auction-dealt-schieber": "Neuf cartes ont été distribuées. Annoncez un contrat — une couleur d'atout, Obenabe ou Undenufe — ou schiebez.",
+  "auction-redealt-schieber": "Les cartes ont été redistribuées.",
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} Stöck.`,
+  "declared-stoeck-again": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous confirmez" : `${p.name} confirme`} Stöck : 20 points de bonus.`,
+  "schieber-target-choices": "L'objectif de la partie doit être 1 000, 1 500 ou 3 000 points.",
+  "public-obenabe-undenufe": "Les tables publiques jouent toujours avec Obenabe et Undenufe.",
+  "owner-sets-obenabe-undenufe": "Seul le propriétaire de la table peut changer Obenabe et Undenufe.",
+  "obenabe-undenufe-locked": "Obenabe et Undenufe ne peuvent plus changer une fois la partie commencée.",
+  "no-pass-in-schieber": "Au Schieber Jass, pas de passe : annoncez un contrat ou schiebez.",
+  "must-name-a-contract": "On vous a schoben : annoncez un contrat.",
+  "obenabe-undenufe-not-played": "Obenabe et Undenufe ne se jouent pas à cette table."
+};
+
+// The language's suit names, rank labels and card names (see i18n.svelte.ts); they load with the dictionary.
+const frenchRankNames: Record<string, string> = { A: "as", K: "roi", Q: "dame", J: "valet" };
+
+export const frLocale: LocaleMeta = {
+    suits: {
+      clubs: "trèfle",
+      diamonds: "carreau",
+      hearts: "cœur",
+      spades: "pique",
+      "all trumps": "tout atout",
+      "no trumps": "sans atout",
+      "obenabe": "obenabe",
+      "undenufe": "undenufe"
+    },
+    // The Swiss suits as French-speaking Switzerland names them (US-220): gland, carreau, rose, bouclier.
+    swissSuits: { clubs: "gland", diamonds: "carreau", hearts: "rose", spades: "bouclier" },
+    rankLabels: { A: "A", K: "R", Q: "D", J: "V" },
+    cardName: (rank: string, suit: string) => capitalise(`${frenchRankNames[rank] ?? rank} de ${suit}`)
 };

@@ -2,93 +2,49 @@
 // language and a language chosen in Settings takes precedence (stored as `beelot.language`). The language is reactive:
 // every text read through `t()` in a component follows a change at once, without reloading the page. Only the dictionary
 // of the language in use is downloaded: the page loads it before it starts (main.ts), and a change loads the new one first.
+import { currentCardFace } from "$lib/models/card-face.svelte";
 import { KEYS, local } from "$lib/storage";
 import { englishMessages } from "./messages";
+import type { LocaleMeta } from "./locale-meta";
 import type { Coded, Dictionary, Language, MessageTable, Params } from "./types";
 
 export type { Coded, Language } from "./types";
 
-export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy", "el"];
+export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy", "el", "de", "it"];
 
 interface Locale {
   dictionary: Dictionary;
   // The texts of the server's codes, downloaded with the dictionary.
   messages: MessageTable;
-  suits: Record<string, string>;
-  rankLabels: Record<string, string>;
-  cardName: (rank: string, suit: string) => string;
+  // The suit names, rank labels and card names, downloaded with the dictionary (locale-meta.ts).
+  meta?: LocaleMeta;
 }
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const frenchRankNames: Record<string, string> = { A: "as", K: "roi", Q: "dame", J: "valet" };
-const croatianRankNames: Record<string, string> = { A: "as", K: "kralj", Q: "dama", J: "dečko" };
-const dutchRankNames: Record<string, string> = { A: "aas", K: "heer", Q: "vrouw", J: "boer" };
 
-const bulgarianRankNames: Record<string, string> = { A: "асо", K: "поп", Q: "дама", J: "вале" };
-const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագավոր", Q: "թագուհի", J: "վալետ" };
-const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
 
-const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable }>> = {
-  fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages })),
-  nl: () => import("./nl").then((module) => ({ dictionary: module.nl, messages: module.nlMessages })),
-  hr: () => import("./hr").then((module) => ({ dictionary: module.hr, messages: module.hrMessages })),
-  bg: () => import("./bg").then((module) => ({ dictionary: module.bg, messages: module.bgMessages })),
-  hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages })),
-  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages }))
+const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable; meta: LocaleMeta }>> = {
+  fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages, meta: module.frLocale })),
+  nl: () => import("./nl").then((module) => ({ dictionary: module.nl, messages: module.nlMessages, meta: module.nlLocale })),
+  hr: () => import("./hr").then((module) => ({ dictionary: module.hr, messages: module.hrMessages, meta: module.hrLocale })),
+  bg: () => import("./bg").then((module) => ({ dictionary: module.bg, messages: module.bgMessages, meta: module.bgLocale })),
+  hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages, meta: module.hyLocale })),
+  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages, meta: module.elLocale })),
+  de: () => import("./de").then((module) => ({ dictionary: module.de, messages: module.deMessages, meta: module.deLocale })),
+  it: () => import("./it").then((module) => ({ dictionary: module.it, messages: module.itMessages, meta: module.itLocale }))
 };
 
 const locales: Record<Language, Locale | null> = {
   en: null,
-  fr: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "trèfle", diamonds: "carreau", hearts: "cœur", spades: "pique", "all trumps": "tout atout", "no trumps": "sans atout" },
-    rankLabels: { A: "A", K: "R", Q: "D", J: "V" },
-    cardName: (rank, suit) => capitalise(`${frenchRankNames[rank] ?? rank} de ${suit}`)
-  },
-  nl: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "klaveren", diamonds: "ruiten", hearts: "harten", spades: "schoppen", "all trumps": "alles troef", "no trumps": "geen troef" },
-    rankLabels: { A: "A", K: "H", Q: "V", J: "B" },
-    // Faces read as one word ("Hartenboer"), pip cards as "Harten 10".
-    cardName: (rank, suit) => capitalise(dutchRankNames[rank] ? `${suit}${dutchRankNames[rank]}` : `${suit} ${rank}`)
-  },
-  hr: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "tref", diamonds: "karo", hearts: "herc", spades: "pik", "all trumps": "svi aduti", "no trumps": "bez aduta" },
-    rankLabels: { A: "A", K: "K", Q: "D", J: "J" },
-    // "Kralj herc", "Dečko pik", "10 karo".
-    cardName: (rank, suit) => capitalise(`${croatianRankNames[rank] ?? rank} ${suit}`)
-  },
-  // Bulgarian (US-215): the suits are the Bulgarian card names; the ranks use the Cyrillic initials.
-  bg: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "спатия", diamonds: "каро", hearts: "купа", spades: "пика", "all trumps": "всичко коз", "no trumps": "без коз" },
-    rankLabels: { A: "А", K: "П", Q: "Д", J: "В" },
-    cardName: (rank, suit) => capitalise(`${bulgarianRankNames[rank] ?? rank} ${suit}`)
-  },
-  // Armenian (US-216): the suits as Armenian blot players name them (խաչ, ղառ, սիրտ, պիկ); the cards keep the Latin
-  // initials printed on the usual decks. "Խաչի տուզ", "Սրտի 10" would need the genitive: the name reads "Տուզ խաչ".
-  hy: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "խաչ", diamonds: "ղառ", hearts: "սիրտ", spades: "պիկ", "all trumps": "ամբողջ կոզր", "no trumps": "անկոզր" },
-    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
-    cardName: (rank, suit) => capitalise(`${armenianRankNames[rank] ?? rank} ${suit}`)
-  },
-  // Greek (US-217): the suits as Greek and Cypriot players name them (σπαθί, καρό, κούπα, μπαστούνι), the card after its
-  // suit word as they say it ("Ρήγας κούπα"); the cards keep the Latin initials printed on the usual decks.
-  el: {
-    dictionary: {},
-    messages: {},
-    suits: { clubs: "σπαθί", diamonds: "καρό", hearts: "κούπα", spades: "μπαστούνι", "all trumps": "όλα ατού", "no trumps": "χωρίς ατού" },
-    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
-    cardName: (rank, suit) => capitalise(`${greekRankNames[rank] ?? rank} ${suit}`)
-  }
+  fr: { dictionary: {}, messages: {} },
+  nl: { dictionary: {}, messages: {} },
+  hr: { dictionary: {}, messages: {} },
+  bg: { dictionary: {}, messages: {} },
+  hy: { dictionary: {}, messages: {} },
+  el: { dictionary: {}, messages: {} },
+  de: { dictionary: {}, messages: {} },
+  it: { dictionary: {}, messages: {} },
 };
 
 function detectLanguage(): Language {
@@ -109,6 +65,7 @@ export async function loadLanguage(lang: Language): Promise<void> {
   const loaded = await dictionaries[lang]();
   locale.messages = loaded.messages;
   locale.dictionary = loaded.dictionary;
+  locale.meta = loaded.meta;
 }
 
 export async function setLanguage(next: Language): Promise<void> {
@@ -138,7 +95,10 @@ export function translated(text: string, lang: Language): boolean {
 function suitNameIn(lang: Language, suit: string | null | undefined, capitalised = true): string {
   if (!suit) return "";
   const key = String(suit).toLowerCase().replace("_", " ");
-  const name = locales[lang]?.suits[key] ?? key;
+  const meta = locales[lang]?.meta;
+  // The four suits are named as the card faces are drawn (US-220); the contracts keep their own words.
+  const names = key in (meta?.swissSuits ?? {}) && currentCardFace() === "swiss" && ["clubs", "diamonds", "hearts", "spades"].includes(key) ? meta!.swissSuits! : meta?.suits;
+  const name = names?.[key] ?? key;
   return capitalised ? capitalise(name) : name;
 }
 
@@ -166,13 +126,13 @@ export function suitKey(text: string | null | undefined): string {
   const word = String(text ?? "")
     .toLowerCase()
     .replace("_", " ");
-  return Object.entries(locale()?.suits ?? {}).find(([, name]) => name.toLowerCase() === word)?.[0] ?? word;
+  return Object.entries(locale()?.meta?.suits ?? {}).find(([, name]) => name.toLowerCase() === word)?.[0] ?? word;
 }
 
 // Every suit word the page may show (the language's and English), lower case, mapped to its suit key.
 export function suitWordMap(): Record<string, string> {
   const words: Record<string, string> = {};
-  for (const names of [locale()?.suits, { clubs: "clubs", diamonds: "diamonds", hearts: "hearts", spades: "spades" }]) {
+  for (const names of [locale()?.meta?.suits, locale()?.meta?.swissSuits, { clubs: "clubs", diamonds: "diamonds", hearts: "hearts", spades: "spades" }]) {
     for (const suit of ["clubs", "diamonds", "hearts", "spades"]) {
       const name = names?.[suit];
       if (name) words[name.toLowerCase()] = suit;
@@ -182,13 +142,13 @@ export function suitWordMap(): Record<string, string> {
 }
 
 export function rankLabel(rank: string): string {
-  return locale()?.rankLabels[rank] ?? rank;
+  return locale()?.meta?.rankLabels[rank] ?? rank;
 }
 
 export function cardName(card: { rank: string; suit: string }): string {
   const suit = suitName(card.suit, false);
   const current = locale();
-  return current ? current.cardName(card.rank, suit) : `${card.rank} of ${suit}`;
+  return current?.meta ? current.meta.cardName(card.rank, suit) : `${card.rank} of ${suit}`;
 }
 
 // A player's own name is shown as typed; the built-in "You" seat and a deleted player's seat are localised.
