@@ -26,12 +26,19 @@ pub const BAZAR_BLOT_DEFAULT_TARGET: i32 = 301;
 /// Pilotta is scored in tens and played to one of these, 351 unless the players choose another (US-217).
 pub const PILOTTA_TARGETS: [i32; 7] = [101, 151, 201, 251, 301, 351, 401];
 pub const PILOTTA_DEFAULT_TARGET: i32 = 351;
+/// Schieber with multipliers (US-220): 1500, 2500 or 3000.
+pub const SCHIEBER_TARGETS: [i32; 3] = [1_500, 2_500, 3_000];
+pub const SCHIEBER_DEFAULT_TARGET: i32 = 2_500;
+/// Schieber without multipliers: 1000 or 1500.
+pub const SCHIEBER_SINGLE_TARGETS: [i32; 2] = [1_000, 1_500];
+pub const SCHIEBER_SINGLE_DEFAULT_TARGET: i32 = 1_000;
 
 /// The match targets players may choose for `variant`.
 pub fn targets(variant: Variant) -> &'static [i32] {
     match variant {
         Variant::BazarBlot => &BAZAR_BLOT_TARGETS,
         Variant::Pilotta => &PILOTTA_TARGETS,
+        Variant::Schieber => &SCHIEBER_TARGETS,
         _ => &TARGETS,
     }
 }
@@ -108,6 +115,7 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::Klaverjas => KLAVERJAS_DEFAULT_TARGET,
         Variant::BazarBlot => BAZAR_BLOT_DEFAULT_TARGET,
         Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
+        Variant::Schieber => SCHIEBER_DEFAULT_TARGET,
     }
 }
 

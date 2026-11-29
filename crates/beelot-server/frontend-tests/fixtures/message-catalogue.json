@@ -1077,6 +1077,11 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-schieber",
+    "english": "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
+    "params": {}
+  },
+  {
     "code": "auction-deciding",
     "english": "You is deciding.",
     "params": {

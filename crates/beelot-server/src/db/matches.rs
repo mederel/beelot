@@ -96,6 +96,7 @@ pub fn variant_code(variant: Variant) -> &'static str {
         Variant::Klaverjas => "KLAVERJAS",
         Variant::BazarBlot => "BAZAR_BLOT",
         Variant::Pilotta => "PILOTTA",
+        Variant::Schieber => "SCHIEBER",
     }
 }
 
@@ -108,6 +109,7 @@ fn variant(code: &str) -> Variant {
         "KLAVERJAS" => Variant::Klaverjas,
         "BAZAR_BLOT" => Variant::BazarBlot,
         "PILOTTA" => Variant::Pilotta,
+        "SCHIEBER" => Variant::Schieber,
         _ => Variant::Classic,
     }
 }

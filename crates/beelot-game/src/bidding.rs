@@ -17,6 +17,7 @@ pub fn bulgarian_rank(trump: Trump) -> i32 {
         Trump::Spades => 4,
         Trump::NoTrumps => 5,
         Trump::AllTrumps => 6,
+        Trump::BottomUp => 0,
     }
 }
 
@@ -807,6 +808,7 @@ impl BiddingState {
             | Variant::BazarBlot
             | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
+            Variant::Schieber => &[3, 3, 3],
             Variant::Classic => &[3, 2],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());

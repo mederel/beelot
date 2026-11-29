@@ -60,7 +60,10 @@ pub enum Trump {
     Hearts,
     Spades,
     AllTrumps,
+    /// No trumps; in the Jass games, Obenabe: Ace high.
     NoTrumps,
+    /// The Jass games' Undenufe (US-220): no trumps, Six high. Not in [`Trump::ALL`], which lists the Belote modes.
+    BottomUp,
 }
 
 impl From<Suit> for Trump {
@@ -91,7 +94,7 @@ impl Trump {
             Trump::Diamonds => Some(Suit::Diamonds),
             Trump::Hearts => Some(Suit::Hearts),
             Trump::Spades => Some(Suit::Spades),
-            Trump::AllTrumps | Trump::NoTrumps => None,
+            Trump::AllTrumps | Trump::NoTrumps | Trump::BottomUp => None,
         }
     }
 
@@ -113,6 +116,7 @@ impl Trump {
         match self {
             Trump::AllTrumps => "All trumps",
             Trump::NoTrumps => "No trumps",
+            Trump::BottomUp => "Bottom up",
             suit => suit.suit().expect("a suit contract").display_name(),
         }
     }
@@ -367,6 +371,9 @@ pub enum Variant {
     /// Pilotta, the Belote of Cyprus, and Vida, its Greek cousin (US-217): bids of tens of points, a double that closes
     /// the auction, scored in tens.
     Pilotta,
+    /// Schieber, the Jass of Switzerland (US-220): 36 cards, the trump chosen or pushed to the partner, Obenabe and
+    /// Undenufe, Weis and Stöck, scores multiplied by the contract.
+    Schieber,
 }
 
 impl Variant {
@@ -376,8 +383,21 @@ impl Variant {
     pub fn has_hints(self) -> bool {
         !matches!(
             self,
-            Variant::Klaberjass | Variant::Klaverjas | Variant::BazarBlot | Variant::Pilotta
+            Variant::Klaberjass
+                | Variant::Klaverjas
+                | Variant::BazarBlot
+                | Variant::Pilotta
+                | Variant::Schieber
         )
+    }
+
+    /// The card order and points the variant plays with.
+    pub fn ranking(self) -> crate::rules::Ranking {
+        if self.deck_kind() == DeckKind::Jass36 {
+            crate::rules::Ranking::Jass
+        } else {
+            crate::rules::Ranking::Belote
+        }
     }
 
     /// How many seats play the variant: four, and two for Klaberjass.
@@ -389,19 +409,28 @@ impl Variant {
             | Variant::Bulgarian
             | Variant::Klaverjas
             | Variant::BazarBlot
-            | Variant::Pilotta => 4,
+            | Variant::Pilotta
+            | Variant::Schieber => 4,
             Variant::Klaberjass => 2,
         }
     }
 
-    /// The deck the variant is dealt from: 32 cards, until the Jass games (US-220).
+    /// The deck the variant is dealt from: 32 cards, and 36 in the Jass games (US-220).
     pub fn deck_kind(self) -> DeckKind {
-        DeckKind::Piquet32
+        if self == Variant::Schieber {
+            DeckKind::Jass36
+        } else {
+            DeckKind::Piquet32
+        }
     }
 
-    /// How many tricks a round has: eight, and nine in Klaberjass.
+    /// How many tricks a round has: eight, and nine in Klaberjass and the Jass games.
     pub fn tricks_per_round(self) -> usize {
-        if self == Variant::Klaberjass { 9 } else { 8 }
+        if matches!(self, Variant::Klaberjass | Variant::Schieber) {
+            9
+        } else {
+            8
+        }
     }
 
     pub fn display_name(self) -> &'static str {
@@ -414,6 +443,7 @@ impl Variant {
             Variant::Klaverjas => "Klaverjas",
             Variant::BazarBlot => "Bazar Blot",
             Variant::Pilotta => "Pilotta",
+            Variant::Schieber => "Schieber",
         }
     }
 }
@@ -428,6 +458,20 @@ pub enum KlaverjasRules {
     Amsterdams,
     /// Rotterdam and the south (US-214): trump, and overtrump, even over a winning partner.
     Rotterdams,
+}
+
+/// The rule set of a Schieber table (US-220): whether the contracts multiply the scores (♠ and ♣ ×1, ♥ and ♦ ×2,
+/// Obenabe ×3, Undenufe ×4), which also sets the targets.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SchieberRules {
+    pub multipliers: bool,
+}
+
+impl Default for SchieberRules {
+    fn default() -> Self {
+        SchieberRules { multipliers: true }
+    }
 }
 
 /// The rule set of a Pilotta table (US-217): how far the double may climb. Everything else is the same in both.

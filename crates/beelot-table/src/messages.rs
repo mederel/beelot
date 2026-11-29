@@ -314,6 +314,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-pilotta",
             "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
         ),
+        Variant::Schieber => Message::fixed(
+            "auction-dealt-schieber",
+            "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
+        ),
     }
 }
 
@@ -336,11 +340,14 @@ pub fn auction_redealt(variant: Variant) -> Message {
             "auction-redealt-pilotta",
             "Everyone passed. The cards have been redealt.",
         ),
-        // A Bela or Klaverjas dealer cannot pass, so their auctions are never redealt; the text is the Classic one.
-        Variant::Bela | Variant::Klaverjas | Variant::Classic => Message::fixed(
-            "auction-redealt-classic",
-            "Everyone passed twice. The cards have been redealt.",
-        ),
+        // A Bela or Klaverjas dealer cannot pass, and a Schieber trump is always chosen, so their auctions are never
+        // redealt; the text is the Classic one.
+        Variant::Bela | Variant::Klaverjas | Variant::Schieber | Variant::Classic => {
+            Message::fixed(
+                "auction-redealt-classic",
+                "Everyone passed twice. The cards have been redealt.",
+            )
+        }
         Variant::Klaberjass => Message::fixed(
             "auction-redealt-klaberjass",
             "Both players passed twice. The cards have been redealt.",
@@ -641,6 +648,7 @@ pub fn catalogue() -> Vec<Message> {
     // A Bela auction is never redealt: only its first line is a message of its own.
     all.push(auction_dealt(Variant::Bela));
     all.push(auction_dealt(Variant::Klaverjas));
+    all.push(auction_dealt(Variant::Schieber));
     for name in ["You", "Chloe"] {
         all.push(auction_deciding(name));
         all.push(auction_coinche(name));
