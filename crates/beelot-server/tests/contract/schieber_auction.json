@@ -1,0 +1,165 @@
+{
+  "bidding": {
+    "activePlayer": "You",
+    "auction": [],
+    "auctionId": "<auction-id>",
+    "calls": [
+      {
+        "active": true,
+        "call": "",
+        "playerName": "You"
+      },
+      {
+        "active": false,
+        "call": "",
+        "playerName": "Camille"
+      },
+      {
+        "active": false,
+        "call": "",
+        "playerName": "Luc"
+      },
+      {
+        "active": false,
+        "call": "",
+        "playerName": "Manon"
+      }
+    ],
+    "coincheAllowed": false,
+    "complete": false,
+    "contra": false,
+    "currentPlayerIndex": 0,
+    "dealerIndex": 3,
+    "hand": [
+      {
+        "rank": "6",
+        "suit": "CLUBS",
+        "symbol": "♣"
+      },
+      {
+        "rank": "K",
+        "suit": "CLUBS",
+        "symbol": "♣"
+      },
+      {
+        "rank": "A",
+        "suit": "CLUBS",
+        "symbol": "♣"
+      },
+      {
+        "rank": "9",
+        "suit": "DIAMONDS",
+        "symbol": "♦"
+      },
+      {
+        "rank": "6",
+        "suit": "HEARTS",
+        "symbol": "♥"
+      },
+      {
+        "rank": "9",
+        "suit": "HEARTS",
+        "symbol": "♥"
+      },
+      {
+        "rank": "J",
+        "suit": "HEARTS",
+        "symbol": "♥"
+      },
+      {
+        "rank": "J",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "K",
+        "suit": "SPADES",
+        "symbol": "♠"
+      }
+    ],
+    "highestBid": 0,
+    "highestBidSuit": "",
+    "highestBidder": "",
+    "message": "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.",
+    "messageCode": {
+      "code": "auction-dealt-schieber",
+      "params": {}
+    },
+    "obenabeUndenufe": true,
+    "playerTurn": true,
+    "recontraAllowed": false,
+    "round": 1,
+    "schoben": false,
+    "upturnedCard": null,
+    "variant": "SCHIEBER"
+  },
+  "kind": "LOCAL",
+  "match": {
+    "complete": false,
+    "eastWest": 0,
+    "northSouth": 0,
+    "target": 1000,
+    "winner": null
+  },
+  "moves": 0,
+  "reactions": [],
+  "table": {
+    "allTrumps": false,
+    "announcements": true,
+    "botFillAt": null,
+    "difficulty": "RELAXED",
+    "difficultyLabel": "Relaxed",
+    "hints": false,
+    "id": "01234567-89ab-cdef-0123-456789abcdef",
+    "invitationCode": null,
+    "kind": "LOCAL",
+    "obenabeUndenufe": true,
+    "ownerPosition": 0,
+    "passAndPlay": false,
+    "publicTable": false,
+    "seats": [
+      {
+        "connectionState": "CONNECTED",
+        "name": "You",
+        "position": 0,
+        "ready": false,
+        "type": "HUMAN",
+        "you": true
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Camille",
+        "position": 1,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Luc",
+        "position": 2,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Manon",
+        "position": 3,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      }
+    ],
+    "spectators": 0,
+    "spectatorsAllowed": false,
+    "status": "IN_PROGRESS",
+    "target": 1000,
+    "turnTimerSeconds": 0,
+    "variant": "SCHIEBER",
+    "variantLabel": "Schieber Jass"
+  },
+  "tableId": "01234567-89ab-cdef-0123-456789abcdef",
+  "version": 0,
+  "you": 0
+}

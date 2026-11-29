@@ -39,9 +39,7 @@ const NAME_AT: i32 = 150;
 fn contracts(view: &AuctionView) -> Vec<Trump> {
     Trump::SCHIEBER_CONTRACTS
         .into_iter()
-        .filter(|trump| {
-            view.obenabe_undenufe || !matches!(trump, Trump::Obenabe | Trump::Undenufe)
-        })
+        .filter(|trump| view.obenabe_undenufe || !matches!(trump, Trump::Obenabe | Trump::Undenufe))
         .collect()
 }
 
@@ -81,7 +79,11 @@ pub fn choose_card(view: &PlayView) -> Card {
             cheapest(legal)
         };
     };
-    let trick: Vec<Card> = view.current_trick.iter().map(|played| played.card).collect();
+    let trick: Vec<Card> = view
+        .current_trick
+        .iter()
+        .map(|played| played.card)
+        .collect();
     let winner = trick[rules::winning_index(&trick, trump)];
     let winners: Vec<Card> = legal
         .iter()

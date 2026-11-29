@@ -157,9 +157,11 @@
         "value": "100"
       }
     },
+    "obenabeUndenufe": false,
     "playerTurn": false,
     "recontraAllowed": false,
     "round": 1,
+    "schoben": false,
     "upturnedCard": null,
     "variant": "CONTREE"
   },

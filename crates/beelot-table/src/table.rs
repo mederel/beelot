@@ -1322,7 +1322,8 @@ impl Table {
             } => {
                 let board = self.started_board()?;
                 let seat = self.mover(actor, board.active_seat())?;
-                let rank = Rank::ALL
+                // The Jass pack's six parses too (US-220).
+                let rank = Rank::ALL_NINE
                     .into_iter()
                     .find(|candidate| candidate.label() == rank)
                     .ok_or_else(|| board_error(GameError::IllegalCard))?;

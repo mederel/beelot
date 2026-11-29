@@ -375,6 +375,7 @@ fn a_private_table_of_four_humans() {
             all_trumps: Some(false),
             klaverjas_rules: None,
             pilotta_rules: None,
+            obenabe_undenufe: None,
             turn_timer: Some(30),
             target: Some(500),
         },

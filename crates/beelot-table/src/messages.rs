@@ -385,10 +385,9 @@ pub fn auction_redealt(variant: Variant) -> Message {
             "Both players passed twice. The cards have been redealt.",
         ),
         // A Schieber auction never redeals: the partner of a schieben must name a contract.
-        Variant::Schieber => Message::fixed(
-            "auction-redealt-schieber",
-            "The cards have been redealt.",
-        ),
+        Variant::Schieber => {
+            Message::fixed("auction-redealt-schieber", "The cards have been redealt.")
+        }
     }
 }
 
@@ -565,15 +564,15 @@ pub fn auction_message(
     name: impl Fn(usize) -> String,
 ) -> Message {
     let auction = bidding.auction();
-    if variant == Variant::Schieber {
-        if let Some(call) = auction.last() {
-            match call.r#type {
-                CallType::Schieben => return auction_schieben(&name(call.seat)),
-                CallType::Trump if bidding.completed_board().is_some() => {
-                    return auction_contract(&name(call.seat), call.trump, call.value);
-                }
-                _ => {}
+    if variant == Variant::Schieber
+        && let Some(call) = auction.last()
+    {
+        match call.r#type {
+            CallType::Schieben => return auction_schieben(&name(call.seat)),
+            CallType::Trump if bidding.completed_board().is_some() => {
+                return auction_contract(&name(call.seat), call.trump, call.value);
             }
+            _ => {}
         }
     }
     let Some(index) = auction
@@ -652,16 +651,16 @@ pub fn trump_name(trump: Trump) -> &'static str {
 pub fn declaration(board: &GameBoard, name: impl Fn(usize) -> String) -> Option<Message> {
     board
         .last_belote()
-        .map(|BeloteDeclaration { seat, rebelote }| {
-            match (board.variant(), rebelote) {
+        .map(
+            |BeloteDeclaration { seat, rebelote }| match (board.variant(), rebelote) {
                 (Variant::Pilotta, false) => declared_pilotta(&name(seat)),
                 (Variant::Pilotta, true) => declared_repilotta(&name(seat)),
                 (Variant::Schieber, false) => declared_stoeck(&name(seat)),
                 (Variant::Schieber, true) => declared_stoeck_again(&name(seat)),
                 (_, false) => declared_belote(&name(seat)),
                 (_, true) => declared_rebelote(&name(seat)),
-            }
-        })
+            },
+        )
 }
 
 /// Every message the server can send, with samples for those that take parameters: the list the frontend tests
@@ -734,7 +733,11 @@ pub fn catalogue() -> Vec<Message> {
         all.push(declared_stoeck_again(name));
         all.push(auction_schieben(name));
         for trump in [Trump::Clubs, Trump::Obenabe, Trump::Undenufe] {
-            all.push(auction_contract(name, Some(trump), trump.schieber_multiplier()));
+            all.push(auction_contract(
+                name,
+                Some(trump),
+                trump.schieber_multiplier(),
+            ));
         }
         for trump in TRUMPS {
             for value in [1, 90, 160] {

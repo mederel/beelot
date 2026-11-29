@@ -1,0 +1,180 @@
+{
+  "bidding": {
+    "activePlayer": "You",
+    "auction": [
+      {
+        "call": "Schieben!",
+        "callCode": {
+          "code": "call-schieben",
+          "params": {}
+        },
+        "playerName": "Luc"
+      }
+    ],
+    "auctionId": "<auction-id>",
+    "calls": [
+      {
+        "active": true,
+        "call": "",
+        "playerName": "You"
+      },
+      {
+        "active": false,
+        "call": "",
+        "playerName": "Camille"
+      },
+      {
+        "active": false,
+        "call": "Schieben!",
+        "callCode": {
+          "code": "call-schieben",
+          "params": {}
+        },
+        "playerName": "Luc"
+      },
+      {
+        "active": false,
+        "call": "",
+        "playerName": "Manon"
+      }
+    ],
+    "coincheAllowed": false,
+    "complete": false,
+    "contra": false,
+    "currentPlayerIndex": 0,
+    "dealerIndex": 1,
+    "hand": [
+      {
+        "rank": "10",
+        "suit": "CLUBS",
+        "symbol": "♣"
+      },
+      {
+        "rank": "7",
+        "suit": "DIAMONDS",
+        "symbol": "♦"
+      },
+      {
+        "rank": "8",
+        "suit": "DIAMONDS",
+        "symbol": "♦"
+      },
+      {
+        "rank": "A",
+        "suit": "HEARTS",
+        "symbol": "♥"
+      },
+      {
+        "rank": "7",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "8",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "9",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "Q",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "A",
+        "suit": "SPADES",
+        "symbol": "♠"
+      }
+    ],
+    "highestBid": 0,
+    "highestBidSuit": "",
+    "highestBidder": "",
+    "message": "Luc schiebt: the partner must name the contract.",
+    "messageCode": {
+      "code": "auction-schieben",
+      "params": {
+        "name": "Luc"
+      }
+    },
+    "obenabeUndenufe": true,
+    "playerTurn": true,
+    "recontraAllowed": false,
+    "round": 1,
+    "schoben": true,
+    "upturnedCard": null,
+    "variant": "SCHIEBER"
+  },
+  "kind": "LOCAL",
+  "match": {
+    "complete": false,
+    "eastWest": 0,
+    "northSouth": 0,
+    "target": 1000,
+    "winner": null
+  },
+  "moves": 1,
+  "reactions": [],
+  "table": {
+    "allTrumps": false,
+    "announcements": true,
+    "botFillAt": null,
+    "difficulty": "RELAXED",
+    "difficultyLabel": "Relaxed",
+    "hints": false,
+    "id": "01234567-89ab-cdef-0123-456789abcdef",
+    "invitationCode": null,
+    "kind": "LOCAL",
+    "obenabeUndenufe": true,
+    "ownerPosition": 0,
+    "passAndPlay": false,
+    "publicTable": false,
+    "seats": [
+      {
+        "connectionState": "CONNECTED",
+        "name": "You",
+        "position": 0,
+        "ready": false,
+        "type": "HUMAN",
+        "you": true
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Camille",
+        "position": 1,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Luc",
+        "position": 2,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      },
+      {
+        "connectionState": "BOT_TAKEOVER",
+        "name": "Manon",
+        "position": 3,
+        "ready": true,
+        "type": "BOT",
+        "you": false
+      }
+    ],
+    "spectators": 0,
+    "spectatorsAllowed": false,
+    "status": "IN_PROGRESS",
+    "target": 1000,
+    "turnTimerSeconds": 0,
+    "variant": "SCHIEBER",
+    "variantLabel": "Schieber Jass"
+  },
+  "tableId": "01234567-89ab-cdef-0123-456789abcdef",
+  "version": 0,
+  "you": 0
+}

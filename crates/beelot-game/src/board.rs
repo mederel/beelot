@@ -359,11 +359,7 @@ impl GameBoard {
     /// the dealer leads, even when the partner declared; nine tricks; the last trick scores 5; Weis are always
     /// declared; a player who cannot follow may play any card, under the Jass trumping rule; the contract value
     /// is the contract's multiplier. Stöck rides the Belote mechanism (King and Queen of trumps).
-    pub fn from_schieber(
-        hands: [Vec<Card>; 4],
-        contract: SchieberContract,
-        dealer: Seat,
-    ) -> Self {
+    pub fn from_schieber(hands: [Vec<Card>; 4], contract: SchieberContract, dealer: Seat) -> Self {
         assert!(
             hands.iter().all(|hand| hand.len() == 9),
             "A Schieber Jass table needs four hands of nine cards."
@@ -505,7 +501,8 @@ impl GameBoard {
             return Err(GameError::IllegalCard);
         }
         self.register_belote(seat, card);
-        if self.announcements && declare && self.hands[seat].len() == self.variant.cards_per_hand() {
+        if self.announcements && declare && self.hands[seat].len() == self.variant.cards_per_hand()
+        {
             let found = announcements::find_for(self.variant, &self.hands[seat], self.trump);
             if !found.is_empty() {
                 self.declared.push(Declared {

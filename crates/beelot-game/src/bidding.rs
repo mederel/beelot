@@ -281,8 +281,7 @@ impl BiddingState {
             schoben_to: None,
             obenabe_undenufe: true,
         };
-        let deck = deck
-            .unwrap_or_else(|| Deck::shuffled(&mut *state.rng, variant.deck_size()));
+        let deck = deck.unwrap_or_else(|| Deck::shuffled(&mut *state.rng, variant.deck_size()));
         state.deal(deck);
         state
     }
@@ -518,7 +517,12 @@ impl BiddingState {
         if matches!(trump, Trump::Obenabe | Trump::Undenufe) && !self.obenabe_undenufe {
             return Err(GameError::ObenabeUndenufeNotPlayed);
         }
-        self.record_call(seat, CallType::Trump, trump.schieber_multiplier(), Some(trump));
+        self.record_call(
+            seat,
+            CallType::Trump,
+            trump.schieber_multiplier(),
+            Some(trump),
+        );
         self.highest_bid_suit = Some(trump);
         self.highest_bidder = Some(seat);
         self.completed_board = Some(GameBoard::from_schieber(

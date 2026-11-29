@@ -504,6 +504,7 @@ async fn public_tables_always_play_with_announcements() {
             all_trumps: None,
             klaverjas_rules: None,
             pilotta_rules: None,
+            obenabe_undenufe: None,
             turn_timer: None,
             target: None,
         },

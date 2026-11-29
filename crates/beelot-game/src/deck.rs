@@ -72,7 +72,8 @@ pub const SIZE36: usize = 36;
 /// Each part of a cut keeps at least this many cards.
 pub const MIN_CUT: usize = 3;
 
-const NOT_A_DECK: &str = "A deck holds its cards once each: the 32 of a Belote pack, or the 36 of a Jass pack.";
+const NOT_A_DECK: &str =
+    "A deck holds its cards once each: the 32 of a Belote pack, or the 36 of a Jass pack.";
 
 /// Whether the cards are a whole pack once each: 32 without a six, or 36 with each six once.
 fn holds_every_card_once(cards: &[Card]) -> bool {

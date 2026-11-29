@@ -155,6 +155,41 @@
     "params": {}
   },
   {
+    "code": "schieber-target-choices",
+    "english": "The match target must be 1,000, 1,500 or 3,000 points.",
+    "params": {}
+  },
+  {
+    "code": "public-obenabe-undenufe",
+    "english": "Public tables always play with Obenabe and Undenufe.",
+    "params": {}
+  },
+  {
+    "code": "owner-sets-obenabe-undenufe",
+    "english": "Only the table owner can change Obenabe and Undenufe.",
+    "params": {}
+  },
+  {
+    "code": "obenabe-undenufe-locked",
+    "english": "Obenabe and Undenufe cannot change after the game starts.",
+    "params": {}
+  },
+  {
+    "code": "no-pass-in-schieber",
+    "english": "In Schieber Jass there is no pass: name a contract or schieben.",
+    "params": {}
+  },
+  {
+    "code": "must-name-a-contract",
+    "english": "You have been schoben to: name a contract.",
+    "params": {}
+  },
+  {
+    "code": "obenabe-undenufe-not-played",
+    "english": "Obenabe and Undenufe are not played at this table.",
+    "params": {}
+  },
+  {
     "code": "bazar-blot-target-choices",
     "english": "The match target must be 101, 151, 201 or 301 points.",
     "params": {}
@@ -487,6 +522,11 @@
   {
     "code": "call-pass",
     "english": "Pass",
+    "params": {}
+  },
+  {
+    "code": "call-schieben",
+    "english": "Schieben!",
     "params": {}
   },
   {
@@ -1067,6 +1107,16 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-schieber",
+    "english": "Nine cards have been dealt. Name a contract — a trump suit, Obenabe or Undenufe — or schieben.",
+    "params": {}
+  },
+  {
+    "code": "auction-redealt-schieber",
+    "english": "The cards have been redealt.",
+    "params": {}
+  },
+  {
     "code": "auction-dealt-bela",
     "english": "Six cards have been dealt. Name the trump suit or say dalje (pass).",
     "params": {}
@@ -1130,6 +1180,54 @@
     "english": "You declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "You"
+    }
+  },
+  {
+    "code": "declared-stoeck",
+    "english": "You declares Stöck.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "declared-stoeck-again",
+    "english": "You confirms Stöck: 20 bonus points.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-schieben",
+    "english": "You schiebt: the partner must name the contract.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "You names Clubs (×1).",
+    "params": {
+      "name": "You",
+      "trump": "CLUBS",
+      "value": "1"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "You names Obenabe (×3).",
+    "params": {
+      "name": "You",
+      "trump": "OBENABE",
+      "value": "3"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "You names Undenufe (×4).",
+    "params": {
+      "name": "You",
+      "trump": "UNDENUFE",
+      "value": "4"
     }
   },
   {
@@ -1390,6 +1488,54 @@
     "english": "Chloe declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "Chloe"
+    }
+  },
+  {
+    "code": "declared-stoeck",
+    "english": "Chloe declares Stöck.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "declared-stoeck-again",
+    "english": "Chloe confirms Stöck: 20 bonus points.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "auction-schieben",
+    "english": "Chloe schiebt: the partner must name the contract.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "Chloe names Clubs (×1).",
+    "params": {
+      "name": "Chloe",
+      "trump": "CLUBS",
+      "value": "1"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "Chloe names Obenabe (×3).",
+    "params": {
+      "name": "Chloe",
+      "trump": "OBENABE",
+      "value": "3"
+    }
+  },
+  {
+    "code": "auction-contract",
+    "english": "Chloe names Undenufe (×4).",
+    "params": {
+      "name": "Chloe",
+      "trump": "UNDENUFE",
+      "value": "4"
     }
   },
   {

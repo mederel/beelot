@@ -143,9 +143,11 @@
         "name": "You"
       }
     },
+    "obenabeUndenufe": false,
     "playerTurn": true,
     "recontraAllowed": false,
     "round": 1,
+    "schoben": false,
     "upturnedCard": null,
     "variant": "CONTREE"
   },

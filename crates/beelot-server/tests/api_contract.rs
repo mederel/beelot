@@ -160,6 +160,59 @@ fn klaberjass_trick() {
     check("klaberjass_trick", value);
 }
 
+/// A solo Schieber Jass table (US-220): nine cards dealt, the human to name a contract or schieben.
+#[test]
+fn schieber_auction() {
+    let table = (0..)
+        .map(|seed| solo(Variant::Schieber, seed))
+        .find(|table| table.bidding().is_some_and(|b| b.active_seat() == 0))
+        .unwrap();
+    let value = json(&table, Viewer::Device);
+    assert_eq!(value["table"]["variant"], "SCHIEBER");
+    assert_eq!(value["table"]["target"], 1_000);
+    assert_eq!(value["table"]["obenabeUndenufe"], true);
+    assert_eq!(value["bidding"]["hand"].as_array().unwrap().len(), 9);
+    assert_eq!(value["bidding"]["schoben"], false);
+    assert_eq!(value["bidding"]["obenabeUndenufe"], true);
+    assert_eq!(value["bidding"]["playerTurn"], true);
+    check("schieber_auction", value);
+}
+
+/// After the partner schiebt (US-220), the human is schoben to and must name a contract.
+#[test]
+fn schieber_schieben() {
+    let table = (0..)
+        .map(|seed| {
+            let table = solo(Variant::Schieber, seed);
+            Table::local(
+                TABLE_ID,
+                Difficulty::Relaxed,
+                Lobby::local(
+                    local_seats(None).unwrap(),
+                    Variant::Schieber,
+                    true,
+                    true,
+                    1_000,
+                ),
+                setup(seed).with_seeded_first_dealer(seed),
+                T0,
+            );
+            table
+        })
+        .find(|table| {
+            table.bidding().is_some_and(|b| {
+                b.completed_board().is_none() && b.active_seat() == 0 && b.auction_view(0).schoben
+            })
+        })
+        .unwrap();
+    let value = json(&table, Viewer::Device);
+    assert_eq!(value["bidding"]["schoben"], true);
+    assert_eq!(value["bidding"]["playerTurn"], true);
+    assert_eq!(value["bidding"]["calls"][2]["call"], "Schieben!");
+    assert_eq!(value["bidding"]["messageCode"]["code"], "auction-schieben");
+    check("schieber_schieben", value);
+}
+
 /// A solo Classic table where everyone passed in the first round, so the human may choose another suit.
 #[test]
 fn classic_auction_round_2() {

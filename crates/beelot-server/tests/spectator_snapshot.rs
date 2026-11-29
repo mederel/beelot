@@ -88,6 +88,9 @@ fn round_of(variant: Variant, seed: i64) -> Vec<(Value, Value)> {
                 Variant::Classic | Variant::Klaberjass => Action::Trump {
                     suit: bidding.upturned_card().unwrap().suit,
                 },
+                Variant::Schieber => Action::NameContract {
+                    trump: Trump::Spades,
+                },
             };
             act(&mut table, action);
         }
@@ -266,6 +269,8 @@ fn a_spectator_view_carries_only_the_keys_decided_for_it() {
         "recontraAllowed",
         "contra",
         "doublings",
+        "schoben",
+        "obenabeUndenufe",
         "complete",
         "dealerIndex",
         "calls",

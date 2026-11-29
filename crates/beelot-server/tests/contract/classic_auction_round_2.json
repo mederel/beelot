@@ -116,9 +116,11 @@
         "suit": "HEARTS"
       }
     },
+    "obenabeUndenufe": false,
     "playerTurn": true,
     "recontraAllowed": false,
     "round": 2,
+    "schoben": false,
     "upturnedCard": {
       "rank": "K",
       "suit": "HEARTS",

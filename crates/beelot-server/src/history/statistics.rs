@@ -369,7 +369,8 @@ mod tests {
                 record("KLABERJASS", 0, 0, 0, None),
                 record("KLAVERJAS", 0, 0, 0, None),
                 record("BAZAR_BLOT", 0, 0, 0, None),
-                record("PILOTTA", 0, 0, 0, None)
+                record("PILOTTA", 0, 0, 0, None),
+                record("SCHIEBER", 0, 0, 0, None)
             ]
         );
         assert_eq!(

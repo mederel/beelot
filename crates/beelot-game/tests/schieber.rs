@@ -7,7 +7,7 @@ use std::fs;
 use std::path::Path;
 
 use beelot_game::announcements::{self, AnnouncementKind, Declared};
-use beelot_game::bidding::{AuctionDecision, BiddingState};
+use beelot_game::bidding::BiddingState;
 use beelot_game::board::{GameBoard, SchieberContract};
 use beelot_game::bot::BotStrategy;
 use beelot_game::bot::rule_based::RuleBasedStrategy;
@@ -15,9 +15,9 @@ use beelot_game::bot::turns::{play_turn, take_auction_turn};
 use beelot_game::card::{Card, Rank, Seat, Suit, Trump};
 use beelot_game::deck::{self, Deck};
 use beelot_game::match_score::{MatchScore, default_target, targets};
-use beelot_game::scoring::RoundSummary;
 use beelot_game::rules::{self, Trumping};
-use beelot_game::scoring::{RoundResult, Totals, score};
+use beelot_game::scoring::RoundSummary;
+use beelot_game::scoring::{Totals, score};
 use beelot_game::{GameError, SplitMix64, Variant};
 
 fn cards(codes: &str) -> Vec<Card> {
@@ -35,14 +35,7 @@ fn auction(seed: i64, dealer: Seat) -> BiddingState {
 /// A board from explicit hands, with the given contract.
 fn board(hands: [&str; 4], trump: Trump, declarer: Seat, dealer: Seat) -> GameBoard {
     let hands: [Vec<Card>; 4] = hands.map(cards);
-    GameBoard::from_schieber(
-        hands,
-        SchieberContract {
-            trump,
-            declarer,
-        },
-        dealer,
-    )
+    GameBoard::from_schieber(hands, SchieberContract { trump, declarer }, dealer)
 }
 
 #[test]
@@ -61,8 +54,14 @@ fn nine_cards_each_are_dealt_in_three_packets_of_three() {
         .collect();
     assert_eq!(packets, [3, 3, 3]);
     assert!(bidding.upturned_card().is_none(), "no card is turned up");
-    assert_eq!(bidding.active_seat(), 3, "the player after the dealer speaks first");
-    let mut all: Vec<Card> = (0..4).flat_map(|seat| bidding.hand(seat).to_vec()).collect();
+    assert_eq!(
+        bidding.active_seat(),
+        3,
+        "the player after the dealer speaks first"
+    );
+    let mut all: Vec<Card> = (0..4)
+        .flat_map(|seat| bidding.hand(seat).to_vec())
+        .collect();
     all.sort_by_key(|card| (card.suit.ordinal(), card.rank as usize));
     all.dedup();
     assert_eq!(all.len(), 36);
@@ -74,12 +73,19 @@ fn a_contract_ends_the_auction_and_the_forehand_leads() {
     let mut bidding = auction(7, 0);
     assert_eq!(bidding.active_seat(), 1);
     bidding.name_contract(1, Trump::Hearts).unwrap();
-    let board = bidding.completed_board().expect("the auction is over").clone();
+    let board = bidding
+        .completed_board()
+        .expect("the auction is over")
+        .clone();
     assert_eq!(board.variant(), Variant::Schieber);
     assert_eq!(board.trump(), Trump::Hearts);
     assert_eq!(board.declarer(), 1);
     assert_eq!(board.contract_value(), 2, "hearts score double");
-    assert_eq!(board.active_seat(), 1, "the forehand leads even when it did not declare");
+    assert_eq!(
+        board.active_seat(),
+        1,
+        "the forehand leads even when it did not declare"
+    );
     assert_eq!(board.tricks_per_round(), 9);
     assert!(board.announcements(), "Schieber always plays with Weis");
 }
@@ -126,14 +132,19 @@ fn there_is_no_pass_and_obenabe_undenufe_can_be_switched_off() {
         Err(GameError::InvalidBid),
         "all trumps is no Schieber contract"
     );
-    bidding.name_contract(1, Trump::Undenufe.suit().map_or(Trump::Clubs, Trump::from)).unwrap();
+    bidding
+        .name_contract(1, Trump::Undenufe.suit().map_or(Trump::Clubs, Trump::from))
+        .unwrap();
     assert!(bidding.completed_board().is_some());
 }
 
 #[test]
 fn out_of_turn_calls_are_refused() {
     let mut bidding = auction(7, 0);
-    assert_eq!(bidding.name_contract(0, Trump::Clubs), Err(GameError::NotYourTurn));
+    assert_eq!(
+        bidding.name_contract(0, Trump::Clubs),
+        Err(GameError::NotYourTurn)
+    );
     assert_eq!(bidding.schieben(0), Err(GameError::NotYourTurn));
     bidding.name_contract(1, Trump::Clubs).unwrap();
     assert_eq!(bidding.schieben(2), Err(GameError::AuctionEnded));
@@ -143,14 +154,12 @@ fn out_of_turn_calls_are_refused() {
 fn jass_play_follows_suit_and_trumps_optionally_but_never_undertrumps() {
     let trump = Trump::Hearts;
     // Non-trump led, no trump played yet: follow suit or play any trump.
-    let legal = rules::legal_cards_with(
-        &cards("AS KS 7H 8C"),
-        &cards("QS"),
-        trump,
-        Trumping::Jass,
-    );
+    let legal = rules::legal_cards_with(&cards("AS KS 7H 8C"), &cards("QS"), trump, Trumping::Jass);
     assert!(legal.contains(&card("AS")) && legal.contains(&card("KS")));
-    assert!(legal.contains(&card("7H")), "a trump may be played when following");
+    assert!(
+        legal.contains(&card("7H")),
+        "a trump may be played when following"
+    );
     assert!(!legal.contains(&card("8C")));
     // A trump is winning: a player holding a non-trump may not undertrump.
     let legal = rules::legal_cards_with(
@@ -161,54 +170,39 @@ fn jass_play_follows_suit_and_trumps_optionally_but_never_undertrumps() {
     );
     assert!(legal.contains(&card("AS")));
     assert!(legal.contains(&card("9H")), "the nine overtrumps the king");
-    assert!(!legal.contains(&card("7H")), "no undertrumping while a non-trump is held");
+    assert!(
+        !legal.contains(&card("7H")),
+        "no undertrumping while a non-trump is held"
+    );
     assert!(!legal.contains(&card("8C")));
     // A player holding nothing but trumps may undertrump.
-    let legal = rules::legal_cards_with(
-        &cards("7H 8H"),
-        &cards("QS 9H"),
-        trump,
-        Trumping::Jass,
-    );
+    let legal = rules::legal_cards_with(&cards("7H 8H"), &cards("QS 9H"), trump, Trumping::Jass);
     assert_eq!(legal, cards("7H 8H"));
     // Cannot follow, no trump played: any card.
-    let legal = rules::legal_cards_with(
-        &cards("7H 8C 8D"),
-        &cards("AS"),
-        trump,
-        Trumping::Jass,
-    );
+    let legal = rules::legal_cards_with(&cards("7H 8C 8D"), &cards("AS"), trump, Trumping::Jass);
     assert_eq!(legal, cards("7H 8C 8D"));
     // Trumps led: follow with a trump, any one.
-    let legal = rules::legal_cards_with(
-        &cards("7H JH 8C"),
-        &cards("KH"),
-        trump,
-        Trumping::Jass,
-    );
+    let legal = rules::legal_cards_with(&cards("7H JH 8C"), &cards("KH"), trump, Trumping::Jass);
     assert_eq!(legal, cards("7H JH"));
     // The Puur exception: a player whose only trump is the jack may play anything on a trump lead.
-    let legal = rules::legal_cards_with(
-        &cards("JH 8C"),
-        &cards("KH"),
-        trump,
-        Trumping::Jass,
-    );
+    let legal = rules::legal_cards_with(&cards("JH 8C"), &cards("KH"), trump, Trumping::Jass);
     assert_eq!(legal, cards("JH 8C"));
     // Under Obenabe and Undenufe: follow suit, otherwise any card.
     for no_trump in [Trump::Obenabe, Trump::Undenufe] {
-        let legal = rules::legal_cards_with(&cards("AS 7H 8C"), &cards("KS"), no_trump, Trumping::Jass);
+        let legal =
+            rules::legal_cards_with(&cards("AS 7H 8C"), &cards("KS"), no_trump, Trumping::Jass);
         assert_eq!(legal, cards("AS"));
-        let legal = rules::legal_cards_with(&cards("AS 7H 8C"), &cards("QS"), no_trump, Trumping::Jass);
+        let legal =
+            rules::legal_cards_with(&cards("AS 7H 8C"), &cards("QS"), no_trump, Trumping::Jass);
         assert_eq!(legal, cards("AS"));
-        let legal = rules::legal_cards_with(&cards("7H 8C"), &cards("AS"), no_trump, Trumping::Jass);
+        let legal =
+            rules::legal_cards_with(&cards("7H 8C"), &cards("AS"), no_trump, Trumping::Jass);
         assert_eq!(legal, cards("7H 8C"));
     }
 }
 
 #[test]
 fn card_ranks_and_points_are_the_jass_ones() {
-    use Rank::*;
     // Trump suit: J 20, 9 14, A 11, 10 10, K 4, Q 3; side suits A 11, 10 10, K 4, Q 3, J 2.
     assert_eq!(rules::points(card("JH"), Trump::Hearts), 20);
     assert_eq!(rules::points(card("9H"), Trump::Hearts), 14);
@@ -220,7 +214,11 @@ fn card_ranks_and_points_are_the_jass_ones() {
     for no_trump in [Trump::Obenabe, Trump::Undenufe] {
         let total: i32 = beelot_game::card::Suit::ALL
             .into_iter()
-            .flat_map(|suit| Rank::ALL_NINE.into_iter().map(move |rank| Card::new(rank, suit)))
+            .flat_map(|suit| {
+                Rank::ALL_NINE
+                    .into_iter()
+                    .map(move |rank| Card::new(rank, suit))
+            })
             .map(|card| rules::points(card, no_trump))
             .sum();
         assert_eq!(total, 152, "{no_trump:?}");
@@ -228,13 +226,23 @@ fn card_ranks_and_points_are_the_jass_ones() {
         assert_eq!(rules::points(card("AC"), no_trump), 11);
     }
     // Undenufe inverts the suits: the six beats the ace.
-    assert!(rules::strength(card("6C"), Trump::Undenufe) > rules::strength(card("AC"), Trump::Undenufe));
-    assert!(rules::strength(card("AC"), Trump::Obenabe) > rules::strength(card("6C"), Trump::Obenabe));
-    assert!(rules::strength(card("JH"), Trump::Hearts) > rules::strength(card("9H"), Trump::Hearts));
+    assert!(
+        rules::strength(card("6C"), Trump::Undenufe) > rules::strength(card("AC"), Trump::Undenufe)
+    );
+    assert!(
+        rules::strength(card("AC"), Trump::Obenabe) > rules::strength(card("6C"), Trump::Obenabe)
+    );
+    assert!(
+        rules::strength(card("JH"), Trump::Hearts) > rules::strength(card("9H"), Trump::Hearts)
+    );
     // A suit contract's pack also holds 152 card points.
     let total: i32 = beelot_game::card::Suit::ALL
         .into_iter()
-        .flat_map(|suit| Rank::ALL_NINE.into_iter().map(move |rank| Card::new(rank, suit)))
+        .flat_map(|suit| {
+            Rank::ALL_NINE
+                .into_iter()
+                .map(move |rank| Card::new(rank, suit))
+        })
         .map(|card| rules::points(card, Trump::Hearts))
         .sum();
     assert_eq!(total, 152);
@@ -267,7 +275,9 @@ fn the_last_trick_scores_five_and_the_deck_is_gathered_for_the_next_deal() {
             152
         );
         let next_dealer = (seed as usize + 1) % 4;
-        let deck = board.gathered_deck(next_dealer).expect("the piles are the whole pack");
+        let deck = board
+            .gathered_deck(next_dealer)
+            .expect("the piles are the whole pack");
         assert_eq!(deck.cards().len(), 36);
     }
 }
@@ -285,7 +295,11 @@ fn the_stock_is_the_king_and_queen_of_trumps() {
         0,
         3,
     );
-    assert_eq!(b.belotes().len(), 1, "seat 0 holds the king and queen of trumps");
+    assert_eq!(
+        b.belotes().len(),
+        1,
+        "seat 0 holds the king and queen of trumps"
+    );
     assert_eq!(b.belotes()[0].seat, 0);
     // The dealer is 3, so seat 0 leads: it leads the king of trumps and declares the Stöck.
     assert_eq!(b.active_seat(), 0);
@@ -309,12 +323,23 @@ fn the_stock_is_the_king_and_queen_of_trumps() {
         b.play(seat, pick, false).unwrap();
     }
     assert!(played_q, "the queen was played");
-    assert!(b.last_belote().is_some_and(|d| d.rebelote), "the second card confirms the Stöck");
+    assert!(
+        b.last_belote().is_some_and(|d| d.rebelote),
+        "the second card confirms the Stöck"
+    );
     let result = b.round_result().unwrap();
     assert_eq!(result.north_south_belote_bonus, 20, "the Stöck scores 20");
 }
 
-fn totals(ns_cards: i32, ew_cards: i32, ns_dix: i32, ns_tricks: i32, factor: i32, ns_belote: i32, ns_ann: i32) -> Totals {
+fn totals(
+    ns_cards: i32,
+    ew_cards: i32,
+    ns_dix: i32,
+    ns_tricks: i32,
+    factor: i32,
+    ns_belote: i32,
+    ns_ann: i32,
+) -> Totals {
     Totals {
         variant: Variant::Schieber,
         north_south_declares: true,
@@ -374,8 +399,14 @@ fn the_large_weis_are_found_and_the_best_team_scores_them_all() {
     let hand = cards("KH QH JH 10H 9H KC KD KS AC");
     let found = announcements::find_for(Variant::Schieber, &hand, Trump::Hearts);
     let kinds: Vec<(AnnouncementKind, i32)> = found.iter().map(|a| (a.kind, a.value)).collect();
-    assert!(kinds.contains(&(AnnouncementKind::Cent, 100)), "five in a row: {found:?}");
-    assert!(kinds.contains(&(AnnouncementKind::Carre, 100)), "four kings: {found:?}");
+    assert!(
+        kinds.contains(&(AnnouncementKind::Cent, 100)),
+        "five in a row: {found:?}"
+    );
+    assert!(
+        kinds.contains(&(AnnouncementKind::Carre, 100)),
+        "four kings: {found:?}"
+    );
     // The five of hearts is in trumps, so it beats the four kings at equal value... the sequence wins the tie.
     let declared = vec![Declared {
         seat: 0,
@@ -384,30 +415,44 @@ fn the_large_weis_are_found_and_the_best_team_scores_them_all() {
     let best = announcements::best_seat_for(Variant::Schieber, &declared, Trump::Hearts);
     assert_eq!(best, Some(0));
     // A nine in a row is worth 300.
-    let all_hearts: Vec<Card> = Rank::ALL_NINE.iter().map(|&rank| Card::new(rank, Suit::Hearts)).collect();
+    let all_hearts: Vec<Card> = Rank::ALL_NINE
+        .iter()
+        .map(|&rank| Card::new(rank, Suit::Hearts))
+        .collect();
     let found = announcements::find_for(Variant::Schieber, &all_hearts, Trump::Spades);
-    assert!(found.iter().any(|a| a.kind == AnnouncementKind::Neun && a.value == 300), "{found:?}");
+    assert!(
+        found
+            .iter()
+            .any(|a| a.kind == AnnouncementKind::Neun && a.value == 300),
+        "{found:?}"
+    );
     // Sequences of six, seven and eight.
-    let six: Vec<Card> = [Rank::Six, Rank::Seven, Rank::Eight, Rank::Nine, Rank::Ten, Rank::Jack]
-        .iter().map(|&rank| Card::new(rank, Suit::Clubs)).collect();
+    let six: Vec<Card> = [
+        Rank::Six,
+        Rank::Seven,
+        Rank::Eight,
+        Rank::Nine,
+        Rank::Ten,
+        Rank::Jack,
+    ]
+    .iter()
+    .map(|&rank| Card::new(rank, Suit::Clubs))
+    .collect();
     let found = announcements::find_for(Variant::Schieber, &six, Trump::Spades);
-    assert!(found.iter().any(|a| a.kind == AnnouncementKind::Sechs && a.value == 150), "{found:?}");
+    assert!(
+        found
+            .iter()
+            .any(|a| a.kind == AnnouncementKind::Sechs && a.value == 150),
+        "{found:?}"
+    );
     // Four jacks are worth 200, four nines 150.
     let jacks = cards("JC JD JH JS");
     let found = announcements::find_for(Variant::Schieber, &jacks, Trump::Spades);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].value, 200);
     // Under Undenufe the comparison is reversed: 6-7-8 is the highest tierce.
-    let low = announcements::find_for(
-        Variant::Schieber,
-        &cards("6C 7C 8C"),
-        Trump::Undenufe,
-    );
-    let high = announcements::find_for(
-        Variant::Schieber,
-        &cards("QC KC AC"),
-        Trump::Undenufe,
-    );
+    let low = announcements::find_for(Variant::Schieber, &cards("6C 7C 8C"), Trump::Undenufe);
+    let high = announcements::find_for(Variant::Schieber, &cards("QC KC AC"), Trump::Undenufe);
     assert_eq!(
         announcements::compare_schieber_strength(&low[0], &high[0], Trump::Undenufe),
         std::cmp::Ordering::Greater
@@ -436,7 +481,10 @@ fn bots_play_whole_legal_rounds_and_matches_to_the_target() {
             let seat = board.active_seat();
             let view = board.play_view(seat);
             let chosen = strategy.choose_card(&view);
-            assert!(view.legal_cards.contains(&chosen), "{chosen:?} legal in {view:?}");
+            assert!(
+                view.legal_cards.contains(&chosen),
+                "{chosen:?} legal in {view:?}"
+            );
             play_turn(&mut board, &strategy).unwrap();
         }
         let summary: RoundSummary = board.round_summary().unwrap();
@@ -463,7 +511,9 @@ fn record() {
             let seat = state.active_seat();
             let view = state.auction_view(seat);
             let decision = strategy.decide_auction(&view);
-            steps.push(serde_json::json!({"auction": {"seat": seat, "view": view, "decision": decision}}));
+            steps.push(
+                serde_json::json!({"auction": {"seat": seat, "view": view, "decision": decision}}),
+            );
             state.apply(seat, decision).unwrap();
         }
         let mut board = state.into_board().unwrap();
@@ -516,7 +566,10 @@ fn the_recorded_deals_replay() {
                 decisions += 1;
             } else if let Some(play) = step.get("play") {
                 let board = board.get_or_insert_with(|| {
-                    state.completed_board().expect("the auction is over").clone()
+                    state
+                        .completed_board()
+                        .expect("the auction is over")
+                        .clone()
                 });
                 let view: beelot_game::board::PlayView =
                     serde_json::from_value(play["view"].clone()).unwrap();
