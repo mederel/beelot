@@ -634,6 +634,10 @@ pub fn valid_target_for(
     if targets_for(variant, schieber).contains(&target) {
         Ok(target)
     } else if variant == Variant::Coiffeur {
+        // A Coiffeur match has no target: its lobby holds 0 and takes no other.
+        if target == 0 {
+            return Ok(0);
+        }
         Err(conflict("invalid-target", msg::COIFFEUR_NO_TARGET))
     } else if variant == Variant::Schieber && schieber.multipliers {
         Err(conflict("invalid-target", msg::SCHIEBER_TARGET_CHOICES))

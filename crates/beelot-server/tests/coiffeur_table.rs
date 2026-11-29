@@ -6,7 +6,7 @@ use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurPlay, Order};
 use beelot_game::{Card, Difficulty, Suit, Team, Trump, Variant};
 use beelot_server::api::{Viewer, snapshot};
 use beelot_server::tables::{Action, Actor, Lobby, Refusal, Table, TableSetup, local_seats};
-use serde_json::Value;
+use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -230,6 +230,13 @@ fn undo_in_a_slalom_keeps_the_tricks_order() {
     table
         .apply(Actor::Device, choose(CoiffeurCell::Slalom), T0)
         .unwrap();
+    let seen = view(&table, Viewer::Device);
+    let auction = seen["bidding"]["auction"].as_array().unwrap();
+    assert_eq!(
+        auction.last().unwrap()["callCode"],
+        json!({"code": "call-coiffeur", "params": {"play": "SLALOM_TOP_DOWN"}}),
+        "the call names the Slalom and its start, not the first trick's mode"
+    );
     play_until(&mut table, |table| {
         table.board().is_some_and(|board| {
             board.completed_tricks() == 1

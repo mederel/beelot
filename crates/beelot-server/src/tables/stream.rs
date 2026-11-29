@@ -206,7 +206,11 @@ fn body_of(
                 *doublings += 1;
                 call.value = *doublings;
             }
-            let call = super::messages::call_label(&call, variant, rules);
+            let coiffeur = match decision {
+                AuctionDecision::ChooseCoiffeur { choice } => Some(*choice),
+                _ => None,
+            };
+            let call = super::messages::call_label(&call, variant, rules, coiffeur);
             Some((
                 json!({
                     "type": "call",

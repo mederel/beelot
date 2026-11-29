@@ -1172,3 +1172,22 @@ async fn the_free_tutorial_game_and_an_unknown_lesson() {
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{body}");
 }
+
+#[tokio::test]
+async fn a_coiffeur_table_is_created_without_a_target_and_refuses_one() {
+    let (app, _) = app();
+    let solo = solo(&app, "COIFFEUR").await;
+    let table = snapshot(&app, &solo).await;
+    assert_eq!(table["table"]["target"], 0);
+    assert_eq!(table["table"]["coiffeurSlate"]["ofDeals"], 20);
+    let body =
+        json!({"kind": "LOCAL", "variant": "COIFFEUR", "difficulty": "RELAXED", "target": 1000});
+    let (status, error) = call(&app, json_request("POST", "/api/tables", None, body)).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{error}");
+    assert_eq!(
+        error["message"],
+        "A Coiffeur match has no target: it ends when both slates are full."
+    );
+    let (owner, _) = private(&app, "Ana", "COIFFEUR").await;
+    assert_eq!(snapshot(&app, &owner).await["table"]["target"], 0);
+}

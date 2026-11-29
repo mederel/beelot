@@ -281,9 +281,18 @@ pub fn call_trump(trump: Option<Trump>) -> Message {
 }
 
 /// A call as players read it: `Pass`, `90 Hearts`, `Hearts` for a chosen trump, `Coinche!`, in Bazar Blot `Contra!`
-/// and `Recontra!`, and in Pilotta the step of the double its call's value holds, named by the rule set (US-217).
-pub fn call_label(call: &SeatCall, variant: Variant, rules: PilottaRules) -> Message {
+/// and `Recontra!`, and in Pilotta the step of the double its call's value holds, named by the rule set (US-217). In
+/// Coiffeur (US-221), the choice is named by its play, given in `coiffeur`: the call holds only the first trick's mode.
+pub fn call_label(
+    call: &SeatCall,
+    variant: Variant,
+    rules: PilottaRules,
+    coiffeur: Option<CoiffeurChoice>,
+) -> Message {
     match call.r#type {
+        CallType::Trump if variant == Variant::Coiffeur && coiffeur.is_some() => {
+            call_coiffeur(coiffeur.expect("a Coiffeur choice").play)
+        }
         CallType::Pass if variant.chooses_by_push() => call_schieben(),
         CallType::Pass => call_pass(),
         CallType::Bid => call_bid(variant, call.value, call.trump),
@@ -553,6 +562,15 @@ fn coiffeur_play_display(play: CoiffeurPlay) -> &'static str {
     }
 }
 
+/// Coiffeur: the call of a choice, named by its play: `Slalom from Obenabe`.
+pub fn call_coiffeur(play: CoiffeurPlay) -> Message {
+    Message::with(
+        "call-coiffeur",
+        coiffeur_play_display(play).to_owned(),
+        [("play", coiffeur_play_name(play).to_owned())],
+    )
+}
+
 /// Coiffeur: the chooser named a cell of the slate, or played a joker as another contract.
 pub fn auction_chooses_coiffeur(name: &str, choice: CoiffeurChoice) -> Message {
     let play = coiffeur_play_display(choice.play);
@@ -813,6 +831,30 @@ pub fn catalogue() -> Vec<Message> {
             all.push(auction_chooses(name, Some(trump)));
         }
         // The two jokers say the same: the first stands for both.
+        // The call names the play alone.
+        if name == "You" {
+            for play in [
+                CoiffeurPlay::Suit {
+                    suit: beelot_game::Suit::Hearts,
+                },
+                CoiffeurPlay::Obenabe,
+                CoiffeurPlay::Undenufe,
+                CoiffeurPlay::Slalom {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Slalom {
+                    first: Order::BottomUp,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::TopDown,
+                },
+                CoiffeurPlay::Gustav {
+                    first: Order::BottomUp,
+                },
+            ] {
+                all.push(call_coiffeur(play));
+            }
+        }
         for cell in &CoiffeurCell::ALL[..9] {
             let cell = *cell;
             for play in [

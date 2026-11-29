@@ -654,6 +654,7 @@ fn bidding_view(
     let variant = table.lobby().variant();
     let pilotta_rules = table.lobby().pilotta_rules();
     let auction_message = messages::auction_message(bidding, variant, name);
+    let coiffeur = bidding.completed_board().and_then(GameBoard::coiffeur);
     BiddingView {
         hand: you.map_or_else(Vec::new, |you| sorted(bidding.hand(you), None, variant)),
         dealt: you.map_or_else(Vec::new, |you| cards(bidding.hand(you).iter().copied())),
@@ -681,7 +682,7 @@ fn bidding_view(
                     .iter()
                     .rev()
                     .find(|call| call.seat == seat)
-                    .map(|call| messages::call_label(call, variant, pilotta_rules));
+                    .map(|call| messages::call_label(call, variant, pilotta_rules, coiffeur));
                 PlayerCallView {
                     player_name: name(seat),
                     call: call
@@ -698,7 +699,7 @@ fn bidding_view(
         auction: auction
             .iter()
             .map(|call| {
-                let label = messages::call_label(call, variant, pilotta_rules);
+                let label = messages::call_label(call, variant, pilotta_rules, coiffeur);
                 AuctionCallView {
                     player_name: name(call.seat),
                     call: label.english().to_owned(),
