@@ -17,6 +17,7 @@ import { burst } from "$lib/fx/particles";
 import { cardName, formatNumber, localized, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
 import { countMatch, dismissOffer, loadOffer, saveOffer, shouldOffer } from "$lib/models/account-offer";
 import { auctionSheet, callsAfterOwn, KAPUT_BID, type AuctionSheetModel } from "$lib/models/auction-sheet";
+import { pilottaCallCode, pilottaMultiplier } from "$lib/models/pilotta";
 import { createBotExpressionState } from "$lib/models/bot-expression-state";
 import { commentFor, greetingFor } from "$lib/models/bot-lines";
 import { botEvents, expressionsFor, isThinking } from "$lib/models/bot-reactions";
@@ -56,7 +57,8 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   BULGARIAN: [3, 2, 3],
   KLABERJASS: [3, 3],
   KLAVERJAS: [3, 2, 3],
-  BAZAR_BLOT: [3, 2, 3]
+  BAZAR_BLOT: [3, 2, 3],
+  PILOTTA: [3, 2, 3]
 };
 const UNDO_SHOWN_MS = 7000;
 
@@ -208,9 +210,39 @@ function bazarScoreText(round: any, board: Board): string {
   return `${outcome}${contra} ${points} ${tens}`;
 }
 
+// Pilotta (US-217): what the bid did, the double, the points each team took, then the score in tens each team was awarded.
+function pilottaScoreText(round: any, board: Board): string {
+  const declaring = board.declaringTeam === "North–South" ? "North–South" : "East–West";
+  const defence = declaring === "North–South" ? "East–West" : "North–South";
+  const outcome =
+    round.capotTeam === defence
+      ? t("Reverse capot! {0} take every trick and win the match.", t(defence))
+      : round.capotTeam
+        ? t("Capot! {0} take every trick: the cards are worth 25.", t(round.capotTeam))
+        : round.contractMade
+          ? t("{0} make their bid.", t(declaring))
+          : t("The bid fails: {0} score the bid, the cards and every declaration.", t(defence));
+  const doublings = board.doublings ?? 0;
+  const doubled = doublings > 0 ? ` ${t("Doubled: the bid counts {0} times and the winner takes everything.", pilottaMultiplier(doublings))}` : "";
+  const points = t(
+    "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.",
+    round.northSouthCardPoints,
+    round.northSouthDixDeDer,
+    round.northSouthAnnouncements,
+    round.northSouthBeloteBonus,
+    round.eastWestCardPoints,
+    round.eastWestDixDeDer,
+    round.eastWestAnnouncements,
+    round.eastWestBeloteBonus
+  );
+  const tens = t("In tens: North–South {0}, East–West {1}; the bid counts {2}.", round.northSouthAwarded, round.eastWestAwarded, round.northSouthBid || round.eastWestBid);
+  return `${outcome}${doubled} ${points} ${tens}`;
+}
+
 export function roundScoreText(round: any, board: Board): string {
   if (board.variant === "KLAVERJAS") return klaverjasScoreText(round, board);
   if (board.variant === "BAZAR_BLOT") return bazarScoreText(round, board);
+  if (board.variant === "PILOTTA") return pilottaScoreText(round, board);
   const capot = !round.capotTeam ? "" : `${t("Capot! {0} take every trick and score 250.", t(round.capotTeam))} `;
   const detail =
     capot +
@@ -699,7 +731,7 @@ export class TableGame {
 
   private renderAuctionSheet(bidding: Bidding, table: TableInfo, keepSuit: boolean): void {
     const suit = keepSuit ? (this.auction?.model.bid?.suit ?? null) : null;
-    const model = auctionSheet(bidding, { allTrumps: table.allTrumps, suit });
+    const model = auctionSheet(bidding, { allTrumps: table.allTrumps, suit, pilottaRules: table.pilottaRules });
     this.auction = {
       model,
       bidding,
@@ -826,18 +858,22 @@ export class TableGame {
     this.auction.open = false;
     const human = this.seats[this.viewer]?.name ?? "";
     try {
+      const pilotta = this.auction.bidding.variant === "PILOTTA";
+      const step = action === "coinche" ? 1 : (this.auction.bidding.doublings ?? 1) + 1;
       const own: Coded =
         action === "pass"
           ? { code: "call-pass", params: {} }
-          : action === "coinche"
-            ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
-            : action === "recontra"
-              ? { code: "call-recontra", params: {} }
-              : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
-                ? { code: "call-kaput", params: { trump: body.suit } }
-                : action === "contract"
-                  ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
-                  : { code: "call-trump", params: { trump: body.suit } };
+          : pilotta && (action === "coinche" || action === "recontra")
+            ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
+            : action === "coinche"
+              ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
+              : action === "recontra"
+                ? { code: "call-recontra", params: {} }
+                : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
+                  ? { code: "call-kaput", params: { trump: body.suit } }
+                  : action === "contract"
+                    ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
+                    : { code: "call-trump", params: { trump: body.suit } };
       this.showCall(this.viewer, own);
       await pause(paced("ownCall"));
       const response = (await api.act(this.id, { type: action, ...body } as any)).bidding!;

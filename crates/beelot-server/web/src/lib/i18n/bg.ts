@@ -861,7 +861,37 @@ export const bg: Dictionary = {
   "Bazar Blot, the Belote of Armenia, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 24 in a suit or no trumps, or kaput (every trick), or passes; each bid needs a higher number, and three passes after a bid end the bazar. An opponent of the highest bidder may say contra, which stops the bidding; the bidding team may answer recontra. The play follows Belote's rules.":
     "Базар блот, белотът на Армения, раздава по осем карти на всеки играч и не обръща карта. Започвайки отляво на раздаващия, всеки обявява брой десетици от 8 до 24 в боя или без коз, или капо (всички ръце), или пасува; всяка обява трябва да е по-висока, а три паса след обява затварят базара. Противник на последния обявил може да каже контра, което спира наддаването; обявилият отбор може да отговори с реконтра. Играта следва правилата на белота.",
   "Declarations score for the team holding the best one: terz (three in sequence) 20, four in sequence 50, five 100, four of a kind 100 to 200; the king and queen of trumps (blot) 20 always count. The bidding team must take at least ten times its bid. Scores are kept in tens: the deal is worth 16 (25 for a kaput), and the bid counts once in a suit, twice in no trumps, more under contra or recontra. A failed bid gives the bid, the deal and every declaration to the opponents. Bazar Blot is played to 301 by default.":
-    "Анонсите се броят за отбора с най-силния: терца (три поред) 20, четири поред 50, пет 100, четири еднакви карти от 100 до 200; поп и дама коз (блот) винаги носят 20. Обявилият отбор трябва да вземе поне десет пъти обявата си. Резултатът се води в десетици: раздаването е 16 (25 при капо), а обявата се брои веднъж в боя, двойно без коз и повече при контра или реконтра. Паднала обява дава обявата, раздаването и всички анонси на противниците. Базар блот се играе до 301 по подразбиране."
+    "Анонсите се броят за отбора с най-силния: терца (три поред) 20, четири поред 50, пет 100, четири еднакви карти от 100 до 200; поп и дама коз (блот) винаги носят 20. Обявилият отбор трябва да вземе поне десет пъти обявата си. Резултатът се води в десетици: раздаването е 16 (25 при капо), а обявата се брои веднъж в боя, двойно без коз и повече при контра или реконтра. Паднала обява дава обявата, раздаването и всички анонси на противниците. Базар блот се играе до 301 по подразбиране.", // Pilotta and Vida (US-217)
+  Pilotta: "Пилота",
+  "Cypriot rules: bid tens of points, double and the Pilotta": "Кипърски правила: обявяване в десетици, контра и пилота",
+  "Pilotta rules": "Правила на пилотата",
+  Cyprus: "Кипър",
+  "Vida (Greece)": "Вида (Гърция)",
+  "In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.":
+    "В Гърция контрата (вида) продължава: контра вида, трета и четвърта вида, до осем пъти обявата.",
+  "Pilotta is played with the rules of Cyprus.": "Пилотата се играе с правилата на Кипър.",
+  "Pilotta is played with the Vida rules of Greece.": "Пилотата се играе с гръцките правила на вида.",
+  Double: "Контра",
+  Redouble: "Реконтра",
+  Vida: "Вида",
+  "Kontra vida": "Контра вида",
+  "Third vida": "Трета вида",
+  "Fourth vida": "Четвърта вида",
+  "No higher bid is possible: pass or double": "Не е възможна по-висока обява: пас или контра",
+  "After a double nobody may bid: pass or double again": "След контра никой не обявява: пас или вдигнете контрата",
+  "Capot! {0} take every trick: the cards are worth 25.": "Капо! {0} вземат всички ръце: картите са 25.",
+  "Reverse capot! {0} take every trick and win the match.": "Обратно капо! {0} вземат всички ръце и печелят мача.",
+  "The bid fails: {0} score the bid, the cards and every declaration.": "Обявата пада: {0} печелят обявата, картите и всички анонси.",
+  "Doubled: the bid counts {0} times and the winner takes everything.": "Контрирано: обявата се брои {0} пъти и победителят взема всичко.",
+  "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
+    "Север–Юг: {0} точки от карти + {1} последна ръка + {2} анонси + {3} пилота. Изток–Запад: {4} точки от карти + {5} последна ръка + {6} анонси + {7} пилота.",
+  "Pilotta variant": "Вариант пилота",
+  "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
+    "Пилотата, белотът на Кипър, раздава по осем карти на всеки играч и не обръща карта. Започвайки отляво на раздаващия, всеки обявява брой десетици от 8 до 25 в боя или пасува; всяка обява трябва да е по-висока, а три паса след обява приключват наддаването. Противник на последния обявил може да каже контра, което затваря наддаването; обявилият отбор може да отговори с реконтра. Играч, който не може да отговори на боята, трябва да цака и да надцака, ако може, дори своя партньор.",
+  "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
+    "Точки печели само отборът с най-силния анонс: три поред 20, четири 50, пет или повече 100, четири еднакви карти от 100 до 200; когато най-силните на двата отбора са равни и никой не е коз, не се брои нито един. Поп и дама коз, обявени като пилота и ре-пилота, носят 20. Обявилият отбор трябва да изпълни обявата си и да вземе повече от противниците. Резултатът се води в десетици (шестицата отива при отбора с валето коз): обявилият отбор добавя обявата си; паднала обява дава обявата, картите и всички анонси на противниците; контрирано раздаване дава всичко на победителя, а обявата се брои два или четири пъти. Капото носи 25, а защита, която вземе всички ръце, печели мача. Пилотата се играе до 351 по подразбиране.",
+  "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
+    "Вида, гръцката ѝ братовчедка, се избира в правилата на масата: контрата, наречена вида, продължава с контра вида, трета и четвърта вида, като обявата се брои два, четири, шест и осем пъти. Гръцките източници играят и по часовниковата стрелка, понякога оставят обявилия отбор да спечели само с изпълнената обява и водят резултата в точки; Beelot не го прави."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -992,5 +1022,25 @@ export const bgMessages: MessageTable = {
   "auction-recontra": (p: Params, h: Helpers) => `${h.you(p.name) ? "Казвате" : `${p.name} казва`} реконтра.`,
   "recontra-not-allowed": "Само обявилият отбор може да отговори на контра с реконтра.",
   "bidding-closed": "След контра никой не обявява: пасувайте или кажете реконтра.",
-  "bazar-blot-target-choices": "Целта на мача трябва да е 101, 151, 201 или 301 точки."
+  "bazar-blot-target-choices": "Целта на мача трябва да е 101, 151, 201 или 301 точки.", // Pilotta and Vida (US-217)
+  "call-double": "Контра!",
+  "call-redouble": "Реконтра!",
+  "call-vida": "Вида!",
+  "call-kontra-vida": "Контра вида!",
+  "call-third-vida": "Трета вида!",
+  "call-fourth-vida": "Четвърта вида!",
+  "auction-dealt-pilotta": "Раздадени са осем карти. Обявете от 8 до 25 десетици в боя или пасувайте.",
+  "auction-redealt-pilotta": "Всички пасуваха. Картите са раздадени отново.",
+  "auction-double": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} контра: наддаването е затворено.`,
+  "auction-redouble": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} реконтра.`,
+  "auction-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} вида: наддаването е затворено.`,
+  "auction-kontra-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} контра вида.`,
+  "auction-third-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} трета вида.`,
+  "auction-fourth-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие казвате" : `${p.name} казва`} четвърта вида.`,
+  "declared-pilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} пилота.`,
+  "declared-repilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} ре-пилота: 20 бонус точки.`,
+  "pilotta-target-choices": "Целта на мача трябва да е 101, 151, 201, 251, 301, 351 или 401 точки.",
+  "public-pilotta-rules": "Публичните маси винаги играят пилота с кипърските правила.",
+  "owner-sets-pilotta-rules": "Само собственикът на масата може да промени правилата на пилотата.",
+  "pilotta-rules-locked": "Правилата на пилотата не могат да се променят след началото на играта."
 };

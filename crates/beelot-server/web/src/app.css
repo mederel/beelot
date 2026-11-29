@@ -49,10 +49,22 @@
   unicode-range: U+0308, U+0530-058F, U+2010, U+2024, U+25CC, U+FB13-FB17;
 }
 
+/* Greek (US-217): Geist and Bricolage have no Greek letters either, so both stacks fall back to Noto Sans for the
+   monotonic Greek script only, which is all the Greek interface writes. Its unicode-range keeps other pages from
+   downloading it. */
+@font-face {
+  font-family: "Noto Sans Greek";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/noto-sans/files/noto-sans-greek-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
 /* ---------------------------------------------------------------- tokens */
 @theme {
-  --font-sans: "Geist", "Noto Sans Armenian", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage", "Geist", "Noto Sans Armenian", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Noto Sans Armenian", "Noto Sans Greek", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage", "Geist", "Noto Sans Armenian", "Noto Sans Greek", ui-sans-serif, system-ui, sans-serif;
 
   --color-night-950: #07060f;
   --color-night-900: #0b0a14;

@@ -866,7 +866,37 @@ export const nl: Dictionary = {
   "Bazar Blot, the Belote of Armenia, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 24 in a suit or no trumps, or kaput (every trick), or passes; each bid needs a higher number, and three passes after a bid end the bazar. An opponent of the highest bidder may say contra, which stops the bidding; the bidding team may answer recontra. The play follows Belote's rules.":
     "Bazar Blot, de belote van Armenië, geeft elke speler acht kaarten en draait er geen om. Vanaf links van de gever biedt elke speler een aantal tientallen van 8 tot 24 in een kleur of zonder troef, of kaput (alle slagen), of past; elk bod moet hoger zijn, en drie keer passen na een bod sluit de bazar. Een tegenstander van de hoogste bieder mag contra zeggen, wat het bieden stopt; het biedende team mag recontra antwoorden. Het spel volgt de regels van belote.",
   "Declarations score for the team holding the best one: terz (three in sequence) 20, four in sequence 50, five 100, four of a kind 100 to 200; the king and queen of trumps (blot) 20 always count. The bidding team must take at least ten times its bid. Scores are kept in tens: the deal is worth 16 (25 for a kaput), and the bid counts once in a suit, twice in no trumps, more under contra or recontra. A failed bid gives the bid, the deal and every declaration to the opponents. Bazar Blot is played to 301 by default.":
-    "Meldingen tellen voor het team met de beste: terz (drie op volgorde) 20, vier op volgorde 50, vijf 100, vier gelijke kaarten 100 tot 200; heer en vrouw van troef (blot) tellen altijd 20. Het biedende team moet minstens tien keer zijn bod halen. De score wordt in tientallen bijgehouden: het spel is 16 waard (25 bij kaput), en het bod telt eenmaal in een kleur, tweemaal zonder troef, meer onder contra of recontra. Een mislukt bod geeft het bod, het spel en alle meldingen aan de tegenstanders. Bazar Blot wordt standaard tot 301 gespeeld."
+    "Meldingen tellen voor het team met de beste: terz (drie op volgorde) 20, vier op volgorde 50, vijf 100, vier gelijke kaarten 100 tot 200; heer en vrouw van troef (blot) tellen altijd 20. Het biedende team moet minstens tien keer zijn bod halen. De score wordt in tientallen bijgehouden: het spel is 16 waard (25 bij kaput), en het bod telt eenmaal in een kleur, tweemaal zonder troef, meer onder contra of recontra. Een mislukt bod geeft het bod, het spel en alle meldingen aan de tegenstanders. Bazar Blot wordt standaard tot 301 gespeeld.", // Pilotta and Vida (US-217)
+  Pilotta: "Pilotta",
+  "Cypriot rules: bid tens of points, double and the Pilotta": "Cypriotische regels: bieden in tientallen, doubleren en de Pilotta",
+  "Pilotta rules": "Pilotta-regels",
+  Cyprus: "Cyprus",
+  "Vida (Greece)": "Vida (Griekenland)",
+  "In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.":
+    "In Griekenland gaat het doublet (vida) verder: kontra vida, derde en vierde vida, tot acht keer het bod.",
+  "Pilotta is played with the rules of Cyprus.": "Pilotta wordt gespeeld met de regels van Cyprus.",
+  "Pilotta is played with the Vida rules of Greece.": "Pilotta wordt gespeeld met de Griekse Vida-regels.",
+  Double: "Doubleren",
+  Redouble: "Redoubleren",
+  Vida: "Vida",
+  "Kontra vida": "Kontra vida",
+  "Third vida": "Derde vida",
+  "Fourth vida": "Vierde vida",
+  "No higher bid is possible: pass or double": "Hoger bieden kan niet: pas of doubleer",
+  "After a double nobody may bid: pass or double again": "Na een doublet biedt niemand meer: pas of verhoog het doublet",
+  "Capot! {0} take every trick: the cards are worth 25.": "Capot! {0} halen alle slagen: de kaarten zijn 25 waard.",
+  "Reverse capot! {0} take every trick and win the match.": "Omgekeerde capot! {0} halen alle slagen en winnen de partij.",
+  "The bid fails: {0} score the bid, the cards and every declaration.": "Het bod gaat nat: {0} krijgen het bod, de kaarten en alle meldingen.",
+  "Doubled: the bid counts {0} times and the winner takes everything.": "Gedoubleerd: het bod telt {0} keer en de winnaar krijgt alles.",
+  "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
+    "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} meldingen + {3} Pilotta. Oost–West: {4} kaartpunten + {5} laatste slag + {6} meldingen + {7} Pilotta.",
+  "Pilotta variant": "Variant Pilotta",
+  "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
+    "Pilotta, de belote van Cyprus, geeft elke speler acht kaarten en draait er geen om. Vanaf links van de gever biedt elke speler een aantal tientallen van 8 tot 25 in een kleur, of past; elk bod moet hoger zijn, en drie keer passen na een bod sluit het bieden. Een tegenstander van de hoogste bieder mag doubleren, wat het bieden sluit; het biedende team mag redoubleren. Wie niet kan bekennen, moet troeven, en overtroeven als dat kan, ook over de eigen partner.",
+  "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
+    "Alleen het team met de beste melding scoort: drie op volgorde 20, vier 50, vijf of meer 100, vier gelijke kaarten 100 tot 200; als de beste van beide teams gelijk zijn en geen van beide in troef is, telt er geen. Heer en vrouw van troef, gemeld als Pilotta en Re-Pilotta, zijn 20 waard. Het biedende team moet zijn bod halen en meer scoren dan de tegenstanders. De score wordt in tientallen bijgehouden (een 6 gaat naar het team met de troefboer): het biedende team krijgt zijn bod erbij; een nat bod geeft het bod, de kaarten en alle meldingen aan de tegenstanders; een gedoubleerd spel geeft alles aan de winnaar, het bod twee of vier keer. Een capot is 25 waard, en een verdediging die alle slagen haalt wint de partij. Pilotta wordt standaard tot 351 gespeeld.",
+  "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
+    "Vida, de Griekse neef, kies je in de regels van de tafel: het doublet, vida genoemd, gaat verder naar kontra vida, derde en vierde vida, waarbij het bod twee, vier, zes en acht keer telt. De Griekse bronnen spelen ook met de klok mee, laten het biedende team soms winnen door alleen zijn bod te halen, en tellen in punten; Beelot niet."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -997,5 +1027,25 @@ export const nlMessages: MessageTable = {
   "auction-recontra": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij zegt" : `${p.name} zegt`} recontra.`,
   "recontra-not-allowed": "Alleen het biedende team mag een contra met recontra beantwoorden.",
   "bidding-closed": "Na een contra biedt niemand meer: pas of zeg recontra.",
-  "bazar-blot-target-choices": "Het doel van de partij moet 101, 151, 201 of 301 punten zijn."
+  "bazar-blot-target-choices": "Het doel van de partij moet 101, 151, 201 of 301 punten zijn.", // Pilotta and Vida (US-217)
+  "call-double": "Doublet!",
+  "call-redouble": "Redoublet!",
+  "call-vida": "Vida!",
+  "call-kontra-vida": "Kontra vida!",
+  "call-third-vida": "Derde vida!",
+  "call-fourth-vida": "Vierde vida!",
+  "auction-dealt-pilotta": "Er zijn acht kaarten gegeven. Bied 8 tot 25 tientallen in een kleur, of pas.",
+  "auction-redealt-pilotta": "Iedereen heeft gepast. De kaarten zijn opnieuw gedeeld.",
+  "auction-double": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij doubleert" : `${p.name} doubleert`}: het bieden is gesloten.`,
+  "auction-redouble": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij redoubleert" : `${p.name} redoubleert`}.`,
+  "auction-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij zegt" : `${p.name} zegt`} vida: het bieden is gesloten.`,
+  "auction-kontra-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij zegt" : `${p.name} zegt`} kontra vida.`,
+  "auction-third-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij zegt" : `${p.name} zegt`} derde vida.`,
+  "auction-fourth-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij zegt" : `${p.name} zegt`} vierde vida.`,
+  "declared-pilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Pilotta.`,
+  "declared-repilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Re-Pilotta: 20 bonuspunten.`,
+  "pilotta-target-choices": "Het doel van de partij moet 101, 151, 201, 251, 301, 351 of 401 punten zijn.",
+  "public-pilotta-rules": "Openbare tafels spelen Pilotta altijd met de Cypriotische regels.",
+  "owner-sets-pilotta-rules": "Alleen de eigenaar van de tafel kan de Pilotta-regels wijzigen.",
+  "pilotta-rules-locked": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen."
 };

@@ -824,7 +824,37 @@ export const hy: Dictionary = {
   "Bazar Blot, the Belote of Armenia, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 24 in a suit or no trumps, or kaput (every trick), or passes; each bid needs a higher number, and three passes after a bid end the bazar. An opponent of the highest bidder may say contra, which stops the bidding; the bidding team may answer recontra. The play follows Belote's rules.":
     "Բազար բլոտը՝ Հայաստանի բլոտը, յուրաքանչյուր խաղացողին բաժանում է ութ քարտ և ոչ մեկը չի բացում։ Սկսած բաժանողի ձախից՝ յուրաքանչյուր խաղացող հայտարարում է 8-ից 24 տասնյակ որևէ գույնով կամ անկոզր, կամ կապուտ (բոլոր կաշառքները), կամ պաս ասում․ յուրաքանչյուր հայտ պետք է ավելի բարձր թիվ ունենա, և հայտից հետո երեք պաս փակում է բազարը։ Ամենաբարձր հայտ անողի մրցակիցը կարող է ասել կոնտրա, որը դադարեցնում է հայտերը․ հայտարարող թիմը կարող է պատասխանել ռեկոնտրա։ Խաղը ընթանում է բլոտի կանոններով։",
   "Declarations score for the team holding the best one: terz (three in sequence) 20, four in sequence 50, five 100, four of a kind 100 to 200; the king and queen of trumps (blot) 20 always count. The bidding team must take at least ten times its bid. Scores are kept in tens: the deal is worth 16 (25 for a kaput), and the bid counts once in a suit, twice in no trumps, more under contra or recontra. A failed bid gives the bid, the deal and every declaration to the opponents. Bazar Blot is played to 301 by default.":
-    "Հայտարարությունները հաշվվում են լավագույնն ունեցող թիմի համար․ տերց (անընդմեջ երեք) 20, անընդմեջ չորս 50, հինգ 100, չորս միանման քարտ 100-ից 200․ կոզրի թագավորն ու թագուհին (բլոտ) միշտ բերում են 20։ Հայտարարող թիմը պետք է վերցնի իր հայտի առնվազն տասնապատիկը։ Հաշիվը պահվում է տասնյակներով․ բաժանումն արժե 16 (կապուտի դեպքում 25), իսկ հայտը հաշվվում է մեկ անգամ գույնով, երկու անգամ անկոզրում, ավելի շատ կոնտրայի կամ ռեկոնտրայի դեպքում։ Տապալված հայտը մրցակիցներին է տալիս հայտը, բաժանումը և բոլոր հայտարարությունները։ Բազար բլոտը լռելյայն խաղարկվում է մինչև 301։"
+    "Հայտարարությունները հաշվվում են լավագույնն ունեցող թիմի համար․ տերց (անընդմեջ երեք) 20, անընդմեջ չորս 50, հինգ 100, չորս միանման քարտ 100-ից 200․ կոզրի թագավորն ու թագուհին (բլոտ) միշտ բերում են 20։ Հայտարարող թիմը պետք է վերցնի իր հայտի առնվազն տասնապատիկը։ Հաշիվը պահվում է տասնյակներով․ բաժանումն արժե 16 (կապուտի դեպքում 25), իսկ հայտը հաշվվում է մեկ անգամ գույնով, երկու անգամ անկոզրում, ավելի շատ կոնտրայի կամ ռեկոնտրայի դեպքում։ Տապալված հայտը մրցակիցներին է տալիս հայտը, բաժանումը և բոլոր հայտարարությունները։ Բազար բլոտը լռելյայն խաղարկվում է մինչև 301։", // Pilotta and Vida (US-217)
+  Pilotta: "Պիլոտա",
+  "Cypriot rules: bid tens of points, double and the Pilotta": "Կիպրական կանոններ՝ հայտ տասնյակներով, կոնտրա և Պիլոտա",
+  "Pilotta rules": "Պիլոտայի կանոններ",
+  Cyprus: "Կիպրոս",
+  "Vida (Greece)": "Վիդա (Հունաստան)",
+  "In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.":
+    "Հունաստանում կոնտրան (վիդա) շարունակվում է՝ կոնտրա վիդա, երրորդ և չորրորդ վիդա, մինչև հայտի ութապատիկը։",
+  "Pilotta is played with the rules of Cyprus.": "Պիլոտան խաղացվում է Կիպրոսի կանոններով։",
+  "Pilotta is played with the Vida rules of Greece.": "Պիլոտան խաղացվում է Հունաստանի Վիդայի կանոններով։",
+  Double: "Կոնտրա",
+  Redouble: "Ռեկոնտրա",
+  Vida: "Վիդա",
+  "Kontra vida": "Կոնտրա վիդա",
+  "Third vida": "Երրորդ վիդա",
+  "Fourth vida": "Չորրորդ վիդա",
+  "No higher bid is possible: pass or double": "Ավելի բարձր հայտ հնարավոր չէ․ պաս ասա կամ կոնտրա",
+  "After a double nobody may bid: pass or double again": "Կոնտրայից հետո ոչ ոք չի կարող հայտ անել․ պաս ասա կամ բարձրացրու կոնտրան",
+  "Capot! {0} take every trick: the cards are worth 25.": "Կապուտ։ {0}-ը վերցնում են բոլոր կաշառքները․ քարտերն արժեն 25։",
+  "Reverse capot! {0} take every trick and win the match.": "Հակադարձ կապուտ։ {0}-ը վերցնում են բոլոր կաշառքները և հաղթում խաղը։",
+  "The bid fails: {0} score the bid, the cards and every declaration.": "Հայտը ձախողվեց․ {0}-ը ստանում են հայտը, քարտերը և բոլոր հայտարարությունները։",
+  "Doubled: the bid counts {0} times and the winner takes everything.": "Կոնտրա․ հայտը հաշվվում է {0} անգամ, և հաղթողը վերցնում է ամեն ինչ։",
+  "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
+    "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} հայտարարություն + {3} Պիլոտա։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} հայտարարություն + {7} Պիլոտա։",
+  "Pilotta variant": "Պիլոտա տարբերակ",
+  "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
+    "Պիլոտան՝ Կիպրոսի բլոտը, յուրաքանչյուր խաղացողին բաժանում է ութ քարտ և ոչ մեկը չի բացում։ Բաժանողի ձախից սկսած՝ յուրաքանչյուրը հայտարարում է 8-ից 25 տասնյակ որևէ գույնով կամ պաս է ասում․ յուրաքանչյուր հայտ պետք է ավելի բարձր լինի, և հայտից հետո երեք պասը ավարտում է հայտերը։ Ամենաբարձր հայտատուի հակառակորդը կարող է կոնտրա ասել, որը փակում է հայտերը․ հայտարարող թիմը կարող է ռեկոնտրա ասել։ Գույնը չունեցող խաղացողը պետք է կոզով կտրի և, եթե կարող է, գերազանցի, նույնիսկ իր զուգընկերոջը։",
+  "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
+    "Միավոր է ստանում միայն լավագույն հայտարարությունն ունեցող թիմը՝ երեք հաջորդական 20, չորս 50, հինգ կամ ավելի 100, չորս միանման քարտ 100-ից 200․ երբ երկու թիմերի լավագույնները հավասար են, և ոչ մեկը կոզով չէ, ոչ մեկը չի հաշվվում։ Կոզի թագավորն ու թագուհին՝ Պիլոտա և Ռե-Պիլոտա, արժեն 20։ Հայտարարող թիմը պետք է հասնի իր հայտին և ավելի շատ վաստակի, քան հակառակորդները։ Հաշիվը պահվում է տասնյակներով (6-ը գնում է կոզի վալետն ունեցող թիմին)․ հայտարարող թիմն ավելացնում է իր հայտը, ձախողված հայտը հակառակորդներին է տալիս հայտը, քարտերը և բոլոր հայտարարությունները, իսկ կոնտրայով բաժանումը ամեն ինչ տալիս է հաղթողին՝ հայտը կրկնակի կամ քառապատիկ։ Կապուտն արժե 25, իսկ բոլոր կաշառքները վերցնող պաշտպանությունը հաղթում է խաղը։ Պիլոտան լռելյայն խաղացվում է մինչև 351։",
+  "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
+    "Վիդան՝ նրա հունական զարմիկը, ընտրվում է սեղանի կանոններում․ կոնտրան, որ կոչվում է վիդա, շարունակվում է կոնտրա վիդայով, երրորդ և չորրորդ վիդայով, և հայտը հաշվվում է երկու, չորս, վեց և ութ անգամ։ Հունական աղբյուրները նաև խաղում են ժամացույցի սլաքի ուղղությամբ, երբեմն թույլ են տալիս հայտարարող թիմին հաղթել միայն իր հայտին հասնելով և հաշիվը պահում են միավորներով․ Beelot-ը՝ ոչ։"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -955,5 +985,25 @@ export const hyMessages: MessageTable = {
   "owner-sets-klaverjas-rules": "Միայն սեղանի տերը կարող է փոխել Կլավերյասի կանոնները։",
   "klaverjas-rules-locked": "Կլավերյասի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։",
   "bazar-blot-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201 կամ 301 միավոր։",
-  "cards-count": (p: Params) => `${p.count} քարտ`
+  "cards-count": (p: Params) => `${p.count} քարտ`, // Pilotta and Vida (US-217)
+  "call-double": "Կոնտրա՛",
+  "call-redouble": "Ռեկոնտրա՛",
+  "call-vida": "Վիդա՛",
+  "call-kontra-vida": "Կոնտրա վիդա՛",
+  "call-third-vida": "Երրորդ վիդա՛",
+  "call-fourth-vida": "Չորրորդ վիդա՛",
+  "auction-dealt-pilotta": "Բաժանվել է ութ քարտ։ Հայտարարիր 8-ից 25 տասնյակ որևէ գույնով, կամ պաս ասա։",
+  "auction-redealt-pilotta": "Բոլորը պաս ասացին։ Քարտերը նորից են բաժանվել։",
+  "auction-double": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} կոնտրա․ հայտերը փակված են։`,
+  "auction-redouble": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} ռեկոնտրա։`,
+  "auction-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} վիդա․ հայտերը փակված են։`,
+  "auction-kontra-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} կոնտրա վիդա։`,
+  "auction-third-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} երրորդ վիդա։`,
+  "auction-fourth-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ասում ես" : `${p.name}-ը ասում է`} չորրորդ վիդա։`,
+  "declared-pilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} Պիլոտա։`,
+  "declared-repilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} Ռե-Պիլոտա․ 20 բոնուսային միավոր։`,
+  "pilotta-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201, 251, 301, 351 կամ 401 միավոր։",
+  "public-pilotta-rules": "Հանրային սեղանները միշտ խաղում են Պիլոտա Կիպրոսի կանոններով։",
+  "owner-sets-pilotta-rules": "Միայն սեղանի տերը կարող է փոխել Պիլոտայի կանոնները։",
+  "pilotta-rules-locked": "Պիլոտայի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։"
 };

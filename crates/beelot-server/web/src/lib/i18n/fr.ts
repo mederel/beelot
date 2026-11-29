@@ -871,7 +871,37 @@ export const fr: Dictionary = {
   "Bazar Blot, the Belote of Armenia, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 24 in a suit or no trumps, or kaput (every trick), or passes; each bid needs a higher number, and three passes after a bid end the bazar. An opponent of the highest bidder may say contra, which stops the bidding; the bidding team may answer recontra. The play follows Belote's rules.":
     "Le Bazar Blot, la belote d'Arménie, distribue huit cartes à chaque joueur sans en retourner aucune. En commençant à gauche du donneur, chacun annonce un nombre de dizaines de 8 à 24 dans une couleur ou à sans atout, ou kaput (tous les plis), ou passe ; chaque annonce doit être plus haute, et trois passes après une annonce closent le bazar. Un adversaire du dernier enchérisseur peut dire contra, ce qui arrête les enchères ; l'équipe qui a annoncé peut répondre recontra. Le jeu suit les règles de la belote.",
   "Declarations score for the team holding the best one: terz (three in sequence) 20, four in sequence 50, five 100, four of a kind 100 to 200; the king and queen of trumps (blot) 20 always count. The bidding team must take at least ten times its bid. Scores are kept in tens: the deal is worth 16 (25 for a kaput), and the bid counts once in a suit, twice in no trumps, more under contra or recontra. A failed bid gives the bid, the deal and every declaration to the opponents. Bazar Blot is played to 301 by default.":
-    "Les déclarations comptent pour l'équipe qui a la meilleure : terz (trois cartes qui se suivent) 20, quatre qui se suivent 50, cinq 100, quatre cartes de même rang de 100 à 200 ; le roi et la dame d'atout (blot) comptent toujours 20. L'équipe qui annonce doit faire au moins dix fois son annonce. Les scores se comptent en dizaines : la donne vaut 16 (25 pour un kaput), et l'annonce compte une fois à la couleur, deux fois à sans atout, davantage sous contra ou recontra. Une annonce qui chute donne l'annonce, la donne et toutes les déclarations aux adversaires. Le Bazar Blot se joue par défaut en 301."
+    "Les déclarations comptent pour l'équipe qui a la meilleure : terz (trois cartes qui se suivent) 20, quatre qui se suivent 50, cinq 100, quatre cartes de même rang de 100 à 200 ; le roi et la dame d'atout (blot) comptent toujours 20. L'équipe qui annonce doit faire au moins dix fois son annonce. Les scores se comptent en dizaines : la donne vaut 16 (25 pour un kaput), et l'annonce compte une fois à la couleur, deux fois à sans atout, davantage sous contra ou recontra. Une annonce qui chute donne l'annonce, la donne et toutes les déclarations aux adversaires. Le Bazar Blot se joue par défaut en 301.", // Pilotta and Vida (US-217)
+  Pilotta: "Pilotta",
+  "Cypriot rules: bid tens of points, double and the Pilotta": "Règles chypriotes : annonces en dizaines, contre et Pilotta",
+  "Pilotta rules": "Règles de la Pilotta",
+  Cyprus: "Chypre",
+  "Vida (Greece)": "Vida (Grèce)",
+  "In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.":
+    "En Grèce, le contre (vida) monte encore : kontra vida, troisième et quatrième vida, jusqu'à huit fois l'annonce.",
+  "Pilotta is played with the rules of Cyprus.": "La Pilotta se joue avec les règles de Chypre.",
+  "Pilotta is played with the Vida rules of Greece.": "La Pilotta se joue avec les règles grecques de la Vida.",
+  Double: "Contre",
+  Redouble: "Surcontre",
+  Vida: "Vida",
+  "Kontra vida": "Kontra vida",
+  "Third vida": "Troisième vida",
+  "Fourth vida": "Quatrième vida",
+  "No higher bid is possible: pass or double": "Aucune annonce plus forte possible : passez ou contrez",
+  "After a double nobody may bid: pass or double again": "Après un contre, plus personne n'annonce : passez ou relancez le contre",
+  "Capot! {0} take every trick: the cards are worth 25.": "Capot ! {0} remportent tous les plis : les cartes valent 25.",
+  "Reverse capot! {0} take every trick and win the match.": "Capot inversé ! {0} remportent tous les plis et gagnent la partie.",
+  "The bid fails: {0} score the bid, the cards and every declaration.": "L'annonce chute : {0} marquent l'annonce, les cartes et toutes les déclarations.",
+  "Doubled: the bid counts {0} times and the winner takes everything.": "Contré : l'annonce compte {0} fois et le gagnant prend tout.",
+  "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
+    "Nord–Sud : {0} points de cartes + {1} de dernier pli + {2} d'annonces + {3} de Pilotta. Est–Ouest : {4} points de cartes + {5} de dernier pli + {6} d'annonces + {7} de Pilotta.",
+  "Pilotta variant": "Variante Pilotta",
+  "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
+    "La Pilotta, la belote de Chypre, distribue huit cartes à chaque joueur sans en retourner aucune. En commençant à gauche du donneur, chacun annonce un nombre de dizaines de 8 à 25 dans une couleur, ou passe ; chaque annonce doit être plus haute, et trois passes après une annonce closent les enchères. Un adversaire du dernier enchérisseur peut contrer, ce qui ferme les enchères ; l'équipe qui a annoncé peut surcontrer. Un joueur qui ne peut pas fournir doit couper, et surcouper s'il le peut, même sur son partenaire.",
+  "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
+    "Seule l'équipe qui a la meilleure déclaration marque : trois cartes qui se suivent 20, quatre 50, cinq ou plus 100, quatre cartes de même rang de 100 à 200 ; quand les meilleures des deux équipes sont égales et qu'aucune n'est à l'atout, aucune ne compte. Le roi et la dame d'atout, annoncés Pilotta et Re-Pilotta, valent 20. L'équipe qui a annoncé doit atteindre son annonce et marquer plus que ses adversaires. Les scores se comptent en dizaines (un 6 va à l'équipe qui a le valet d'atout) : l'équipe qui a annoncé ajoute son annonce ; une annonce chutée donne l'annonce, les cartes et toutes les déclarations aux adversaires ; une donne contrée donne tout à son gagnant, l'annonce comptant deux ou quatre fois. Un capot vaut 25, et une défense qui remporte tous les plis gagne la partie. La Pilotta se joue en 351 par défaut.",
+  "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
+    "La Vida, sa cousine grecque, se choisit dans les règles de la table : le contre, appelé vida, monte encore à kontra vida, troisième et quatrième vida, l'annonce comptant deux, quatre, six et huit fois. Les sources grecques jouent aussi dans le sens des aiguilles d'une montre, laissent parfois gagner l'équipe qui a annoncé dès qu'elle atteint son annonce, et comptent en points ; pas Beelot."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1002,5 +1032,25 @@ export const frMessages: MessageTable = {
   "auction-recontra": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous dites" : `${p.name} dit`} recontra.`,
   "recontra-not-allowed": "Seule l'équipe qui a annoncé peut répondre au contra par un recontra.",
   "bidding-closed": "Après un contra, plus personne n'annonce : passez ou dites recontra.",
-  "bazar-blot-target-choices": "L'objectif de la partie doit être 101, 151, 201 ou 301 points."
+  "bazar-blot-target-choices": "L'objectif de la partie doit être 101, 151, 201 ou 301 points.", // Pilotta and Vida (US-217)
+  "call-double": "Contre !",
+  "call-redouble": "Surcontre !",
+  "call-vida": "Vida !",
+  "call-kontra-vida": "Kontra vida !",
+  "call-third-vida": "Troisième vida !",
+  "call-fourth-vida": "Quatrième vida !",
+  "auction-dealt-pilotta": "Huit cartes ont été distribuées. Annoncez de 8 à 25 dizaines dans une couleur, ou passez.",
+  "auction-redealt-pilotta": "Tout le monde a passé. Les cartes ont été redistribuées.",
+  "auction-double": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous contrez" : `${p.name} contre`} : les enchères sont closes.`,
+  "auction-redouble": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous surcontrez" : `${p.name} surcontre`}.`,
+  "auction-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous dites" : `${p.name} dit`} vida : les enchères sont closes.`,
+  "auction-kontra-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous dites" : `${p.name} dit`} kontra vida.`,
+  "auction-third-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous dites" : `${p.name} dit`} la troisième vida.`,
+  "auction-fourth-vida": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous dites" : `${p.name} dit`} la quatrième vida.`,
+  "declared-pilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} Pilotta.`,
+  "declared-repilotta": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} Re-Pilotta : 20 points de bonus.`,
+  "pilotta-target-choices": "L'objectif de la partie doit être 101, 151, 201, 251, 301, 351 ou 401 points.",
+  "public-pilotta-rules": "Les tables publiques jouent toujours la Pilotta avec les règles chypriotes.",
+  "owner-sets-pilotta-rules": "Seul le propriétaire de la table peut changer les règles de la Pilotta.",
+  "pilotta-rules-locked": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée."
 };

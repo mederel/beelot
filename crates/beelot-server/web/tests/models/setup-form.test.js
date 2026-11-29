@@ -18,7 +18,15 @@ const blockedStorage = {
 
 test("the modes are solo, pass and crew and the defaults are a relaxed 1,000-point Classic game", () => {
   assert.deepEqual(SETUP_MODES, ["solo", "pass", "crew"]);
-  assert.deepEqual(DEFAULT_SETUP, { variant: "CLASSIC", difficulty: "RELAXED", announcements: true, allTrumps: true, target: 1000, klaverjasRules: "AMSTERDAMS" });
+  assert.deepEqual(DEFAULT_SETUP, {
+    variant: "CLASSIC",
+    difficulty: "RELAXED",
+    announcements: true,
+    allTrumps: true,
+    target: 1000,
+    klaverjasRules: "AMSTERDAMS",
+    pilottaRules: "PILOTTA"
+  });
 });
 
 test("with nothing saved every mode loads the defaults", () => {
@@ -27,7 +35,7 @@ test("with nothing saved every mode loads the defaults", () => {
 
 test("choices are remembered per mode and do not leak into another mode", () => {
   const storage = memoryStorage();
-  const solo = { variant: "CONTREE", difficulty: "CHALLENGING", announcements: false, allTrumps: false, target: 500, klaverjasRules: "ROTTERDAMS" };
+  const solo = { variant: "CONTREE", difficulty: "CHALLENGING", announcements: false, allTrumps: false, target: 500, klaverjasRules: "ROTTERDAMS", pilottaRules: "PILOTTA" };
   saveSetup(storage, "solo", solo);
   assert.deepEqual(loadSetup(storage, "solo"), solo);
   assert.deepEqual(loadSetup(storage, "pass"), DEFAULT_SETUP);
@@ -119,15 +127,97 @@ test("Bazar Blot is played in tens to 101, 151, 201 or 301, with announcements a
   assert.deepEqual(loadSetup(storage, "solo"), DEFAULT_SETUP);
 });
 
+test("Pilotta is played in tens to 101 … 401, 351 by default, by the rules of Cyprus or Vida (US-217)", () => {
+  assert.equal(defaultTarget("PILOTTA"), 351);
+  assert.deepEqual(targetsOf("PILOTTA"), [101, 151, 201, 251, 301, 351, 401]);
+  assert.equal(seatCountOf("PILOTTA"), 4);
+  assert.equal(setupBlocks("solo", "PILOTTA").pilottaRules, true);
+  assert.equal(setupBlocks("pass", "PILOTTA").pilottaRules, true);
+  assert.equal(setupBlocks("crew", "PILOTTA").pilottaRules, false);
+  assert.equal(setupBlocks("solo", "BAZAR_BLOT").pilottaRules, false);
+  const values = { ...DEFAULT_SETUP, variant: "PILOTTA", target: 351, pilottaRules: "VIDA", seats: [], playerName: "" };
+  assert.equal(createRequest("solo", values).pilottaRules, "VIDA");
+  assert.equal("pilottaRules" in createRequest("solo", { ...values, variant: "CLASSIC" }), false);
+  const storage = memoryStorage();
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "PILOTTA", target: 251, pilottaRules: "VIDA" });
+  assert.equal(loadSetup(storage, "solo").pilottaRules, "VIDA");
+  assert.equal(loadSetup(storage, "solo").target, 251);
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "PILOTTA", target: 351, pilottaRules: "PREFA" });
+  assert.equal(loadSetup(storage, "solo").pilottaRules, "PILOTTA");
+});
+
 test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
-  assert.deepEqual(setupBlocks("solo", "CLASSIC"), { seats: false, owner: false, bots: true, rules: true, announcements: true, allTrumps: false, klaverjasRules: false });
-  assert.deepEqual(setupBlocks("solo", "CONTREE"), { seats: false, owner: false, bots: true, rules: true, announcements: true, allTrumps: true, klaverjasRules: false });
-  assert.deepEqual(setupBlocks("pass", "CLASSIC"), { seats: true, owner: false, bots: true, rules: true, announcements: true, allTrumps: false, klaverjasRules: false });
-  assert.deepEqual(setupBlocks("pass", "CONTREE"), { seats: true, owner: false, bots: true, rules: true, announcements: true, allTrumps: true, klaverjasRules: false });
-  assert.deepEqual(setupBlocks("crew", "CLASSIC"), { seats: false, owner: true, bots: false, rules: false, announcements: false, allTrumps: false, klaverjasRules: false });
-  assert.deepEqual(setupBlocks("crew", "CONTREE"), { seats: false, owner: true, bots: false, rules: false, announcements: false, allTrumps: false, klaverjasRules: false });
+  assert.deepEqual(setupBlocks("solo", "CLASSIC"), {
+    seats: false,
+    owner: false,
+    bots: true,
+    rules: true,
+    announcements: true,
+    allTrumps: false,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
+  assert.deepEqual(setupBlocks("solo", "CONTREE"), {
+    seats: false,
+    owner: false,
+    bots: true,
+    rules: true,
+    announcements: true,
+    allTrumps: true,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
+  assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
+    seats: true,
+    owner: false,
+    bots: true,
+    rules: true,
+    announcements: true,
+    allTrumps: false,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
+  assert.deepEqual(setupBlocks("pass", "CONTREE"), {
+    seats: true,
+    owner: false,
+    bots: true,
+    rules: true,
+    announcements: true,
+    allTrumps: true,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
+  assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
+    seats: false,
+    owner: true,
+    bots: false,
+    rules: false,
+    announcements: false,
+    allTrumps: false,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
+  assert.deepEqual(setupBlocks("crew", "CONTREE"), {
+    seats: false,
+    owner: true,
+    bots: false,
+    rules: false,
+    announcements: false,
+    allTrumps: false,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
   // Bela always plays its declarations, so it has no switch for them (US-218).
-  assert.deepEqual(setupBlocks("solo", "BELA"), { seats: false, owner: false, bots: true, rules: true, announcements: false, allTrumps: false, klaverjasRules: false });
+  assert.deepEqual(setupBlocks("solo", "BELA"), {
+    seats: false,
+    owner: false,
+    bots: true,
+    rules: true,
+    announcements: false,
+    allTrumps: false,
+    klaverjasRules: false,
+    pilottaRules: false
+  });
 });
 
 test("the create request of each mode is what the table API takes", () => {

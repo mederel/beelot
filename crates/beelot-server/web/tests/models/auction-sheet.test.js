@@ -1,7 +1,8 @@
 import { test } from "vitest";
 import { callsAfterOwn } from "$lib/models/auction-sheet";
 import assert from "node:assert/strict";
-import { auctionSheet, BID_VALUES, SUITS } from "$lib/models/auction-sheet";
+import { auctionSheet, BID_VALUES, doubleStep, SUITS } from "$lib/models/auction-sheet";
+import { pilottaCallCode, pilottaMultiplier } from "$lib/models/pilotta";
 
 const contree = (extra) => ({
   variant: "CONTREE",
@@ -159,7 +160,7 @@ test("after a contra the bidding team may only pass or say recontra", () => {
   assert.ok(model.suits.every((item) => item.disabled));
   assert.equal(model.bid.disabled, true);
   assert.equal(model.bid.reason, "After a contra nobody may bid: pass or say recontra");
-  assert.deepEqual(model.recontra, { shown: true, disabled: false });
+  assert.deepEqual(model.recontra, { shown: true, disabled: false, label: "Recontra" });
   assert.equal(model.closed, true, "the panel hides the bids");
   assert.equal(auctionSheet(bazar()).closed, false);
   assert.equal(model.pass.disabled, false);
@@ -294,4 +295,53 @@ test("the Klaverjas dealer must play, and the sheet says why", () => {
   const sheet = auctionSheet(klaverjas({ currentPlayerIndex: 3 }));
   assert.equal(sheet.pass.disabled, true);
   assert.equal(sheet.pass.reason, "The dealer must play: choose trumps");
+});
+
+const pilotta = (extra) => ({ ...contree(), variant: "PILOTTA", highestBid: 12, highestBidSuit: "SPADES", ...extra });
+
+test("Pilotta bids 8 to 25 tens in a suit, and its double is named by the rule set (US-217)", () => {
+  const model = auctionSheet(pilotta(), { allTrumps: true, pilottaRules: "PILOTTA" });
+  assert.equal(model.mode, "bid");
+  assert.deepEqual(
+    model.values.map((item) => item.value),
+    Array.from({ length: 18 }, (_, index) => index + 8)
+  );
+  assert.ok(
+    model.values.every((item) => !item.label),
+    "25 is a bid, not a kaput"
+  );
+  assert.deepEqual(
+    model.suits.map((item) => item.suit),
+    SUITS
+  );
+  assert.equal(model.bid.value, 13);
+  assert.equal(model.coinche.label, "Double");
+  assert.equal(auctionSheet(pilotta(), { pilottaRules: "VIDA" }).coinche.label, "Vida");
+});
+
+test("after a Pilotta double only pass and the next step remain", () => {
+  const model = auctionSheet(pilotta({ contra: true, doublings: 1, recontraAllowed: true }), { pilottaRules: "PILOTTA" });
+  assert.equal(model.closed, true);
+  assert.equal(model.bid.reason, "After a double nobody may bid: pass or double again");
+  assert.deepEqual(model.recontra, { shown: true, disabled: false, label: "Redouble" });
+  const vida = (doublings) => auctionSheet(pilotta({ contra: true, doublings, recontraAllowed: true }), { pilottaRules: "VIDA" }).recontra.label;
+  assert.deepEqual([1, 2, 3].map(vida), ["Kontra vida", "Third vida", "Fourth vida"]);
+  assert.equal(auctionSheet(pilotta({ highestBid: 25, coincheAllowed: true })).bid.reason, "No higher bid is possible: pass or double");
+});
+
+test("each step of the double has its name, its call code and its multiplier", () => {
+  assert.deepEqual(
+    [1, 2].map((step) => doubleStep("PILOTTA", step)),
+    ["Double", "Redouble"]
+  );
+  assert.deepEqual(
+    [1, 2].map((step) => pilottaCallCode("PILOTTA", step)),
+    ["call-double", "call-redouble"]
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map((step) => pilottaCallCode("VIDA", step)),
+    ["call-vida", "call-kontra-vida", "call-third-vida", "call-fourth-vida"]
+  );
+  assert.equal(pilottaCallCode(null, 1), "call-double");
+  assert.deepEqual([0, 1, 2, 3, 4].map(pilottaMultiplier), [1, 2, 4, 6, 8]);
 });

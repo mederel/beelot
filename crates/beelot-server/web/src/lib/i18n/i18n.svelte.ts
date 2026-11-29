@@ -8,7 +8,7 @@ import type { Coded, Dictionary, Language, MessageTable, Params } from "./types"
 
 export type { Coded, Language } from "./types";
 
-export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy"];
+export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy", "el"];
 
 interface Locale {
   dictionary: Dictionary;
@@ -27,13 +27,15 @@ const dutchRankNames: Record<string, string> = { A: "aas", K: "heer", Q: "vrouw"
 
 const bulgarianRankNames: Record<string, string> = { A: "асо", K: "поп", Q: "дама", J: "вале" };
 const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագավոր", Q: "թագուհի", J: "վալետ" };
+const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
 
 const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable }>> = {
   fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages })),
   nl: () => import("./nl").then((module) => ({ dictionary: module.nl, messages: module.nlMessages })),
   hr: () => import("./hr").then((module) => ({ dictionary: module.hr, messages: module.hrMessages })),
   bg: () => import("./bg").then((module) => ({ dictionary: module.bg, messages: module.bgMessages })),
-  hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages }))
+  hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages })),
+  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages }))
 };
 
 const locales: Record<Language, Locale | null> = {
@@ -77,6 +79,15 @@ const locales: Record<Language, Locale | null> = {
     suits: { clubs: "խաչ", diamonds: "ղառ", hearts: "սիրտ", spades: "պիկ", "all trumps": "ամբողջ կոզր", "no trumps": "անկոզր" },
     rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
     cardName: (rank, suit) => capitalise(`${armenianRankNames[rank] ?? rank} ${suit}`)
+  },
+  // Greek (US-217): the suits as Greek and Cypriot players name them (σπαθί, καρό, κούπα, μπαστούνι), the card after its
+  // suit word as they say it ("Ρήγας κούπα"); the cards keep the Latin initials printed on the usual decks.
+  el: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "σπαθί", diamonds: "καρό", hearts: "κούπα", spades: "μπαστούνι", "all trumps": "όλα ατού", "no trumps": "χωρίς ατού" },
+    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
+    cardName: (rank, suit) => capitalise(`${greekRankNames[rank] ?? rank} ${suit}`)
   }
 };
 

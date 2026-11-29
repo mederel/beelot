@@ -37,6 +37,7 @@ export function lobbyModel(
     | "allTrumps"
     | "target"
     | "klaverjasRules"
+    | "pilottaRules"
   >
 ) {
   const waiting = table.status === "WAITING_FOR_PLAYERS";
@@ -68,7 +69,8 @@ export function lobbyModel(
     spectators: Boolean(table.spectatorsAllowed),
     allTrumps: table.variant === "CONTREE" ? Boolean(table.allTrumps) : null,
     // The Klaverjas rule set (US-214); null at any other table.
-    klaverjasRules: table.variant === "KLAVERJAS" ? (table.klaverjasRules ?? "AMSTERDAMS") : null,
+    klaverjasRules: table.variant === "KLAVERJAS" ? (table.klaverjasRules ?? "AMSTERDAMS") : null, // The Pilotta rule set (US-217); null at any other table.
+    pilottaRules: table.variant === "PILOTTA" ? (table.pilottaRules ?? "PILOTTA") : null,
     target: table.target
   };
   return {
