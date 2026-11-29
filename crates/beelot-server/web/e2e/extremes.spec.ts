@@ -12,8 +12,8 @@ import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, M
 
 // Bulgarian (US-215) is Cyrillic, wider than Latin in some places, Armenian (US-216) has the longest words and Greek (US-217)
 // long compound words in its own script: all three run through every worst case. German (US-220) has the longest Latin
-// compounds, Italian the longest phrases.
-const LANGUAGES = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el"] as const;
+// compounds, Italian the longest phrases. Arabic (US-224) is the right-to-left script with the longest texts.
+const LANGUAGES = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el", "ar"] as const;
 
 const EXEMPTIONS: Exemption[] = [
   {
