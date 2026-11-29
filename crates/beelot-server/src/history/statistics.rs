@@ -37,6 +37,20 @@ pub struct RecentMatch {
     pub won: bool,
     /// The points the match was played to.
     pub target: i32,
+    /// An individual match (US-222): the player's place, with `team_score` their own total.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<i32>,
+    /// An individual match: every player in seat order; empty in a team match.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub players: Vec<RecentPlayer>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RecentPlayer {
+    pub name: String,
+    pub score: i32,
+    pub place: i32,
 }
 
 /// Contracts the team took and made; coinches the team made against the opponents' contracts and how many defeated
@@ -144,8 +158,13 @@ impl Accumulator {
         else {
             return;
         };
-        let team = stored.seats[position].team;
-        let won = stored.winning_team == team;
+        let own = &stored.seats[position];
+        // An individual match (US-222) is won by first place; a team match by the player's team.
+        let team = stored.winning_team.and(own.team);
+        let won = match team {
+            Some(_) => stored.winning_team == team,
+            None => own.place == Some(1),
+        };
         self.overall.add(won);
         let variant = variant_code(stored.variant);
         if let Some(tally) = self
@@ -164,37 +183,70 @@ impl Accumulator {
         {
             tally.add(won);
         }
-        if self.recent.len() < RECENT_MATCHES && stored.seats.len() == 4 {
-            let north_south = team == Team::NorthSouth;
-            let (team_score, opponent_score) = if north_south {
-                (stored.north_south_score, stored.east_west_score)
-            } else {
-                (stored.east_west_score, stored.north_south_score)
-            };
-            let seats = stored.seats.len();
-            let name = |offset: usize| stored.seats[(position + offset) % seats].name.clone();
-            // A two-seat match has no partner and one opponent.
-            let (partner, opponents) = if seats == 2 {
-                (String::new(), vec![name(1)])
-            } else {
-                (name(2), vec![name(1), name(3)])
-            };
-            self.recent.push(RecentMatch {
-                ended_at: stored.ended_at,
-                mode: mode_code(stored.mode),
-                variant,
-                difficulty: stored.difficulty.map(difficulty_code),
-                partner,
-                opponents,
-                team_score,
-                opponent_score,
-                won,
-                target: stored.target,
-            });
+        if let Some(team) = team {
+            self.add_team_recent(stored, position, team, won);
+            self.add_contracts(stored, team);
+        } else {
+            self.add_individual_recent(stored, position, won);
         }
+    }
+
+    fn add_team_recent(&mut self, stored: &StoredMatch, position: usize, team: Team, won: bool) {
+        if self.recent.len() >= RECENT_MATCHES || stored.seats.len() != 4 {
+            return;
+        }
+        let (team_score, opponent_score) = if team == Team::NorthSouth {
+            (stored.north_south_score, stored.east_west_score)
+        } else {
+            (stored.east_west_score, stored.north_south_score)
+        };
+        let seats = stored.seats.len();
+        let name = |offset: usize| stored.seats[(position + offset) % seats].name.clone();
+        // A two-seat match has no partner and one opponent.
+        let (partner, opponents) = if seats == 2 {
+            (String::new(), vec![name(1)])
+        } else {
+            (name(2), vec![name(1), name(3)])
+        };
+        self.recent.push(RecentMatch {
+            partner,
+            opponents,
+            team_score,
+            opponent_score,
+            ..recent(stored, won)
+        });
+    }
+
+    fn add_individual_recent(&mut self, stored: &StoredMatch, position: usize, won: bool) {
+        if self.recent.len() >= RECENT_MATCHES {
+            return;
+        }
+        let seats = stored.seats.len();
+        let own = &stored.seats[position];
+        self.recent.push(RecentMatch {
+            opponents: (1..seats)
+                .map(|offset| stored.seats[(position + offset) % seats].name.clone())
+                .collect(),
+            team_score: own.score.unwrap_or(0),
+            place: own.place,
+            players: stored
+                .seats
+                .iter()
+                .map(|seat| RecentPlayer {
+                    name: seat.name.clone(),
+                    score: seat.score.unwrap_or(0),
+                    place: seat.place.unwrap_or(0),
+                })
+                .collect(),
+            ..recent(stored, won)
+        });
+    }
+
+    /// Contracts, capots, belotes and points, which only a team match has.
+    fn add_contracts(&mut self, stored: &StoredMatch, team: Team) {
         let contracts = &mut self.contracts;
         for round in &stored.rounds {
-            let declared = round.declaring_team == team;
+            let declared = round.declaring_team == Some(team);
             if declared {
                 contracts.taken += 1;
                 contracts.made += u32::from(round.contract_made);
@@ -232,6 +284,24 @@ impl Accumulator {
     }
 }
 
+/// A recent match with nothing about who played with or against the player yet.
+fn recent(stored: &StoredMatch, won: bool) -> RecentMatch {
+    RecentMatch {
+        ended_at: stored.ended_at,
+        mode: mode_code(stored.mode),
+        variant: variant_code(stored.variant),
+        difficulty: stored.difficulty.map(difficulty_code),
+        partner: String::new(),
+        opponents: Vec::new(),
+        team_score: 0,
+        opponent_score: 0,
+        won,
+        target: stored.target,
+        place: None,
+        players: Vec::new(),
+    }
+}
+
 /// The statistics of the account over the given matches, most recent first.
 pub fn of(account: Uuid, matches: &[StoredMatch]) -> PlayerStatistics {
     let mut statistics = Accumulator::new(account);
@@ -257,8 +327,10 @@ mod tests {
         StoredSeat {
             account,
             name: name.into(),
-            team,
+            team: Some(team),
             bot,
+            score: None,
+            place: None,
         }
     }
 
@@ -278,7 +350,7 @@ mod tests {
             difficulty,
             north_south_score: if east_west_won { 640 } else { 1010 },
             east_west_score: if east_west_won { 1020 } else { 600 },
-            winning_team: winner,
+            winning_team: Some(winner),
             announcements: false,
             all_trumps: false,
             target: 1_000,
@@ -302,7 +374,8 @@ mod tests {
         east_west: i32,
     ) -> StoredRound {
         StoredRound {
-            declaring_team: declaring,
+            declaring_team: Some(declaring),
+            seats: Vec::new(),
             trump: Trump::Spades,
             contract_value: Some(100),
             coinched,
@@ -511,5 +584,40 @@ mod tests {
         }
         assert!(json["overall"].get("winRate").is_some());
         assert!(json["contracts"].get("coinchesAgainstTeamWon").is_some());
+    }
+
+    #[test]
+    fn an_individual_match_is_won_by_first_place_alone_and_counts_no_contract() {
+        for (place, won) in [(1, 1), (2, 0)] {
+            let mut stored = stored(
+                Mode::Public,
+                Variant::Classic,
+                None,
+                Team::NorthSouth,
+                vec![],
+            );
+            stored.winning_team = None;
+            stored.seats.truncate(3);
+            for (position, seat) in stored.seats.iter_mut().enumerate() {
+                seat.team = None;
+                seat.score = Some(10 + position as i32);
+                seat.place = Some(position as i32 + 1);
+            }
+            stored.seats[1].place = Some(place);
+            let mut played = round(Team::NorthSouth, true, true, None, None, 0, 0);
+            played.declaring_team = None;
+            stored.rounds = vec![played];
+            let statistics = of(ANA, &[stored]);
+            assert_eq!(
+                (statistics.overall.played, statistics.overall.won),
+                (1, won)
+            );
+            assert_eq!(statistics.contracts, Contracts::default());
+            assert_eq!(statistics.rounds, 0);
+            let recent = &statistics.recent_matches[0];
+            assert_eq!(recent.place, Some(place));
+            assert_eq!((recent.team_score, recent.opponent_score), (11, 0));
+            assert_eq!(recent.players.len(), 3);
+        }
     }
 }

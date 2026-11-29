@@ -110,7 +110,9 @@ pub struct Match {
     pub announcements: bool,
     pub all_trumps: bool,
     pub target: i32,
-    pub your_team: &'static str,
+    /// Absent from an individual match (US-222), as is every team below.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub your_team: Option<&'static str>,
     pub north_south_score: i32,
     pub east_west_score: i32,
     pub won: bool,
@@ -123,14 +125,31 @@ pub struct Match {
 pub struct Seat {
     pub position: usize,
     pub name: String,
-    pub team: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub team: Option<&'static str>,
     pub bot: bool,
+    /// An individual match: the seat's total and place.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub score: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub place: Option<i32>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RoundSeat {
+    pub prediction: i32,
+    pub points: i32,
 }
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Round {
-    pub declaring_team: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub declaring_team: Option<&'static str>,
+    /// An individual match: each seat's prediction and points, in seat order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub seats: Vec<RoundSeat>,
     pub trump: &'static str,
     pub contract_value: Option<i32>,
     pub coinched: bool,
@@ -208,11 +227,15 @@ pub async fn export(
         matches: played
             .into_iter()
             .filter_map(|stored| {
-                let team = stored
+                let own = stored
                     .seats
                     .iter()
-                    .find(|seat| seat.account == Some(account_id))?
-                    .team;
+                    .find(|seat| seat.account == Some(account_id))?;
+                let team = own.team;
+                let won = match stored.winning_team {
+                    Some(winner) => team == Some(winner),
+                    None => own.place == Some(1),
+                };
                 Some(Match {
                     ended_at: stored.ended_at,
                     mode: mode_code(stored.mode),
@@ -221,10 +244,10 @@ pub async fn export(
                     announcements: stored.announcements,
                     all_trumps: stored.all_trumps,
                     target: stored.target,
-                    your_team: team_code(team),
+                    your_team: team.map(team_code),
                     north_south_score: stored.north_south_score,
                     east_west_score: stored.east_west_score,
-                    won: stored.winning_team == team,
+                    won,
                     seats: stored
                         .seats
                         .iter()
@@ -232,15 +255,25 @@ pub async fn export(
                         .map(|(position, seat)| Seat {
                             position,
                             name: seat.name.clone(),
-                            team: team_code(seat.team),
+                            team: seat.team.map(team_code),
                             bot: seat.bot,
+                            score: seat.score,
+                            place: seat.place,
                         })
                         .collect(),
                     rounds: stored
                         .rounds
                         .iter()
                         .map(|round| Round {
-                            declaring_team: team_code(round.declaring_team),
+                            declaring_team: round.declaring_team.map(team_code),
+                            seats: round
+                                .seats
+                                .iter()
+                                .map(|seat| RoundSeat {
+                                    prediction: seat.prediction,
+                                    points: seat.points,
+                                })
+                                .collect(),
                             trump: trump_name(round.trump),
                             contract_value: round.contract_value,
                             coinched: round.coinched,

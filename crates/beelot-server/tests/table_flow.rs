@@ -430,7 +430,7 @@ fn a_won_match_is_handed_over_once_with_the_account_on_the_human_seat() {
     assert_eq!(finished.difficulty, Some(Difficulty::Relaxed));
     assert_eq!(finished.north_south_score, score.north_south());
     assert_eq!(finished.east_west_score, score.east_west());
-    assert_eq!(Some(finished.winning_team), score.winner());
+    assert_eq!(finished.winning_team, score.winner());
     assert_eq!(
         finished.seats[0],
         FinishedSeat {

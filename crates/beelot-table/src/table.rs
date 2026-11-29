@@ -1656,7 +1656,8 @@ impl Table {
             difficulty: self.difficulty,
             north_south_score: score.north_south(),
             east_west_score: score.east_west(),
-            winning_team: score.winner().expect("a complete match has a winner"),
+            winning_team: score.winner(),
+            standings: score.standings().unwrap_or_default(),
             seats: self
                 .lobby
                 .occupied()

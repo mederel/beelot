@@ -178,7 +178,8 @@ fn private_match(account: Uuid, other: Uuid, at: OffsetDateTime) -> FinishedMatc
         difficulty: None,
         north_south_score: 1010,
         east_west_score: 600,
-        winning_team: Team::NorthSouth,
+        winning_team: Some(Team::NorthSouth),
+        standings: Vec::new(),
         seats: vec![
             seat(Some(account), "You", false),
             seat(Some(other), "Other", false),

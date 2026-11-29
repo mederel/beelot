@@ -1,4 +1,4 @@
-//! The match history tables: `match_record`, `match_seat` and `match_round`. Teams are stored as NORTH_SOUTH or
+//! The match history tables: `match_record`, `match_seat`, `match_round` and `match_round_seat`. Teams are stored as NORTH_SOUTH or
 //! EAST_WEST, the rest as the enums' upper-case names.
 
 use beelot_game::coiffeur::CoiffeurCell;
@@ -16,13 +16,25 @@ use crate::tables::finished::Mode;
 pub struct StoredSeat {
     pub account: Option<Uuid>,
     pub name: String,
-    pub team: Team,
+    /// `None` in an individual match (US-222).
+    pub team: Option<Team>,
     pub bot: bool,
+    /// An individual match: the seat's total and place.
+    pub score: Option<i32>,
+    pub place: Option<i32>,
+}
+
+/// An individual match (US-222): what a seat predicted for a deal and what it took.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StoredRoundSeat {
+    pub prediction: i32,
+    pub points: i32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StoredRound {
-    pub declaring_team: Team,
+    /// `None` in an individual match.
+    pub declaring_team: Option<Team>,
     pub trump: Trump,
     pub contract_value: Option<i32>,
     pub coinched: bool,
@@ -35,6 +47,8 @@ pub struct StoredRound {
     pub east_west_announcements: i32,
     /// Coiffeur (US-221): the cell of the slate the round filled.
     pub coiffeur_cell: Option<CoiffeurCell>,
+    /// An individual match: each seat's deal, in seat order; empty in a team match.
+    pub seats: Vec<StoredRoundSeat>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -46,7 +60,8 @@ pub struct StoredMatch {
     pub difficulty: Option<Difficulty>,
     pub north_south_score: i32,
     pub east_west_score: i32,
-    pub winning_team: Team,
+    /// `None` in an individual match (US-222), whose seats have places instead.
+    pub winning_team: Option<Team>,
     pub announcements: bool,
     /// Whether bids could name tout-atout and sans-atout.
     pub all_trumps: bool,
@@ -193,7 +208,7 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
         .bind(stored.difficulty.map(difficulty_code))
         .bind(stored.north_south_score)
         .bind(stored.east_west_score)
-        .bind(team_code(stored.winning_team))
+        .bind(stored.winning_team.map(team_code))
         .bind(stored.announcements)
         .bind(stored.all_trumps)
         .bind(stored.target)
@@ -201,15 +216,17 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
         .await?;
         for (position, seat) in stored.seats.iter().enumerate() {
             sqlx::query(
-                "INSERT INTO match_seat (match_id, position, account_id, name, team, bot) VALUES \
-            (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO match_seat (match_id, position, account_id, name, team, bot, score, \
+            place) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             )
             .bind(id(stored.id))
             .bind(position as i32)
             .bind(seat.account.map(id))
             .bind(&seat.name)
-            .bind(team_code(seat.team))
+            .bind(seat.team.map(team_code))
             .bind(seat.bot)
+            .bind(seat.score)
+            .bind(seat.place)
             .execute(&mut *db)
             .await?;
         }
@@ -223,7 +240,7 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
             )
             .bind(id(stored.id))
             .bind(index as i32)
-            .bind(team_code(round.declaring_team))
+            .bind(round.declaring_team.map(team_code))
             .bind(crate::tables::messages::trump_name(round.trump))
             .bind(round.contract_value)
             .bind(round.coinched)
@@ -237,6 +254,19 @@ pub async fn insert(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Res
             .bind(round.coiffeur_cell.map(cell_name))
             .execute(&mut *db)
             .await?;
+            for (position, seat) in round.seats.iter().enumerate() {
+                sqlx::query(
+                    "INSERT INTO match_round_seat (match_id, round_index, position, prediction, \
+                points) VALUES (?, ?, ?, ?, ?)",
+                )
+                .bind(id(stored.id))
+                .bind(index as i32)
+                .bind(position as i32)
+                .bind(seat.prediction)
+                .bind(seat.points)
+                .execute(&mut *db)
+                .await?;
+            }
         }
         Ok(())
     })
@@ -252,7 +282,7 @@ struct MatchRow {
     difficulty: Option<String>,
     north_south_score: i32,
     east_west_score: i32,
-    winning_team: String,
+    winning_team: Option<String>,
     announcements: bool,
     all_trumps: bool,
     target: i32,
@@ -263,14 +293,24 @@ struct SeatRow {
     match_id: DbUuid,
     account_id: Option<DbUuid>,
     name: String,
-    team: String,
+    team: Option<String>,
     bot: bool,
+    score: Option<i32>,
+    place: Option<i32>,
+}
+
+#[derive(FromRow)]
+struct RoundSeatRow {
+    match_id: DbUuid,
+    round_index: i32,
+    prediction: i32,
+    points: i32,
 }
 
 #[derive(FromRow)]
 struct RoundRow {
     match_id: DbUuid,
-    declaring_team: String,
+    declaring_team: Option<String>,
     trump: String,
     contract_value: Option<i32>,
     coinched: bool,
@@ -331,7 +371,7 @@ pub async fn played_by_page(
                 difficulty: row.difficulty.as_deref().and_then(difficulty),
                 north_south_score: row.north_south_score,
                 east_west_score: row.east_west_score,
-                winning_team: team(&row.winning_team),
+                winning_team: row.winning_team.as_deref().map(team),
                 announcements: row.announcements,
                 all_trumps: row.all_trumps,
                 target: row.target,
@@ -355,7 +395,8 @@ pub async fn played_by_page(
             builder.push(")");
         };
         let mut seats = QueryBuilder::new(
-            "SELECT match_id, account_id, name, team, bot FROM match_seat WHERE match_id IN (",
+            "SELECT match_id, account_id, name, team, bot, score, place FROM match_seat WHERE \
+        match_id IN (",
         );
         ids(&mut seats);
         seats.push(" ORDER BY match_id, position");
@@ -369,17 +410,28 @@ pub async fn played_by_page(
         ids(&mut rounds);
         rounds.push(" ORDER BY match_id, round_index");
         let round_rows: Vec<RoundRow> = rounds.build_query_as().fetch_all(pool).await?;
+        let mut round_seats = QueryBuilder::new(
+            "SELECT match_id, round_index, prediction, points FROM match_round_seat WHERE \
+        match_id IN (",
+        );
+        ids(&mut round_seats);
+        round_seats.push(" ORDER BY match_id, round_index, position");
+        let round_seat_rows: Vec<RoundSeatRow> =
+            round_seats.build_query_as().fetch_all(pool).await?;
         for row in seat_rows {
             matches[index[&row.match_id.0]].seats.push(StoredSeat {
                 account: row.account_id.map(|account| account.0),
                 name: row.name,
-                team: team(&row.team),
+                team: row.team.as_deref().map(team),
                 bot: row.bot,
+                score: row.score,
+                place: row.place,
             });
         }
         for row in round_rows {
             matches[index[&row.match_id.0]].rounds.push(StoredRound {
-                declaring_team: team(&row.declaring_team),
+                declaring_team: row.declaring_team.as_deref().map(team),
+                seats: Vec::new(),
                 trump: trump(&row.trump),
                 contract_value: row.contract_value,
                 coinched: row.coinched,
@@ -392,6 +444,15 @@ pub async fn played_by_page(
                 east_west_announcements: row.east_west_announcements,
                 coiffeur_cell: row.coiffeur_cell.as_deref().and_then(cell),
             });
+        }
+        // A match's rounds are numbered from 0 in the order they were read.
+        for row in round_seat_rows {
+            matches[index[&row.match_id.0]].rounds[row.round_index as usize]
+                .seats
+                .push(StoredRoundSeat {
+                    prediction: row.prediction,
+                    points: row.points,
+                });
         }
         Ok(matches)
     })
