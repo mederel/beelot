@@ -152,7 +152,10 @@
         {#if model.rules.pilottaRules !== null}
           <Segmented name="lobby-pilotta-rules" label={t("Pilotta rules")} size="sm" value={model.rules.pilottaRules} onchange={(value) => game.onlineAction({ type: "settings", pilottaRules: value as PilottaRules })} options={[{ value: "PILOTTA", label: t("Cyprus") }, { value: "VIDA", label: t("Vida (Greece)") }]} />
         {/if}
-        <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
+        {#if model.rules.multipliers !== null}
+          <Segmented name="lobby-multipliers" label={t("Multipliers")} size="sm" value={model.rules.multipliers ? "on" : "off"} onchange={(value) => game.onlineAction({ type: "settings", schieberRules: { multipliers: value === "on" } })} options={onOff} />
+        {/if}
+        <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant, model.rules.multipliers ?? true).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
       </div>
     </details>
   {/if}

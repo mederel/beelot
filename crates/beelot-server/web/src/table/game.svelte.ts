@@ -22,6 +22,7 @@ import { createBotExpressionState } from "$lib/models/bot-expression-state";
 import { commentFor, greetingFor } from "$lib/models/bot-lines";
 import { botEvents, expressionsFor, isThinking } from "$lib/models/bot-reactions";
 import { botCharacter, isBotName } from "$lib/models/bots";
+import { isJass } from "$lib/cards/faces.svelte";
 import { arrivalOrder, cardKey, orderHandForDisplay, reasonText } from "$lib/models/card-physics";
 import { callKind, contractAfterCall, contractFromAuction, contractFromBoard, type ContractView } from "$lib/models/contract-badge";
 import { auctionView, gameEvents, playView, type GameEvent, type GameView } from "$lib/models/game-events";
@@ -58,7 +59,8 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   KLABERJASS: [3, 3],
   KLAVERJAS: [3, 2, 3],
   BAZAR_BLOT: [3, 2, 3],
-  PILOTTA: [3, 2, 3]
+  PILOTTA: [3, 2, 3],
+  SCHIEBER: [3, 3, 3]
 };
 const UNDO_SHOWN_MS = 7000;
 
@@ -239,7 +241,31 @@ function pilottaScoreText(round: any, board: Board): string {
   return `${outcome}${doubled} ${points} ${tens}`;
 }
 
+// Schieber (US-220): the points each team took, its Weis and Stöck, and the scores the contract's multiplier gives; 100
+// more for the team that took every trick (the match).
+function schieberScoreText(round: any, board: Board): string {
+  const match = round.capotTeam ? `${t("Match! {0} take every trick: 100 more.", t(round.capotTeam))} ` : "";
+  const points = t(
+    "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.",
+    round.northSouthCardPoints,
+    round.northSouthDixDeDer,
+    round.northSouthAnnouncements,
+    round.northSouthBeloteBonus,
+    round.eastWestCardPoints,
+    round.eastWestDixDeDer,
+    round.eastWestAnnouncements,
+    round.eastWestBeloteBonus
+  );
+  const multiplier = round.multiplier ?? board.multiplier ?? 1;
+  const scores =
+    multiplier > 1
+      ? t("× {0}: North–South {1}, East–West {2}.", multiplier, round.northSouthAwarded, round.eastWestAwarded)
+      : t("North–South {0}, East–West {1}.", round.northSouthAwarded, round.eastWestAwarded);
+  return `${match}${points} ${scores}`;
+}
+
 export function roundScoreText(round: any, board: Board): string {
+  if (board.variant === "SCHIEBER") return schieberScoreText(round, board);
   if (board.variant === "KLAVERJAS") return klaverjasScoreText(round, board);
   if (board.variant === "BAZAR_BLOT") return bazarScoreText(round, board);
   if (board.variant === "PILOTTA") return pilottaScoreText(round, board);
@@ -685,7 +711,7 @@ export class TableGame {
     lastDealKey = dealKey;
     pendingSecondDeal = (bidding.variant !== "CLASSIC" && bidding.variant !== "KLABERJASS") || online ? null : { gameId: this.id, hand: bidding.hand, viewer: humanName };
     // While the deal is animated the cards sit in the order the pile gave them; the hand is sorted when it ends (US-140).
-    const order = animateDeal ? (bidding.dealt ?? bidding.hand) : orderHandForDisplay(bidding.hand);
+    const order = animateDeal ? (bidding.dealt ?? bidding.hand) : orderHandForDisplay(bidding.hand, null, isJass(bidding.variant));
     this.hand = order.map((card) => ({ card, key: cardKey(card), dealt: !animateDeal }));
     this.legal = [];
     this.illegal = {};
@@ -731,7 +757,7 @@ export class TableGame {
 
   private renderAuctionSheet(bidding: Bidding, table: TableInfo, keepSuit: boolean): void {
     const suit = keepSuit ? (this.auction?.model.bid?.suit ?? null) : null;
-    const model = auctionSheet(bidding, { allTrumps: table.allTrumps, suit, pilottaRules: table.pilottaRules });
+    const model = auctionSheet(bidding, { allTrumps: table.allTrumps, suit, pilottaRules: table.pilottaRules, multipliers: table.schieberRules?.multipliers });
     this.auction = {
       model,
       bidding,
@@ -740,7 +766,7 @@ export class TableGame {
       busy: false,
       allTrumps: table.allTrumps,
       upturned: model.mode === "take" ? bidding.upturnedCard : null,
-      hand: orderHandForDisplay(bidding.hand)
+      hand: orderHandForDisplay(bidding.hand, null, isJass(bidding.variant))
     };
   }
 
@@ -753,7 +779,7 @@ export class TableGame {
     if (refused) return say(refused.reason!);
     const low = (model.values ?? []).filter((item) => item.reason).at(-1);
     if (low) return say(low.reason!, low.reasonValue);
-    return t(passHelp({ variant: bidding.variant, round: bidding.round }));
+    return t(passHelp({ variant: bidding.variant, round: bidding.round, pushed: bidding.pushed }));
   }
 
   private seatIndexOf(name: string): number {
@@ -794,7 +820,7 @@ export class TableGame {
     const steps = (FIRST_DEAL_STEPS[bidding.variant] ?? [3, 2]).map((size) => ({ sizes: table.seats.map(() => size), fromCentre: false }));
     await this.deal(steps, bidding.dealerIndex, 0, gen);
     if (gen !== this.gen) return;
-    this.hand = orderHandForDisplay(bidding.hand).map((card) => ({ card, key: cardKey(card), dealt: true }));
+    this.hand = orderHandForDisplay(bidding.hand, null, isJass(bidding.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
     await pause(380);
     // Then the bids made by the players who speak before the human.
     const names = table.seats.map((seat) => seat.name);
@@ -844,7 +870,7 @@ export class TableGame {
     }
   }
 
-  async bid(action: "pass" | "trump" | "contract" | "coinche" | "recontra", body: { suit?: string; value?: number } = {}): Promise<void> {
+  async bid(action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose", body: { suit?: string; value?: number; trump?: string } = {}): Promise<void> {
     this.clearHint();
     if (!this.auction || this.auction.busy) return;
     if (this.online) {
@@ -863,29 +889,33 @@ export class TableGame {
       const own: Coded =
         action === "pass"
           ? { code: "call-pass", params: {} }
-          : pilotta && (action === "coinche" || action === "recontra")
-            ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
-            : action === "coinche"
-              ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
-              : action === "recontra"
-                ? { code: "call-recontra", params: {} }
-                : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
-                  ? { code: "call-kaput", params: { trump: body.suit } }
-                  : action === "contract"
-                    ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
-                    : { code: "call-trump", params: { trump: body.suit } };
+          : action === "schieben"
+            ? { code: "call-schieben", params: {} }
+            : action === "choose"
+              ? { code: "call-trump", params: { trump: body.trump } }
+              : pilotta && (action === "coinche" || action === "recontra")
+                ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
+                : action === "coinche"
+                  ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
+                  : action === "recontra"
+                    ? { code: "call-recontra", params: {} }
+                    : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
+                      ? { code: "call-kaput", params: { trump: body.suit } }
+                      : action === "contract"
+                        ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
+                        : { code: "call-trump", params: { trump: body.suit } };
       this.showCall(this.viewer, own);
       await pause(paced("ownCall"));
       const response = (await api.act(this.id, { type: action, ...body } as any)).bidding!;
       // Only the calls made after the player's own are new, in the order they were made.
-      if (action !== "trump" && action !== "coinche" && action !== "recontra") {
+      if (action !== "trump" && action !== "choose" && action !== "coinche" && action !== "recontra") {
         for (const call of callsAfterOwn(response.auction, human)) {
           if (!call.callCode || call.playerName === human) continue;
           await this.announceCall(call.playerName, call.callCode, gen);
           if (gen !== this.gen) return;
         }
       }
-      if (action === "trump" || action === "recontra" || response.complete) {
+      if (action === "trump" || action === "choose" || action === "recontra" || response.complete) {
         navigate(`/play/bot/game/${this.id}`);
         return;
       }
@@ -986,10 +1016,10 @@ export class TableGame {
   }
 
   private fillHand(board: Board, secondDeal: { hand: Card[] } | null): void {
-    const ordered = orderHandForDisplay(board.hand, board.trump);
+    const ordered = orderHandForDisplay(board.hand, board.trump, isJass(board.variant));
     if (secondDeal) {
       // The hand held before the deal stays sorted, and the new cards follow in the order the pile gives them (US-140).
-      const held = orderHandForDisplay(secondDeal.hand, board.trump).map(cardKey);
+      const held = orderHandForDisplay(secondDeal.hand, board.trump, isJass(board.variant)).map(cardKey);
       const takesUpturned = board.declaringPlayerIndex === board.currentPlayerIndex;
       const arrival = arrivalOrder(held, (board.dealt ?? board.hand).map(cardKey), takesUpturned);
       const byKey = new Map(board.hand.map((card) => [cardKey(card), card]));
@@ -1019,7 +1049,7 @@ export class TableGame {
     );
     if (gen !== this.gen) return;
     await pause(paced("dealGap"));
-    this.hand = orderHandForDisplay(board.hand, board.trump).map((card) => ({ card, key: cardKey(card), dealt: true }));
+    this.hand = orderHandForDisplay(board.hand, board.trump, isJass(board.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
     await pause(420);
   }
 

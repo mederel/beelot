@@ -37,3 +37,40 @@ export function suitKey(suit: string): SuitKey {
   const key = String(suit).toLowerCase();
   return key === "hearts" || key === "diamonds" || key === "spades" ? key : "clubs";
 }
+
+// The Swiss suits of the Jass games (US-220), on the same 100 x 100 box: the bell (Schellen) stands for hearts, the shield
+// (Schilten) for diamonds, the acorn (Eicheln) for spades and the rose (Rosen) for clubs. The rose is five round petals
+// about a heart; the bell a round body under its loop, with a slot; the acorn a scaled cap on its nut and stalk; the
+// shield a heraldic escutcheon with a band.
+export type SwissKey = "bells" | "shields" | "acorns" | "roses";
+
+export const SWISS_SHAPES: Record<SwissKey, SuitShape> = {
+  roses: {
+    lobes: [
+      [50, 22, 19],
+      [77, 42, 19],
+      [67, 74, 19],
+      [33, 74, 19],
+      [23, 42, 19]
+    ],
+    path: "M50 36c8 0 15 7 15 15s-7 15-15 15-15-7-15-15 7-15 15-15z"
+  },
+  bells: {
+    lobes: [[50, 58, 36]],
+    path: "M38 22c0-9 5-16 12-16s12 7 12 16h-7c0-5-2-9-5-9s-5 4-5 9zM14 58h72v6H14z"
+  },
+  acorns: {
+    lobes: [],
+    path: "M46 2h8v12h-8zM14 44C14 24 30 12 50 12s36 12 36 32zM24 48h52c0 24-10 42-26 50C34 90 24 72 24 48z"
+  },
+  shields: {
+    lobes: [],
+    path: "M10 6h80v40c0 26-18 42-40 50C28 88 10 72 10 46zM10 36h80v10H10z"
+  }
+};
+
+const SWISS_OF: Record<SuitKey, SwissKey> = { hearts: "bells", diamonds: "shields", spades: "acorns", clubs: "roses" };
+
+export function swissKey(suit: string): SwissKey {
+  return SWISS_OF[suitKey(suit)];
+}

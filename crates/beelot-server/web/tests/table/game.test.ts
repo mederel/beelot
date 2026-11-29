@@ -160,6 +160,35 @@ test("a Pilotta round's score text says what the bid did, the double and the sco
   assert.match(module.roundScoreText({ ...round, contractMade: false, capotTeam: "East–West" }, pilotta), /^Reverse capot! East–West take every trick and win the match\. /);
 });
 
+test("a Schieber round's score text names the multiplier and the match (US-220)", () => {
+  const { roundResult, ...board } = read("round_over_with_announcements").board;
+  const schieber = { ...board, variant: "SCHIEBER", declaringTeam: "North–South", coinched: false, multiplier: 2 };
+  const round = {
+    ...roundResult,
+    contractMade: true,
+    capotTeam: null,
+    multiplier: 2,
+    northSouthCardPoints: 100,
+    northSouthDixDeDer: 5,
+    northSouthAnnouncements: 50,
+    northSouthBeloteBonus: 20,
+    northSouthAwarded: 350,
+    eastWestCardPoints: 52,
+    eastWestDixDeDer: 0,
+    eastWestAnnouncements: 0,
+    eastWestBeloteBonus: 0,
+    eastWestAwarded: 104
+  };
+  assert.equal(
+    module.roundScoreText(round, schieber),
+    "North–South: 100 card points + 5 last trick + 50 Weis + 20 Stöck. East–West: 52 card points + 0 last trick + 0 Weis + 0 Stöck. × 2: North–South 350, East–West 104."
+  );
+  const single = module.roundScoreText({ ...round, multiplier: 1, northSouthAwarded: 175, eastWestAwarded: 52 }, schieber);
+  assert.match(single, /Stöck\. North–South 175, East–West 52\.$/);
+  const match = module.roundScoreText({ ...round, capotTeam: "North–South", northSouthCardPoints: 152, eastWestCardPoints: 0 }, schieber);
+  assert.match(match, /^Match! North–South take every trick: 100 more\. /);
+});
+
 test("a private table that is waiting for players shows the lobby with its seats", async () => {
   const snapshot = read("lobby_waiting");
   client.currentSnapshot.mockResolvedValue(snapshot);

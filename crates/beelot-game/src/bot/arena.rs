@@ -301,7 +301,7 @@ fn unseen_cards(suit: Suit, view: &PlayView) -> i64 {
         .filter(|played| played.card.suit == suit)
         .count() as i64;
     let held = view.hand.iter().filter(|card| card.suit == suit).count() as i64;
-    8 - held - played
+    view.variant.deck_kind().ranks().len() as i64 - held - played
 }
 
 fn played_tricks(view: &PlayView) -> Vec<&[SeatCard]> {

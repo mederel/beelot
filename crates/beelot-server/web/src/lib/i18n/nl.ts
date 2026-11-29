@@ -2,6 +2,9 @@
 // at the end, under the section of the page they belong to.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 export const nl: Dictionary = {
   // Document
   "Beelot — Play Belote": "Beelot — Speel Belote",
@@ -385,6 +388,11 @@ export const nl: Dictionary = {
   "Hide reason": "Reden verbergen",
   "Pace": "Tempo",
   "Choose how fast the bots play and the table moves.": "Kies hoe snel de bots spelen en de tafel beweegt.",
+  "Cards in Jass": "Kaarten bij jassen",
+  "French suits": "Franse kleuren",
+  "Swiss suits": "Zwitserse kleuren",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Speel bij Schieber met harten, ruiten, schoppen en klaveren, of met bellen, schilden, eikels en rozen.",
   "Normal": "Normaal",
   "Quick": "Snel",
   "Forest": "Bos",
@@ -891,6 +899,25 @@ export const nl: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} meldingen + {3} Pilotta. Oost–West: {4} kaartpunten + {5} laatste slag + {6} meldingen + {7} Pilotta.",
   "Pilotta variant": "Variant Pilotta",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Kies een spel, of schuif de keuze door naar je partner, die dan moet kiezen.",
+  "Your partner pushed the choice to you: choose a mode.": "Je partner schoof de keuze naar jou door: kies een spel.",
+  "Schieber": "Schieber",
+  "Schieber variant": "Variant Schieber",
+  "Swiss Jass: choose the trump or push it to your partner": "Zwitsers jassen: kies de troef of schuif door naar je partner",
+  "Multipliers": "Vermenigvuldigers",
+  "Hearts and diamonds count double, Obenabe triple and Undenufe four times.": "Harten en ruiten tellen dubbel, Obenabe drievoudig en Undenufe viervoudig.",
+  "Choose the trump or push": "Kies de troef of schuif door",
+  "Your partner pushed: choose the trump": "Je partner schoof door: kies de troef",
+  "Push to your partner": "Doorschuiven naar je partner",
+  "Match! {0} take every trick: 100 more.": "Mars! {0} halen alle slagen: 100 extra.",
+  "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.":
+    "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} Weis + {3} Stöck. Oost–West: {4} kaartpunten + {5} laatste slag + {6} Weis + {7} Stöck.",
+  "× {0}: North–South {1}, East–West {2}.": "× {0}: Noord–Zuid {1}, Oost–West {2}.",
+  "North–South {0}, East–West {1}.": "Noord–Zuid {0}, Oost–West {1}.",
+  "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
+    "Schieber, het Zwitserse jassen, deelt elk van de vier spelers negen kaarten uit een spel van 36, de partners tegenover elkaar. De voorhand, links van de gever (bij het eerste spel wie klaveren 7 heeft), kiest de troef, Obenabe (zonder troef, de aas hoog) of Undenufe (zonder troef, de zes hoog), of schuift de keuze door naar de partner, die dan moet kiezen. De voorhand komt uit. In troef zijn de boer en de negen het hoogst; de 10 staat onder de vrouw. Je mag altijd troeven in plaats van bekennen, niet ondertroeven, en de troefboer hoeft niet gespeeld te worden als het je enige troef is.",
+  "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
+    "De kaarten zijn 152 waard en de laatste slag 5; een team dat alle slagen haalt (mars) krijgt 100 extra. Bij de eerste kaart tellen reeksen (Weis) van drie 20, vier 50, vijf 100, vier gelijke 100 of 200 voor de boeren, en alleen het team met de beste scoort; heer en vrouw van troef (Stöck) zijn 20 waard. Met de vermenigvuldigers tellen harten en ruiten dubbel, Obenabe drievoudig en Undenufe viervoudig; de partij gaat standaard tot 2.500, of 1.000 zonder. Halen beide teams het doel in hetzelfde spel, dan telt Stöck eerst, dan Weis, dan de slagen.",
   "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
     "Pilotta, de belote van Cyprus, geeft elke speler acht kaarten en draait er geen om. Vanaf links van de gever biedt elke speler een aantal tientallen van 8 tot 25 in een kleur, of past; elk bod moet hoger zijn, en drie keer passen na een bod sluit het bieden. Een tegenstander van de hoogste bieder mag doubleren, wat het bieden sluit; het biedende team mag redoubleren. Wie niet kan bekennen, moet troeven, en overtroeven als dat kan, ook over de eigen partner.",
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
@@ -1047,5 +1074,18 @@ export const nlMessages: MessageTable = {
   "pilotta-target-choices": "Het doel van de partij moet 101, 151, 201, 251, 301, 351 of 401 punten zijn.",
   "public-pilotta-rules": "Openbare tafels spelen Pilotta altijd met de Cypriotische regels.",
   "owner-sets-pilotta-rules": "Alleen de eigenaar van de tafel kan de Pilotta-regels wijzigen.",
-  "pilotta-rules-locked": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen."
+  "pilotta-rules-locked": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen.",
+  // Schieber (US-220).
+  "call-schieben": "Schieben",
+  "auction-dealt-schieber": "Er zijn negen kaarten gedeeld. Kies de troef, Obenabe of Undenufe, of schuif door naar je partner.",
+  "auction-schieben": (p: Params, h: Helpers) => (h.you(p.name) ? "Jij schuift door naar je partner." : `${p.name} schuift door naar de partner.`),
+  "auction-chooses": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij kiest" : `${p.name} kiest`} ${jassMode(p.trump, h)}.`,
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Stöck.`,
+  "must-choose": "Je partner heeft de keuze naar jou doorgeschoven: kies de troef, Obenabe of Undenufe.",
+  "schieben-only-in-schieber": "Alleen bij Schieber kun je de keuze naar je partner doorschuiven.",
+  "public-schieber-rules": "Openbare tafels spelen Schieber altijd met de vermenigvuldigers.",
+  "owner-sets-schieber-rules": "Alleen de eigenaar van de tafel kan de Schieber-regels wijzigen.",
+  "schieber-rules-locked": "De Schieber-regels kunnen niet meer veranderen nadat het spel is begonnen.",
+  "schieber-target-choices": "Het doel van de partij moet 1.500, 2.500 of 3.000 punten zijn.",
+  "schieber-single-target-choices": "Zonder vermenigvuldigers moet het doel van de partij 1.000 of 1.500 punten zijn."
 };

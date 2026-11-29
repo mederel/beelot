@@ -2,6 +2,9 @@
 // vocabulary: белот, коз, без коз, всичко коз, обява, пас, вътре. To be checked with a Bulgarian player before release.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 export const bg: Dictionary = {
   // Document
   "Beelot — Play Belote": "Beelot — Играйте белот",
@@ -373,6 +376,11 @@ export const bg: Dictionary = {
   "Hide reason": "Скрий причината",
   "Pace": "Темпо",
   "Choose how fast the bots play and the table moves.": "Изберете колко бързо играят ботовете и тече масата.",
+  "Cards in Jass": "Карти в джас",
+  "French suits": "Френски бои",
+  "Swiss suits": "Швейцарски бои",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "В Шибер играйте с купа, каро, пика и спатия или със звънци, щитове, жълъди и рози.",
   "Normal": "Нормално",
   "Quick": "Бързо",
   "Forest": "Гора",
@@ -886,6 +894,25 @@ export const bg: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Север–Юг: {0} точки от карти + {1} последна ръка + {2} анонси + {3} пилота. Изток–Запад: {4} точки от карти + {5} последна ръка + {6} анонси + {7} пилота.",
   "Pilotta variant": "Вариант пилота",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Изберете игра или прехвърлете избора на партньора си, който тогава трябва да избере.",
+  "Your partner pushed the choice to you: choose a mode.": "Партньорът ви прехвърли избора на вас: изберете игра.",
+  "Schieber": "Шибер",
+  "Schieber variant": "Вариант шибер",
+  "Swiss Jass: choose the trump or push it to your partner": "Швейцарски джас: изберете коза или го прехвърлете на партньора си",
+  "Multipliers": "Множители",
+  "Hearts and diamonds count double, Obenabe triple and Undenufe four times.": "Купа и каро се броят двойно, Obenabe тройно, а Undenufe четворно.",
+  "Choose the trump or push": "Изберете коз или прехвърлете",
+  "Your partner pushed: choose the trump": "Партньорът ви прехвърли: изберете коз",
+  "Push to your partner": "Прехвърлете на партньора",
+  "Match! {0} take every trick: 100 more.": "Мач! {0} вземат всички ръце: 100 отгоре.",
+  "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.":
+    "Север–Юг: {0} точки от карти + {1} последна ръка + {2} вайс + {3} щьок. Изток–Запад: {4} точки от карти + {5} последна ръка + {6} вайс + {7} щьок.",
+  "× {0}: North–South {1}, East–West {2}.": "× {0}: Север–Юг {1}, Изток–Запад {2}.",
+  "North–South {0}, East–West {1}.": "Север–Юг {0}, Изток–Запад {1}.",
+  "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
+    "Шибер, швейцарският джас, раздава по девет карти от тесте от 36 на всеки от четиримата играчи, партньорите един срещу друг. Първият играч, отляво на раздаващия (в първото раздаване този със 7 спатия), избира коз, Obenabe (без коз, асото най-силно) или Undenufe (без коз, шестицата най-силна), или прехвърля избора на партньора си, който тогава трябва да избере. Първият играч започва. В коза валето и деветката са най-силни; 10 е под дамата. Винаги може да се цака вместо да се отговаря, не може да се подцаква, а валето коз не е задължително, когато е единственият коз.",
+  "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
+    "Картите са 152 точки, а последната ръка 5; отбор, който вземе всички ръце (мач), получава още 100. С първата карта поредиците (вайс) от три дават 20, от четири 50, от пет 100, четири еднакви 100 или 200 за валетата, и точки получава само отборът с най-добрата; попът и дамата коз (щьок) са 20. С множителите купа и каро се броят двойно, Obenabe тройно и Undenufe четворно; играта е до 2500 по подразбиране или до 1000 без тях. Ако и двата отбора стигнат целта в едно раздаване, първо се брои щьокът, после вайсът, после ръцете.",
   "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
     "Пилотата, белотът на Кипър, раздава по осем карти на всеки играч и не обръща карта. Започвайки отляво на раздаващия, всеки обявява брой десетици от 8 до 25 в боя или пасува; всяка обява трябва да е по-висока, а три паса след обява приключват наддаването. Противник на последния обявил може да каже контра, което затваря наддаването; обявилият отбор може да отговори с реконтра. Играч, който не може да отговори на боята, трябва да цака и да надцака, ако може, дори своя партньор.",
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
@@ -1042,5 +1069,18 @@ export const bgMessages: MessageTable = {
   "pilotta-target-choices": "Целта на мача трябва да е 101, 151, 201, 251, 301, 351 или 401 точки.",
   "public-pilotta-rules": "Публичните маси винаги играят пилота с кипърските правила.",
   "owner-sets-pilotta-rules": "Само собственикът на масата може да промени правилата на пилотата.",
-  "pilotta-rules-locked": "Правилата на пилотата не могат да се променят след началото на играта."
+  "pilotta-rules-locked": "Правилата на пилотата не могат да се променят след началото на играта.",
+  // Schieber (US-220).
+  "call-schieben": "Шибен",
+  "auction-dealt-schieber": "Раздадени са девет карти. Изберете коз, Obenabe или Undenufe, или прехвърлете на партньора си.",
+  "auction-schieben": (p: Params, h: Helpers) => (h.you(p.name) ? "Вие прехвърляте на партньора си." : `${p.name} прехвърля на партньора си.`),
+  "auction-chooses": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие избирате" : `${p.name} избира`} ${jassMode(p.trump, h)}.`,
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} щьок.`,
+  "must-choose": "Партньорът ви прехвърли избора на вас: изберете коз, Obenabe или Undenufe.",
+  "schieben-only-in-schieber": "Само в шибер можете да прехвърлите избора на партньора си.",
+  "public-schieber-rules": "Публичните маси винаги играят шибер с множителите.",
+  "owner-sets-schieber-rules": "Само собственикът на масата може да промени правилата на шибера.",
+  "schieber-rules-locked": "Правилата на шибера не могат да се променят след началото на играта.",
+  "schieber-target-choices": "Целта на партията трябва да е 1500, 2500 или 3000 точки.",
+  "schieber-single-target-choices": "Без множители целта на партията трябва да е 1000 или 1500 точки."
 };

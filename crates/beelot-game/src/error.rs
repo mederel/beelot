@@ -32,6 +32,8 @@ pub enum GameError {
     DealerMustChooseTrump,
     #[error("recontra-not-allowed")]
     RecontraNotAllowed,
+    #[error("must-choose")]
+    MustChoose,
     #[error("bidding-closed")]
     BiddingClosed,
 }
@@ -55,6 +57,7 @@ impl GameError {
             GameError::AllTrumpsNotPlayed => "all-trumps-not-played",
             GameError::DealerMustChooseTrump => "dealer-must-choose-trump",
             GameError::RecontraNotAllowed => "recontra-not-allowed",
+            GameError::MustChoose => "must-choose",
             GameError::BiddingClosed => "bidding-closed",
         }
     }
@@ -66,7 +69,7 @@ mod tests {
 
     #[test]
     fn display_is_the_code_for_every_variant() {
-        let all: [GameError; 16] = [
+        let all: [GameError; 17] = [
             NotYourTurn,
             IllegalCard,
             RoundEnded,
@@ -82,6 +85,7 @@ mod tests {
             AllTrumpsNotPlayed,
             DealerMustChooseTrump,
             RecontraNotAllowed,
+            MustChoose,
             BiddingClosed,
         ];
         for e in all {

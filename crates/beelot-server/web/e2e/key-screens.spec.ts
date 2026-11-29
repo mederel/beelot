@@ -65,6 +65,24 @@ test.describe("the table", () => {
     await expectLayout(page, "the Klaverjas auction", TABLE);
   });
 
+  test("the Schieber choice, with the six modes and their multipliers, and Schieben", async ({ page }) => {
+    const table = fixture("classic_auction_round_2");
+    // Forehand chooses the trump, Obenabe or Undenufe, or pushes the choice to the partner (US-220); with the Swiss cards.
+    Object.assign(table.bidding, { variant: "SCHIEBER", round: 1, upturnedCard: null });
+    Object.assign(table.table, { variant: "SCHIEBER", schieberRules: { multipliers: true } });
+    await page.addInitScript(() => localStorage.setItem("beelot.card-faces", "swiss"));
+    await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator("button.mode")).toHaveCount(6);
+    await expect(page.locator('button[data-choice="schieben"]')).toBeVisible();
+    await expectLayout(page, "the Schieber choice", TABLE);
+    // The partner the choice was pushed to must choose: no Schieben.
+    Object.assign(table.bidding, { pushed: true });
+    await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator('button[data-choice="schieben"]')).toHaveCount(0);
+    await expectLayout(page, "the Schieber choice after a push", TABLE);
+  });
+
   test("the Klaberjass auction, two seats with the opponent across the felt", async ({ page }) => {
     await openTable(page, fixture("klaberjass_auction"), `/play/bot/bidding/${TABLE_ID}`);
     await expect(page.locator("section.auction")).toBeVisible();
@@ -292,6 +310,11 @@ test.describe("the sheets", () => {
     // Pilotta (US-217): its seven targets and its rules, Cyprus or Vida.
     await page.locator("label.variant", { hasText: "Pilotta" }).click();
     await expectLayout(page, "the setup sheet, Pilotta", { exemptions: EXEMPTIONS });
+    // Schieber (US-220): its multipliers and the targets that follow them.
+    await page.locator("label.variant", { hasText: "Schieber" }).click();
+    await expectLayout(page, "the setup sheet, Schieber", { exemptions: EXEMPTIONS });
+    await page.locator("label.pill", { has: page.locator('input[name="setup-multipliers"][value="off"]') }).click();
+    await expectLayout(page, "the setup sheet, Schieber without multipliers", { exemptions: EXEMPTIONS });
   });
 
   test("the setup sheet of a private table and of pass and play", async ({ page }) => {

@@ -10,8 +10,10 @@ import { hrMessages } from "$lib/i18n/hr";
 import { loadLanguage, localized, renderMessage, setLanguage } from "$lib/i18n/i18n.svelte";
 import { englishMessages } from "$lib/i18n/messages";
 import { bg, bgMessages } from "$lib/i18n/bg";
+import { deMessages } from "$lib/i18n/de";
 import { el, elMessages } from "$lib/i18n/el";
 import { hy, hyMessages } from "$lib/i18n/hy";
+import { itMessages } from "$lib/i18n/it";
 import { nl, nlMessages } from "$lib/i18n/nl";
 import type { Language } from "$lib/i18n/types";
 
@@ -20,10 +22,10 @@ const catalogue: { code: string; params: Record<string, string>; english: string
 const today: Record<string, Record<"en" | "fr" | "nl", string>> = fixture("message-texts-today.json");
 // Bulgarian (US-215) never had a text before the codes: it is checked for a text per code, not against that recording.
 const LANGUAGES: Array<"en" | "fr" | "nl"> = ["en", "fr", "nl"];
-const CODE_LANGUAGES: Language[] = ["en", "fr", "nl", "bg", "hy", "el"];
+const CODE_LANGUAGES: Language[] = ["en", "fr", "nl", "bg", "hy", "el", "de", "it"];
 // Texts the page writes itself with the same machinery: not sent by the server, so not in its catalogue.
 const PAGE_CODES = ["cards-count"];
-const messageTexts = { en: englishMessages, fr: frMessages, nl: nlMessages, hr: hrMessages, bg: bgMessages, hy: hyMessages, el: elMessages };
+const messageTexts = { en: englishMessages, fr: frMessages, nl: nlMessages, hr: hrMessages, bg: bgMessages, hy: hyMessages, el: elMessages, de: deMessages, it: itMessages };
 
 beforeAll(async () => {
   await loadLanguage("fr");
@@ -31,6 +33,8 @@ beforeAll(async () => {
   await loadLanguage("bg");
   await loadLanguage("hy");
   await loadLanguage("el");
+  await loadLanguage("de");
+  await loadLanguage("it");
 });
 
 describe("message codes", () => {

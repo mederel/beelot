@@ -7,10 +7,10 @@ use beelot_game::bidding::BiddingState;
 use beelot_game::board::{GameBoard, ReviewedTrick};
 use beelot_game::bot::hints::{CardReason, WhyNot};
 use beelot_game::match_score::MatchRecap;
-use beelot_game::scoring::{Declaration, RoundResult};
+use beelot_game::scoring::{self, Declaration, RoundResult, RoundSummary};
 use beelot_game::{
-    Card, Difficulty, IllegalReason, KlaverjasRules, PilottaRules, Suit, Team, Trump, Variant,
-    rules,
+    Card, Difficulty, IllegalReason, KlaverjasRules, PilottaRules, SchieberRules, Suit, Team,
+    Trump, Variant, rules,
 };
 use serde::Serialize;
 use time::OffsetDateTime;
@@ -146,6 +146,9 @@ pub struct TableView {
     /// The rule set of a Pilotta table (US-217); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pilotta_rules: Option<PilottaRules>,
+    /// The rule set of a Schieber table (US-220); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub schieber_rules: Option<SchieberRules>,
     pub kind: TableKind,
     pub difficulty: Option<Difficulty>,
     pub difficulty_label: Option<&'static str>,
@@ -204,9 +207,21 @@ fn cards(cards: impl IntoIterator<Item = Card>) -> Vec<CardView> {
     cards.into_iter().map(CardView::from).collect()
 }
 
-fn sorted(hand: &[Card], trump: Option<Trump>) -> Vec<CardView> {
+fn sorted(hand: &[Card], trump: Option<Trump>, variant: Variant) -> Vec<CardView> {
     let mut hand = hand.to_vec();
-    hand.sort_by_key(|card| card.display_key(trump));
+    if variant.ranking() == rules::Ranking::Jass {
+        // The Jass games (US-220): each suit in its own order, the 10 below the Jack, the trumps first.
+        hand.sort_by_key(|card| {
+            let (suit, _) = card.display_key(trump);
+            let rank = trump.map_or_else(
+                || rules::strength_in(rules::Ranking::Jass, *card, Trump::NoTrumps),
+                |trump| rules::strength_in(rules::Ranking::Jass, *card, trump),
+            );
+            (suit, rank)
+        });
+    } else {
+        hand.sort_by_key(|card| card.display_key(trump));
+    }
     cards(hand)
 }
 
@@ -256,6 +271,9 @@ pub struct BiddingView {
     /// Pilotta: how far the double has climbed, 1 to 4; absent before a double and in the other variants.
     #[serde(skip_serializing_if = "is_zero")]
     pub doublings: u8,
+    /// Schieber (US-220): forehand pushed the choice of the trump to their partner; absent otherwise.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pushed: bool,
     pub complete: bool,
     pub dealer_index: usize,
     /// Each player's latest call of the deal, in table order.
@@ -328,6 +346,12 @@ pub struct RoundResultView {
     pub north_south_announcements: i32,
     pub east_west_announcements: i32,
     pub announcements: Vec<DeclarationView>,
+    /// Schieber (US-220): what the contract multiplied the scores by; absent in the other variants.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub multiplier: Option<i32>,
+    /// Schieber: forehand pushed the choice of the trump; absent otherwise.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pushed: bool,
     /// The round's tricks in order, for the review (US-066).
     pub review: Vec<ReviewTrickView>,
 }
@@ -385,6 +409,12 @@ pub struct BoardView {
     /// Pilotta (US-217): how far the double climbed, 1 to 4; absent when it was not doubled.
     #[serde(skip_serializing_if = "is_zero")]
     pub doublings: u8,
+    /// Schieber (US-220): what the contract multiplies the scores by; absent in the other variants.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub multiplier: Option<i32>,
+    /// Schieber: forehand pushed the choice of the trump to their partner; absent otherwise.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub pushed: bool,
     pub current_player: String,
     pub current_player_index: usize,
     pub active_player_index: usize,
@@ -478,7 +508,7 @@ pub fn snapshot(table: &Table, viewer: Viewer, now: OffsetDateTime) -> Snapshot 
             if viewer == Viewer::Device && table.tutorial_kind().is_some() {
                 view.all_hands = Some(
                     (0..board.seats())
-                        .map(|seat| sorted(board.hand(seat), Some(board.trump())))
+                        .map(|seat| sorted(board.hand(seat), Some(board.trump()), board.variant()))
                         .collect(),
                 );
             }
@@ -549,6 +579,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         target: lobby.target(),
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
         pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
+        schieber_rules: (lobby.variant() == Variant::Schieber).then(|| lobby.schieber_rules()),
         kind: table.kind,
         difficulty: table.difficulty,
         difficulty_label: table.difficulty.map(difficulty_label),
@@ -582,7 +613,7 @@ fn bidding_view(
     let pilotta_rules = table.lobby().pilotta_rules();
     let auction_message = messages::auction_message(bidding, variant, name);
     BiddingView {
-        hand: you.map_or_else(Vec::new, |you| sorted(bidding.hand(you), None)),
+        hand: you.map_or_else(Vec::new, |you| sorted(bidding.hand(you), None, variant)),
         dealt: you.map_or_else(Vec::new, |you| cards(bidding.hand(you).iter().copied())),
         upturned_card: bidding.upturned_card().map(CardView::from),
         round: bidding.round(),
@@ -598,6 +629,7 @@ fn bidding_view(
         recontra_allowed: you.is_some_and(|you| bidding.can_recontra(you)),
         contra: matches!(variant, Variant::BazarBlot | Variant::Pilotta) && bidding.coinched(),
         doublings: bidding.doublings(),
+        pushed: bidding.pushed(),
         complete: bidding.completed_board().is_some(),
         dealer_index: bidding.dealer(),
         calls: (0..table.lobby().seat_count())
@@ -650,10 +682,13 @@ fn declaration_view(declaration: &Declaration, name: &impl Fn(usize) -> String) 
 
 fn round_result_view(
     result: &RoundResult,
+    summary: Option<RoundSummary>,
     review: Vec<ReviewedTrick>,
     name: &impl Fn(usize) -> String,
 ) -> RoundResultView {
     RoundResultView {
+        multiplier: summary.as_ref().and_then(|summary| summary.multiplier),
+        pushed: summary.is_some_and(|summary| summary.pushed),
         review: review
             .into_iter()
             .map(|trick| ReviewTrickView {
@@ -702,7 +737,7 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
     let announcements = board.announcements();
     BoardView {
         all_hands: None,
-        hand: sorted(hand, Some(trump)),
+        hand: sorted(hand, Some(trump), board.variant()),
         dealt: cards(hand.iter().copied()),
         legal_cards: you.map_or_else(Vec::new, |you| cards(board.legal_cards(you))),
         illegal_cards: you.map_or_else(Vec::new, |you| {
@@ -735,7 +770,7 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
         },
         trick_points: visible
             .iter()
-            .map(|played| rules::points(played.card, trump))
+            .map(|played| rules::points_in(board.variant().ranking(), played.card, trump))
             .sum(),
         trick_roem: board.reviewed_trick_roem(),
         declaration_message: declaration
@@ -746,12 +781,15 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
         belote_bonus_points: board.belote_bonus(),
         round_result: board
             .round_result()
-            .map(|result| round_result_view(result, board.review(), name)),
+            .map(|result| round_result_view(result, board.round_summary(), board.review(), name)),
         variant: board.variant(),
         contract_value: board.contract_value(),
         coinched: board.coinched(),
         recontra: board.recontra(),
         doublings: board.doublings(),
+        multiplier: (board.variant() == Variant::Schieber)
+            .then(|| scoring::schieber_multiplier(board.trump(), board.schieber_rules())),
+        pushed: board.pushed(),
         current_player: name(you.unwrap_or(0)),
         current_player_index: you.unwrap_or(0),
         active_player_index: active,

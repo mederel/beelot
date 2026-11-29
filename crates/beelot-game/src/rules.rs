@@ -2,6 +2,76 @@
 //! and the bots.
 
 use crate::card::{Card, Rank, Suit, Trump};
+use crate::jass;
+
+/// Which card order and points a variant plays with (US-220): Belote's, or the Jass games', where the 10 ranks below
+/// the Queen and Obenabe and Undenufe count each 8.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ranking {
+    Belote,
+    Jass,
+}
+
+/// [`strength`] under the given ranking.
+pub fn strength_in(ranking: Ranking, card: Card, trump: Trump) -> i32 {
+    match ranking {
+        Ranking::Belote => strength(card, trump),
+        Ranking::Jass => jass::strength(card, trump),
+    }
+}
+
+/// [`points`] under the given ranking.
+pub fn points_in(ranking: Ranking, card: Card, trump: Trump) -> i32 {
+    match ranking {
+        Ranking::Belote => points(card, trump),
+        Ranking::Jass => jass::points(card, trump),
+    }
+}
+
+/// [`beats`] under the given ranking.
+pub fn beats_in(ranking: Ranking, contender: Card, winner: Card, lead: Suit, trump: Trump) -> bool {
+    match ranking {
+        Ranking::Belote => beats(contender, winner, lead, trump),
+        Ranking::Jass => jass::beats(contender, winner, lead, trump),
+    }
+}
+
+/// [`winning_index`] under the given ranking.
+pub fn winning_index_in(ranking: Ranking, trick: &[Card], trump: Trump) -> usize {
+    match ranking {
+        Ranking::Belote => winning_index(trick, trump),
+        Ranking::Jass => jass::winning_index(trick, trump),
+    }
+}
+
+/// [`legal_cards_with`] under the given ranking; the Jass games play by their own rule ([`Trumping::Jass`]).
+pub fn legal_cards_in(
+    ranking: Ranking,
+    hand: &[Card],
+    trick: &[Card],
+    trump: Trump,
+    trumping: Trumping,
+) -> Vec<Card> {
+    match ranking {
+        Ranking::Belote => legal_cards_with(hand, trick, trump, trumping),
+        Ranking::Jass => jass::legal_cards(hand, trick, trump),
+    }
+}
+
+/// [`illegal_reason_with`] under the given ranking.
+pub fn illegal_reason_in(
+    ranking: Ranking,
+    hand: &[Card],
+    trick: &[Card],
+    trump: Trump,
+    trumping: Trumping,
+    card: Card,
+) -> Option<IllegalReason> {
+    match ranking {
+        Ranking::Belote => illegal_reason_with(hand, trick, trump, trumping, card),
+        Ranking::Jass => jass::illegal_reason(hand, trick, trump, card),
+    }
+}
 
 /// The card's rank within its suit: a higher value beats a lower one of the same suit.
 pub fn strength(card: Card, trump: Trump) -> i32 {
@@ -101,6 +171,9 @@ pub enum Trumping {
     /// Pilotta (US-217): as Belote, but a player who cannot follow must trump, and overtrump, even when their partner
     /// is winning the trick; one who cannot overtrump plays a lower trump.
     Pilotta,
+    /// The Jass games (US-220): a player may trump instead of following, may not undertrump while holding another
+    /// card, and need not play the Jack of trumps when it is their only trump. Played with [`Ranking::Jass`].
+    Jass,
 }
 
 impl Trumping {

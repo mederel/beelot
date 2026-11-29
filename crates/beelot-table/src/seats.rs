@@ -2,8 +2,8 @@
 
 use std::time::Duration;
 
-use beelot_game::card::{KlaverjasRules, PilottaRules, Variant};
-use beelot_game::match_score::{default_target, targets};
+use beelot_game::card::{KlaverjasRules, PilottaRules, SchieberRules, Variant};
+use beelot_game::match_score::{default_target, default_target_for, targets_for};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;
@@ -102,6 +102,9 @@ pub struct Lobby {
     /// The rule set of a Pilotta table (US-217); a table stored before it plays the Cypriot rules.
     #[serde(default)]
     pilotta_rules: PilottaRules,
+    /// The rule set of a Schieber table (US-220); multipliers on by default.
+    #[serde(default)]
+    schieber_rules: SchieberRules,
     target: i32,
     turn_timer_seconds: u32,
     /// Whether people may watch the game (US-071); the owner of a private table allows it before the start.
@@ -122,6 +125,7 @@ impl Lobby {
             all_trumps: true,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            schieber_rules: SchieberRules::default(),
             target: default_target(variant),
             turn_timer_seconds: 0,
             spectators: false,
@@ -171,6 +175,7 @@ impl Lobby {
             all_trumps,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            schieber_rules: SchieberRules::default(),
             target,
             turn_timer_seconds: 0,
             spectators: false,
@@ -253,6 +258,21 @@ impl Lobby {
         } else {
             PilottaRules::default()
         }
+    }
+
+    /// The rule set a Schieber table plays by (US-220); the default at any other table, where it changes nothing.
+    pub fn schieber_rules(&self) -> SchieberRules {
+        if self.variant == Variant::Schieber {
+            self.schieber_rules
+        } else {
+            SchieberRules::default()
+        }
+    }
+
+    /// A local table with the given Schieber rule set, chosen in the setup sheet (US-220).
+    pub fn with_schieber_rules(mut self, rules: SchieberRules) -> Self {
+        self.schieber_rules = rules;
+        self
     }
 
     /// A local table with the given Pilotta rule set, chosen in the setup sheet (US-217).
@@ -541,6 +561,30 @@ impl Lobby {
         Ok(())
     }
 
+    /// Before the game starts, the owner of a private table may choose the Schieber rule set (US-220). A target the new
+    /// rule set does not offer falls back to its default.
+    pub fn set_schieber_rules(
+        &mut self,
+        position: usize,
+        rules: SchieberRules,
+    ) -> Result<(), Refusal> {
+        if self.is_public() {
+            return Err(conflict(
+                "public-schieber-rules",
+                msg::PUBLIC_SCHIEBER_RULES,
+            ));
+        }
+        self.owned_by(position, msg::OWNER_SETS_SCHIEBER_RULES)?;
+        if self.status != Status::WaitingForPlayers {
+            return Err(conflict("settings-locked", msg::SCHIEBER_RULES_LOCKED));
+        }
+        self.schieber_rules = rules;
+        if !targets_for(self.variant, self.schieber_rules()).contains(&self.target) {
+            self.target = default_target_for(self.variant, self.schieber_rules());
+        }
+        Ok(())
+    }
+
     /// Before the game starts, the owner of a private table may choose the Klaverjas rule set (US-214).
     pub fn set_klaverjas_rules(
         &mut self,
@@ -570,7 +614,7 @@ impl Lobby {
         if self.status != Status::WaitingForPlayers {
             return Err(conflict("settings-locked", msg::TARGET_LOCKED));
         }
-        self.target = valid_target(self.variant, target)?;
+        self.target = valid_target_for(self.variant, self.schieber_rules(), target)?;
         Ok(())
     }
 }
@@ -578,8 +622,24 @@ impl Lobby {
 /// A match target players may choose: 500, 1,000, 1,500 or 2,000 points, and in Bazar Blot 101, 151, 201 or 301
 /// (US-216).
 pub fn valid_target(variant: Variant, target: i32) -> Result<i32, Refusal> {
-    if targets(variant).contains(&target) {
+    valid_target_for(variant, SchieberRules::default(), target)
+}
+
+/// [`valid_target`] under a Schieber rule set: Schieber's targets depend on the multipliers (US-220).
+pub fn valid_target_for(
+    variant: Variant,
+    schieber: SchieberRules,
+    target: i32,
+) -> Result<i32, Refusal> {
+    if targets_for(variant, schieber).contains(&target) {
         Ok(target)
+    } else if variant == Variant::Schieber && schieber.multipliers {
+        Err(conflict("invalid-target", msg::SCHIEBER_TARGET_CHOICES))
+    } else if variant == Variant::Schieber {
+        Err(conflict(
+            "invalid-target",
+            msg::SCHIEBER_SINGLE_TARGET_CHOICES,
+        ))
     } else if variant == Variant::BazarBlot {
         Err(conflict("invalid-target", msg::BAZAR_BLOT_TARGET_CHOICES))
     } else if variant == Variant::Pilotta {

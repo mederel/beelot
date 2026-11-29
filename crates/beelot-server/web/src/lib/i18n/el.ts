@@ -5,6 +5,9 @@
 // the other games keep their own names in the Latin script.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 export const el: Dictionary = {
   "Beelot — Play Belote": "Beelot — Παίξε Μπελότ",
   "Start a game of Belote.": "Ξεκίνα μια παρτίδα Μπελότ.",
@@ -375,6 +378,11 @@ export const el: Dictionary = {
   "Hide reason": "Απόκρυψη αιτίας",
   "Pace": "Ρυθμός",
   "Choose how fast the bots play and the table moves.": "Διάλεξε πόσο γρήγορα παίζουν τα μποτ και κινείται το τραπέζι.",
+  "Cards in Jass": "Τράπουλα στο τζας",
+  "French suits": "Γαλλικά χρώματα",
+  "Swiss suits": "Ελβετικά χρώματα",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Στο Σίμπερ παίξε με κούπα, καρό, μπαστούνι και σπαθί, ή με κουδούνια, ασπίδες, βελανίδια και τριαντάφυλλα.",
   "Normal": "Κανονικός",
   "Quick": "Γρήγορος",
   "Forest": "Δάσος",
@@ -860,6 +868,25 @@ export const el: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Βορράς–Νότος: {0} πόντοι φύλλων + {1} τελευταία μπάζα + {2} δηλώσεις + {3} Πιλόττα. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} τελευταία μπάζα + {6} δηλώσεις + {7} Πιλόττα.",
   "Pilotta variant": "Παραλλαγή Πιλόττα",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Διάλεξε παιχνίδι ή δώσε την επιλογή στον συμπαίκτη σου, που τότε πρέπει να διαλέξει.",
+  "Your partner pushed the choice to you: choose a mode.": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε παιχνίδι.",
+  "Schieber": "Σίμπερ",
+  "Schieber variant": "Παραλλαγή Σίμπερ",
+  "Swiss Jass: choose the trump or push it to your partner": "Ελβετικό τζας: διάλεξε ατού ή δώσε την επιλογή στον συμπαίκτη σου",
+  "Multipliers": "Πολλαπλασιαστές",
+  "Hearts and diamonds count double, Obenabe triple and Undenufe four times.": "Η κούπα και το καρό μετράνε διπλά, το Obenabe τριπλά και το Undenufe τετραπλά.",
+  "Choose the trump or push": "Διάλεξε ατού ή δώσε την επιλογή",
+  "Your partner pushed: choose the trump": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε ατού",
+  "Push to your partner": "Δώσε την επιλογή στον συμπαίκτη",
+  "Match! {0} take every trick: 100 more.": "Ματς! Οι {0} παίρνουν όλες τις μπάζες: 100 επιπλέον.",
+  "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.":
+    "Βορράς–Νότος: {0} πόντοι φύλλων + {1} τελευταία μπάζα + {2} Βάις + {3} Στεκ. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} τελευταία μπάζα + {6} Βάις + {7} Στεκ.",
+  "× {0}: North–South {1}, East–West {2}.": "× {0}: Βορράς–Νότος {1}, Ανατολή–Δύση {2}.",
+  "North–South {0}, East–West {1}.": "Βορράς–Νότος {0}, Ανατολή–Δύση {1}.",
+  "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
+    "Το Σίμπερ, το ελβετικό τζας, μοιράζει εννέα φύλλα από τράπουλα 36 φύλλων σε καθέναν από τους τέσσερις παίκτες, με τους συμπαίκτες αντικριστά. Ο πρώτος παίκτης, αριστερά του μοιράστη (στο πρώτο μοίρασμα όποιος έχει το 7 σπαθί), διαλέγει ατού, Obenabe (χωρίς ατού, ο άσος ψηλότερα) ή Undenufe (χωρίς ατού, το εξάρι ψηλότερα), ή δίνει την επιλογή στον συμπαίκτη του, που τότε πρέπει να διαλέξει. Ο πρώτος παίκτης ανοίγει. Στο ατού ο βαλές και το εννιάρι είναι τα ψηλότερα· το 10 είναι κάτω από τη ντάμα. Μπορείς πάντα να κόψεις αντί να ακολουθήσεις, δεν μπορείς να υποκόψεις, και ο βαλές ατού δεν χρειάζεται να παιχτεί όταν είναι το μόνο σου ατού.",
+  "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
+    "Τα φύλλα αξίζουν 152 και η τελευταία μπάζα 5· η ομάδα που παίρνει όλες τις μπάζες (ματς) γράφει 100 επιπλέον. Με το πρώτο φύλλο, οι σειρές (Βάις) των τριών αξίζουν 20, των τεσσάρων 50, των πέντε 100, τα τέσσερα ίδια 100 ή 200 για τους βαλέδες, και γράφει μόνο η ομάδα με την καλύτερη· ο ρήγας και η ντάμα του ατού (Στεκ) αξίζουν 20. Με τους πολλαπλασιαστές η κούπα και το καρό μετράνε διπλά, το Obenabe τριπλά και το Undenufe τετραπλά· η παρτίδα παίζεται ως τα 2.500, ή ως τα 1.000 χωρίς αυτούς. Αν και οι δύο ομάδες φτάσουν τον στόχο στο ίδιο μοίρασμα, μετρά πρώτα το Στεκ, μετά το Βάις και μετά οι μπάζες.",
   "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
     "Η Πιλόττα, η Μπελότ της Κύπρου, μοιράζει οκτώ φύλλα σε κάθε παίκτη και δεν γυρίζει κανένα. Ξεκινώντας από τα αριστερά αυτού που μοιράζει, κάθε παίκτης δηλώνει έναν αριθμό δεκάδων από 8 έως 25 σε ένα χρώμα, ή λέει πάσο· κάθε δήλωση χρειάζεται μεγαλύτερο αριθμό, και τρία πάσο μετά από δήλωση κλείνουν τη δημοπρασία. Ένας αντίπαλος αυτού που δήλωσε το μεγαλύτερο μπορεί να πει κλειστό, που κλείνει τις δηλώσεις· η ομάδα που δήλωσε μπορεί να απαντήσει ανοιχτό. Ένας παίκτης που δεν μπορεί να ακολουθήσει πρέπει να κόψει με ατού, και να ανεβεί αν μπορεί, ακόμα και πάνω από τον συμπαίκτη του.",
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
@@ -1020,5 +1047,18 @@ export const elMessages: MessageTable = {
   "owner-sets-pilotta-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κανόνες της Πιλόττας.",
   "pilotta-rules-locked": "Οι κανόνες της Πιλόττας δεν αλλάζουν αφού ξεκινήσει το παιχνίδι.",
   // Written by the page, not sent by the server.
-  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "φύλλο" : "φύλλα"}`
+  "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "φύλλο" : "φύλλα"}`,
+  // Schieber (US-220).
+  "call-schieben": "Σίμπεν",
+  "auction-dealt-schieber": "Μοιράστηκαν εννέα φύλλα. Διάλεξε ατού, Obenabe ή Undenufe, ή δώσε την επιλογή στον συμπαίκτη σου.",
+  "auction-schieben": (p: Params, h: Helpers) => (h.you(p.name) ? "Δίνεις την επιλογή στον συμπαίκτη σου." : `${p.name} δίνει την επιλογή στον συμπαίκτη.`),
+  "auction-chooses": (p: Params, h: Helpers) => `${h.you(p.name) ? "Διαλέγεις" : `${p.name} διαλέγει`} ${jassMode(p.trump, h)}.`,
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Δηλώνεις" : `${p.name} δηλώνει`} Στεκ.`,
+  "must-choose": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε ατού, Obenabe ή Undenufe.",
+  "schieben-only-in-schieber": "Μόνο στο Σίμπερ μπορείς να δώσεις την επιλογή στον συμπαίκτη σου.",
+  "public-schieber-rules": "Τα δημόσια τραπέζια παίζουν πάντα Σίμπερ με τους πολλαπλασιαστές.",
+  "owner-sets-schieber-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κανόνες του Σίμπερ.",
+  "schieber-rules-locked": "Οι κανόνες του Σίμπερ δεν μπορούν να αλλάξουν αφού αρχίσει το παιχνίδι.",
+  "schieber-target-choices": "Ο στόχος της παρτίδας πρέπει να είναι 1.500, 2.500 ή 3.000 πόντοι.",
+  "schieber-single-target-choices": "Χωρίς πολλαπλασιαστές, ο στόχος της παρτίδας πρέπει να είναι 1.000 ή 1.500 πόντοι."
 };

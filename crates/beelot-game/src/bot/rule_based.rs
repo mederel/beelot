@@ -424,6 +424,9 @@ impl BotStrategy for RuleBasedStrategy {
         if view.variant == Variant::Klaberjass {
             return super::klaberjass::decide_auction(view);
         }
+        if view.variant == Variant::Schieber {
+            return super::schieber::decide_auction(view);
+        }
         if view.variant == Variant::Contree {
             self.contree_decision(view)
         } else if matches!(view.variant, Variant::BazarBlot | Variant::Pilotta) {
@@ -453,6 +456,9 @@ impl BotStrategy for RuleBasedStrategy {
     fn choose_card(&self, view: &PlayView) -> Card {
         if view.variant == Variant::Klaberjass {
             return super::klaberjass::choose_card(view);
+        }
+        if view.variant == Variant::Schieber {
+            return super::schieber::choose_card(view);
         }
         let trump = view.trump;
         let memory = CardMemory::new(view);
@@ -796,6 +802,8 @@ mod tests {
             doublings: 0,
             announcements,
             all_trumps: false,
+            pushed: false,
+            schieber_rules: Default::default(),
         }
     }
 
@@ -832,6 +840,8 @@ mod tests {
             doublings: 0,
             announcements,
             all_trumps: false,
+            pushed: false,
+            schieber_rules: Default::default(),
         }
     }
 

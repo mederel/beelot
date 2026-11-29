@@ -5,8 +5,10 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
 import { bg } from "$lib/i18n/bg";
+import { de } from "$lib/i18n/de";
 import { el } from "$lib/i18n/el";
 import { hy } from "$lib/i18n/hy";
+import { it as italian } from "$lib/i18n/it";
 import { fr } from "$lib/i18n/fr";
 import { nl } from "$lib/i18n/nl";
 import { REASONS } from "$lib/models/auction-sheet";
@@ -51,9 +53,15 @@ function translatedLiterals(source: string): string[] {
 }
 
 const missing = (text: string) =>
-  [!Object.hasOwn(fr, text) && "fr", !Object.hasOwn(nl, text) && "nl", !Object.hasOwn(bg, text) && "bg", !Object.hasOwn(hy, text) && "hy", !Object.hasOwn(el, text) && "el"].filter(
-    Boolean
-  );
+  [
+    !Object.hasOwn(fr, text) && "fr",
+    !Object.hasOwn(nl, text) && "nl",
+    !Object.hasOwn(bg, text) && "bg",
+    !Object.hasOwn(hy, text) && "hy",
+    !Object.hasOwn(el, text) && "el",
+    !Object.hasOwn(de, text) && "de",
+    !Object.hasOwn(italian, text) && "it"
+  ].filter(Boolean);
 
 test("every literal given to t() has a French and a Dutch text", () => {
   const problems: string[] = [];

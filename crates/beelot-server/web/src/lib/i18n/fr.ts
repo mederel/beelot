@@ -2,6 +2,9 @@
 // at the end, under the section of the page they belong to.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 export const fr: Dictionary = {
   // Document
   "Beelot — Play Belote": "Beelot — Jouer à la belote",
@@ -385,6 +388,11 @@ export const fr: Dictionary = {
   "Hide reason": "Masquer la raison",
   "Pace": "Rythme",
   "Choose how fast the bots play and the table moves.": "Choisis la vitesse des bots et de la table.",
+  "Cards in Jass": "Cartes au jass",
+  "French suits": "Couleurs françaises",
+  "Swiss suits": "Couleurs suisses",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Au Chibre, joue avec cœur, carreau, pique et trèfle, ou avec grelots, écus, glands et roses.",
   "Normal": "Normal",
   "Quick": "Rapide",
   "Forest": "Forêt",
@@ -896,6 +904,25 @@ export const fr: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Nord–Sud : {0} points de cartes + {1} de dernier pli + {2} d'annonces + {3} de Pilotta. Est–Ouest : {4} points de cartes + {5} de dernier pli + {6} d'annonces + {7} de Pilotta.",
   "Pilotta variant": "Variante Pilotta",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Choisissez un mode, ou chibrez à votre partenaire, qui devra alors choisir.",
+  "Your partner pushed the choice to you: choose a mode.": "Votre partenaire vous a chibré : choisissez un mode.",
+  "Schieber": "Chibre",
+  "Schieber variant": "Variante Chibre",
+  "Swiss Jass: choose the trump or push it to your partner": "Jass suisse : choisis l'atout ou chibre à ton partenaire",
+  "Multipliers": "Multiplicateurs",
+  "Hearts and diamonds count double, Obenabe triple and Undenufe four times.": "Cœur et carreau comptent double, Obenabe triple et Undenufe quadruple.",
+  "Choose the trump or push": "Choisis l'atout ou chibre",
+  "Your partner pushed: choose the trump": "Ton partenaire a chibré : choisis l'atout",
+  "Push to your partner": "Chibrer à ton partenaire",
+  "Match! {0} take every trick: 100 more.": "Match ! {0} remportent tous les plis : 100 de plus.",
+  "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.":
+    "Nord–Sud : {0} points de cartes + {1} de dernier pli + {2} d'annonces + {3} de stöck. Est–Ouest : {4} points de cartes + {5} de dernier pli + {6} d'annonces + {7} de stöck.",
+  "× {0}: North–South {1}, East–West {2}.": "× {0} : Nord–Sud {1}, Est–Ouest {2}.",
+  "North–South {0}, East–West {1}.": "Nord–Sud {0}, Est–Ouest {1}.",
+  "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
+    "Le Chibre, le jass suisse, distribue neuf cartes d'un jeu de 36 à chacun des quatre joueurs, les partenaires face à face. Le joueur à gauche du donneur (à la première donne, celui qui tient le 7 de trèfle) choisit l'atout, Obenabe (sans atout, l'as en tête) ou Undenufe (sans atout, le six en tête), ou chibre le choix à son partenaire, qui doit alors choisir. Il joue la première carte. À l'atout, le valet et le neuf sont les plus forts ; le 10 est sous la dame. On peut toujours couper au lieu de fournir, on ne peut pas sous-couper, et le valet d'atout seul n'a pas à être joué.",
+  "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
+    "Les cartes valent 152 et le dernier pli 5 ; une équipe qui fait tous les plis (un match) marque 100 de plus. Avec la première carte, les suites (annonces) de trois valent 20, de quatre 50, de cinq 100, un carré 100, ou 200 pour les valets, et seule l'équipe qui a la meilleure marque ; le roi et la dame d'atout (stöck) valent 20. Avec les multiplicateurs, cœur et carreau comptent double, Obenabe triple et Undenufe quadruple ; la partie se joue en 2 500 par défaut, ou en 1 000 sans eux. Quand les deux équipes l'atteignent dans la même donne, le stöck compte d'abord, puis les annonces, puis les plis.",
   "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
     "La Pilotta, la belote de Chypre, distribue huit cartes à chaque joueur sans en retourner aucune. En commençant à gauche du donneur, chacun annonce un nombre de dizaines de 8 à 25 dans une couleur, ou passe ; chaque annonce doit être plus haute, et trois passes après une annonce closent les enchères. Un adversaire du dernier enchérisseur peut contrer, ce qui ferme les enchères ; l'équipe qui a annoncé peut surcontrer. Un joueur qui ne peut pas fournir doit couper, et surcouper s'il le peut, même sur son partenaire.",
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
@@ -1052,5 +1079,18 @@ export const frMessages: MessageTable = {
   "pilotta-target-choices": "L'objectif de la partie doit être 101, 151, 201, 251, 301, 351 ou 401 points.",
   "public-pilotta-rules": "Les tables publiques jouent toujours la Pilotta avec les règles chypriotes.",
   "owner-sets-pilotta-rules": "Seul le propriétaire de la table peut changer les règles de la Pilotta.",
-  "pilotta-rules-locked": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée."
+  "pilotta-rules-locked": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée.",
+  // Schieber (US-220), en Suisse romande le Chibre.
+  "call-schieben": "Chibrer",
+  "auction-dealt-schieber": "Neuf cartes ont été distribuées. Choisissez l'atout, Obenabe ou Undenufe, ou chibrez à votre partenaire.",
+  "auction-schieben": (p: Params, h: Helpers) => (h.you(p.name) ? "Vous chibrez à votre partenaire." : `${p.name} chibre à son partenaire.`),
+  "auction-chooses": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous choisissez" : `${p.name} choisit`} ${jassMode(p.trump, h)}.`,
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} stöck.`,
+  "must-choose": "Votre partenaire vous a chibré : choisissez l'atout, Obenabe ou Undenufe.",
+  "schieben-only-in-schieber": "On ne peut chibrer qu'au Chibre.",
+  "public-schieber-rules": "Les tables publiques jouent toujours le Chibre avec les multiplicateurs.",
+  "owner-sets-schieber-rules": "Seul le propriétaire de la table peut changer les règles du Chibre.",
+  "schieber-rules-locked": "Les règles du Chibre ne peuvent plus changer une fois la partie commencée.",
+  "schieber-target-choices": "L'objectif de la partie doit être de 1 500, 2 500 ou 3 000 points.",
+  "schieber-single-target-choices": "Sans multiplicateurs, l'objectif de la partie doit être de 1 000 ou 1 500 points."
 };

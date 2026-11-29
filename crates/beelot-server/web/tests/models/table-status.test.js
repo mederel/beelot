@@ -26,3 +26,10 @@ test("play: a collected trick, dealing and a finished round come before the turn
   assert.deepEqual(tableStatus({ ...play, dealing: true }), { text: "Dealing the remaining cards…", args: [] });
   assert.deepEqual(tableStatus({ ...play, roundOver: true, reviewingTrick: true, dealing: true }), { text: "Round over", args: [] });
 });
+
+// Schieber (US-220): there is no pass and no redeal; forehand chooses or pushes, the partner pushed to must choose.
+test("the line under Schieber's choice tells what pushing does", async () => {
+  const { passHelp } = await import("$lib/models/table-status");
+  assert.equal(passHelp({ variant: "SCHIEBER", round: 1 }), "Choose a mode, or push the choice to your partner, who must then choose.");
+  assert.equal(passHelp({ variant: "SCHIEBER", round: 1, pushed: true }), "Your partner pushed the choice to you: choose a mode.");
+});

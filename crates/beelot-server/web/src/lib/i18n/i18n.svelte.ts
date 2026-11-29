@@ -2,13 +2,14 @@
 // language and a language chosen in Settings takes precedence (stored as `beelot.language`). The language is reactive:
 // every text read through `t()` in a component follows a change at once, without reloading the page. Only the dictionary
 // of the language in use is downloaded: the page loads it before it starts (main.ts), and a change loads the new one first.
+import { activeFaces, jassDeck } from "$lib/cards/faces.svelte";
 import { KEYS, local } from "$lib/storage";
 import { englishMessages } from "./messages";
 import type { Coded, Dictionary, Language, MessageTable, Params } from "./types";
 
 export type { Coded, Language } from "./types";
 
-export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy", "el"];
+export const LANGUAGES: Language[] = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el"];
 
 interface Locale {
   dictionary: Dictionary;
@@ -17,7 +18,37 @@ interface Locale {
   suits: Record<string, string>;
   rankLabels: Record<string, string>;
   cardName: (rank: string, suit: string) => string;
+  /** The Swiss faces of the Jass games (US-220): the suits' words, the ranks' letters and the card's name. */
+  swiss: SwissWords;
 }
+
+interface SwissWords {
+  suits: Record<string, string>;
+  rankLabels: Record<string, string>;
+  cardName: (rank: string, suit: string) => string;
+}
+
+// The Swiss ranks: the Under and the Ober stand where the Jack and the Queen are, the Banner where the 10 is.
+const SWISS_RANK_LABELS: Record<string, string> = { A: "A", K: "K", Q: "O", J: "U", "10": "B" };
+
+const englishSwiss: SwissWords = {
+  suits: { hearts: "bells", diamonds: "shields", spades: "acorns", clubs: "roses" },
+  rankLabels: SWISS_RANK_LABELS,
+  cardName: (rank, suit) => `${({ A: "Ace", K: "King", Q: "Ober", J: "Under", "10": "Banner" } as Record<string, string>)[rank] ?? rank} of ${suit}`
+};
+
+// "Under de grelots", "Banneret de roses"; the names of the Romand players who play with Swiss cards.
+function swissWords(
+  suits: Record<string, string>,
+  rankLabels: Record<string, string>,
+  rankNames: Record<string, string>,
+  name: (rank: string, suit: string) => string
+): SwissWords {
+  return { suits, rankLabels, cardName: (rank, suit) => capitalise(name(rankNames[rank] ?? rank, suit)) };
+}
+
+// The contracts of the Jass games keep their Swiss German names in every language.
+const JASS_CONTRACTS: Record<string, string> = { "no trumps": "Obenabe", "bottom up": "Undenufe" };
 
 const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -28,6 +59,8 @@ const dutchRankNames: Record<string, string> = { A: "aas", K: "heer", Q: "vrouw"
 const bulgarianRankNames: Record<string, string> = { A: "асо", K: "поп", Q: "дама", J: "вале" };
 const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագավոր", Q: "թագուհի", J: "վալետ" };
 const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
+const germanRankNames: Record<string, string> = { A: "Ass", K: "König", Q: "Dame", J: "Bube" };
+const italianRankNames: Record<string, string> = { A: "asso", K: "re", Q: "donna", J: "fante" };
 
 const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable }>> = {
   fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages })),
@@ -35,7 +68,9 @@ const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: 
   hr: () => import("./hr").then((module) => ({ dictionary: module.hr, messages: module.hrMessages })),
   bg: () => import("./bg").then((module) => ({ dictionary: module.bg, messages: module.bgMessages })),
   hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages })),
-  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages }))
+  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages })),
+  de: () => import("./de").then((module) => ({ dictionary: module.de, messages: module.deMessages })),
+  it: () => import("./it").then((module) => ({ dictionary: module.it, messages: module.itMessages }))
 };
 
 const locales: Record<Language, Locale | null> = {
@@ -45,7 +80,13 @@ const locales: Record<Language, Locale | null> = {
     messages: {},
     suits: { clubs: "trèfle", diamonds: "carreau", hearts: "cœur", spades: "pique", "all trumps": "tout atout", "no trumps": "sans atout" },
     rankLabels: { A: "A", K: "R", Q: "D", J: "V" },
-    cardName: (rank, suit) => capitalise(`${frenchRankNames[rank] ?? rank} de ${suit}`)
+    cardName: (rank, suit) => capitalise(`${frenchRankNames[rank] ?? rank} de ${suit}`),
+    swiss: swissWords(
+      { hearts: "grelots", diamonds: "écus", spades: "glands", clubs: "roses" },
+      { ...SWISS_RANK_LABELS, K: "R" },
+      { A: "as", K: "roi", Q: "ober", J: "under", "10": "banneret" },
+      (rank, suit) => `${rank} de ${suit}`
+    )
   },
   nl: {
     dictionary: {},
@@ -53,7 +94,13 @@ const locales: Record<Language, Locale | null> = {
     suits: { clubs: "klaveren", diamonds: "ruiten", hearts: "harten", spades: "schoppen", "all trumps": "alles troef", "no trumps": "geen troef" },
     rankLabels: { A: "A", K: "H", Q: "V", J: "B" },
     // Faces read as one word ("Hartenboer"), pip cards as "Harten 10".
-    cardName: (rank, suit) => capitalise(dutchRankNames[rank] ? `${suit}${dutchRankNames[rank]}` : `${suit} ${rank}`)
+    cardName: (rank, suit) => capitalise(dutchRankNames[rank] ? `${suit}${dutchRankNames[rank]}` : `${suit} ${rank}`),
+    swiss: swissWords(
+      { hearts: "bellen", diamonds: "schilden", spades: "eikels", clubs: "rozen" },
+      { ...SWISS_RANK_LABELS, K: "H" },
+      { A: "aas", K: "heer", Q: "ober", J: "under", "10": "banier" },
+      (rank, suit) => (/^\d+$/.test(rank) ? `${suit} ${rank}` : `${suit}${rank}`)
+    )
   },
   hr: {
     dictionary: {},
@@ -61,7 +108,13 @@ const locales: Record<Language, Locale | null> = {
     suits: { clubs: "tref", diamonds: "karo", hearts: "herc", spades: "pik", "all trumps": "svi aduti", "no trumps": "bez aduta" },
     rankLabels: { A: "A", K: "K", Q: "D", J: "J" },
     // "Kralj herc", "Dečko pik", "10 karo".
-    cardName: (rank, suit) => capitalise(`${croatianRankNames[rank] ?? rank} ${suit}`)
+    cardName: (rank, suit) => capitalise(`${croatianRankNames[rank] ?? rank} ${suit}`),
+    swiss: swissWords(
+      { hearts: "zvona", diamonds: "štitovi", spades: "žirovi", clubs: "ruže" },
+      SWISS_RANK_LABELS,
+      { A: "as", K: "kralj", Q: "gornjak", J: "dolnjak", "10": "barjak" },
+      (rank, suit) => `${rank} ${suit}`
+    )
   },
   // Bulgarian (US-215): the suits are the Bulgarian card names; the ranks use the Cyrillic initials.
   bg: {
@@ -69,7 +122,13 @@ const locales: Record<Language, Locale | null> = {
     messages: {},
     suits: { clubs: "спатия", diamonds: "каро", hearts: "купа", spades: "пика", "all trumps": "всичко коз", "no trumps": "без коз" },
     rankLabels: { A: "А", K: "П", Q: "Д", J: "В" },
-    cardName: (rank, suit) => capitalise(`${bulgarianRankNames[rank] ?? rank} ${suit}`)
+    cardName: (rank, suit) => capitalise(`${bulgarianRankNames[rank] ?? rank} ${suit}`),
+    swiss: swissWords(
+      { hearts: "звънци", diamonds: "щитове", spades: "жълъди", clubs: "рози" },
+      SWISS_RANK_LABELS,
+      { A: "асо", K: "поп", Q: "обер", J: "унтер", "10": "знаме" },
+      (rank, suit) => `${rank} ${suit}`
+    )
   },
   // Armenian (US-216): the suits as Armenian blot players name them (խաչ, ղառ, սիրտ, պիկ); the cards keep the Latin
   // initials printed on the usual decks. "Խաչի տուզ", "Սրտի 10" would need the genitive: the name reads "Տուզ խաչ".
@@ -78,7 +137,13 @@ const locales: Record<Language, Locale | null> = {
     messages: {},
     suits: { clubs: "խաչ", diamonds: "ղառ", hearts: "սիրտ", spades: "պիկ", "all trumps": "ամբողջ կոզր", "no trumps": "անկոզր" },
     rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
-    cardName: (rank, suit) => capitalise(`${armenianRankNames[rank] ?? rank} ${suit}`)
+    cardName: (rank, suit) => capitalise(`${armenianRankNames[rank] ?? rank} ${suit}`),
+    swiss: swissWords(
+      { hearts: "զանգեր", diamonds: "վահաններ", spades: "կաղիններ", clubs: "վարդեր" },
+      SWISS_RANK_LABELS,
+      { A: "տուզ", K: "թագավոր", Q: "օբեր", J: "ունտեր", "10": "դրոշ" },
+      (rank, suit) => `${rank} ${suit}`
+    )
   },
   // Greek (US-217): the suits as Greek and Cypriot players name them (σπαθί, καρό, κούπα, μπαστούνι), the card after its
   // suit word as they say it ("Ρήγας κούπα"); the cards keep the Latin initials printed on the usual decks.
@@ -87,9 +152,55 @@ const locales: Record<Language, Locale | null> = {
     messages: {},
     suits: { clubs: "σπαθί", diamonds: "καρό", hearts: "κούπα", spades: "μπαστούνι", "all trumps": "όλα ατού", "no trumps": "χωρίς ατού" },
     rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
-    cardName: (rank, suit) => capitalise(`${greekRankNames[rank] ?? rank} ${suit}`)
+    cardName: (rank, suit) => capitalise(`${greekRankNames[rank] ?? rank} ${suit}`),
+    swiss: swissWords(
+      { hearts: "κουδούνια", diamonds: "ασπίδες", spades: "βελανίδια", clubs: "τριαντάφυλλα" },
+      SWISS_RANK_LABELS,
+      { A: "άσος", K: "ρήγας", Q: "όμπερ", J: "ούντερ", "10": "σημαία" },
+      (rank, suit) => `${rank} ${suit}`
+    )
+  },
+  // German (US-220), as in Switzerland: the nouns keep their capital, the card reads "Herz-Bube", "Herz-10"; the Swiss
+  // cards are those of the German Jass tables, "Schellen-Under", "Rosen-Banner".
+  de: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "Kreuz", diamonds: "Karo", hearts: "Herz", spades: "Pik", "all trumps": "Alles Trumpf", "no trumps": "Kein Trumpf" },
+    rankLabels: { A: "A", K: "K", Q: "D", J: "B" },
+    cardName: (rank, suit) => `${suit}-${germanRankNames[rank] ?? rank}`,
+    swiss: swissWords(
+      { hearts: "Schellen", diamonds: "Schilten", spades: "Eicheln", clubs: "Rosen" },
+      SWISS_RANK_LABELS,
+      { A: "Ass", K: "König", Q: "Ober", J: "Under", "10": "Banner" },
+      (rank, suit) => `${suit}-${rank}`
+    )
+  },
+  // Italian (US-220): "Re di cuori", "10 di fiori"; the Swiss cards as Ticino players say them, "Under di campanelli".
+  it: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "fiori", diamonds: "quadri", hearts: "cuori", spades: "picche", "all trumps": "tutte briscole", "no trumps": "senza briscola" },
+    rankLabels: { A: "A", K: "R", Q: "D", J: "F" },
+    cardName: (rank, suit) => capitalise(`${italianRankNames[rank] ?? rank} di ${suit}`),
+    swiss: swissWords(
+      { hearts: "campanelli", diamonds: "scudi", spades: "ghiande", clubs: "rose" },
+      { ...SWISS_RANK_LABELS, K: "R" },
+      { A: "asso", K: "re", Q: "ober", J: "under", "10": "banner" },
+      (rank, suit) => `${rank} di ${suit}`
+    )
   }
 };
+
+/** The Swiss words of the language: English has no locale of its own. */
+function swissOf(lang: Language): SwissWords {
+  return locales[lang]?.swiss ?? englishSwiss;
+}
+
+/** The suit words of the language for the faces on screen: Swiss in a Jass game that shows them (US-220). */
+function suitWordsOf(lang: Language): Record<string, string> | undefined {
+  const french = locales[lang]?.suits;
+  return activeFaces() === "swiss" ? { ...french, ...swissOf(lang).suits } : french;
+}
 
 function detectLanguage(): Language {
   const stored = local.getItem(KEYS.language);
@@ -138,7 +249,8 @@ export function translated(text: string, lang: Language): boolean {
 function suitNameIn(lang: Language, suit: string | null | undefined, capitalised = true): string {
   if (!suit) return "";
   const key = String(suit).toLowerCase().replace("_", " ");
-  const name = locales[lang]?.suits[key] ?? key;
+  if (jassDeck() && Object.hasOwn(JASS_CONTRACTS, key)) return JASS_CONTRACTS[key];
+  const name = suitWordsOf(lang)?.[key] ?? key;
   return capitalised ? capitalise(name) : name;
 }
 
@@ -166,13 +278,14 @@ export function suitKey(text: string | null | undefined): string {
   const word = String(text ?? "")
     .toLowerCase()
     .replace("_", " ");
-  return Object.entries(locale()?.suits ?? {}).find(([, name]) => name.toLowerCase() === word)?.[0] ?? word;
+  return Object.entries(suitWordsOf(state.language) ?? {}).find(([, name]) => name.toLowerCase() === word)?.[0] ?? word;
 }
 
 // Every suit word the page may show (the language's and English), lower case, mapped to its suit key.
 export function suitWordMap(): Record<string, string> {
   const words: Record<string, string> = {};
-  for (const names of [locale()?.suits, { clubs: "clubs", diamonds: "diamonds", hearts: "hearts", spades: "spades" }]) {
+  const english = activeFaces() === "swiss" ? englishSwiss.suits : { clubs: "clubs", diamonds: "diamonds", hearts: "hearts", spades: "spades" };
+  for (const names of [suitWordsOf(state.language), english]) {
     for (const suit of ["clubs", "diamonds", "hearts", "spades"]) {
       const name = names?.[suit];
       if (name) words[name.toLowerCase()] = suit;
@@ -182,11 +295,13 @@ export function suitWordMap(): Record<string, string> {
 }
 
 export function rankLabel(rank: string): string {
+  if (activeFaces() === "swiss") return swissOf(state.language).rankLabels[rank] ?? rank;
   return locale()?.rankLabels[rank] ?? rank;
 }
 
 export function cardName(card: { rank: string; suit: string }): string {
   const suit = suitName(card.suit, false);
+  if (activeFaces() === "swiss") return swissOf(state.language).cardName(card.rank, suit);
   const current = locale();
   return current ? current.cardName(card.rank, suit) : `${card.rank} of ${suit}`;
 }

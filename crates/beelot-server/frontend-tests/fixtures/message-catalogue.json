@@ -130,6 +130,26 @@
     "params": {}
   },
   {
+    "code": "schieben-only-in-schieber",
+    "english": "Only in Schieber can you push the choice to your partner.",
+    "params": {}
+  },
+  {
+    "code": "public-schieber-rules",
+    "english": "Public tables always play Schieber with the multipliers.",
+    "params": {}
+  },
+  {
+    "code": "owner-sets-schieber-rules",
+    "english": "Only the table owner can change the Schieber rules.",
+    "params": {}
+  },
+  {
+    "code": "schieber-rules-locked",
+    "english": "The Schieber rules cannot change after the game starts.",
+    "params": {}
+  },
+  {
     "code": "public-target",
     "english": "Public tables always play to 1,000 points.",
     "params": {}
@@ -157,6 +177,16 @@
   {
     "code": "bazar-blot-target-choices",
     "english": "The match target must be 101, 151, 201 or 301 points.",
+    "params": {}
+  },
+  {
+    "code": "schieber-target-choices",
+    "english": "The match target must be 1,500, 2,500 or 3,000 points.",
+    "params": {}
+  },
+  {
+    "code": "schieber-single-target-choices",
+    "english": "Without multipliers, the match target must be 1,000 or 1,500 points.",
     "params": {}
   },
   {
@@ -297,6 +327,11 @@
   {
     "code": "must-choose-another-suit",
     "english": "Choose a suit other than the upturned suit.",
+    "params": {}
+  },
+  {
+    "code": "must-choose",
+    "english": "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.",
     "params": {}
   },
   {
@@ -487,6 +522,11 @@
   {
     "code": "call-pass",
     "english": "Pass",
+    "params": {}
+  },
+  {
+    "code": "call-schieben",
+    "english": "Schieben",
     "params": {}
   },
   {
@@ -1077,6 +1117,11 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-schieber",
+    "english": "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
+    "params": {}
+  },
+  {
     "code": "auction-deciding",
     "english": "You is deciding.",
     "params": {
@@ -1130,6 +1175,52 @@
     "english": "You declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "You"
+    }
+  },
+  {
+    "code": "declared-stoeck",
+    "english": "You declares Stöck.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-schieben",
+    "english": "You pushes to their partner.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "You chooses Spades.",
+    "params": {
+      "name": "You",
+      "trump": "SPADES"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "You chooses Hearts.",
+    "params": {
+      "name": "You",
+      "trump": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "You chooses Obenabe.",
+    "params": {
+      "name": "You",
+      "trump": "NO_TRUMPS"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "You chooses Undenufe.",
+    "params": {
+      "name": "You",
+      "trump": "BOTTOM_UP"
     }
   },
   {
@@ -1390,6 +1481,52 @@
     "english": "Chloe declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "Chloe"
+    }
+  },
+  {
+    "code": "declared-stoeck",
+    "english": "Chloe declares Stöck.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "auction-schieben",
+    "english": "Chloe pushes to their partner.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "Chloe chooses Spades.",
+    "params": {
+      "name": "Chloe",
+      "trump": "SPADES"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "Chloe chooses Hearts.",
+    "params": {
+      "name": "Chloe",
+      "trump": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "Chloe chooses Obenabe.",
+    "params": {
+      "name": "Chloe",
+      "trump": "NO_TRUMPS"
+    }
+  },
+  {
+    "code": "auction-chooses",
+    "english": "Chloe chooses Undenufe.",
+    "params": {
+      "name": "Chloe",
+      "trump": "BOTTOM_UP"
     }
   },
   {

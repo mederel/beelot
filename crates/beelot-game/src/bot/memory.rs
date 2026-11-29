@@ -9,7 +9,7 @@
 
 use crate::board::{PlayView, SeatCard};
 use crate::card::{Card, Rank, Seat, Suit, Trump};
-use crate::rules;
+use crate::rules::{self, Ranking};
 
 /// A set of cards, one bit per card.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -42,6 +42,7 @@ impl CardSet {
 
 pub(crate) struct CardMemory {
     trump: Trump,
+    ranking: Ranking,
     unseen: CardSet,
     /// Per seat, the suits it has shown to be void in, by suit ordinal.
     voids: [[bool; 4]; 4],
@@ -70,6 +71,7 @@ impl CardMemory {
         }
         let mut memory = CardMemory {
             trump: view.trump,
+            ranking: view.variant.ranking(),
             unseen,
             voids: [[false; 4]; 4],
             known,
@@ -86,9 +88,25 @@ impl CardMemory {
     /// A seat that does not follow the suit led is void in it. In a suit contract, a seat that
     /// neither follows nor trumps, while the opponents are winning the trick, is also void in
     /// trumps, since the rules would have forced a trump. Under all trumps and no trumps nobody is
-    /// forced to cut, so a discard shows nothing more.
+    /// forced to cut, so a discard shows nothing more. In the Jass games (US-220) a seat may trump instead of following
+    /// and is never forced to trump, and may keep the Jack of trumps back on a trump lead: only a discard of a plain
+    /// card on a plain lead shows a void, in the suit led.
     fn remember(&mut self, trick: &[SeatCard]) {
         let lead = trick[0].card.suit;
+        if self.ranking == Ranking::Jass {
+            for seat_card in trick {
+                let card = seat_card.card;
+                self.unseen.remove(card);
+                self.known[seat_card.seat].remove(card);
+                if card.suit != lead
+                    && !self.trump.is_trump(card.suit)
+                    && !self.trump.is_trump(lead)
+                {
+                    self.voids[seat_card.seat][lead.ordinal()] = true;
+                }
+            }
+            return;
+        }
         let mut played: Vec<Card> = Vec::with_capacity(trick.len());
         for seat_card in trick {
             let card = seat_card.card;
@@ -98,7 +116,8 @@ impl CardMemory {
                 self.voids[seat_card.seat][lead.ordinal()] = true;
                 // The partner played two cards back: the second card of a trick has none yet.
                 let partner_winning = played.len() >= 2
-                    && rules::winning_index(&played, self.trump) == played.len() - 2;
+                    && rules::winning_index_in(self.ranking, &played, self.trump)
+                        == played.len() - 2;
                 if let Some(trump_suit) = self.trump.suit()
                     && card.suit != trump_suit
                     && !partner_winning
@@ -145,11 +164,11 @@ impl CardMemory {
 
     /// Whether no unseen card of the card's suit beats it.
     pub(crate) fn master(&self, card: Card) -> bool {
-        let strength = rules::strength(card, self.trump);
-        !self
-            .unseen
-            .cards()
-            .any(|other| other.suit == card.suit && rules::strength(other, self.trump) > strength)
+        let strength = rules::strength_in(self.ranking, card, self.trump);
+        !self.unseen.cards().any(|other| {
+            other.suit == card.suit
+                && rules::strength_in(self.ranking, other, self.trump) > strength
+        })
     }
 
     /// The cards the seat revealed with an announcement and has not played yet, by suit then
@@ -184,12 +203,12 @@ impl CardMemory {
         if may_trump {
             return true;
         }
-        let strength = rules::strength(winner, self.trump);
+        let strength = rules::strength_in(self.ranking, winner, self.trump);
         !self.shown_void(seat, winner.suit)
             && self.unseen.cards().any(|other| {
                 other.suit == winner.suit
                     && !self.known_elsewhere(other, seat)
-                    && rules::strength(other, self.trump) > strength
+                    && rules::strength_in(self.ranking, other, self.trump) > strength
             })
     }
 }

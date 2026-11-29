@@ -5,6 +5,7 @@ pub mod bot;
 pub mod card;
 pub mod deck;
 pub mod error;
+pub mod jass;
 pub mod match_score;
 pub mod rng;
 pub mod roem;
@@ -12,8 +13,8 @@ pub mod rules;
 pub mod scoring;
 
 pub use card::{
-    Card, DeckKind, Difficulty, KlaverjasRules, PilottaRules, Rank, Seat, Suit, Team, Trump,
-    Variant,
+    Card, DeckKind, Difficulty, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit,
+    Team, Trump, Variant,
 };
 pub use error::GameError;
 pub use rng::{RandomSource, SplitMix64, shuffle};

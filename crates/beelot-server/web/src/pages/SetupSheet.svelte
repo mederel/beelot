@@ -59,8 +59,18 @@
   function changeVariant(next: Setup["variant"]) {
     // A target still at the previous variant's default follows the new variant's default (US-130), as does one the new
     // variant does not offer (Bazar Blot's are in tens, US-216).
-    if (setup.target === defaultTarget(setup.variant) || !targetsOf(next).includes(setup.target)) setup.target = defaultTarget(next);
+    if (setup.target === defaultTarget(setup.variant, setup.multipliers) || !targetsOf(next, setup.multipliers).includes(setup.target)) {
+      setup.target = defaultTarget(next, setup.multipliers);
+    }
     setup.variant = next;
+  }
+
+  // Schieber's targets follow the multipliers (US-220): a target at the default, or one no longer offered, follows them.
+  function changeMultipliers(on: boolean) {
+    if (setup.target === defaultTarget(setup.variant, setup.multipliers) || !targetsOf(setup.variant, on).includes(setup.target)) {
+      setup.target = defaultTarget(setup.variant, on);
+    }
+    setup.multipliers = on;
   }
 
   function closed(reason: string) {
@@ -78,8 +88,8 @@
     busy = true;
     const values = { ...setup, seats: [...seats], playerName: owner };
     try {
-      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules } = setup;
-      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules });
+      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers } = setup;
+      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers });
       const access = await api.createTable(createRequest(mode, values));
       if (mode === "crew") {
         setPrivateSession(access);
@@ -131,7 +141,7 @@
     />
 
     <div class="variants" role="radiogroup" aria-label={t("Game variant")}>
-      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }] as variant (variant.value)}
+      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }] as variant (variant.value)}
         <label class="variant" class:checked={setup.variant === variant.value}>
           <input type="radio" name="setup-variant" value={variant.value} checked={setup.variant === variant.value} onchange={() => changeVariant(variant.value as Setup["variant"])} />
           <strong>{t(variant.title)}</strong>
@@ -182,7 +192,7 @@
       <details class="more" transition:slide={{ duration: 220 }}>
         <summary>{t("More rules")}</summary>
         <div class="more-body">
-          <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant).map((value) => ({ value, label: formatNumber(value) }))} />
+          <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant, setup.multipliers).map((value) => ({ value, label: formatNumber(value) }))} />
           {#if blocks.announcements}
           <div>
             <Segmented name="setup-announcements" label={t("Announcements")} size="sm" value={setup.announcements ? "on" : "off"} onchange={(value) => (setup.announcements = value === "on")} options={onOff} />
@@ -196,6 +206,12 @@
           <div>
             <Segmented name="setup-klaverjas-rules" label={t("Klaverjas rules")} size="sm" bind:value={setup.klaverjasRules} options={klaverjasRuleChoices} />
             <p class="note">{t("In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.")}</p>
+          </div>
+          {/if}
+          {#if blocks.schieberRules}
+          <div>
+            <Segmented name="setup-multipliers" label={t("Multipliers")} size="sm" value={setup.multipliers ? "on" : "off"} onchange={(value) => changeMultipliers(value === "on")} options={onOff} />
+            <p class="note">{t("Hearts and diamonds count double, Obenabe triple and Undenufe four times.")}</p>
           </div>
           {/if}
           {#if blocks.pilottaRules}

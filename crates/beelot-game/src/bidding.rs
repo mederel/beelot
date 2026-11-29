@@ -2,8 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::board::{BazarContract, GameBoard, PilottaContract};
-use crate::card::{Card, KlaverjasRules, PilottaRules, Seat, Suit, Trump, Variant};
+use crate::board::{BazarContract, GameBoard, PilottaContract, SchieberContract};
+use crate::card::{
+    Card, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit, Trump, Variant,
+};
 use crate::deck::{Deck, Gathering};
 use crate::error::GameError;
 use crate::rng::RandomSource;
@@ -17,6 +19,7 @@ pub fn bulgarian_rank(trump: Trump) -> i32 {
         Trump::Spades => 4,
         Trump::NoTrumps => 5,
         Trump::AllTrumps => 6,
+        Trump::BottomUp => 0,
     }
 }
 
@@ -93,6 +96,12 @@ pub struct AuctionView {
     /// Whether bids may name all trumps or no trumps (US-063); off in fixtures recorded before.
     #[serde(default)]
     pub all_trumps: bool,
+    /// Schieber: forehand pushed the choice of the trump to this seat's team (US-220).
+    #[serde(default)]
+    pub pushed: bool,
+    /// Schieber: whether the contracts multiply the scores, which the bots weigh when choosing.
+    #[serde(default)]
+    pub schieber_rules: SchieberRules,
 }
 
 impl AuctionView {
@@ -125,6 +134,11 @@ pub enum AuctionDecision {
         suit: Suit,
     },
     Recontra,
+    /// Schieber (US-220): the trump suit, Obenabe (no trumps) or Undenufe (bottom up).
+    Choose {
+        #[serde(rename = "suit")]
+        trump: Trump,
+    },
 }
 
 /// How the cards of a deal came to the players, without showing any card (US-085): how the deck
@@ -178,6 +192,9 @@ pub struct BiddingState {
     announcements: bool,
     all_trumps: bool,
     klaverjas_rules: KlaverjasRules,
+    /// Schieber: forehand pushed the choice to their partner (US-220).
+    pushed: bool,
+    schieber_rules: SchieberRules,
 }
 
 impl std::fmt::Debug for BiddingState {
@@ -207,6 +224,8 @@ impl std::fmt::Debug for BiddingState {
             .field("announcements", &self.announcements)
             .field("all_trumps", &self.all_trumps)
             .field("klaverjas_rules", &self.klaverjas_rules)
+            .field("pushed", &self.pushed)
+            .field("schieber_rules", &self.schieber_rules)
             .finish_non_exhaustive()
     }
 }
@@ -252,6 +271,8 @@ impl BiddingState {
             announcements: false,
             all_trumps: false,
             klaverjas_rules: KlaverjasRules::default(),
+            pushed: false,
+            schieber_rules: SchieberRules::default(),
         };
         let deck =
             deck.unwrap_or_else(|| Deck::shuffled_kind(variant.deck_kind(), &mut *state.rng));
@@ -303,6 +324,8 @@ impl BiddingState {
             announcements: false,
             all_trumps: false,
             klaverjas_rules: KlaverjasRules::default(),
+            pushed: false,
+            schieber_rules: SchieberRules::default(),
         }
     }
 
@@ -346,6 +369,27 @@ impl BiddingState {
         self.pilotta_rules
     }
 
+    /// The rule set a Schieber deal is played by (US-220): with multipliers unless set.
+    pub fn with_schieber_rules(mut self, rules: SchieberRules) -> Self {
+        self.schieber_rules = rules;
+        self
+    }
+
+    pub fn schieber_rules(&self) -> SchieberRules {
+        self.schieber_rules
+    }
+
+    /// Schieber: whether forehand pushed the choice of the trump to their partner.
+    pub fn pushed(&self) -> bool {
+        self.pushed
+    }
+
+    /// The player after the dealer: they speak first and lead the first trick. In Schieber, the holder of the 7 of
+    /// clubs (Rosen) on a match's first deal.
+    pub fn forehand(&self) -> Seat {
+        self.first_bidder()
+    }
+
     /// Pilotta: how far the double has climbed, 0 to 4.
     pub fn doublings(&self) -> u8 {
         self.doublings
@@ -358,6 +402,9 @@ impl BiddingState {
 
     pub fn pass(&mut self, seat: Seat) -> Result<(), GameError> {
         self.require_active(seat)?;
+        if self.variant == Variant::Schieber {
+            return self.schieben(seat);
+        }
         if self.names_trump() && seat == self.dealer {
             return Err(GameError::DealerMustChooseTrump);
         }
@@ -638,7 +685,44 @@ impl BiddingState {
             AuctionDecision::Coinche => self.coinche(seat),
             AuctionDecision::Trump { suit } => self.choose_trump(seat, suit),
             AuctionDecision::Recontra => self.recontra(seat),
+            AuctionDecision::Choose { trump } => self.choose(seat, trump),
         }
+    }
+
+    /// Schieber (US-220): forehand pushes the choice of the trump to their partner, who must then choose.
+    fn schieben(&mut self, seat: Seat) -> Result<(), GameError> {
+        if self.pushed {
+            return Err(GameError::MustChoose);
+        }
+        self.record_call(seat, CallType::Pass, 0, None);
+        self.pushed = true;
+        self.active = (seat + 2) % 4;
+        Ok(())
+    }
+
+    /// Schieber (US-220): the seat chooses the trump suit, Obenabe or Undenufe; every card is already dealt and
+    /// forehand leads.
+    pub fn choose(&mut self, seat: Seat, trump: Trump) -> Result<(), GameError> {
+        if self.variant != Variant::Schieber {
+            return Err(GameError::TrumpChoiceOnlyInClassic);
+        }
+        self.require_active(seat)?;
+        if trump == Trump::AllTrumps {
+            return Err(GameError::InvalidBid);
+        }
+        self.record_call(seat, CallType::Trump, 0, Some(trump));
+        self.completed_board = Some(GameBoard::from_schieber(
+            self.hands.clone(),
+            SchieberContract {
+                trump,
+                chooser: seat,
+                pushed: self.pushed,
+            },
+            self.dealer,
+            self.announcements,
+            self.schieber_rules,
+        ));
+        Ok(())
     }
 
     /// What the given seat can see when making a call: its own hand, the upturned card and the auction.
@@ -659,6 +743,8 @@ impl BiddingState {
             doublings: self.doublings,
             announcements: self.announcements,
             all_trumps: self.all_trumps,
+            pushed: self.pushed,
+            schieber_rules: self.schieber_rules,
         }
     }
 
@@ -807,6 +893,7 @@ impl BiddingState {
             | Variant::BazarBlot
             | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
+            Variant::Schieber => &[3, 3, 3],
             Variant::Classic => &[3, 2],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());
@@ -833,7 +920,16 @@ impl BiddingState {
             cut_lifted: cut.lifted,
             packets,
         });
+        if self.variant == Variant::Schieber && deck.gathering() == Gathering::Shuffled {
+            // A match's first deal: the holder of the 7 of clubs (Rosen) is forehand, and deals the next one.
+            let seven_of_clubs = Card::new(Rank::Seven, Suit::Clubs);
+            let holder = (0..4)
+                .find(|&seat| self.hands[seat].contains(&seven_of_clubs))
+                .expect("the 7 of clubs is dealt");
+            self.dealer = (holder + 3) % 4;
+        }
         self.active = self.first_bidder();
+        self.pushed = false;
         self.round = 1;
         self.consecutive_passes = 0;
         self.highest_bid = 0;

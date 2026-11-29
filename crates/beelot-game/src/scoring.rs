@@ -76,6 +76,13 @@ pub struct RoundSummary {
     /// Pilotta: the defence took every trick, which wins it the match at once.
     #[serde(default)]
     pub ends_match: bool,
+    /// Schieber (US-220): what the contract multiplied every score by; `None` in the other variants, whose matches end
+    /// on the totals alone.
+    #[serde(default)]
+    pub multiplier: Option<i32>,
+    /// Schieber: forehand pushed the choice of the trump to their partner.
+    #[serde(default)]
+    pub pushed: bool,
     pub result: RoundResult,
 }
 
@@ -242,6 +249,69 @@ pub fn score(totals: &Totals, declarations: &[Declaration]) -> RoundResult {
         east_west_awarded: ew_awarded,
         north_south_bid: ns_bid,
         east_west_bid: ew_bid,
+        capot_team,
+        north_south_announcements: t.north_south_announcements,
+        east_west_announcements: t.east_west_announcements,
+        announcements: declarations.to_vec(),
+    }
+}
+
+/// Schieber's match (US-220): 100 more for the team taking every trick.
+pub const SCHIEBER_MATCH_BONUS: i32 = 100;
+
+/// What a Schieber contract multiplies every score by: with multipliers, ♠ and ♣ (Eicheln, Rosen) 1, ♥ and ♦
+/// (Schellen, Schilten) 2, Obenabe 3 and Undenufe 4; without, 1.
+pub fn schieber_multiplier(trump: Trump, rules: crate::card::SchieberRules) -> i32 {
+    if !rules.multipliers {
+        return 1;
+    }
+    match trump {
+        Trump::Spades | Trump::Clubs => 1,
+        Trump::Hearts | Trump::Diamonds => 2,
+        Trump::NoTrumps => 3,
+        Trump::BottomUp => 4,
+        Trump::AllTrumps => unreachable!("Schieber has no all-trumps contract"),
+    }
+}
+
+/// Schieber (US-220): no contract to make. Each team scores its card points, the 5 of the last trick, 100 more for
+/// taking every trick (the match, reported as the capot team), its Stöck and its Weis, all times the multiplier. The
+/// parts stay unmultiplied in the result, for the Stöck–Weis–Stich end of a match.
+pub fn score_schieber(t: &Totals, declarations: &[Declaration], multiplier: i32) -> RoundResult {
+    let capot_team = match t.north_south_tricks {
+        9 => Some(Team::NorthSouth),
+        0 => Some(Team::EastWest),
+        _ => None,
+    };
+    let bonus = |team: Team| {
+        if capot_team == Some(team) {
+            SCHIEBER_MATCH_BONUS
+        } else {
+            0
+        }
+    };
+    let ns = t.north_south_card_points
+        + t.north_south_dix_de_der
+        + bonus(Team::NorthSouth)
+        + t.north_south_belote
+        + t.north_south_announcements;
+    let ew = t.east_west_card_points
+        + t.east_west_dix_de_der
+        + bonus(Team::EastWest)
+        + t.east_west_belote
+        + t.east_west_announcements;
+    RoundResult {
+        north_south_card_points: t.north_south_card_points,
+        east_west_card_points: t.east_west_card_points,
+        north_south_dix_de_der: t.north_south_dix_de_der,
+        east_west_dix_de_der: t.east_west_dix_de_der,
+        north_south_belote_bonus: t.north_south_belote,
+        east_west_belote_bonus: t.east_west_belote,
+        contract_made: true,
+        north_south_awarded: ns.wrapping_mul(multiplier),
+        east_west_awarded: ew.wrapping_mul(multiplier),
+        north_south_bid: 0,
+        east_west_bid: 0,
         capot_team,
         north_south_announcements: t.north_south_announcements,
         east_west_announcements: t.east_west_announcements,
