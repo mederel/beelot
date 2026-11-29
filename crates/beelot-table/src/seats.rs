@@ -78,6 +78,13 @@ pub enum Status {
     InProgress,
 }
 
+/// The players a Differenzler table may have (US-222).
+const DIFFERENZLER_PLAYERS: [usize; 2] = [3, 4];
+
+fn four_players() -> usize {
+    4
+}
+
 /// The bots of online tables.
 const ONLINE_BOT_NAMES: [&str; 3] = ["Camille", "Luc", "Manon"];
 /// The bots of local tables.
@@ -105,6 +112,9 @@ pub struct Lobby {
     /// The rule set of a Schieber table (US-220); multipliers on by default.
     #[serde(default)]
     schieber_rules: SchieberRules,
+    /// How many play a Differenzler table, three or four (US-222); other variants ignore it.
+    #[serde(default = "four_players")]
+    differenzler_players: usize,
     target: i32,
     turn_timer_seconds: u32,
     /// Whether people may watch the game (US-071); the owner of a private table allows it before the start.
@@ -126,6 +136,7 @@ impl Lobby {
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
+            differenzler_players: four_players(),
             target: default_target(variant),
             turn_timer_seconds: 0,
             spectators: false,
@@ -176,6 +187,7 @@ impl Lobby {
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
+            differenzler_players: four_players(),
             target,
             turn_timer_seconds: 0,
             spectators: false,
@@ -227,10 +239,65 @@ impl Lobby {
         self.variant
     }
 
-    /// How many seats the table's variant plays with: four, and two for Klaberjass (US-219). The lobby keeps four slots
-    /// and uses the first of them.
+    /// How many seats the table plays with: four, two for Klaberjass (US-219), and three or four for Differenzler
+    /// (US-222). The lobby keeps four slots and uses the first of them.
     pub fn seat_count(&self) -> usize {
-        self.variant.seat_count()
+        if self.variant == Variant::Differenzler {
+            self.differenzler_players
+        } else {
+            self.variant.seat_count()
+        }
+    }
+
+    /// The players of a Differenzler table (US-222); four at any other table, where it changes nothing.
+    pub fn differenzler_players(&self) -> usize {
+        if self.variant == Variant::Differenzler {
+            self.differenzler_players
+        } else {
+            four_players()
+        }
+    }
+
+    /// A local table of the given number of players, chosen in the setup sheet (US-222): three or four. A table of
+    /// three leaves the fourth seat empty.
+    pub fn with_differenzler_players(mut self, players: usize) -> Self {
+        if self.variant == Variant::Differenzler && DIFFERENZLER_PLAYERS.contains(&players) {
+            self.differenzler_players = players;
+            for slot in &mut self.seats[players..] {
+                *slot = None;
+            }
+        }
+        self
+    }
+
+    /// Before the game starts, the owner of a private Differenzler table chooses three or four players (US-222). Three
+    /// is refused while the fourth seat is taken.
+    pub fn set_differenzler_players(
+        &mut self,
+        position: usize,
+        players: usize,
+    ) -> Result<(), Refusal> {
+        if self.variant != Variant::Differenzler {
+            return Err(conflict(
+                "player-count-only-in-differenzler",
+                msg::PLAYER_COUNT_ONLY_IN_DIFFERENZLER,
+            ));
+        }
+        if self.is_public() {
+            return Err(conflict("public-player-count", msg::PUBLIC_PLAYER_COUNT));
+        }
+        self.owned_by(position, msg::OWNER_SETS_PLAYER_COUNT)?;
+        if self.status != Status::WaitingForPlayers {
+            return Err(conflict("settings-locked", msg::PLAYER_COUNT_LOCKED));
+        }
+        if !DIFFERENZLER_PLAYERS.contains(&players) {
+            return Err(conflict("invalid-player-count", msg::INVALID_PLAYER_COUNT));
+        }
+        if self.seats[players..].iter().any(Option::is_some) {
+            return Err(conflict("too-many-seated", msg::TOO_MANY_SEATED));
+        }
+        self.differenzler_players = players;
+        Ok(())
     }
 
     pub fn announcements(&self) -> bool {
@@ -633,6 +700,12 @@ pub fn valid_target_for(
 ) -> Result<i32, Refusal> {
     if targets_for(variant, schieber).contains(&target) {
         Ok(target)
+    } else if variant == Variant::Differenzler {
+        // Like Coiffeur, the match has no target: its lobby holds 0 and takes no other.
+        if target == 0 {
+            return Ok(0);
+        }
+        Err(conflict("invalid-target", msg::DIFFERENZLER_NO_TARGET))
     } else if variant == Variant::Coiffeur {
         // A Coiffeur match has no target: its lobby holds 0 and takes no other.
         if target == 0 {

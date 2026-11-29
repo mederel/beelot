@@ -54,6 +54,9 @@ pub enum Event {
         /// The Schieber rule set (US-220); absent from the events recorded before it.
         #[serde(default, skip_serializing_if = "Option::is_none")]
         schieber_rules: Option<SchieberRules>,
+        /// The players of a Differenzler table (US-222); absent from the events recorded before it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        differenzler_players: Option<usize>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },

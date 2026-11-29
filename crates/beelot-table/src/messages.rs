@@ -124,6 +124,15 @@ fixed_messages! {
     CELL_FILLED = "cell-filled", "Your team has already played this contract.";
     PLAY_DOES_NOT_FIT_CELL = "play-does-not-fit-cell", "Play this cell's own contract; only a joker plays any contract.";
     COIFFEUR_CHOICE_ONLY_IN_COIFFEUR = "coiffeur-choice-only-in-coiffeur", "Only in Coiffeur do you choose a contract of your slate.";
+    PREDICTION_ONLY_IN_DIFFERENZLER = "prediction-only-in-differenzler", "Only in Differenzler do you predict your points.";
+    PREDICTION_TOO_HIGH = "prediction-too-high", "Predict from 0 to 157 points.";
+    PLAYER_COUNT_ONLY_IN_DIFFERENZLER = "player-count-only-in-differenzler", "Only a Differenzler table chooses how many play.";
+    PUBLIC_PLAYER_COUNT = "public-player-count", "Public tables are always played by four.";
+    OWNER_SETS_PLAYER_COUNT = "owner-sets-player-count", "Only the table owner can change the number of players.";
+    PLAYER_COUNT_LOCKED = "player-count-locked", "The number of players cannot change after the game starts.";
+    INVALID_PLAYER_COUNT = "invalid-player-count", "Differenzler is played by three or four.";
+    TOO_MANY_SEATED = "too-many-seated", "The fourth seat is taken: three can play only once it is free.";
+    DIFFERENZLER_NO_TARGET = "differenzler-no-target", "A Differenzler match has no target: it ends after twelve deals.";
     BOT_TOOK_OVER = "bot-took-over", "A bot has taken over this seat for the rest of the match.";
 
     NAME_REQUIRED = "name-required", "Enter a player name.";
@@ -303,7 +312,39 @@ pub fn call_label(
         CallType::Coinche if variant == Variant::BazarBlot => call_contra(),
         CallType::Coinche => call_coinche(),
         CallType::Recontra => call_recontra(),
+        CallType::Predict => call_prediction(call.value),
     }
+}
+
+/// Differenzler: the points a player predicted, as their call reads: `40` (US-222).
+pub fn call_prediction(points: i32) -> Message {
+    Message::with(
+        "call-prediction",
+        points.to_string(),
+        [("value", points.to_string())],
+    )
+}
+
+/// Differenzler: the first line of a deal, naming the trump the dealer's last card shows.
+pub fn auction_trump_card(suit: beelot_game::Suit) -> Message {
+    let trump = Some(Trump::from(suit));
+    Message::with(
+        "auction-trump-card",
+        format!(
+            "{} are trump. Predict the card points you will take, from 0 to 157.",
+            trump_display(trump)
+        ),
+        [("trump", trump_param(trump))],
+    )
+}
+
+/// Differenzler: a player's prediction, which the English text calls an announcement.
+pub fn auction_predicts(name: &str, points: i32) -> Message {
+    Message::with(
+        "auction-predicts",
+        format!("{name} announces {points} points."),
+        [("name", name.to_owned()), ("value", points.to_string())],
+    )
 }
 
 /// The first line of an auction: eight (Contrée) or five (Classic) cards dealt.
@@ -349,6 +390,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-coiffeur",
             "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
         ),
+        Variant::Differenzler => Message::fixed(
+            "auction-dealt-differenzler",
+            "Predict the card points you will take, from 0 to 157.",
+        ),
     }
 }
 
@@ -377,6 +422,7 @@ pub fn auction_redealt(variant: Variant) -> Message {
         | Variant::Klaverjas
         | Variant::Schieber
         | Variant::Coiffeur
+        | Variant::Differenzler
         | Variant::Classic => Message::fixed(
             "auction-redealt-classic",
             "Everyone passed twice. The cards have been redealt.",
@@ -666,6 +712,13 @@ pub fn auction_message(
             Some(call) => auction_chooses(&name(call.seat), call.trump),
         };
     }
+    if variant == Variant::Differenzler {
+        return match (auction.last(), bidding.upturned_card()) {
+            (Some(call), _) => auction_predicts(&name(call.seat), call.value),
+            (None, Some(card)) => auction_trump_card(card.suit),
+            (None, None) => auction_dealt(variant),
+        };
+    }
     let Some(index) = auction
         .iter()
         .rposition(|call| call.r#type != CallType::Trump)
@@ -712,7 +765,8 @@ pub fn auction_message(
         {
             auction_accepted(variant, bidding.highest_bid(), bidding.highest_bid_suit())
         }
-        CallType::Pass | CallType::Trump => deciding(),
+        // Differenzler is answered above.
+        CallType::Pass | CallType::Trump | CallType::Predict => deciding(),
     }
 }
 
@@ -811,6 +865,11 @@ pub fn catalogue() -> Vec<Message> {
     all.push(auction_dealt(Variant::Klaverjas));
     all.push(auction_dealt(Variant::Schieber));
     all.push(auction_dealt(Variant::Coiffeur));
+    all.push(auction_dealt(Variant::Differenzler));
+    all.push(call_prediction(40));
+    for trump in &TRUMPS[..4] {
+        all.push(auction_trump_card(trump.suit().expect("a suit")));
+    }
     for name in ["You", "Chloe"] {
         all.push(auction_deciding(name));
         all.push(auction_coinche(name));
@@ -822,6 +881,7 @@ pub fn catalogue() -> Vec<Message> {
         all.push(declared_repilotta(name));
         all.push(declared_stoeck(name));
         all.push(auction_schieben(name));
+        all.push(auction_predicts(name, 40));
         for trump in [
             Trump::Spades,
             Trump::Hearts,
