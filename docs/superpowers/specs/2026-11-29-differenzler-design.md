@@ -89,7 +89,7 @@ The product owner picked A: Differenzler is the only individual game in scope.
   from `seatCountOf(variant)` alone, and the placement and open-hands arithmetic follows it. Seats keep play order 0 to
   `n - 1`. Guard: whole three-player matches of random legal moves, from deal to match end, asserting 12 cards each, 12
   tricks, and that a fourth seat never exists or acts.
-- **Announcing.** A phase before play, in the place of the auction: the active seat `Predict`s 0 to 157; anything else,
+- **Predicting.** A phase before play, in the place of the auction: the active seat `Predict`s 0 to 157; anything else,
   or out of turn, is refused with a `GameError`. After the last one the board starts.
 - **Gathering.** The saved `Deck` and `DealSummary` keep their fields. Individual piles are a new `Gathering` kind with
   the two team pile sizes 0, so saved tables still read.
@@ -118,11 +118,11 @@ The product owner picked A: Differenzler is the only individual game in scope.
 - **Actions.** `Action::Predict { points }` (tag `predict`), refusals with codes. Undo takes back a card only.
 - **Messages** (codes with texts): "{name} announces {points} points.", the trump card, each player's result of a deal,
   and the final places. No team wording in a Differenzler match.
-- **Public tables.** Offered, for four players only (a public table takes no settings today). Call. 
+- **Public tables.** Offered, for four players only (a public table takes no settings today). Call.
 - **Never rated.** `is_rated()` would accept an all-human public Differenzler match (public, no bots, full seats) and
   rate it by team parity. It must exclude the variant explicitly, with a database test showing that no rating changes.
   The leaderboard does not list the variant.
-- **Snapshot.** Per seat: announcement, points taken this round, penalty total; the trump card while it is exposed; the
+- **Snapshot.** Per seat: prediction, points taken this round, penalty total; the trump card while it is exposed; the
   deal of 12; at the end, the places.
 - **History.** A migration adds each seat's score and place to `match_seat`, a table of each round's announcement and
   points per seat, and lets the team columns (`winning_team`, the two team scores' meaning, `match_seat.team`,
@@ -137,9 +137,9 @@ The product owner picked A: Differenzler is the only individual game in scope.
 - **Setup.** A "Differenzler" card ("Swiss Jass for yourself: announce your points and hit them") and a 3 or 4 players
   choice; no target; the summary says "12 deals". Three seat names for three players.
 - **Table.** Three players sit at the bottom (the viewer), left and right. The Swiss faces and the Jass sort.
-- **Announcing panel.** The player's hand stays visible with the trump card; a number from 0 to 157 set with large
+- **Prediction panel.** The player's hand stays visible with the trump card; a number from 0 to 157 set with large
   step buttons (±1, ±10) and a field, then confirm. Earlier announcements show at their seats.
-- **During play.** Each seat shows taken / announced. The trick counter, today "Trick {0} / 8", gives the
+- **During play.** Each seat shows points taken / predicted. The trick counter, today "Trick {0} / 8", gives the
   round's number of tricks: 9 or 12.
 - **Score header and round result.** One row per player: the deal's announcement, points, penalty, and total; "Deal n of
   12". The match end ranks the players. The round review is not offered.
@@ -149,7 +149,7 @@ The product owner picked A: Differenzler is the only individual game in scope.
 - **History, statistics, public and rules pages** list the variant.
 - **Texts** in en, fr, nl, de, it, bg, hy and el (Croatian keeps its partial locale), through `t()`; no inline style or
   `{@html}`. The issue names five languages; all of them, as every story does.
-- **Layout checks.** The setup choice, announcing panel, three-seat table with 12 cards (320×568 included), round
+- **Layout checks.** The setup choice, prediction panel, three-seat table with 12 cards (320×568 included), round
   result and match end in `e2e/key-screens.spec.ts`; long names and totals in `e2e/extremes.spec.ts`; screenshots.
 
 ### Docs
@@ -158,12 +158,12 @@ The product owner picked A: Differenzler is the only individual game in scope.
 
 ## Tests
 
-- **Rust:** the deal for 3 and 4; the trump from the dealer's last card; announcement order and refusals; legal cards,
+- **Rust:** the deal for 3 and 4; the trump from the dealer's last card; prediction order and refusals; legal cards,
   with the undertrumping difference from Schieber both ways and the Puur; per-seat points adding to 157; penalties; the
   12-deal end, places and both tie steps; an old `RoundSummary` and saved table read; bot matches with the legality
   check; fixtures; table actions, lobby count, snapshot, undo, rematch; the database round trip of an individual match
   beside a team match, statistics, export, and no rating.
-- **Web:** the setup, announcing panel, score header, round result, match end and history models and components; i18n
+- **Web:** the setup, prediction panel, score header, round result, match end and history models and components; i18n
   coverage.
 
 ## Left to the builder
