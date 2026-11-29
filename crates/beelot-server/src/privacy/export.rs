@@ -141,6 +141,9 @@ pub struct Round {
     pub east_west_points: i32,
     pub north_south_announcements: i32,
     pub east_west_announcements: i32,
+    /// Coiffeur (US-221): the cell of the slate the round filled; absent in the other variants.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coiffeur_cell: Option<&'static str>,
 }
 
 /// The export, or the minutes left before the next one.
@@ -248,6 +251,7 @@ pub async fn export(
                             east_west_points: round.east_west_points,
                             north_south_announcements: round.north_south_announcements,
                             east_west_announcements: round.east_west_announcements,
+                            coiffeur_cell: round.coiffeur_cell.map(crate::db::matches::cell_name),
                         })
                         .collect(),
                 })

@@ -1,5 +1,6 @@
 //! What a player can do at a table: one tagged JSON object per request.
 
+use beelot_game::coiffeur::CoiffeurChoice;
 use beelot_game::{KlaverjasRules, PilottaRules, SchieberRules, Suit, Trump};
 use serde::Deserialize;
 
@@ -58,6 +59,12 @@ pub enum Action {
     /// Schieber: names the trump suit, `NO_TRUMPS` (Obenabe) or `BOTTOM_UP` (Undenufe).
     Choose {
         trump: Trump,
+    },
+    /// Coiffeur: a cell of the team's slate and what is played in it (US-221), as
+    /// `{"type": "chooseCoiffeur", "cell": "SLALOM", "play": {"kind": "SLALOM", "first": "TOP_DOWN"}}`.
+    ChooseCoiffeur {
+        #[serde(flatten)]
+        choice: CoiffeurChoice,
     },
     Card {
         rank: String,

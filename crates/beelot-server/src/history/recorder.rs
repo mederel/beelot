@@ -80,6 +80,7 @@ impl HistoryRecorder {
                     east_west_points: result.east_west_awarded,
                     north_south_announcements: result.north_south_announcements,
                     east_west_announcements: result.east_west_announcements,
+                    coiffeur_cell: round.coiffeur.map(|choice| choice.cell),
                 }
             })
             .collect();

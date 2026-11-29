@@ -6,6 +6,7 @@ use beelot_game::announcements::{self, Announcement};
 use beelot_game::bidding::BiddingState;
 use beelot_game::board::{GameBoard, ReviewedTrick};
 use beelot_game::bot::hints::{CardReason, WhyNot};
+use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use beelot_game::match_score::MatchRecap;
 use beelot_game::scoring::{self, Declaration, RoundResult, RoundSummary};
 use beelot_game::{
@@ -149,6 +150,9 @@ pub struct TableView {
     /// The rule set of a Schieber table (US-220); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schieber_rules: Option<SchieberRules>,
+    /// Both teams' Coiffeur slates (US-221); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coiffeur_slate: Option<CoiffeurSlateView>,
     pub kind: TableKind,
     pub difficulty: Option<Difficulty>,
     pub difficulty_label: Option<&'static str>,
@@ -274,6 +278,9 @@ pub struct BiddingView {
     /// Schieber (US-220): forehand pushed the choice of the trump to their partner; absent otherwise.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub pushed: bool,
+    /// Coiffeur (US-221): the cells the viewer's team has still to play; absent otherwise.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub coiffeur_open: Vec<CoiffeurCell>,
     pub complete: bool,
     pub dealer_index: usize,
     /// Each player's latest call of the deal, in table order.
@@ -352,6 +359,9 @@ pub struct RoundResultView {
     /// Schieber: forehand pushed the choice of the trump; absent otherwise.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub pushed: bool,
+    /// Coiffeur (US-221): the cell played and what was played in it; absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coiffeur: Option<CoiffeurChoice>,
     /// The round's tricks in order, for the review (US-066).
     pub review: Vec<ReviewTrickView>,
 }
@@ -415,6 +425,9 @@ pub struct BoardView {
     /// Schieber: forehand pushed the choice of the trump to their partner; absent otherwise.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub pushed: bool,
+    /// Coiffeur (US-221): the cell and its play; `trump` is the mode of the current trick. Absent otherwise.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coiffeur: Option<CoiffeurChoice>,
     pub current_player: String,
     pub current_player_index: usize,
     pub active_player_index: usize,
@@ -580,6 +593,14 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
         pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
         schieber_rules: (lobby.variant() == Variant::Schieber).then(|| lobby.schieber_rules()),
+        coiffeur_slate: (lobby.variant() == Variant::Coiffeur).then(|| {
+            CoiffeurSlateView::of(
+                &table
+                    .match_score()
+                    .and_then(|score| score.coiffeur_slate())
+                    .unwrap_or_default(),
+            )
+        }),
         kind: table.kind,
         difficulty: table.difficulty,
         difficulty_label: table.difficulty.map(difficulty_label),
@@ -598,6 +619,27 @@ fn difficulty_label(difficulty: Difficulty) -> &'static str {
     match difficulty {
         Difficulty::Relaxed => "Relaxed",
         Difficulty::Challenging => "Challenging",
+    }
+}
+
+/// Coiffeur (US-221): each team's ten cells (North–South first), its total, and how many deals of twenty are played.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CoiffeurSlateView {
+    pub cells: [[Option<i32>; 10]; 2],
+    pub totals: [i32; 2],
+    pub deals: usize,
+    pub of_deals: usize,
+}
+
+impl CoiffeurSlateView {
+    fn of(slate: &CoiffeurSlate) -> Self {
+        CoiffeurSlateView {
+            cells: slate.cells,
+            totals: [slate.total(Team::NorthSouth), slate.total(Team::EastWest)],
+            deals: slate.filled(),
+            of_deals: beelot_game::match_score::COIFFEUR_DEALS,
+        }
     }
 }
 
@@ -630,6 +672,7 @@ fn bidding_view(
         contra: matches!(variant, Variant::BazarBlot | Variant::Pilotta) && bidding.coinched(),
         doublings: bidding.doublings(),
         pushed: bidding.pushed(),
+        coiffeur_open: you.map_or_else(Vec::new, |you| bidding.auction_view(you).coiffeur_open),
         complete: bidding.completed_board().is_some(),
         dealer_index: bidding.dealer(),
         calls: (0..table.lobby().seat_count())
@@ -688,7 +731,8 @@ fn round_result_view(
 ) -> RoundResultView {
     RoundResultView {
         multiplier: summary.as_ref().and_then(|summary| summary.multiplier),
-        pushed: summary.is_some_and(|summary| summary.pushed),
+        pushed: summary.as_ref().is_some_and(|summary| summary.pushed),
+        coiffeur: summary.and_then(|summary| summary.coiffeur),
         review: review
             .into_iter()
             .map(|trick| ReviewTrickView {
@@ -787,9 +831,13 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
         coinched: board.coinched(),
         recontra: board.recontra(),
         doublings: board.doublings(),
-        multiplier: (board.variant() == Variant::Schieber)
-            .then(|| scoring::schieber_multiplier(board.trump(), board.schieber_rules())),
+        multiplier: match board.coiffeur() {
+            Some(choice) => Some(choice.cell.multiplier()),
+            None => (board.variant() == Variant::Schieber)
+                .then(|| scoring::schieber_multiplier(board.trump(), board.schieber_rules())),
+        },
         pushed: board.pushed(),
+        coiffeur: board.coiffeur(),
         current_player: name(you.unwrap_or(0)),
         current_player_index: you.unwrap_or(0),
         active_player_index: active,
