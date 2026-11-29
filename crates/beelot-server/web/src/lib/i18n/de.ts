@@ -647,7 +647,7 @@ export const de: Dictionary = {
   "Declare tierce (three cards in a row, 20), cinquante (four, 50), cent (five or more, 100) and carrés (jacks 200, nines 150, aces, tens, kings or queens 100) when you play your first card. Sequences follow 7, 8, 9, 10, jack, queen, king, ace in one suit; a card counts once, carrés first. Only the team with the best announcement scores, and it scores all of its own: the higher value wins, then the longer run, then the higher card, then trump, then whoever declared first. Belote and announcements count towards the contract.":
     "Melde Terz (drei Karten in Folge, 20), Fünfziger (vier, 50), Hunderter (fünf oder mehr, 100) und Vierlinge (Buben 200, Neuner 150, Asse, Zehner, Könige oder Damen 100), wenn du deine erste Karte spielst. Folgen gehen 7, 8, 9, 10, Bube, Dame, König, Ass in einer Farbe; eine Karte zählt nur einmal, Vierlinge zuerst. Nur das Team mit der besten Ansage punktet, und zwar mit allen eigenen: Der höhere Wert gewinnt, dann die längere Folge, dann die höhere Karte, dann Trumpf, dann wer zuerst gemeldet hat. Belote und Ansagen zählen für den Kontrakt.",
   "How we handle your data": "Wie wir mit deinen Daten umgehen",
-  "Privacy policy": "Datenschutzerklärung",
+  "Privacy policy": "Datenschutz",
   "Release notes": "Versionshinweise",
   "not configured": "nicht eingerichtet",
   "Deleted player": "Gelöschter Spieler",

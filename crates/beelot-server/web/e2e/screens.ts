@@ -38,7 +38,7 @@ export const SHOW: Record<(typeof SCREENS)[number] | (typeof EXTRA_SCREENS)[numb
   async "schieber-trick"(page) {
     const table = fixture("trick_under_review");
     Object.assign(table.table, { variant: "SCHIEBER", schieberRules: { multipliers: true } });
-    Object.assign(table.board, { variant: "SCHIEBER", multiplier: 2 });
+    Object.assign(table.board, { variant: "SCHIEBER", trump: "Hearts", multiplier: 2 });
     await page.addInitScript(() => localStorage.setItem("beelot.card-faces", "swiss"));
     await openTable(page, table, `/online/private/table/${TABLE_ID}`);
     await expect(page.locator(".hand")).toBeVisible();
