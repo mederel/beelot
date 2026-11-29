@@ -427,7 +427,10 @@ mod tests {
             card(Jack, Clubs),
             card(Queen, Clubs),
         ]);
-        assert_eq!((cinquante.kind, cinquante.value), (AnnouncementKind::Cinquante, 50));
+        assert_eq!(
+            (cinquante.kind, cinquante.value),
+            (AnnouncementKind::Cinquante, 50)
+        );
         let cent = single(&[
             card(Eight, Clubs),
             card(Nine, Clubs),

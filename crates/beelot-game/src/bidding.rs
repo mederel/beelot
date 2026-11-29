@@ -303,7 +303,14 @@ impl BiddingState {
         deck: Option<Deck>,
         classic_rules: ClassicRules,
     ) -> Self {
-        Self::dealt_to(variant, variant.seat_count(), dealer, rng, deck, classic_rules)
+        Self::dealt_to(
+            variant,
+            variant.seat_count(),
+            dealer,
+            rng,
+            deck,
+            classic_rules,
+        )
     }
 
     /// A Differenzler deal (US-222) at a table of three or four players.

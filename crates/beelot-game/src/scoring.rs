@@ -770,7 +770,8 @@ mod tests {
     }
 
     #[test]
-    fn a_failed_contract_gives_the_defence_162_and_every_announcement_and_leaves_the_taker_its_belote() {
+    fn a_failed_contract_gives_the_defence_162_and_every_announcement_and_leaves_the_taker_its_belote()
+     {
         // US-225 ("دخل", rasderb.com): the taker's team does not beat the defence, so the
         // defence scores 162 plus the announcements that scored and the taker keeps its belote.
         let totals = classic(80, 72, 10, 0, 20, 0, 4, 0, 100);
@@ -778,7 +779,10 @@ mod tests {
         assert!(!result.contract_made);
         // North–South declared: East–West are the defence and take 162 + 100 of announcements.
         assert_eq!(result.east_west_awarded, 262);
-        assert_eq!(result.north_south_awarded, 20, "only its belote stays with the taker");
+        assert_eq!(
+            result.north_south_awarded, 20,
+            "only its belote stays with the taker"
+        );
     }
 
     /// North–South bid the contract.

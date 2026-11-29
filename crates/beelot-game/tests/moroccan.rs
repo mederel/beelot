@@ -107,7 +107,11 @@ fn an_upturned_jack_forces_only_the_first_bidder_to_take() {
         Err(GameError::ForcedTake),
         "الفورص: the first player must take an upturned jack"
     );
-    assert_eq!(forced.active_seat(), forced.forehand(), "the refusal changes nothing");
+    assert_eq!(
+        forced.active_seat(),
+        forced.forehand(),
+        "the refusal changes nothing"
+    );
     forced
         .choose_trump(forced.forehand(), forced.upturned_card().unwrap().suit)
         .unwrap();
@@ -169,7 +173,11 @@ fn moroccan_play_runs_counter_clockwise_from_the_dealers_right() {
 #[test]
 fn the_default_board_still_runs_clockwise() {
     let board = GameBoard::from_bidding(north_south_capot_deal(), Suit::Hearts, 0, 3, false);
-    assert_eq!(board.active_seat(), 0, "dealer 3's left, seat 0, leads in clockwise play");
+    assert_eq!(
+        board.active_seat(),
+        0,
+        "dealer 3's left, seat 0, leads in clockwise play"
+    );
     let mut board = board;
     let card = board.legal_cards(0)[0];
     board.play(0, card, false).unwrap();
@@ -178,11 +186,22 @@ fn the_default_board_still_runs_clockwise() {
 
 #[test]
 fn a_moroccan_capot_scores_252() {
-    let result = play_out(&mut moroccan_board(north_south_capot_deal(), Suit::Hearts, 0, 3));
+    let result = play_out(&mut moroccan_board(
+        north_south_capot_deal(),
+        Suit::Hearts,
+        0,
+        3,
+    ));
     assert_eq!(result.capot_team, Some(Team::NorthSouth));
     assert!(result.contract_made);
-    assert_eq!(result.north_south_awarded, 252, "الكابو: 252 instead of 162");
-    assert_eq!(result.east_west_awarded, 20, "the belote stays with its team");
+    assert_eq!(
+        result.north_south_awarded, 252,
+        "الكابو: 252 instead of 162"
+    );
+    assert_eq!(
+        result.east_west_awarded, 20,
+        "the belote stays with its team"
+    );
 
     // The default classic capot is unchanged.
     let result = play_out(&mut GameBoard::from_bidding(
@@ -198,11 +217,22 @@ fn a_moroccan_capot_scores_252() {
 #[test]
 fn a_moroccan_failed_contract_gives_the_opponents_162_and_the_taker_keeps_its_belote() {
     // East–West declare but North–South take every trick: a capoted taker fails.
-    let result = play_out(&mut moroccan_board(north_south_capot_deal(), Suit::Hearts, 1, 3));
+    let result = play_out(&mut moroccan_board(
+        north_south_capot_deal(),
+        Suit::Hearts,
+        1,
+        3,
+    ));
     assert_eq!(result.capot_team, Some(Team::NorthSouth));
     assert!(!result.contract_made);
-    assert_eq!(result.north_south_awarded, 252, "the defence takes the capot");
-    assert_eq!(result.east_west_awarded, 20, "the taker keeps only its belote");
+    assert_eq!(
+        result.north_south_awarded, 252,
+        "the defence takes the capot"
+    );
+    assert_eq!(
+        result.east_west_awarded, 20,
+        "the taker keeps only its belote"
+    );
 }
 
 // ---- what stays Classic, locked ----
@@ -210,14 +240,23 @@ fn a_moroccan_failed_contract_gives_the_opponents_162_and_the_taker_keeps_its_be
 #[test]
 fn trump_jack_is_20_and_nine_14_and_a_deal_holds_162_points() {
     let trump = Trump::Hearts;
-    assert_eq!(rules::points(Card::new(Rank::Jack, Suit::Hearts), trump), 20);
-    assert_eq!(rules::points(Card::new(Rank::Nine, Suit::Hearts), trump), 14);
+    assert_eq!(
+        rules::points(Card::new(Rank::Jack, Suit::Hearts), trump),
+        20
+    );
+    assert_eq!(
+        rules::points(Card::new(Rank::Nine, Suit::Hearts), trump),
+        14
+    );
     assert_eq!(rules::points(Card::new(Rank::Jack, Suit::Clubs), trump), 2);
     let cards_total: i32 = Card::deck()
         .iter()
         .map(|card| rules::points(*card, trump))
         .sum();
-    assert_eq!(cards_total, 152, "the deal's 162 is 152 in the cards plus the der's 10");
+    assert_eq!(
+        cards_total, 152,
+        "the deal's 162 is 152 in the cards plus the der's 10"
+    );
 }
 
 #[test]
