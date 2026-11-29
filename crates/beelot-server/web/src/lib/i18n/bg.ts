@@ -894,6 +894,8 @@ export const bg: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Север–Юг: {0} точки от карти + {1} последна ръка + {2} анонси + {3} пилота. Изток–Запад: {4} точки от карти + {5} последна ръка + {6} анонси + {7} пилота.",
   "Pilotta variant": "Вариант пилота",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Изберете игра или прехвърлете избора на партньора си, който тогава трябва да избере.",
+  "Your partner pushed the choice to you: choose a mode.": "Партньорът ви прехвърли избора на вас: изберете игра.",
   "Schieber": "Шибер",
   "Schieber variant": "Вариант шибер",
   "Swiss Jass: choose the trump or push it to your partner": "Швейцарски джас: изберете коза или го прехвърлете на партньора си",

@@ -22,6 +22,7 @@ import { createBotExpressionState } from "$lib/models/bot-expression-state";
 import { commentFor, greetingFor } from "$lib/models/bot-lines";
 import { botEvents, expressionsFor, isThinking } from "$lib/models/bot-reactions";
 import { botCharacter, isBotName } from "$lib/models/bots";
+import { isJass } from "$lib/cards/faces.svelte";
 import { arrivalOrder, cardKey, orderHandForDisplay, reasonText } from "$lib/models/card-physics";
 import { callKind, contractAfterCall, contractFromAuction, contractFromBoard, type ContractView } from "$lib/models/contract-badge";
 import { auctionView, gameEvents, playView, type GameEvent, type GameView } from "$lib/models/game-events";
@@ -710,7 +711,7 @@ export class TableGame {
     lastDealKey = dealKey;
     pendingSecondDeal = (bidding.variant !== "CLASSIC" && bidding.variant !== "KLABERJASS") || online ? null : { gameId: this.id, hand: bidding.hand, viewer: humanName };
     // While the deal is animated the cards sit in the order the pile gave them; the hand is sorted when it ends (US-140).
-    const order = animateDeal ? (bidding.dealt ?? bidding.hand) : orderHandForDisplay(bidding.hand);
+    const order = animateDeal ? (bidding.dealt ?? bidding.hand) : orderHandForDisplay(bidding.hand, null, isJass(bidding.variant));
     this.hand = order.map((card) => ({ card, key: cardKey(card), dealt: !animateDeal }));
     this.legal = [];
     this.illegal = {};
@@ -765,7 +766,7 @@ export class TableGame {
       busy: false,
       allTrumps: table.allTrumps,
       upturned: model.mode === "take" ? bidding.upturnedCard : null,
-      hand: orderHandForDisplay(bidding.hand)
+      hand: orderHandForDisplay(bidding.hand, null, isJass(bidding.variant))
     };
   }
 
@@ -778,7 +779,7 @@ export class TableGame {
     if (refused) return say(refused.reason!);
     const low = (model.values ?? []).filter((item) => item.reason).at(-1);
     if (low) return say(low.reason!, low.reasonValue);
-    return t(passHelp({ variant: bidding.variant, round: bidding.round }));
+    return t(passHelp({ variant: bidding.variant, round: bidding.round, pushed: bidding.pushed }));
   }
 
   private seatIndexOf(name: string): number {
@@ -819,7 +820,7 @@ export class TableGame {
     const steps = (FIRST_DEAL_STEPS[bidding.variant] ?? [3, 2]).map((size) => ({ sizes: table.seats.map(() => size), fromCentre: false }));
     await this.deal(steps, bidding.dealerIndex, 0, gen);
     if (gen !== this.gen) return;
-    this.hand = orderHandForDisplay(bidding.hand).map((card) => ({ card, key: cardKey(card), dealt: true }));
+    this.hand = orderHandForDisplay(bidding.hand, null, isJass(bidding.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
     await pause(380);
     // Then the bids made by the players who speak before the human.
     const names = table.seats.map((seat) => seat.name);
@@ -1015,10 +1016,10 @@ export class TableGame {
   }
 
   private fillHand(board: Board, secondDeal: { hand: Card[] } | null): void {
-    const ordered = orderHandForDisplay(board.hand, board.trump);
+    const ordered = orderHandForDisplay(board.hand, board.trump, isJass(board.variant));
     if (secondDeal) {
       // The hand held before the deal stays sorted, and the new cards follow in the order the pile gives them (US-140).
-      const held = orderHandForDisplay(secondDeal.hand, board.trump).map(cardKey);
+      const held = orderHandForDisplay(secondDeal.hand, board.trump, isJass(board.variant)).map(cardKey);
       const takesUpturned = board.declaringPlayerIndex === board.currentPlayerIndex;
       const arrival = arrivalOrder(held, (board.dealt ?? board.hand).map(cardKey), takesUpturned);
       const byKey = new Map(board.hand.map((card) => [cardKey(card), card]));
@@ -1048,7 +1049,7 @@ export class TableGame {
     );
     if (gen !== this.gen) return;
     await pause(paced("dealGap"));
-    this.hand = orderHandForDisplay(board.hand, board.trump).map((card) => ({ card, key: cardKey(card), dealt: true }));
+    this.hand = orderHandForDisplay(board.hand, board.trump, isJass(board.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
     await pause(420);
   }
 

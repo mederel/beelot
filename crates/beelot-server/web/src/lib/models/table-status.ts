@@ -25,7 +25,9 @@ export function tableStatus({ phase, complete, roundOver, dealing, reviewingTric
 }
 
 // One line under the bid buttons telling what "Pass" leads to, so the button itself stays short (US-107).
-export function passHelp({ variant, round }: { variant: string; round: number }): string {
+export function passHelp({ variant, round, pushed = false }: { variant: string; round: number; pushed?: boolean }): string {
+  // Schieber (US-220) has no pass and no redeal: forehand chooses or pushes, and the partner pushed to must choose.
+  if (variant === "SCHIEBER") return pushed ? "Your partner pushed the choice to you: choose a mode." : "Choose a mode, or push the choice to your partner, who must then choose.";
   if (variant === "CONTREE") return "Pass: you make no bid. If all four players pass, the cards are dealt again.";
   if (variant === "BELA") return "Dalje: you pass the choice of trumps to the next player. The dealer may not pass.";
   if (variant === "KLAVERJAS") return "Pass: the next player may choose trumps. The dealer may not pass.";

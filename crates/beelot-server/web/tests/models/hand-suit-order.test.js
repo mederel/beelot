@@ -80,3 +80,14 @@ test("a hand keeps each suit together and sorted, whatever the trump, for every 
     }
   }
 });
+
+// Schieber (US-220): the Jass order, where the 10 ranks below the jack in a plain suit and below the queen in trumps, and
+// Undenufe turns the plain order round.
+test("a Jass hand is shown in the Jass order", () => {
+  const hearts = (...ranks) => ranks.map((rank) => ({ rank, suit: "HEARTS" }));
+  const ranks = (cards) => cards.map((card) => card.rank);
+  assert.deepEqual(ranks(orderHandForDisplay(hearts("J", "K", "10", "6", "A"), null, true)), ["6", "10", "J", "K", "A"]);
+  assert.deepEqual(ranks(orderHandForDisplay(hearts("J", "K", "10", "9", "Q", "6"), "Hearts", true)), ["6", "10", "Q", "K", "9", "J"]);
+  assert.deepEqual(ranks(orderHandForDisplay(hearts("J", "K", "10", "6", "A"), "Bottom up", true)), ["A", "K", "J", "10", "6"]);
+  assert.deepEqual(ranks(orderHandForDisplay(hearts("J", "K", "10", "6", "A"), "No trumps", true)), ["6", "10", "J", "K", "A"]);
+});

@@ -863,6 +863,8 @@ export const it: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Nord–Sud: {0} punti carte + {1} ultima presa + {2} dichiarazioni + {3} Pilotta. Est–Ovest: {4} punti carte + {5} ultima presa + {6} dichiarazioni + {7} Pilotta.",
   "Pilotta variant": "Variante Pilotta",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Scegli un gioco, o passa la scelta al tuo compagno, che dovrà allora scegliere.",
+  "Your partner pushed the choice to you: choose a mode.": "Il tuo compagno ti ha passato la scelta: scegli un gioco.",
   "Schieber": "Schieber",
   "Schieber variant": "Variante Schieber",
   "Swiss Jass: choose the trump or push it to your partner": "Jass svizzero: scegli la briscola o lascia scegliere al compagno",

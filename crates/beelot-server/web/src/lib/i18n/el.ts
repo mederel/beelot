@@ -868,6 +868,8 @@ export const el: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Βορράς–Νότος: {0} πόντοι φύλλων + {1} τελευταία μπάζα + {2} δηλώσεις + {3} Πιλόττα. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} τελευταία μπάζα + {6} δηλώσεις + {7} Πιλόττα.",
   "Pilotta variant": "Παραλλαγή Πιλόττα",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Διάλεξε παιχνίδι ή δώσε την επιλογή στον συμπαίκτη σου, που τότε πρέπει να διαλέξει.",
+  "Your partner pushed the choice to you: choose a mode.": "Ο συμπαίκτης σου σου έδωσε την επιλογή: διάλεξε παιχνίδι.",
   "Schieber": "Σίμπερ",
   "Schieber variant": "Παραλλαγή Σίμπερ",
   "Swiss Jass: choose the trump or push it to your partner": "Ελβετικό τζας: διάλεξε ατού ή δώσε την επιλογή στον συμπαίκτη σου",

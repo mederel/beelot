@@ -899,6 +899,8 @@ export const nl: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Noord–Zuid: {0} kaartpunten + {1} laatste slag + {2} meldingen + {3} Pilotta. Oost–West: {4} kaartpunten + {5} laatste slag + {6} meldingen + {7} Pilotta.",
   "Pilotta variant": "Variant Pilotta",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Kies een spel, of schuif de keuze door naar je partner, die dan moet kiezen.",
+  "Your partner pushed the choice to you: choose a mode.": "Je partner schoof de keuze naar jou door: kies een spel.",
   "Schieber": "Schieber",
   "Schieber variant": "Variant Schieber",
   "Swiss Jass: choose the trump or push it to your partner": "Zwitsers jassen: kies de troef of schuif door naar je partner",

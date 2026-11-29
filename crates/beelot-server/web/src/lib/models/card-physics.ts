@@ -36,6 +36,11 @@ export function arrivalOrder(heldKeys: string[], dealtKeys: string[], upturnedLa
 
 const NORMAL_RANKS = ["7", "8", "9", "J", "Q", "K", "10", "A"];
 const TRUMP_RANKS = ["7", "8", "Q", "K", "10", "A", "9", "J"];
+// The Jass games (US-220): the 10 ranks below the jack in a plain suit and below the queen in trumps; Undenufe turns the
+// plain order round.
+const JASS_RANKS = ["6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+const JASS_TRUMP_RANKS = ["6", "7", "8", "10", "Q", "K", "A", "9", "J"];
+const JASS_BOTTOM_UP_RANKS = [...JASS_RANKS].reverse();
 // The row of suits in a hand. With four suits it is HEARTS, SPADES, DIAMONDS, CLUBS (its mirror is equally valid but not
 // used): black and red alternate, and the clubs sit next to neither the hearts nor the spades. When the hand lacks suits the
 // row is the best arrangement of the suits present, judged by: (1) the fewest neighbouring suits of one colour, (2) the
@@ -82,16 +87,18 @@ export function suitRow(present: Iterable<string>): string[] {
 }
 
 // The hand in the order it is shown: the suits in `suitRow` order, each from the weakest to the strongest card (the trump
-// suit by its own strength order).
-export function orderHandForDisplay<T extends Pick<Card, "rank" | "suit">>(cards: T[], trump?: string | null): T[] {
+// suit by its own strength order). `jass` takes the Jass orders, where the trump "Bottom up" is Undenufe.
+export function orderHandForDisplay<T extends Pick<Card, "rank" | "suit">>(cards: T[], trump?: string | null, jass = false): T[] {
   const allTrumps = String(trump).toLowerCase() === "all trumps";
-  const noTrumps = String(trump).toLowerCase() === "no trumps";
+  const bottomUp = String(trump).toLowerCase() === "bottom up";
+  const noTrumps = String(trump).toLowerCase() === "no trumps" || bottomUp;
   const trumpSuit = trump && !allTrumps && !noTrumps ? trump.toUpperCase() : "";
   const suits = suitRow(cards.map((card) => card.suit));
   return [...cards].sort((left, right) => {
     const suitDifference = suits.indexOf(left.suit) - suits.indexOf(right.suit);
     if (suitDifference !== 0) return suitDifference;
-    const ranks = allTrumps || left.suit === trumpSuit ? TRUMP_RANKS : NORMAL_RANKS;
+    const trumped = allTrumps || left.suit === trumpSuit;
+    const ranks = jass ? (trumped ? JASS_TRUMP_RANKS : bottomUp ? JASS_BOTTOM_UP_RANKS : JASS_RANKS) : trumped ? TRUMP_RANKS : NORMAL_RANKS;
     return ranks.indexOf(left.rank) - ranks.indexOf(right.rank);
   });
 }

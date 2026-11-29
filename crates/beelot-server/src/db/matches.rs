@@ -136,6 +136,7 @@ fn trump(code: &str) -> Trump {
         "SPADES" => Trump::Spades,
         "ALL_TRUMPS" => Trump::AllTrumps,
         "NO_TRUMPS" => Trump::NoTrumps,
+        "BOTTOM_UP" => Trump::BottomUp,
         _ => Trump::Hearts,
     }
 }
@@ -401,4 +402,29 @@ pub async fn anonymize_seats<'c>(
         Ok(())
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_trump_reads_back_as_it_was_written() {
+        // Undenufe (US-220) is written BOTTOM_UP and was read back as hearts.
+        for written in [
+            Trump::Clubs,
+            Trump::Diamonds,
+            Trump::Hearts,
+            Trump::Spades,
+            Trump::AllTrumps,
+            Trump::NoTrumps,
+            Trump::BottomUp,
+        ] {
+            assert_eq!(
+                trump(crate::tables::messages::trump_name(written)),
+                written,
+                "{written:?}"
+            );
+        }
+    }
 }

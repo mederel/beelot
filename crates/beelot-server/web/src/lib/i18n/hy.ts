@@ -857,6 +857,8 @@ export const hy: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} հայտարարություն + {3} Պիլոտա։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} հայտարարություն + {7} Պիլոտա։",
   "Pilotta variant": "Պիլոտա տարբերակ",
+  "Choose a mode, or push the choice to your partner, who must then choose.": "Ընտրիր խաղը կամ ընտրությունը փոխանցիր զուգընկերոջդ, որն այդ դեպքում պետք է ընտրի։",
+  "Your partner pushed the choice to you: choose a mode.": "Զուգընկերդ ընտրությունը փոխանցեց քեզ․ ընտրիր խաղը։",
   "Schieber": "Շիբեր",
   "Schieber variant": "Շիբեր տարբերակ",
   "Swiss Jass: choose the trump or push it to your partner": "Շվեյցարական ջաս․ ընտրիր կոզրը կամ փոխանցիր զուգընկերոջդ",
