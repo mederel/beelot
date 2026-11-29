@@ -27,6 +27,7 @@ pub use observer::{NoObserver, Observer};
 pub use refusal::Refusal;
 pub use seats::{
     Connection, Lobby, Seat, SeatKind, Status, TableKind, local_seats, required_name, valid_target,
+    valid_target_for,
 };
 pub use table::{
     Actor, Coach, HintInput, LessonProgress, Outcome, ReviewInput, SeedSource, Table, TableSetup,

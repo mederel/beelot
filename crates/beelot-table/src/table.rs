@@ -16,7 +16,7 @@ use beelot_game::bot::hints::{CardReason, WhyNot, auction_hint, card_hint, expla
 use beelot_game::bot::review::{PlayReason, play_reasons};
 use beelot_game::bot::{BotStrategy, strategies};
 use beelot_game::match_score::MatchScore;
-use beelot_game::{Card, Difficulty, GameError, RandomSource, Rank, SplitMix64};
+use beelot_game::{Card, Difficulty, GameError, RandomSource, Rank, SplitMix64, Variant};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -974,6 +974,7 @@ impl Table {
                 all_trumps,
                 klaverjas_rules,
                 pilotta_rules,
+                schieber_rules,
                 turn_timer,
                 target,
             } => {
@@ -990,6 +991,9 @@ impl Table {
                 }
                 if let Some(rules) = pilotta_rules {
                     lobby.set_pilotta_rules(*seat, *rules)?;
+                }
+                if let Some(rules) = schieber_rules {
+                    lobby.set_schieber_rules(*seat, *rules)?;
                 }
                 if let Some(seconds) = turn_timer {
                     lobby.set_turn_timer(*seat, *seconds)?;
@@ -1170,7 +1174,8 @@ impl Table {
         .with_announcements(self.lobby.announcements())
         .with_all_trumps(self.lobby.all_trumps())
         .with_klaverjas_rules(self.lobby.klaverjas_rules())
-        .with_pilotta_rules(self.lobby.pilotta_rules());
+        .with_pilotta_rules(self.lobby.pilotta_rules())
+        .with_schieber_rules(self.lobby.schieber_rules());
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
         self.auction_id = deal_id(seed, self.auction_deals);
@@ -1260,6 +1265,7 @@ impl Table {
                 all_trumps,
                 klaverjas_rules,
                 pilotta_rules,
+                schieber_rules,
                 turn_timer,
                 target,
             } => {
@@ -1268,6 +1274,7 @@ impl Table {
                     && all_trumps.is_none()
                     && klaverjas_rules.is_none()
                     && pilotta_rules.is_none()
+                    && schieber_rules.is_none()
                     && turn_timer.is_none()
                     && target.is_none()
                 {
@@ -1281,6 +1288,7 @@ impl Table {
                         all_trumps,
                         klaverjas_rules,
                         pilotta_rules,
+                        schieber_rules,
                         turn_timer,
                         target,
                     },
@@ -1298,6 +1306,18 @@ impl Table {
             }
             Action::Coinche => self.auction(actor, now, AuctionDecision::Coinche)?,
             Action::Recontra => self.auction(actor, now, AuctionDecision::Recontra)?,
+            Action::Schieben => {
+                if self.lobby.variant() != Variant::Schieber {
+                    return Err(conflict(
+                        "schieben-only-in-schieber",
+                        msg::SCHIEBEN_ONLY_IN_SCHIEBER,
+                    ));
+                }
+                self.auction(actor, now, AuctionDecision::Pass)?
+            }
+            Action::Choose { trump } => {
+                self.auction(actor, now, AuctionDecision::Choose { trump })?
+            }
             Action::Card {
                 rank,
                 suit,
@@ -1305,7 +1325,7 @@ impl Table {
             } => {
                 let board = self.started_board()?;
                 let seat = self.mover(actor, board.active_seat())?;
-                let rank = Rank::ALL
+                let rank = Rank::JASS
                     .into_iter()
                     .find(|candidate| candidate.label() == rank)
                     .ok_or_else(|| board_error(GameError::IllegalCard))?;

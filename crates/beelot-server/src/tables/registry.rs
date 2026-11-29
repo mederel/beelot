@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
 use beelot_game::match_score::DEFAULT_TARGET;
-use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, Variant};
+use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
 use dashmap::DashMap;
 use time::OffsetDateTime;
 use tokio_util::sync::CancellationToken;
@@ -20,7 +20,7 @@ use super::store::{self, TableStore, Writer};
 use super::task::{self, Outcomes, Removal, Resume, TaskConfig};
 use super::{
     Action, Actor, Lobby, Outcome, Table, TableKind, TableSetup, Tutorial, codes, local_seats,
-    required_name, valid_target,
+    required_name, valid_target_for,
 };
 use crate::api::Snapshot;
 use crate::clock::Clock;
@@ -38,6 +38,7 @@ pub struct LocalOptions {
     pub target: i32,
     pub klaverjas_rules: KlaverjasRules,
     pub pilotta_rules: PilottaRules,
+    pub schieber_rules: SchieberRules,
 }
 
 impl Default for LocalOptions {
@@ -48,6 +49,7 @@ impl Default for LocalOptions {
             target: DEFAULT_TARGET,
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
+            schieber_rules: SchieberRules::default(),
         }
     }
 }
@@ -378,7 +380,7 @@ impl TableRegistry {
         seats: Option<Vec<Option<String>>>,
         account: Option<Uuid>,
     ) -> Result<Access, AppError> {
-        let target = valid_target(variant, options.target)?;
+        let target = valid_target_for(variant, options.schieber_rules, options.target)?;
         // A two-seat variant names two seats; the lobby keeps four slots, so the others are blank.
         let seats = seats.map(|mut names| {
             if variant.seat_count() == 2 && names.len() == 2 {
@@ -402,7 +404,8 @@ impl TableRegistry {
                 target,
             )
             .with_klaverjas_rules(options.klaverjas_rules)
-            .with_pilotta_rules(options.pilotta_rules),
+            .with_pilotta_rules(options.pilotta_rules)
+            .with_schieber_rules(options.schieber_rules),
             self.table_setup(),
             self.now(),
         );

@@ -1,6 +1,6 @@
 //! What a player can do at a table: one tagged JSON object per request.
 
-use beelot_game::{KlaverjasRules, PilottaRules, Suit, Trump};
+use beelot_game::{KlaverjasRules, PilottaRules, SchieberRules, Suit, Trump};
 use serde::Deserialize;
 
 use super::reactions::TableReaction;
@@ -31,6 +31,9 @@ pub enum Action {
         /// The Pilotta rule set (US-217).
         #[serde(default)]
         pilotta_rules: Option<PilottaRules>,
+        /// The Schieber rule set (US-220).
+        #[serde(default)]
+        schieber_rules: Option<SchieberRules>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
@@ -50,6 +53,12 @@ pub enum Action {
     Coinche,
     /// Bazar Blot: the bidding team answers a contra (US-216).
     Recontra,
+    /// Schieber: forehand pushes the choice of the trump to their partner (US-220).
+    Schieben,
+    /// Schieber: names the trump suit, `NO_TRUMPS` (Obenabe) or `BOTTOM_UP` (Undenufe).
+    Choose {
+        trump: Trump,
+    },
     Card {
         rank: String,
         suit: Suit,
@@ -95,6 +104,7 @@ mod tests {
                 all_trumps: None,
                 klaverjas_rules: None,
                 pilotta_rules: None,
+                schieber_rules: None,
                 turn_timer: Some(30),
                 target: None,
             }

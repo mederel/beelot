@@ -9,8 +9,8 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use beelot_game::bot::hints::CardReason;
 use beelot_game::bot::review::costly_cards;
-use beelot_game::match_score::default_target;
-use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, Variant};
+use beelot_game::match_score::default_target_for;
+use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -59,6 +59,8 @@ struct CreateRequest {
     klaverjas_rules: Option<KlaverjasRules>,
     /// The Pilotta rule set (US-217); Pilotta when absent.
     pilotta_rules: Option<PilottaRules>,
+    /// The Schieber rule set (US-220); multipliers on when absent.
+    schieber_rules: Option<SchieberRules>,
     target: Option<i32>,
     seats: Option<Vec<Option<String>>>,
     #[serde(default)]
@@ -110,6 +112,7 @@ async fn create(
     let variant = request.variant.unwrap_or(Variant::Classic);
     let account = session.account();
     let registry = &state.registry;
+    let schieber_rules = request.schieber_rules.unwrap_or_default();
     let access = match request.kind {
         Kind::Local => registry.create_local(
             variant,
@@ -117,9 +120,12 @@ async fn create(
             LocalOptions {
                 announcements: request.announcements.unwrap_or(true),
                 all_trumps: request.all_trumps.unwrap_or(true),
-                target: request.target.unwrap_or_else(|| default_target(variant)),
+                target: request
+                    .target
+                    .unwrap_or_else(|| default_target_for(variant, schieber_rules)),
                 klaverjas_rules: request.klaverjas_rules.unwrap_or_default(),
                 pilotta_rules: request.pilotta_rules.unwrap_or_default(),
+                schieber_rules,
             },
             request.seats,
             account,
