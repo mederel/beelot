@@ -77,6 +77,9 @@
     <h3>{t("Coiffeur variant")}</h3>
     <p>{t("Coiffeur is played with Schieber's cards, ranks and play rules, but each team has a slate of ten contracts to play once each: spades ×1, clubs ×2, diamonds ×3, hearts ×4, Obenabe ×5, Undenufe ×6, Slalom ×7, Gustav ×8 and two jokers ×9 and ×10. Forehand chooses an open contract of their team's slate, or pushes the choice to their partner, who must then choose one. In Slalom the tricks alternate between Obenabe and Undenufe; in Gustav the first five tricks are played one way and the last four the other; the chooser says which comes first. A joker plays any of the other contracts at its own multiplier.")}</p>
     <p>{t("Only the team that chose scores: its card points and the last trick (157 in all, 257 for a match), times the contract's multiplier, written in that cell. There are no Weis and no Stöck. A match is twenty deals, when both slates are full; the higher total wins, and a tie goes to the team that took the last trick.")}</p>
+    <h3>{t("Differenzler variant")}</h3>
+    <p>{t("Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.")}</p>
+    <p>{t("After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.")}</p>
   </section>
 </div>
 

@@ -3,7 +3,7 @@ import type { Coded } from "$lib/i18n/types";
 
 export type Suit = "CLUBS" | "DIAMONDS" | "HEARTS" | "SPADES";
 export type Contract = Suit | "NO_TRUMPS" | "ALL_TRUMPS";
-export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR";
+export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR" | "DIFFERENZLER";
 /** How a Klaverjas player who cannot follow must trump (US-214). */
 export type KlaverjasRules = "AMSTERDAMS" | "ROTTERDAMS";
 /** How far a Pilotta double may climb: Cyprus's double and redouble, or the Greek Vida ladder (US-217). */
@@ -33,6 +33,13 @@ export interface CoiffeurSlate {
   totals: [number, number];
   deals: number;
   ofDeals: number;
+}
+/** Differenzler (US-222): the deal of the twelve, the trump card while it is exposed, and each seat in play order. */
+export interface DifferenzlerGame {
+  deal: number;
+  deals: number;
+  trumpCard?: Card;
+  seats: { prediction: number | null; taken: number; total: number; place: number | null }[];
 }
 export type Difficulty = "RELAXED" | "CHALLENGING";
 export type TeamName = "North–South" | "East–West";
@@ -234,6 +241,8 @@ export interface TableInfo {
   schieberRules?: SchieberRules;
   /** Both teams' Coiffeur slates (US-221); absent at any other table. */
   coiffeurSlate?: CoiffeurSlate;
+  /** How many play a Differenzler table (US-222). */
+  differenzlerPlayers?: number;
   kind: "LOCAL" | "PRIVATE" | "PUBLIC" | string;
   difficulty: Difficulty | null;
   difficultyLabel: string | null;
@@ -263,6 +272,8 @@ export interface Snapshot {
   match?: Match | null;
   reactions: Reaction[];
   tutorial?: TutorialInfo;
+  // Differenzler (US-222): its predictions and penalties; absent at any other table.
+  differenzler?: DifferenzlerGame;
 }
 
 /** What a tutorial table tells its player (US-199): the lesson (none in the free game), and the coach on their turn. */
@@ -291,6 +302,7 @@ export type Action =
   | { type: "start"; fillWithBots: boolean }
   | {
       type: "settings";
+      differenzlerPlayers?: number;
       announcements?: boolean;
       allTrumps?: boolean;
       klaverjasRules?: KlaverjasRules;

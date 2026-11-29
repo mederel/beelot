@@ -11,7 +11,8 @@ export type GameView =
       tricks: number;
       trick: { player: string; card: Card }[];
       winner: string | null;
-      round: { made: boolean } | null;
+      /** `made` is null in Differenzler (US-222), which has no contract. */
+      round: { made: boolean | null } | null;
       matchWinner: string | null;
     };
 
@@ -19,7 +20,7 @@ export type GameEvent =
   | { type: "call"; player: string; call: Coded | null }
   | { type: "card"; player: string; card: Card }
   | { type: "trick"; winner: string }
-  | { type: "round"; made: boolean }
+  | { type: "round"; made: boolean | null }
   | { type: "match"; winner: string };
 
 export function auctionView(bidding: Pick<Bidding, "auction">): GameView {
@@ -34,7 +35,7 @@ export function playView(board: Board, match: Match | null | undefined): GameVie
     tricks: board.completedTricks,
     trick: board.currentTrick.map((card, index) => ({ player: seats[(leader + index) % seats.length].name, card })),
     winner: board.reviewingCompletedTrick ? board.trickWinner : null,
-    round: board.roundResult ? { made: Boolean(board.roundResult.contractMade) } : null,
+    round: board.roundResult ? { made: board.variant === "DIFFERENZLER" ? null : Boolean(board.roundResult.contractMade) } : null,
     matchWinner: match?.complete ? match.winner : null
   };
 }

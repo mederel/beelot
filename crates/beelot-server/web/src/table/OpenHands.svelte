@@ -11,7 +11,7 @@
   const others = $derived(
     game.openHands
       ? [1, 2, 3].map((offset) => {
-          const index = (game.viewer + offset) % 4;
+          const index = (game.viewer + offset) % game.seatCount;
           return { index, name: playerName(game.seats[index]?.name), cards: game.openHands![index] ?? [] };
         })
       : []

@@ -4,7 +4,7 @@
 export type FaceSet = "french" | "swiss";
 
 /** The variants played with the 36-card Jass deck. */
-const JASS_VARIANTS: ReadonlySet<string> = new Set(["SCHIEBER", "COIFFEUR"]);
+const JASS_VARIANTS: ReadonlySet<string> = new Set(["SCHIEBER", "COIFFEUR", "DIFFERENZLER"]);
 
 export function isJass(variant: string | null | undefined): boolean {
   return !!variant && JASS_VARIANTS.has(variant);

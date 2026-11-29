@@ -8,6 +8,7 @@
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { settings } from "$lib/stores/settings.svelte";
   import SuitText from "$lib/ui/SuitText.svelte";
+  import DifferenzlerScores from "./DifferenzlerScores.svelte";
   import type { TableGame } from "./game.svelte";
 
   let { game, onRules }: { game: TableGame; onRules: () => void } = $props();
@@ -61,7 +62,9 @@
     {/if}
   </div>
 
-  {#if game.score}
+  {#if game.differenzler && game.stage !== "lobby"}
+    <DifferenzlerScores {...game.differenzler} />
+  {:else if game.score}
     {@const [north, east] = game.score.teams}
     <div class="scores" role="group" aria-label={t("Score")}>
       <div class="team" class:mine={north.mine} data-team="0">

@@ -68,7 +68,8 @@
     if (model.summary.pilottaRules !== null) parts.push(t(model.summary.pilottaRules === "VIDA" ? "Pilotta is played with the Vida rules of Greece." : "Pilotta is played with the rules of Cyprus."));
     if (model.summary.klaverjasRules !== null) parts.push(t(model.summary.klaverjasRules === "ROTTERDAMS" ? "Klaverjas is played with the Rotterdam rules." : "Klaverjas is played with the Amsterdam rules."));
     if (model.summary.spectators) parts.push(t("Spectators are allowed."));
-    parts.push(model.summary.target === null ? t("A match is twenty deals: each team plays every contract of its slate once.") : t("The match is played to {0} points.", formatNumber(model.summary.target)));
+    if (model.summary.players !== null) parts.push(t("A match is 12 deals: the lowest total of penalty points wins."));
+    else parts.push(model.summary.target === null ? t("A match is twenty deals: each team plays every contract of its slate once.") : t("The match is played to {0} points.", formatNumber(model.summary.target)));
     return parts.join(" ");
   });
   const onOff = $derived([
@@ -96,16 +97,17 @@
 
   <div class="seats" aria-label={t("Seats")}>
     {#each model.seats as seat (seat.position)}
-      <div class="seat" class:empty={seat.empty} class:you={seat.you} data-team={seat.position % 2}>
-        <small class="team">{t(seat.team)}</small>
+      {@const side = seat.team === null ? (seat.you ? 0 : 1) : seat.position % 2}
+      <div class="seat" class:empty={seat.empty} class:you={seat.you} data-team={side}>
+        <small class="team">{seat.team === null ? t("Player {0}", seat.position + 1) : t(seat.team)}</small>
         {#if seat.empty}
           <span class="placeholder" aria-hidden="true">?</span>
           <strong>{t("Empty seat")}</strong>
           {#if seat.canSit}
-            <button class="sit" type="button" aria-label={t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
+            <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
           {/if}
         {:else}
-          <Avatar name={seat.name} team={seat.position % 2} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
+          <Avatar name={seat.name} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
           <strong>{seat.you ? t("{0} (you)", playerName(seat.name)) : playerName(seat.name)}</strong>
           <span class="state" class:ready={seat.ready || seat.type === "BOT"}>
             {#if seat.type === "BOT"}<Bot size={12} aria-hidden="true" />{t("Ready")}{:else}
@@ -154,6 +156,9 @@
         {/if}
         {#if model.rules.multipliers !== null}
           <Segmented name="lobby-multipliers" label={t("Multipliers")} size="sm" value={model.rules.multipliers ? "on" : "off"} onchange={(value) => game.onlineAction({ type: "settings", schieberRules: { multipliers: value === "on" } })} options={onOff} />
+        {/if}
+        {#if model.rules.players !== null}
+          <Segmented name="lobby-players" label={t("Number of players")} size="sm" value={String(model.rules.players)} onchange={(value) => game.onlineAction({ type: "settings", differenzlerPlayers: Number(value) })} options={[{ value: "3", label: t("{0} players", 3) }, { value: "4", label: t("{0} players", 4) }]} />
         {/if}
         {#if model.rules.target !== null}
           <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant, model.rules.multipliers ?? true).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />

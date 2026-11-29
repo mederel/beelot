@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { individualRecent } from "$lib/models/differenzler";
   // My statistics (US-024, US-068, US-124): a guest is invited to sign in; a signed-in player sees the record, one panel at
   // a time (overall, by variant, by bot difficulty), the rating and its history, the contracts and the recent matches.
   import { Flame, Swords, Trophy, Target } from "@lucide/svelte";
@@ -30,6 +31,7 @@
     PILOTTA: "Pilotta",
     SCHIEBER: "Schieber",
     COIFFEUR: "Coiffeur",
+    DIFFERENZLER: "Differenzler",
     RELAXED: "Relaxed",
     CHALLENGING: "Challenging",
     SOLO: "Against bots",
@@ -173,15 +175,25 @@
           </thead>
           <tbody>
             {#each stats.recentMatches as match, index (index)}
+              {@const alone = individualRecent(match)}
               <tr>
                 <th scope="row">{dateFormat.format(new Date(match.endedAt))}</th>
                 <td>{match.mode === "SOLO" && match.difficulty ? t("{0} ({1})", label(match.mode), label(match.difficulty)) : label(match.mode)}</td>
                 <td>{label(match.variant)}</td>
-                <td>{formatNumber(match.target)}</td>
-                <td>{playerName(match.partner)}</td>
-                <td>{match.opponents.map(playerName).join(", ")}</td>
-                <td>{formatNumber(match.teamScore)} – {formatNumber(match.opponentScore)}</td>
-                <td><span class="result" class:won={match.won}>{t(match.won ? "Won" : "Lost")}</span></td>
+                {#if alone}
+                  <!-- Differenzler (US-222): no target and no partner; the others with their penalty points, and the place. -->
+                  <td>—</td>
+                  <td>—</td>
+                  <td>{alone.others.map((player) => `${playerName(player.name)} (${formatNumber(player.score)})`).join(", ")}</td>
+                  <td>{formatNumber(alone.total)}</td>
+                  <td><span class="result" class:won={match.won}>{match.won ? t("Won") : t("Place {0}", alone.place)}</span></td>
+                {:else}
+                  <td>{formatNumber(match.target)}</td>
+                  <td>{playerName(match.partner)}</td>
+                  <td>{match.opponents.map(playerName).join(", ")}</td>
+                  <td>{formatNumber(match.teamScore)} – {formatNumber(match.opponentScore)}</td>
+                  <td><span class="result" class:won={match.won}>{t(match.won ? "Won" : "Lost")}</span></td>
+                {/if}
               </tr>
             {/each}
           </tbody>

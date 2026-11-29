@@ -21,6 +21,12 @@
   import Logo from "$lib/brand/Logo.svelte";
 
   let resume = $state<ResumeCard | null>(null);
+
+  // The score on a resume card: both teams', or in Differenzler (US-222) the deal and the viewer's penalty points.
+  const scoreLine = ({ variantLabel, yours, theirs, individual }: ResumeCard | OnlineResumeCard) =>
+    individual
+      ? t("{0} · deal {1} of {2}, your penalty points {3}", t(variantLabel), individual.deal, individual.of, formatNumber(individual.total))
+      : t("{0} · your team {1}, theirs {2}", t(variantLabel), formatNumber(yours), formatNumber(theirs));
   let online = $state<OnlineResumeCard[]>([]);
   let daily = $state<ReturnType<typeof dailyCard> | null>(null);
   let message = $state("");
@@ -157,7 +163,7 @@
     {#if resume}
       <a class="status-card resume" href={resume.path} in:fly={{ y: 16, duration: 320 }}>
         <span class="icon"><Sparkles size={20} aria-hidden="true" /></span>
-        <span class="copy"><strong>{t("Resume your match")}</strong><small>{t("{0} · your team {1}, theirs {2}", t(resume.variantLabel), formatNumber(resume.yours), formatNumber(resume.theirs))}</small></span>
+        <span class="copy"><strong>{t("Resume your match")}</strong><small>{scoreLine(resume)}</small></span>
         <ArrowRight size={20} aria-hidden="true" />
       </a>
     {/if}
@@ -167,7 +173,7 @@
           <span class="icon"><Globe size={20} aria-hidden="true" /></span>
           <span class="copy">
             <strong>{t("Resume your match")}</strong>
-            <small>{card.waiting ? t("{0} · waiting for players", t(card.variantLabel)) : t("{0} · your team {1}, theirs {2}", t(card.variantLabel), formatNumber(card.yours), formatNumber(card.theirs))}</small>
+            <small>{card.waiting ? t("{0} · waiting for players", t(card.variantLabel)) : scoreLine(card)}</small>
           </span>
           <ArrowRight size={20} aria-hidden="true" />
         </a>

@@ -22,8 +22,14 @@
   const mine = $derived(game.contract?.player === seat.name ? game.contract : null);
   const contractText = $derived(mine ? (mine.value == null ? suitName(mine.suit, false) : `${mine.value} ${suitName(mine.suit, false)}`) : "");
   const count = $derived(localized({ code: "cards-count", params: { count: seat.cardCount } }));
+  // Differenzler (US-222): no team; the seat shows its points against its prediction while the cards are played.
+  const row = $derived(game.differenzler?.rows[seat.index] ?? null);
+  const side = $derived(row ? (seat.index === game.viewer ? 0 : 1) : seat.index % 2);
+  const progress = $derived(row && game.stage === "play" ? `${row.taken} / ${row.prediction ?? "—"}` : "");
   const label = $derived(
-    t("{0}, {1}, {2}{3}", playerName(seat.name), t(seat.team), count, seat.active ? t(", active player") : "") +
+    (row
+      ? t("{0}, {1}{2}", playerName(seat.name), count, seat.active ? t(", active player") : "") + (progress ? t(", {0} taken of {1} predicted", row.taken, row.prediction ?? "—") : "")
+      : t("{0}, {1}, {2}{3}", playerName(seat.name), t(seat.team), count, seat.active ? t(", active player") : "")) +
       (mine ? t(", contract {0}", contractText) + (mine.coinched ? t(", coinched") : "") : "")
   );
   const kind = $derived(callKind(seat.call));
@@ -46,10 +52,10 @@
   }
 </script>
 
-<div class="seat {placement}" class:active={seat.active} class:self role="group" aria-label={label} data-team={seat.index % 2}>
+<div class="seat {placement}" class:active={seat.active} class:self role="group" aria-label={label} data-team={side}>
   <div class="avatar-wrap" bind:this={avatar}>
     <span class="halo" aria-hidden="true"></span>
-    <Avatar name={seat.name} expression={game.expressions[seat.index] ?? "neutral"} team={seat.index % 2} size={self ? "2.4rem" : "3rem"} />
+    <Avatar name={seat.name} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "2.4rem" : "3rem"} />
     {#if seat.dealer}
       <span class="dealer hex" title={t("Dealer")} aria-label={t("Dealer")} role="img" use:dealerToken>D</span>
     {/if}
@@ -59,7 +65,7 @@
   </div>
   <div class="details">
     <strong class="name">{shownName}</strong>
-    {#if game.stage !== "lobby"}<small class="meta">{t(seat.team)} · {count}</small>{/if}
+    {#if game.stage !== "lobby"}<small class="meta">{row ? (progress ? `${progress} · ` : "") : `${t(seat.team)} · `}{count}</small>{/if}
   </div>
   {#if mine}
     {#key game.contractBounce}

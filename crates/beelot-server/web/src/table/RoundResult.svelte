@@ -8,6 +8,7 @@
   import Button from "$lib/ui/Button.svelte";
   import type { TableGame } from "./game.svelte";
   import CoiffeurSlate from "./CoiffeurSlate.svelte";
+  import DifferenzlerResult from "./DifferenzlerResult.svelte";
 
   let { game }: { game: TableGame } = $props();
   const round = $derived(game.round!);
@@ -26,6 +27,8 @@
   {#if game.coiffeurSlate}
     <!-- Coiffeur (US-221): the slate with the cell just written, in place of the round's points. -->
     <div class="slate" bind:this={slateBox}><CoiffeurSlate slate={game.coiffeurSlate} last={game.slateLast} teams={game.slateTeams} /></div>
+  {:else if round.rows}
+    <DifferenzlerResult rows={round.rows} />
   {:else}
   <div class="teams">
     <div class="team" class:mine={myTeam === 0}><small>{t(myTeam === 0 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(round.northSouth)}</strong></div>

@@ -6,7 +6,8 @@ const TEAMS = ["North–South", "East–West"] as const;
 
 export interface LobbySeat {
   position: number;
-  team: (typeof TEAMS)[number];
+  /** Null in Differenzler (US-222), where everyone plays for themselves. */
+  team: (typeof TEAMS)[number] | null;
   empty: boolean;
   you: boolean;
   name: string;
@@ -39,6 +40,7 @@ export function lobbyModel(
     | "klaverjasRules"
     | "pilottaRules"
     | "schieberRules"
+    | "differenzlerPlayers"
   >
 ) {
   const waiting = table.status === "WAITING_FOR_PLAYERS";
@@ -46,12 +48,13 @@ export function lobbyModel(
   const you = (table.seats || []).find((seat) => seat.you) || null;
   const owner = Boolean(you) && table.ownerPosition === you!.position;
   const isPublic = Boolean(table.publicTable);
-  const seatCount = seatCountOf(table.variant);
+  const individual = table.variant === "DIFFERENZLER";
+  const seatCount = seatCountOf(table.variant, table.differenzlerPlayers);
   const seats: LobbySeat[] = [0, 1, 2, 3].slice(0, seatCount).map((position) => {
     const seat = taken.get(position);
     return {
       position,
-      team: TEAMS[position % 2],
+      team: individual ? null : TEAMS[position % 2],
       empty: !seat,
       you: Boolean(seat?.you),
       name: seat ? seat.name : "",
@@ -66,7 +69,7 @@ export function lobbyModel(
   const rules = {
     timer: table.turnTimerSeconds || 0,
     announcements: Boolean(table.announcements),
-    announcementsShown: table.variant !== "KLABERJASS" && table.variant !== "KLAVERJAS" && table.variant !== "COIFFEUR",
+    announcementsShown: table.variant !== "KLABERJASS" && table.variant !== "KLAVERJAS" && table.variant !== "COIFFEUR" && !individual,
     spectators: Boolean(table.spectatorsAllowed),
     allTrumps: table.variant === "CONTREE" ? Boolean(table.allTrumps) : null,
     // The Klaverjas rule set (US-214); null at any other table.
@@ -74,8 +77,10 @@ export function lobbyModel(
     pilottaRules: table.variant === "PILOTTA" ? (table.pilottaRules ?? "PILOTTA") : null,
     // Whether a Schieber table plays the multipliers (US-220); null at any other table.
     multipliers: table.variant === "SCHIEBER" ? (table.schieberRules?.multipliers ?? true) : null,
-    // Coiffeur (US-221) has no target: a match is twenty deals.
-    target: table.variant === "COIFFEUR" ? null : table.target
+    // Coiffeur (US-221) has no target: a match is twenty deals; nor has Differenzler (US-222).
+    target: table.variant === "COIFFEUR" || individual ? null : table.target,
+    // How many play a Differenzler table (US-222); null at any other table.
+    players: individual ? seatCount : null
   };
   return {
     waiting,

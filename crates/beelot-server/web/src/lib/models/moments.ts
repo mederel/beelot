@@ -1,5 +1,6 @@
 // The big moments of a round (US-090), the end-of-match screen (US-093), the rematch (US-114) and the round review
 // (US-066): what to celebrate and show, from the snapshot. No DOM: the components draw them.
+import { rankedRows, type DifferenzlerRow } from "./differenzler";
 import type { BoardSeat, Card, Match, ReviewTrick, TeamName } from "$lib/api/types";
 import type { Coded } from "$lib/i18n/types";
 
@@ -124,7 +125,10 @@ const MATCH_END_TEAMS: TeamName[] = ["North–South", "East–West"];
 const ANNOUNCEMENT_KINDS = ["tierce", "cinquante", "cent", "carre"] as const;
 
 export interface MatchEndModel {
-  winner: TeamName;
+  /** The winning team, or in Differenzler the winner's name. */
+  winner: TeamName | (string & {});
+  /** Differenzler (US-222): the players from first to last, in place of the teams' podium and recap. */
+  ranking?: DifferenzlerRow[];
   iWon: boolean;
   podium: { place: number; team: TeamName; names: string[]; score: number }[];
   recap: {
@@ -167,6 +171,19 @@ export function matchEndModel({
         { team: MATCH_END_TEAMS[1], items: items(recap.announcements.eastWest) }
       ]
     }
+  };
+}
+
+// Differenzler's match end (US-222): the players ranked, or null while the match goes on.
+export function individualMatchEnd(match: Match | null | undefined, rows: DifferenzlerRow[]): MatchEndModel | null {
+  const ranking = rankedRows(rows);
+  if (!match?.complete || ranking[0]?.place !== 1) return null;
+  return {
+    winner: ranking[0].name,
+    iWon: ranking[0].mine,
+    ranking,
+    podium: [],
+    recap: { rounds: 0, biggestRound: null, announcements: [] }
   };
 }
 

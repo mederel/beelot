@@ -45,7 +45,8 @@ test("the modes are solo, pass and crew and the defaults are a relaxed 1,000-poi
     target: 1000,
     klaverjasRules: "AMSTERDAMS",
     pilottaRules: "PILOTTA",
-    multipliers: true
+    multipliers: true,
+    players: 4
   });
 });
 
@@ -63,7 +64,8 @@ test("choices are remembered per mode and do not leak into another mode", () => 
     target: 500,
     klaverjasRules: "ROTTERDAMS",
     pilottaRules: "PILOTTA",
-    multipliers: true
+    multipliers: true,
+    players: 3
   };
   saveSetup(storage, "solo", solo);
   assert.deepEqual(loadSetup(storage, "solo"), solo);
@@ -186,6 +188,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: true
   });
   assert.deepEqual(setupBlocks("solo", "CONTREE"), {
@@ -198,6 +201,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: true
   });
   assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
@@ -210,6 +214,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: true
   });
   assert.deepEqual(setupBlocks("pass", "CONTREE"), {
@@ -222,6 +227,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: true
   });
   assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
@@ -234,6 +240,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: false
   });
   assert.deepEqual(setupBlocks("crew", "CONTREE"), {
@@ -246,6 +253,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: false
   });
   // Bela always plays its declarations, so it has no switch for them (US-218).
@@ -259,6 +267,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     klaverjasRules: false,
     pilottaRules: false,
     schieberRules: false,
+    players: false,
     target: true
   });
 });
