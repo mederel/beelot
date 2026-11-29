@@ -7,6 +7,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use crate::announcements::Announcement;
 use crate::card::{Seat, Team, Trump, Variant};
 use crate::coiffeur::CoiffeurChoice;
+use crate::differenzler::DifferenzlerRound;
 
 /// A player's declared announcements, and whether their team scores them. The team is
 /// `Team::of(seat)`.
@@ -87,6 +88,9 @@ pub struct RoundSummary {
     /// Coiffeur (US-221): the cell played and what was played in it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub coiffeur: Option<CoiffeurChoice>,
+    /// Differenzler (US-222): each seat's prediction and points. The team fields of such a round mean nothing.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub differenzler: Option<DifferenzlerRound>,
     pub result: RoundResult,
 }
 

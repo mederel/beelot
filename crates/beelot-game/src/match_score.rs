@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use crate::announcements::AnnouncementKind;
 use crate::card::{SchieberRules, Team, Variant};
 use crate::coiffeur::CoiffeurSlate;
+use crate::differenzler::{self, Standing};
 use crate::scoring::{RoundResult, RoundSummary};
 
 /// The points a Classic Belote match is played to when the players choose nothing else.
@@ -82,6 +83,9 @@ pub struct MatchScore {
     /// Coiffeur (US-221): the match ends after twenty deals, whatever the totals, and its rounds fill the slates.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     coiffeur: bool,
+    /// Differenzler (US-222): the number of players of an individual match, which the rounds score seat by seat.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    individual: Option<usize>,
 }
 
 /// What a finished match looks back on: how many rounds it took, the biggest round, and the
@@ -180,7 +184,29 @@ impl MatchScore {
             target: 0,
             decided_winner: None,
             coiffeur: true,
+            individual: None,
         }
+    }
+
+    /// A Differenzler match (US-222) of three or four players: twelve deals, no target and no team.
+    pub fn differenzler(players: usize) -> Self {
+        Self {
+            coiffeur: false,
+            individual: Some(players),
+            ..Self::coiffeur()
+        }
+    }
+
+    /// Differenzler: the seats in place order after the deals played; `None` in a team match.
+    pub fn standings(&self) -> Option<Vec<Standing>> {
+        self.individual.map(|players| {
+            let rounds: Vec<_> = self
+                .rounds
+                .iter()
+                .filter_map(|round| round.differenzler.as_ref())
+                .collect();
+            differenzler::standings(&rounds, players)
+        })
     }
 
     /// Coiffeur: both teams' slates as the rounds filled them; `None` in the other variants.
@@ -215,6 +241,7 @@ impl MatchScore {
             target,
             decided_winner: None,
             coiffeur: false,
+            individual: None,
         })
     }
 
@@ -226,6 +253,11 @@ impl MatchScore {
         let result = round.result.clone();
         let ends_match = round.ends_match;
         let defence = round.declaring_team.other();
+        if self.individual.is_some() {
+            self.rounds.push(round);
+            self.complete = self.rounds.len() >= differenzler::DEALS;
+            return self.complete;
+        }
         if self.coiffeur {
             self.rounds.push(round);
             self.north_south = self.north_south.wrapping_add(result.north_south_awarded);
@@ -367,8 +399,9 @@ impl MatchScore {
         self.complete
     }
 
+    /// The winning team of a complete match; `None` while it runs and in an individual match.
     pub fn winner(&self) -> Option<Team> {
-        if !self.complete {
+        if !self.complete || self.individual.is_some() {
             return None;
         }
         if let Some(team) = self.won_by_capot.or(self.decided_winner) {
@@ -417,6 +450,7 @@ mod tests {
             multiplier: None,
             pushed: false,
             coiffeur: None,
+            differenzler: None,
             declaring_team: Team::NorthSouth,
             trump: Trump::Hearts,
             contract_value: Some(80),
@@ -641,5 +675,41 @@ mod tests {
         assert_eq!(json["biggestRound"]["points"], 100);
         assert_eq!(json["announcements"]["northSouth"]["carre"], 1);
         assert_eq!(json["announcements"]["eastWest"]["tierce"], 0);
+    }
+
+    fn individual_summary(dealer: usize, points: [u16; 3]) -> RoundSummary {
+        let mut round = summary(round(0, 0));
+        round.differenzler = Some(crate::differenzler::DifferenzlerRound {
+            dealer,
+            predictions: vec![50, 50, 50],
+            points: points.to_vec(),
+        });
+        round
+    }
+
+    #[test]
+    fn an_individual_match_ends_after_twelve_deals_with_no_winning_team() {
+        let mut score = MatchScore::differenzler(3);
+        for deal in 0..11 {
+            assert!(!score.record_summary(individual_summary(deal % 3, [50, 40, 67])));
+        }
+        assert!(!score.complete());
+        assert!(score.record_summary(individual_summary(2, [50, 40, 67])));
+        assert!(score.complete());
+        assert_eq!(score.winner(), None);
+        assert_eq!((score.north_south(), score.east_west()), (0, 0));
+        let standings = score.standings().unwrap();
+        assert_eq!(standings[0].seat, 0);
+        assert_eq!(standings[2].total, 12 * 17);
+        assert_eq!(MatchScore::new().standings(), None);
+    }
+
+    #[test]
+    fn an_old_round_summary_reads_without_the_record() {
+        let mut json = serde_json::to_value(summary(round(162, 0))).unwrap();
+        assert!(json.get("differenzler").is_none());
+        json.as_object_mut().unwrap().remove("pushed");
+        let read: RoundSummary = serde_json::from_value(json).unwrap();
+        assert_eq!(read.differenzler, None);
     }
 }

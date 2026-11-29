@@ -535,6 +535,7 @@ mod the_match {
                 cell,
                 play: play_of(cell),
             }),
+            differenzler: None,
             result: RoundResult {
                 north_south_card_points: 76,
                 east_west_card_points: 76,

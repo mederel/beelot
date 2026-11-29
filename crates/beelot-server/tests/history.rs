@@ -69,6 +69,7 @@ fn round(
         multiplier: None,
         pushed: false,
         coiffeur: None,
+        differenzler: None,
         declaring_team: declaring,
         trump: Trump::Hearts,
         contract_value: Some(contract),

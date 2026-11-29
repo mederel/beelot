@@ -5,6 +5,7 @@ pub mod bot;
 pub mod card;
 pub mod coiffeur;
 pub mod deck;
+pub mod differenzler;
 pub mod error;
 pub mod jass;
 pub mod match_score;

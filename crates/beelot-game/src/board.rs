@@ -720,6 +720,7 @@ impl GameBoard {
             },
             pushed: self.pushed,
             coiffeur: self.coiffeur,
+            differenzler: None,
             result: result.clone(),
         })
     }
