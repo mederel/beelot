@@ -331,6 +331,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-schieber",
             "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
         ),
+        Variant::Coiffeur => Message::fixed(
+            "auction-dealt-coiffeur",
+            "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+        ),
     }
 }
 
@@ -355,12 +359,14 @@ pub fn auction_redealt(variant: Variant) -> Message {
         ),
         // A Bela or Klaverjas dealer cannot pass, and a Schieber trump is always chosen, so their auctions are never
         // redealt; the text is the Classic one.
-        Variant::Bela | Variant::Klaverjas | Variant::Schieber | Variant::Classic => {
-            Message::fixed(
-                "auction-redealt-classic",
-                "Everyone passed twice. The cards have been redealt.",
-            )
-        }
+        Variant::Bela
+        | Variant::Klaverjas
+        | Variant::Schieber
+        | Variant::Coiffeur
+        | Variant::Classic => Message::fixed(
+            "auction-redealt-classic",
+            "Everyone passed twice. The cards have been redealt.",
+        ),
         Variant::Klaberjass => Message::fixed(
             "auction-redealt-klaberjass",
             "Both players passed twice. The cards have been redealt.",

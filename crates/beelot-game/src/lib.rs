@@ -3,6 +3,7 @@ pub mod bidding;
 pub mod board;
 pub mod bot;
 pub mod card;
+pub mod coiffeur;
 pub mod deck;
 pub mod error;
 pub mod jass;

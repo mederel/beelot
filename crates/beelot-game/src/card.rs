@@ -374,9 +374,17 @@ pub enum Variant {
     /// Schieber, the Jass of Switzerland (US-220): 36 cards, the trump chosen or pushed to the partner, Obenabe and
     /// Undenufe, Weis and Stöck, scores multiplied by the contract.
     Schieber,
+    /// Coiffeur, the Jass of the slate (US-221): each team plays ten contracts once, multiplied ×1 to ×10, choosing or
+    /// pushing as in Schieber; no Weis, no Stöck, twenty deals.
+    Coiffeur,
 }
 
 impl Variant {
+    /// The Jass games with a choice of the trump and a push to the partner: Schieber and Coiffeur.
+    pub fn chooses_by_push(self) -> bool {
+        matches!(self, Variant::Schieber | Variant::Coiffeur)
+    }
+
     /// Whether the hints and the analysis of a round, whose search plays four hands under the Belote rules and counts
     /// no roem, are offered: not in Klaberjass (US-219), Klaverjas (US-213), Bazar Blot (US-216) nor Pilotta (US-217),
     /// scored in tens.
@@ -388,6 +396,7 @@ impl Variant {
                 | Variant::BazarBlot
                 | Variant::Pilotta
                 | Variant::Schieber
+                | Variant::Coiffeur
         )
     }
 
@@ -410,14 +419,15 @@ impl Variant {
             | Variant::Klaverjas
             | Variant::BazarBlot
             | Variant::Pilotta
-            | Variant::Schieber => 4,
+            | Variant::Schieber
+            | Variant::Coiffeur => 4,
             Variant::Klaberjass => 2,
         }
     }
 
     /// The deck the variant is dealt from: 32 cards, and 36 in the Jass games (US-220).
     pub fn deck_kind(self) -> DeckKind {
-        if self == Variant::Schieber {
+        if self.chooses_by_push() {
             DeckKind::Jass36
         } else {
             DeckKind::Piquet32
@@ -426,7 +436,10 @@ impl Variant {
 
     /// How many tricks a round has: eight, and nine in Klaberjass and the Jass games.
     pub fn tricks_per_round(self) -> usize {
-        if matches!(self, Variant::Klaberjass | Variant::Schieber) {
+        if matches!(
+            self,
+            Variant::Klaberjass | Variant::Schieber | Variant::Coiffeur
+        ) {
             9
         } else {
             8
@@ -444,6 +457,7 @@ impl Variant {
             Variant::BazarBlot => "Bazar Blot",
             Variant::Pilotta => "Pilotta",
             Variant::Schieber => "Schieber",
+            Variant::Coiffeur => "Coiffeur",
         }
     }
 }

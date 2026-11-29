@@ -88,7 +88,9 @@ fn round_of(variant: Variant, seed: i64) -> Vec<(Value, Value)> {
                 Variant::Classic | Variant::Klaberjass => Action::Trump {
                     suit: bidding.upturned_card().unwrap().suit,
                 },
-                Variant::Schieber => unreachable!("not among this test's variants"),
+                Variant::Schieber | Variant::Coiffeur => {
+                    unreachable!("not among this test's variants")
+                }
             };
             act(&mut table, action);
         }

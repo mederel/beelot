@@ -893,7 +893,7 @@ impl BiddingState {
             | Variant::BazarBlot
             | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
-            Variant::Schieber => &[3, 3, 3],
+            Variant::Schieber | Variant::Coiffeur => &[3, 3, 3],
             Variant::Classic => &[3, 2],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());

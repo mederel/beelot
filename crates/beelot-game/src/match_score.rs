@@ -136,6 +136,8 @@ pub fn default_target(variant: Variant) -> i32 {
         Variant::BazarBlot => BAZAR_BLOT_DEFAULT_TARGET,
         Variant::Pilotta => PILOTTA_DEFAULT_TARGET,
         Variant::Schieber => SCHIEBER_DEFAULT_TARGET,
+        // Coiffeur has no target: its match ends after twenty deals (US-221).
+        Variant::Coiffeur => 0,
     }
 }
 
