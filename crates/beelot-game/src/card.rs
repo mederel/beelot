@@ -121,6 +121,8 @@ impl Trump {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Rank {
+    /// Only in the 36-card Jass deck (US-220).
+    Six,
     Seven,
     Eight,
     Nine,
@@ -132,7 +134,21 @@ pub enum Rank {
 }
 
 impl Rank {
+    /// The eight ranks of the 32-card Belote deck, from 7 to ace.
     pub const ALL: [Rank; 8] = [
+        Rank::Seven,
+        Rank::Eight,
+        Rank::Nine,
+        Rank::Ten,
+        Rank::Jack,
+        Rank::Queen,
+        Rank::King,
+        Rank::Ace,
+    ];
+
+    /// The nine ranks of the 36-card Jass deck, from 6 to ace (US-220).
+    pub const JASS: [Rank; 9] = [
+        Rank::Six,
         Rank::Seven,
         Rank::Eight,
         Rank::Nine,
@@ -145,6 +161,7 @@ impl Rank {
 
     pub fn label(self) -> &'static str {
         match self {
+            Rank::Six => "6",
             Rank::Seven => "7",
             Rank::Eight => "8",
             Rank::Nine => "9",
@@ -160,6 +177,7 @@ impl Rank {
     /// mixes it into its seeds, so the values must not change.
     pub fn label_hash(self) -> i32 {
         match self {
+            Rank::Six => 54,
             Rank::Seven => 55,
             Rank::Eight => 56,
             Rank::Nine => 57,
@@ -172,13 +190,14 @@ impl Rank {
     }
 
     fn from_label(label: &str) -> Option<Rank> {
-        Rank::ALL.into_iter().find(|rank| rank.label() == label)
+        Rank::JASS.into_iter().find(|rank| rank.label() == label)
     }
 
     /// Position in the hand display order, trump suit or not.
     fn display_position(self, trump_suit: bool) -> usize {
-        let order: [Rank; 8] = if trump_suit {
+        let order: [Rank; 9] = if trump_suit {
             [
+                Rank::Six,
                 Rank::Seven,
                 Rank::Eight,
                 Rank::Queen,
@@ -190,6 +209,7 @@ impl Rank {
             ]
         } else {
             [
+                Rank::Six,
                 Rank::Seven,
                 Rank::Eight,
                 Rank::Nine,
@@ -223,6 +243,18 @@ impl Card {
         Suit::ALL
             .into_iter()
             .flat_map(|suit| Rank::ALL.into_iter().map(move |rank| Card::new(rank, suit)))
+            .collect()
+    }
+
+    /// The 36 cards of the Jass deck: suits in order, then ranks from 6 to ace (US-220).
+    pub fn jass_deck() -> Vec<Card> {
+        Suit::ALL
+            .into_iter()
+            .flat_map(|suit| {
+                Rank::JASS
+                    .into_iter()
+                    .map(move |rank| Card::new(rank, suit))
+            })
             .collect()
     }
 
@@ -421,6 +453,34 @@ impl Team {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_six_reads_and_writes_as_6() {
+        let six: Card = "6S".parse().unwrap();
+        assert_eq!(six, Card::new(Rank::Six, Suit::Spades));
+        assert_eq!(six.to_string(), "6S");
+        assert_eq!(serde_json::to_string(&Rank::Six).unwrap(), "\"SIX\"");
+        assert_eq!(Rank::Six.label_hash(), 54);
+    }
+
+    #[test]
+    fn the_jass_deck_holds_36_cards_and_the_belote_deck_32() {
+        assert_eq!(Card::jass_deck().len(), 36);
+        assert_eq!(Card::deck().len(), 32);
+        assert!(!Card::deck().iter().any(|card| card.rank == Rank::Six));
+    }
+
+    #[test]
+    fn a_six_sorts_below_the_seven() {
+        let cards = sorted(
+            vec![
+                Card::new(Rank::Seven, Suit::Clubs),
+                Card::new(Rank::Six, Suit::Clubs),
+            ],
+            None,
+        );
+        assert_eq!(cards[0].rank, Rank::Six);
+    }
 
     fn sorted(mut cards: Vec<Card>, trump: Option<Trump>) -> Vec<Card> {
         cards.sort_by_key(|card| card.display_key(trump));

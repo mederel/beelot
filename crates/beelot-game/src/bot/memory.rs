@@ -8,16 +8,16 @@
 //! (`unseen_cards`, `known_cards`) come out by suit, then rank.
 
 use crate::board::{PlayView, SeatCard};
-use crate::card::{Card, Seat, Suit, Trump};
+use crate::card::{Card, Rank, Seat, Suit, Trump};
 use crate::rules;
 
 /// A set of cards, one bit per card.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-struct CardSet(u32);
+struct CardSet(u64);
 
 impl CardSet {
-    fn bit(card: Card) -> u32 {
-        1 << (card.suit.ordinal() * 8 + card.rank as usize)
+    fn bit(card: Card) -> u64 {
+        1 << (card.suit.ordinal() * Rank::JASS.len() + card.rank as usize)
     }
 
     fn insert(&mut self, card: Card) {
@@ -201,8 +201,22 @@ mod tests {
 
     use super::*;
     use crate::announcements::{Announcement, AnnouncementKind};
+
+    #[test]
+    fn a_card_set_holds_sixes_and_aces() {
+        let mut set = CardSet::default();
+        let cards: Vec<Card> = Suit::ALL
+            .into_iter()
+            .flat_map(|suit| [Card::new(Rank::Six, suit), Card::new(Rank::Ace, suit)])
+            .collect();
+        for &card in &cards {
+            set.insert(card);
+        }
+        assert!(cards.iter().all(|&card| set.contains(card)));
+        assert!(!set.contains("7S".parse().unwrap()));
+    }
     use crate::board::{PlayView, SeatCard};
-    use crate::card::{Card, Seat, Suit, Variant};
+    use crate::card::{Card, Rank, Seat, Suit, Variant};
     use crate::scoring::Declaration;
 
     fn card(code: &str) -> Card {
