@@ -1253,5 +1253,110 @@
     "en": "Chloe declares Re-Pilotta: 20 bonus points.",
     "fr": "Chloe annonce Re-Pilotta : 20 points de bonus.",
     "nl": "Chloe meldt Re-Pilotta: 20 bonuspunten."
+  },
+  "Only in Schieber can you push the choice to your partner.": {
+    "en": "Only in Schieber can you push the choice to your partner.",
+    "fr": "On ne peut chibrer qu'au Chibre.",
+    "nl": "Alleen bij Schieber kun je de keuze naar je partner doorschuiven."
+  },
+  "Public tables always play Schieber with the multipliers.": {
+    "en": "Public tables always play Schieber with the multipliers.",
+    "fr": "Les tables publiques jouent toujours le Chibre avec les multiplicateurs.",
+    "nl": "Openbare tafels spelen Schieber altijd met de vermenigvuldigers."
+  },
+  "Only the table owner can change the Schieber rules.": {
+    "en": "Only the table owner can change the Schieber rules.",
+    "fr": "Seul le propriétaire de la table peut changer les règles du Chibre.",
+    "nl": "Alleen de eigenaar van de tafel kan de Schieber-regels wijzigen."
+  },
+  "The Schieber rules cannot change after the game starts.": {
+    "en": "The Schieber rules cannot change after the game starts.",
+    "fr": "Les règles du Chibre ne peuvent plus changer une fois la partie commencée.",
+    "nl": "De Schieber-regels kunnen niet meer veranderen nadat het spel is begonnen."
+  },
+  "The match target must be 1,500, 2,500 or 3,000 points.": {
+    "en": "The match target must be 1,500, 2,500 or 3,000 points.",
+    "fr": "L'objectif de la partie doit être de 1 500, 2 500 ou 3 000 points.",
+    "nl": "Het doel van de partij moet 1.500, 2.500 of 3.000 punten zijn."
+  },
+  "Without multipliers, the match target must be 1,000 or 1,500 points.": {
+    "en": "Without multipliers, the match target must be 1,000 or 1,500 points.",
+    "fr": "Sans multiplicateurs, l'objectif de la partie doit être de 1 000 ou 1 500 points.",
+    "nl": "Zonder vermenigvuldigers moet het doel van de partij 1.000 of 1.500 punten zijn."
+  },
+  "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.": {
+    "en": "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.",
+    "fr": "Votre partenaire vous a chibré : choisissez l'atout, Obenabe ou Undenufe.",
+    "nl": "Je partner heeft de keuze naar jou doorgeschoven: kies de troef, Obenabe of Undenufe."
+  },
+  "Schieben": {
+    "en": "Schieben",
+    "fr": "Chibrer",
+    "nl": "Schieben"
+  },
+  "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.": {
+    "en": "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
+    "fr": "Neuf cartes ont été distribuées. Choisissez l'atout, Obenabe ou Undenufe, ou chibrez à votre partenaire.",
+    "nl": "Er zijn negen kaarten gedeeld. Kies de troef, Obenabe of Undenufe, of schuif door naar je partner."
+  },
+  "You declares Stöck.": {
+    "en": "You declares Stöck.",
+    "fr": "Vous annoncez stöck.",
+    "nl": "Jij meldt Stöck."
+  },
+  "You pushes to their partner.": {
+    "en": "You pushes to their partner.",
+    "fr": "Vous chibrez à votre partenaire.",
+    "nl": "Jij schuift door naar je partner."
+  },
+  "You chooses Spades.": {
+    "en": "You chooses Spades.",
+    "fr": "Vous choisissez pique.",
+    "nl": "Jij kiest schoppen."
+  },
+  "You chooses Hearts.": {
+    "en": "You chooses Hearts.",
+    "fr": "Vous choisissez cœur.",
+    "nl": "Jij kiest harten."
+  },
+  "You chooses Obenabe.": {
+    "en": "You chooses Obenabe.",
+    "fr": "Vous choisissez Obenabe.",
+    "nl": "Jij kiest Obenabe."
+  },
+  "You chooses Undenufe.": {
+    "en": "You chooses Undenufe.",
+    "fr": "Vous choisissez Undenufe.",
+    "nl": "Jij kiest Undenufe."
+  },
+  "Chloe declares Stöck.": {
+    "en": "Chloe declares Stöck.",
+    "fr": "Chloe annonce stöck.",
+    "nl": "Chloe meldt Stöck."
+  },
+  "Chloe pushes to their partner.": {
+    "en": "Chloe pushes to their partner.",
+    "fr": "Chloe chibre à son partenaire.",
+    "nl": "Chloe schuift door naar de partner."
+  },
+  "Chloe chooses Spades.": {
+    "en": "Chloe chooses Spades.",
+    "fr": "Chloe choisit pique.",
+    "nl": "Chloe kiest schoppen."
+  },
+  "Chloe chooses Hearts.": {
+    "en": "Chloe chooses Hearts.",
+    "fr": "Chloe choisit cœur.",
+    "nl": "Chloe kiest harten."
+  },
+  "Chloe chooses Obenabe.": {
+    "en": "Chloe chooses Obenabe.",
+    "fr": "Chloe choisit Obenabe.",
+    "nl": "Chloe kiest Obenabe."
+  },
+  "Chloe chooses Undenufe.": {
+    "en": "Chloe chooses Undenufe.",
+    "fr": "Chloe choisit Undenufe.",
+    "nl": "Chloe kiest Undenufe."
   }
 }

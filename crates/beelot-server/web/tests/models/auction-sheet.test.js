@@ -345,3 +345,36 @@ test("each step of the double has its name, its call code and its multiplier", (
   assert.equal(pilottaCallCode(null, 1), "call-double");
   assert.deepEqual([0, 1, 2, 3, 4].map(pilottaMultiplier), [1, 2, 4, 6, 8]);
 });
+
+// Schieber (US-220): forehand chooses the trump, Obenabe or Undenufe, or pushes the choice to their partner, who must choose.
+test("a Schieber forehand chooses among six modes or pushes", () => {
+  const sheet = auctionSheet(
+    { variant: "SCHIEBER", round: 1, playerTurn: true, complete: false, activePlayer: "You", highestBid: 0, coincheAllowed: false },
+    { multipliers: true }
+  );
+  assert.equal(sheet.mode, "choose");
+  assert.deepEqual(
+    sheet.suits.map((item) => [item.suit, item.multiplier]),
+    [
+      ["SPADES", 1],
+      ["CLUBS", 1],
+      ["HEARTS", 2],
+      ["DIAMONDS", 2],
+      ["NO_TRUMPS", 3],
+      ["BOTTOM_UP", 4]
+    ]
+  );
+  assert.equal(sheet.schieben.shown, true);
+  assert.equal(sheet.title, "Choose the trump or push");
+});
+
+test("the partner the choice was pushed to must choose, and without multipliers none is shown", () => {
+  const sheet = auctionSheet(
+    { variant: "SCHIEBER", round: 1, playerTurn: true, complete: false, activePlayer: "You", highestBid: 0, coincheAllowed: false, pushed: true },
+    { multipliers: false }
+  );
+  assert.equal(sheet.schieben.shown, false);
+  assert.ok(sheet.suits.every((item) => item.multiplier === null));
+  assert.equal(sheet.title, "Your partner pushed: choose the trump");
+  assert.ok(sheet.suits.every((item) => !item.disabled));
+});

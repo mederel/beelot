@@ -494,9 +494,18 @@ pub fn auction_schieben(name: &str) -> Message {
 pub fn auction_chooses(name: &str, trump: Option<Trump>) -> Message {
     Message::with(
         "auction-chooses",
-        format!("{name} chooses {}.", trump_display(trump)),
+        format!("{name} chooses {}.", jass_mode_display(trump)),
         [("name", name.to_owned()), ("trump", trump_param(trump))],
     )
+}
+
+/// A Jass mode as players name it: the suit, Obenabe or Undenufe.
+fn jass_mode_display(trump: Option<Trump>) -> &'static str {
+    match trump {
+        Some(Trump::NoTrumps) => "Obenabe",
+        Some(Trump::BottomUp) => "Undenufe",
+        other => trump_display(other),
+    }
 }
 
 /// Schieber: the King and Queen of trumps, announced with the second of them (US-220).

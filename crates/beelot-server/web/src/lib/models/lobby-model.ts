@@ -38,6 +38,7 @@ export function lobbyModel(
     | "target"
     | "klaverjasRules"
     | "pilottaRules"
+    | "schieberRules"
   >
 ) {
   const waiting = table.status === "WAITING_FOR_PLAYERS";
@@ -71,6 +72,8 @@ export function lobbyModel(
     // The Klaverjas rule set (US-214); null at any other table.
     klaverjasRules: table.variant === "KLAVERJAS" ? (table.klaverjasRules ?? "AMSTERDAMS") : null, // The Pilotta rule set (US-217); null at any other table.
     pilottaRules: table.variant === "PILOTTA" ? (table.pilottaRules ?? "PILOTTA") : null,
+    // Whether a Schieber table plays the multipliers (US-220); null at any other table.
+    multipliers: table.variant === "SCHIEBER" ? (table.schieberRules?.multipliers ?? true) : null,
     target: table.target
   };
   return {

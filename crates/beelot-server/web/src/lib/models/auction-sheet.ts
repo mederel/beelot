@@ -37,12 +37,25 @@ export const REASONS = {
   dealerPlays: "The dealer must play: choose trumps"
 };
 
-export type AuctionMode = "bid" | "suit" | "take";
+export type AuctionMode = "bid" | "suit" | "take" | "choose";
+
+// Schieber (US-220): the six modes a chooser may name, and what each multiplies the scores by when the table plays the
+// multipliers (Eicheln and Rosen once, Schellen and Schilten twice, Obenabe three and Undenufe four times).
+export const SCHIEBER_MODES: [string, number][] = [
+  ["SPADES", 1],
+  ["CLUBS", 1],
+  ["HEARTS", 2],
+  ["DIAMONDS", 2],
+  ["NO_TRUMPS", 3],
+  ["BOTTOM_UP", 4]
+];
 
 export interface SuitChoice {
   suit: string;
   disabled: boolean;
   reason: string | null;
+  // Schieber: what the mode multiplies the scores by; null when the table plays no multipliers.
+  multiplier?: number | null;
 }
 
 export interface ValueChoice {
@@ -73,12 +86,18 @@ export interface AuctionSheetModel {
   // Bazar Blot after a contra (US-216): nobody may bid, so the panel shows only pass and recontra.
   closed: boolean;
   bid: { value: number; suit: string; disabled: boolean; reason: string | null } | null;
+  // Schieber: forehand may push the choice to their partner, who must choose.
+  schieben: { shown: boolean; disabled: boolean };
 }
 
 type AuctionInput = Pick<Bidding, "variant" | "round" | "playerTurn" | "complete" | "activePlayer" | "highestBid" | "coincheAllowed"> &
-  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings">>;
+  Partial<Pick<Bidding, "auction" | "upturnedCard" | "dealerIndex" | "currentPlayerIndex" | "recontraAllowed" | "contra" | "doublings" | "pushed">>;
 
-export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boolean; suit?: string | null; pilottaRules?: string | null } = {}): AuctionSheetModel {
+export function auctionSheet(
+  bidding: AuctionInput,
+  options: { allTrumps?: boolean; suit?: string | null; pilottaRules?: string | null; multipliers?: boolean } = {}
+): AuctionSheetModel {
+  if (bidding.variant === "SCHIEBER") return schieberSheet(bidding, options.multipliers !== false);
   const ranked = bidding.variant === "BULGARIAN";
   // Bazar Blot (US-216) bids tens of points, from 8 to 24 or kaput, in a suit or no trumps; after a contra nobody bids.
   const bazar = bidding.variant === "BAZAR_BLOT";
@@ -153,7 +172,31 @@ export function auctionSheet(bidding: AuctionInput, options: { allTrumps?: boole
     coinche: { shown: Boolean(bidding.coincheAllowed), disabled: !enabled, label: bazar ? "Contra" : pilotta ? doubleStep(options.pilottaRules, 1) : "Coinche" },
     recontra: { shown: Boolean(bidding.recontraAllowed), disabled: !enabled, label: pilotta ? doubleStep(options.pilottaRules, (bidding.doublings ?? 1) + 1) : "Recontra" },
     closed,
-    bid
+    bid,
+    schieben: { shown: false, disabled: true }
+  };
+}
+
+// Schieber (US-220): the six modes, and Schieben for forehand before anyone pushed.
+function schieberSheet(bidding: AuctionInput, multipliers: boolean): AuctionSheetModel {
+  const enabled = Boolean(bidding.playerTurn) && !bidding.complete;
+  const pushed = Boolean(bidding.pushed);
+  return {
+    mode: "choose",
+    ranked: false,
+    title: pushed ? "Your partner pushed: choose the trump" : "Choose the trump or push",
+    titleSuit: null,
+    history: bidding.auction ?? [],
+    enabled,
+    take: null,
+    suits: SCHIEBER_MODES.map(([suit, multiplier]) => ({ suit, disabled: !enabled, reason: null, multiplier: multipliers ? multiplier : null })),
+    values: null,
+    pass: { disabled: true, reason: enabled ? null : REASONS.waiting, reasonValue: enabled ? undefined : bidding.activePlayer },
+    coinche: { shown: false, disabled: true, label: "Coinche" },
+    recontra: { shown: false, disabled: true, label: "Recontra" },
+    closed: false,
+    bid: null,
+    schieben: { shown: !pushed, disabled: !enabled }
   };
 }
 

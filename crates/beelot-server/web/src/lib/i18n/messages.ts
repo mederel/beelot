@@ -1,5 +1,8 @@
 import type { Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 // The texts the server sends as codes (US-170), in each language, keyed by the code. A text is a sentence, or a
 // function of the parameters of its message and of `h`: `h.you(name)` is true for the built-in "You" seat, and
 // `h.suit(word, capitalise)` is a suit or contract word in the language. `i18n.js` renders them with `renderMessage`.
@@ -156,6 +159,19 @@ export const englishMessages: MessageTable = {
   "public-pilotta-rules": "Public tables always play Pilotta with the Cypriot rules.",
   "owner-sets-pilotta-rules": "Only the table owner can change the Pilotta rules.",
   "pilotta-rules-locked": "The Pilotta rules cannot change after the game starts.",
+  // Schieber (US-220).
+  "call-schieben": "Schieben",
+  "auction-dealt-schieber": "Nine cards have been dealt. Choose the trump, Obenabe or Undenufe, or push to your partner.",
+  "auction-schieben": (p: Params) => `${p.name} pushes to their partner.`,
+  "auction-chooses": (p: Params, h: Helpers) => `${p.name} chooses ${jassMode(p.trump, h, true)}.`,
+  "declared-stoeck": (p: Params) => `${p.name} declares Stöck.`,
+  "must-choose": "Your partner pushed the choice to you: choose the trump, Obenabe or Undenufe.",
+  "schieben-only-in-schieber": "Only in Schieber can you push the choice to your partner.",
+  "public-schieber-rules": "Public tables always play Schieber with the multipliers.",
+  "owner-sets-schieber-rules": "Only the table owner can change the Schieber rules.",
+  "schieber-rules-locked": "The Schieber rules cannot change after the game starts.",
+  "schieber-target-choices": "The match target must be 1,500, 2,500 or 3,000 points.",
+  "schieber-single-target-choices": "Without multipliers, the match target must be 1,000 or 1,500 points.",
   // Written by the page, not sent by the server.
   "cards-count": (p: Params) => `${p.count} cards`
 };

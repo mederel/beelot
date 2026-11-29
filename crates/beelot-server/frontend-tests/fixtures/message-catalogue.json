@@ -1209,7 +1209,7 @@
   },
   {
     "code": "auction-chooses",
-    "english": "You chooses No trumps.",
+    "english": "You chooses Obenabe.",
     "params": {
       "name": "You",
       "trump": "NO_TRUMPS"
@@ -1217,7 +1217,7 @@
   },
   {
     "code": "auction-chooses",
-    "english": "You chooses Bottom up.",
+    "english": "You chooses Undenufe.",
     "params": {
       "name": "You",
       "trump": "BOTTOM_UP"
@@ -1515,7 +1515,7 @@
   },
   {
     "code": "auction-chooses",
-    "english": "Chloe chooses No trumps.",
+    "english": "Chloe chooses Obenabe.",
     "params": {
       "name": "Chloe",
       "trump": "NO_TRUMPS"
@@ -1523,7 +1523,7 @@
   },
   {
     "code": "auction-chooses",
-    "english": "Chloe chooses Bottom up.",
+    "english": "Chloe chooses Undenufe.",
     "params": {
       "name": "Chloe",
       "trump": "BOTTOM_UP"

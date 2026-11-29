@@ -10,6 +10,7 @@
   import SuitText from "$lib/ui/SuitText.svelte";
   import Suit from "$lib/cards/Suit.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
+  import ChoosingPanel from "./ChoosingPanel.svelte";
   import type { TableGame } from "./game.svelte";
 
   let { game }: { game: TableGame } = $props();
@@ -100,11 +101,17 @@
       </div>
     {/if}
 
+    {#if model.mode === "choose"}
+      <ChoosingPanel {model} {disabled} onchoose={(trump) => game.bid("choose", { trump })} onschieben={() => game.bid("schieben")} />
+    {/if}
+
     <p class="reason" id="auction-reason"><SuitText text={auction.reason} /></p>
     {#if game.hintReason}<p class="hint-reason" role="status"><SuitText text={game.hintReason} /></p>{/if}
 
-    <div class="actions">
+    <div class="actions" class:empty={model.mode === "choose"}>
+      {#if model.mode !== "choose"}
       <Button variant="secondary" class={hintOn("pass") ? "hinted" : ""} disabled={model.pass.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("pass")}>{t("Pass")}</Button>
+      {/if}
       {#if model.take}
         <Button class={hintOn("take") ? "hinted" : ""} disabled={model.take.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("trump", { suit: model.take!.suit! })}>
           <SuitText text={t("Take {0}", suitName(model.take.suit))} />
@@ -294,6 +301,9 @@
   .hint-reason {
     color: var(--color-honey-300);
     font-weight: 650;
+  }
+  .actions.empty {
+    display: none;
   }
   .actions {
     display: flex;

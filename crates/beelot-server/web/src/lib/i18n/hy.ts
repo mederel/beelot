@@ -4,6 +4,9 @@
 // կաշառք (trick), պաս, կոնտրա, կապուտ.
 import type { Dictionary, Helpers, MessageTable, Params } from "./types";
 
+// A Jass mode (US-220): the suit in the language, Obenabe or Undenufe.
+const jassMode = (trump: string, h: Helpers, capitalise = false) => (trump === "NO_TRUMPS" ? "Obenabe" : trump === "BOTTOM_UP" ? "Undenufe" : h.suit(trump, capitalise));
+
 export const hy: Dictionary = {
   "Beelot — Play Belote": "Beelot — Խաղա բլոտ",
   "Start a game of Belote.": "Սկսիր բլոտի խաղ։",
@@ -854,6 +857,23 @@ export const hy: Dictionary = {
   "North–South: {0} card points + {1} last trick + {2} declarations + {3} Pilotta. East–West: {4} card points + {5} last trick + {6} declarations + {7} Pilotta.":
     "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} հայտարարություն + {3} Պիլոտա։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} հայտարարություն + {7} Պիլոտա։",
   "Pilotta variant": "Պիլոտա տարբերակ",
+  "Schieber": "Շիբեր",
+  "Schieber variant": "Շիբեր տարբերակ",
+  "Swiss Jass: choose the trump or push it to your partner": "Շվեյցարական ջաս․ ընտրիր կոզրը կամ փոխանցիր զուգընկերոջդ",
+  "Multipliers": "Բազմապատկիչներ",
+  "Hearts and diamonds count double, Obenabe triple and Undenufe four times.": "Սիրտը և ղառը հաշվվում են կրկնակի, Obenabe-ն՝ եռակի, Undenufe-ն՝ քառակի։",
+  "Choose the trump or push": "Ընտրիր կոզրը կամ փոխանցիր",
+  "Your partner pushed: choose the trump": "Զուգընկերդ փոխանցեց․ ընտրիր կոզրը",
+  "Push to your partner": "Փոխանցել զուգընկերոջը",
+  "Match! {0} take every trick: 100 more.": "Մաչ։ {0}-ը վերցնում են բոլոր կաշառքները․ ևս 100։",
+  "North–South: {0} card points + {1} last trick + {2} Weis + {3} Stöck. East–West: {4} card points + {5} last trick + {6} Weis + {7} Stöck.":
+    "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} Վայս + {3} Շտյոկ։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} Վայս + {7} Շտյոկ։",
+  "× {0}: North–South {1}, East–West {2}.": "× {0}՝ Հյուսիս–Հարավ {1}, Արևելք–Արևմուտք {2}։",
+  "North–South {0}, East–West {1}.": "Հյուսիս–Հարավ {0}, Արևելք–Արևմուտք {1}։",
+  "Schieber, the Swiss Jass, deals nine cards of a 36-card deck to each of four players, the partners facing each other. Forehand, left of the dealer (in the first deal, whoever holds the 7 of clubs), chooses the trump suit, Obenabe (no trumps, the ace high) or Undenufe (no trumps, the six high), or pushes the choice to their partner, who must then choose. Forehand leads. In trumps the jack and the nine rank highest; the 10 ranks below the queen. A player may always trump instead of following, may not undertrump, and need not play the jack of trumps when it is their only trump.":
+    "Շիբերը՝ շվեյցարական ջասը, 36 քարտանոց կապուկից բաժանում է ինը քարտ չորս խաղացողներից յուրաքանչյուրին, զուգընկերները դեմ առ դեմ։ Առաջին խաղացողը՝ բաժանողից ձախ (առաջին բաժանման ժամանակ նա, ով ունի խաչի 7-ը), ընտրում է կոզրը, Obenabe-ն (առանց կոզրի, տուզը ամենաուժեղն է) կամ Undenufe-ն (առանց կոզրի, վեցը ամենաուժեղն է), կամ ընտրությունը փոխանցում է զուգընկերոջը, որն այդ դեպքում պետք է ընտրի։ Առաջին խաղացողը սկսում է։ Կոզրում վալետը և ինը ամենաուժեղն են․ 10-ը թագուհուց ցածր է։ Միշտ կարելի է կոզրով կտրել գույնին պատասխանելու փոխարեն, չի կարելի ավելի ցածր կոզրով կտրել, և կոզրի վալետը պարտադիր չէ խաղալ, եթե այն միակ կոզրն է։",
+  "The cards are worth 152 and the last trick 5; a team taking every trick (a match) scores 100 more. With the first card, sequences (Weis) of three score 20, four 50, five 100, four of a kind 100 or 200 for the jacks, and only the team holding the best one scores; the king and queen of trumps (Stöck) are worth 20. With the multipliers, hearts and diamonds count twice, Obenabe three and Undenufe four times; the match is played to 2,500 by default, or 1,000 without them. When both teams reach it in a deal, Stöck counts first, then Weis, then the tricks.":
+    "Քարտերն արժեն 152, իսկ վերջին կաշառքը՝ 5․ բոլոր կաշառքները վերցրած թիմը (մաչ) ստանում է ևս 100։ Առաջին քարտի հետ երեքի հաջորդականությունները (Վայս) տալիս են 20, չորսինը՝ 50, հինգինը՝ 100, չորս միանման քարտ՝ 100, վալետների դեպքում՝ 200, և միավոր ստանում է միայն լավագույնն ունեցող թիմը․ կոզրի թագավորը և թագուհին (Շտյոկ) արժեն 20։ Բազմապատկիչներով սիրտը և ղառը հաշվվում են կրկնակի, Obenabe-ն՝ եռակի, Undenufe-ն՝ քառակի․ խաղը լռելյայն մինչև 2500 է, կամ 1000՝ առանց դրանց։ Եթե երկու թիմն էլ նույն բաժանման մեջ հասնում են նպատակին, նախ հաշվվում է Շտյոկը, հետո Վայսը, հետո կաշառքները։",
   "Pilotta, the Belote of Cyprus, deals eight cards to each player and turns none up. Starting left of the dealer, each player bids a number of tens from 8 to 25 in a suit, or passes; each bid needs a higher number, and three passes after a bid end the auction. An opponent of the highest bidder may double, which closes the bidding; the bidding team may redouble. A player who cannot follow must trump, and overtrump if they can, even over their partner.":
     "Պիլոտան՝ Կիպրոսի բլոտը, յուրաքանչյուր խաղացողին բաժանում է ութ քարտ և ոչ մեկը չի բացում։ Բաժանողի ձախից սկսած՝ յուրաքանչյուրը հայտարարում է 8-ից 25 տասնյակ որևէ գույնով կամ պաս է ասում․ յուրաքանչյուր հայտ պետք է ավելի բարձր լինի, և հայտից հետո երեք պասը ավարտում է հայտերը։ Ամենաբարձր հայտատուի հակառակորդը կարող է կոնտրա ասել, որը փակում է հայտերը․ հայտարարող թիմը կարող է ռեկոնտրա ասել։ Գույնը չունեցող խաղացողը պետք է կոզով կտրի և, եթե կարող է, գերազանցի, նույնիսկ իր զուգընկերոջը։",
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
@@ -1010,5 +1030,18 @@ export const hyMessages: MessageTable = {
   "pilotta-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201, 251, 301, 351 կամ 401 միավոր։",
   "public-pilotta-rules": "Հանրային սեղանները միշտ խաղում են Պիլոտա Կիպրոսի կանոններով։",
   "owner-sets-pilotta-rules": "Միայն սեղանի տերը կարող է փոխել Պիլոտայի կանոնները։",
-  "pilotta-rules-locked": "Պիլոտայի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։"
+  "pilotta-rules-locked": "Պիլոտայի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։",
+  // Schieber (US-220).
+  "call-schieben": "Շիբեն",
+  "auction-dealt-schieber": "Բաժանվել է ինը քարտ։ Ընտրիր կոզրը, Obenabe-ն կամ Undenufe-ն, կամ փոխանցիր զուգընկերոջդ։",
+  "auction-schieben": (p: Params, h: Helpers) => (h.you(p.name) ? "Դու փոխանցում ես զուգընկերոջդ։" : `${p.name}-ը փոխանցում է իր զուգընկերոջը։`),
+  "auction-chooses": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու ընտրում ես" : `${p.name}-ը ընտրում է`} ${jassMode(p.trump, h)}։`,
+  "declared-stoeck": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} Շտյոկ։`,
+  "must-choose": "Զուգընկերդ ընտրությունը փոխանցեց քեզ․ ընտրիր կոզրը, Obenabe-ն կամ Undenufe-ն։",
+  "schieben-only-in-schieber": "Ընտրությունը զուգընկերոջը կարելի է փոխանցել միայն Շիբերում։",
+  "public-schieber-rules": "Հանրային սեղանները միշտ խաղում են Շիբեր բազմապատկիչներով։",
+  "owner-sets-schieber-rules": "Միայն սեղանի տերը կարող է փոխել Շիբերի կանոնները։",
+  "schieber-rules-locked": "Շիբերի կանոնները չեն կարող փոխվել խաղի սկսվելուց հետո։",
+  "schieber-target-choices": "Խաղի նպատակը պետք է լինի 1500, 2500 կամ 3000 միավոր։",
+  "schieber-single-target-choices": "Առանց բազմապատկիչների խաղի նպատակը պետք է լինի 1000 կամ 1500 միավոր։"
 };

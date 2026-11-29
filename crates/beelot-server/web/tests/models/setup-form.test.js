@@ -1,11 +1,30 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { SETUP_MODES, DEFAULT_SETUP, defaultTarget, loadSetup, saveSetup, setupBlocks, createRequest, setupPath, setupHome, submitLabel, targetsOf } from "$lib/models/setup-form";
+import {
+  SETUP_MODES,
+  DEFAULT_SETUP,
+  TARGETS,
+  VARIANTS,
+  defaultTarget,
+  loadSetup,
+  saveSetup,
+  setupBlocks,
+  createRequest,
+  setupPath,
+  setupHome,
+  submitLabel,
+  targetsOf
+} from "$lib/models/setup-form";
 import { seatCountOf } from "$lib/models/seat-count";
 
 const memoryStorage = () => {
   const data = new Map();
   return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+};
+const memoryStore = (entries) => {
+  const storage = memoryStorage();
+  for (const [key, value] of Object.entries(entries)) storage.setItem(key, value);
+  return storage;
 };
 const blockedStorage = {
   getItem() {
@@ -25,7 +44,8 @@ test("the modes are solo, pass and crew and the defaults are a relaxed 1,000-poi
     allTrumps: true,
     target: 1000,
     klaverjasRules: "AMSTERDAMS",
-    pilottaRules: "PILOTTA"
+    pilottaRules: "PILOTTA",
+    multipliers: true
   });
 });
 
@@ -35,7 +55,16 @@ test("with nothing saved every mode loads the defaults", () => {
 
 test("choices are remembered per mode and do not leak into another mode", () => {
   const storage = memoryStorage();
-  const solo = { variant: "CONTREE", difficulty: "CHALLENGING", announcements: false, allTrumps: false, target: 500, klaverjasRules: "ROTTERDAMS", pilottaRules: "PILOTTA" };
+  const solo = {
+    variant: "CONTREE",
+    difficulty: "CHALLENGING",
+    announcements: false,
+    allTrumps: false,
+    target: 500,
+    klaverjasRules: "ROTTERDAMS",
+    pilottaRules: "PILOTTA",
+    multipliers: true
+  };
   saveSetup(storage, "solo", solo);
   assert.deepEqual(loadSetup(storage, "solo"), solo);
   assert.deepEqual(loadSetup(storage, "pass"), DEFAULT_SETUP);
@@ -155,7 +184,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   assert.deepEqual(setupBlocks("solo", "CONTREE"), {
     seats: false,
@@ -165,7 +195,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: true,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
     seats: true,
@@ -175,7 +206,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   assert.deepEqual(setupBlocks("pass", "CONTREE"), {
     seats: true,
@@ -185,7 +217,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: true,
     allTrumps: true,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
     seats: false,
@@ -195,7 +228,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   assert.deepEqual(setupBlocks("crew", "CONTREE"), {
     seats: false,
@@ -205,7 +239,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
   // Bela always plays its declarations, so it has no switch for them (US-218).
   assert.deepEqual(setupBlocks("solo", "BELA"), {
@@ -216,7 +251,8 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     announcements: false,
     allTrumps: false,
     klaverjasRules: false,
-    pilottaRules: false
+    pilottaRules: false,
+    schieberRules: false
   });
 });
 
@@ -239,4 +275,41 @@ test("a Contrée match defaults to 2,000 points and a Classic one to 1,000 (US-1
   assert.equal(defaultTarget("CLASSIC"), 1000);
   assert.equal(defaultTarget(undefined), 1000);
   assert.ok([500, 1000, 1500, 2000].includes(defaultTarget("CONTREE")));
+});
+
+// Schieber (US-220): the multipliers decide the targets, 1,500, 2,500 or 3,000 with them, 1,000 or 1,500 without.
+test("Schieber's targets follow the multipliers", () => {
+  assert.deepEqual(targetsOf("SCHIEBER", true), [1500, 2500, 3000]);
+  assert.deepEqual(targetsOf("SCHIEBER", false), [1000, 1500]);
+  assert.deepEqual(targetsOf("SCHIEBER"), [1500, 2500, 3000], "multipliers by default");
+  assert.equal(defaultTarget("SCHIEBER", true), 2500);
+  assert.equal(defaultTarget("SCHIEBER", false), 1000);
+  assert.deepEqual(targetsOf("CLASSIC", false), TARGETS);
+  assert.ok(VARIANTS.includes("SCHIEBER"));
+  assert.equal(DEFAULT_SETUP.multipliers, true);
+});
+
+test("a Schieber setup asks for the multipliers and sends its rule set", () => {
+  const blocks = setupBlocks("solo", "SCHIEBER");
+  assert.equal(blocks.schieberRules, true);
+  assert.equal(setupBlocks("solo", "CLASSIC").schieberRules, false);
+  assert.equal(setupBlocks("crew", "SCHIEBER").schieberRules, false);
+  const request = createRequest("solo", { ...DEFAULT_SETUP, variant: "SCHIEBER", multipliers: false, target: 1000, seats: [], playerName: "" });
+  assert.deepEqual(request.schieberRules, { multipliers: false });
+  assert.equal(request.target, 1000);
+  assert.equal(createRequest("solo", { ...DEFAULT_SETUP, seats: [], playerName: "" }).schieberRules, undefined);
+});
+
+test("a saved Schieber setup comes back with its multipliers and a target they offer", () => {
+  const storage = memoryStore({
+    "beelot.setup.solo": JSON.stringify({ variant: "SCHIEBER", difficulty: "RELAXED", announcements: true, allTrumps: false, target: 1000, multipliers: false })
+  });
+  const setup = loadSetup(storage, "solo");
+  assert.equal(setup.variant, "SCHIEBER");
+  assert.equal(setup.multipliers, false);
+  assert.equal(setup.target, 1000);
+  const mixed = memoryStore({
+    "beelot.setup.solo": JSON.stringify({ variant: "SCHIEBER", difficulty: "RELAXED", announcements: true, allTrumps: false, target: 1000, multipliers: true })
+  });
+  assert.deepEqual(loadSetup(mixed, "solo"), DEFAULT_SETUP, "1,000 is no target with the multipliers");
 });
