@@ -1524,7 +1524,6 @@
     "fr": "Chloe joue un joker en Gustav (Undenufe d'abord).",
     "nl": "Chloe speelt een joker als Gustav (eerst Undenufe)."
   },
-<<<<<<< HEAD
   "Only in Differenzler do you predict your points.": {
     "en": "Only in Differenzler do you predict your points.",
     "fr": "On n'annonce ses points qu'au Differenzler.",
@@ -1609,7 +1608,7 @@
     "en": "Chloe announces 40 points.",
     "fr": "Chloe annonce 40 points.",
     "nl": "Chloe kondigt 40 punten aan."
-=======
+  },
   "Public tables always play Classic Belote with the classic rules.": {
     "en": "Public tables always play Classic Belote with the classic rules.",
     "fr": "Les tables publiques jouent toujours la belote classique avec les règles classiques.",
@@ -1624,6 +1623,5 @@
     "en": "The Classic rules cannot change after the game starts.",
     "fr": "Les règles classiques ne peuvent pas changer après le début de la partie.",
     "nl": "De klassieke regels kunnen niet wijzigen nadat het spel begonnen is."
->>>>>>> 22ab3f0 (feat: offer the Moroccan rules in the table creation form (US-225))
   }
 }

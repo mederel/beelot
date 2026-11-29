@@ -332,7 +332,14 @@ impl BiddingState {
             (3..=4).contains(&players),
             "Differenzler seats three or four players."
         );
-        Self::dealt_to(Variant::Differenzler, players, dealer, rng, deck, ClassicRules::default())
+        Self::dealt_to(
+            Variant::Differenzler,
+            players,
+            dealer,
+            rng,
+            deck,
+            ClassicRules::default(),
+        )
     }
 
     /// [`BiddingState::dealt_from`] at a table of `seats` players.

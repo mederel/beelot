@@ -43,7 +43,6 @@ export function isClassicRules(value: unknown): value is ClassicRules {
 export function isMoroccanRules(rules: ClassicRules): boolean {
   return rules.direction === "COUNTER_CLOCKWISE" && rules.capotPoints === 252 && rules.forcedJack;
 }
-}
 
 export const DEFAULT_SETUP: Setup = {
   variant: "CLASSIC",
