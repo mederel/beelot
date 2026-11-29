@@ -219,7 +219,7 @@
     border-radius: 1.2rem;
     font-size: 0.88rem;
     color: var(--color-muted);
-    text-align: left;
+    text-align: start;
   }
   .recap-heading {
     margin-top: 0.4rem;

@@ -55,6 +55,9 @@ the `check` job's step "Check that Cargo.lock is up to date" fails, the lock's c
   plan in `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`. Write them before the code; a story
   without both is not ready to open as a pull request.
 - Prefer clear, idiomatic code and small, reviewable commits.
+- Every commit is GPG-signed: set `commit.gpgsign=true` (the signing key is `user.signingkey`, `31AF284B`) or commit with
+  `-S`. To sign commits already on a branch, rebase them with
+  `git rebase --exec 'git commit --amend --no-edit -S' <base>` and force-push the branch.
 - Do not modify generated files unless the task explicitly requires it.
 - Pull request titles are Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, ...):
   PRs are squash-merged, the title becomes the commit, a `feat:` commit makes the

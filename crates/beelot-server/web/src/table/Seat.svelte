@@ -99,11 +99,12 @@
   .seat.top {
     flex-direction: row;
     gap: 0.5rem;
-    padding: 0.2rem 0.8rem 0.2rem 0.25rem;
+    padding-block: 0.2rem;
+    padding-inline: 0.25rem 0.8rem;
     border-radius: 99px;
     background: rgb(0 0 0 / 0.25);
     border: 1px solid rgb(255 255 255 / 0.08);
-    text-align: left;
+    text-align: start;
   }
   .avatar-wrap {
     position: relative;
@@ -143,11 +144,12 @@
     padding: 0;
     background: none;
     max-width: 12rem;
-    text-align: left;
+    text-align: start;
   }
   .seat.top {
     gap: 0.5rem;
-    padding: 0.25rem 0.75rem 0.25rem 0.3rem;
+    padding-block: 0.25rem;
+    padding-inline: 0.3rem 0.75rem;
     border-radius: 99px;
     background: rgb(0 0 0 / 0.28);
   }

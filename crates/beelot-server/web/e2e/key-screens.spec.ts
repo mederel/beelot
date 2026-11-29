@@ -370,3 +370,109 @@ test.describe("the sheets", () => {
     await expectLayout(page, "the rules sheet", { exemptions: EXEMPTIONS });
   });
 });
+
+// The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
+// page's direction and language. The fixtures' `problems` fixture fails the test on any content security policy
+// violation, so these passes also prove the Arabic font is served by the site itself.
+test.describe("the key screens in Arabic", () => {
+  test.use({ language: "ar" });
+
+  test("the page is right to left and in Arabic", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+    await expectLayout(page, "the home in Arabic");
+  });
+
+  test("the setup sheet, the Classic auction, mid-trick and the round result in Arabic", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/play/bot", { waitUntil: "networkidle" });
+    await expectLayout(page, "the setup sheet in Arabic", { exemptions: EXEMPTIONS });
+
+    await openTable(page, fixture("classic_auction_round_2"), `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator(".hand")).toBeVisible();
+    await expectLayout(page, "the Classic auction in Arabic", TABLE);
+
+    const contree = fixture("contree_bidding");
+    Object.assign(contree.bidding, { coincheAllowed: true, highestBidder: "Camille", highestBid: 110, highestBidSuit: "HEARTS" });
+    await openTable(page, contree, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expectLayout(page, "the Contrée auction in Arabic", TABLE);
+
+    await openTable(page, fixture("trick_under_review"), `/online/private/table/${TABLE_ID}`);
+    await expect(page.locator(".hand")).toBeVisible();
+    await expect(page.locator(".trick")).toBeVisible();
+    await expectLayout(page, "mid-trick in Arabic", TABLE);
+
+    await openTable(page, fixture("round_over_with_announcements"), `/play/bot/game/${TABLE_ID}`);
+    await expect(page.locator("section.result")).toBeVisible();
+    await expectLayout(page, "the round result in Arabic", TABLE);
+  });
+
+  test("the match end and the lobby in Arabic", async ({ page }) => {
+    const table = fixture("round_over_with_announcements");
+    table.match = {
+      complete: true,
+      eastWest: 1020,
+      northSouth: 760,
+      winner: "East–West",
+      target: 1000,
+      recap: {
+        rounds: 6,
+        biggestRound: { round: 3, team: "East–West", points: 182 },
+        announcements: {
+          northSouth: { tierce: 1, cinquante: 0, cent: 0, carre: 0 },
+          eastWest: { tierce: 2, cinquante: 1, cent: 0, carre: 1 }
+        }
+      }
+    };
+    await openTable(page, table, `/play/bot/game/${TABLE_ID}`);
+    await expect(page.getByRole("dialog").first()).toBeVisible();
+    await expectLayout(page, "the match end in Arabic", TABLE);
+
+    await openTable(page, fixture("lobby_waiting"), `/online/private/table/${TABLE_ID}`);
+    await expect(page.locator("section.lobby")).toBeVisible();
+    await expectLayout(page, "the lobby in Arabic", TABLE);
+  });
+
+  test("the pages in Arabic: crew, statistics, leaderboard, Me, privacy, tutorial and rules", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/online/private", { waitUntil: "networkidle" });
+    await expectLayout(page, "the crew tab in Arabic", { exemptions: EXEMPTIONS });
+
+    await serveApi(page, { routes: { "/api/statistics": { status: 401, json: {} } } });
+    await page.goto("/stats", { waitUntil: "networkidle" });
+    await expectLayout(page, "the statistics as a guest in Arabic", { exemptions: EXEMPTIONS });
+
+    const rows = Array.from({ length: 8 }, (_, index) => ({
+      rank: index + 1,
+      name: ["Ana", "Camille", "Luc", "Manon", "Ben", "Zoé", "Inès", "Hugo"][index],
+      rating: 1800 - index * 40,
+      matches: 40 - index
+    }));
+    await serveApi(page, {
+      account: signedIn,
+      routes: {
+        "/api/leaderboard?variant=CLASSIC": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 }
+      }
+    });
+    await page.goto("/leaderboard", { waitUntil: "networkidle" });
+    await expectLayout(page, "the leaderboard in Arabic", { exemptions: EXEMPTIONS });
+
+    await serveApi(page, { account: signedIn });
+    await page.goto("/settings", { waitUntil: "networkidle" });
+    await expectLayout(page, "the Me tab in Arabic", { exemptions: EXEMPTIONS });
+
+    await serveApi(page);
+    await page.goto("/privacy", { waitUntil: "networkidle" });
+    await expectLayout(page, "the privacy policy in Arabic", { exemptions: EXEMPTIONS });
+
+    await page.goto("/tutorial", { waitUntil: "networkidle" });
+    await expectLayout(page, "the tutorial in Arabic", { exemptions: EXEMPTIONS });
+
+    await page.goto("/rules", { waitUntil: "networkidle" });
+    await expectLayout(page, "the rules sheet in Arabic", { exemptions: EXEMPTIONS });
+  });
+});

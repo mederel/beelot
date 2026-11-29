@@ -67,7 +67,7 @@
   }
   ul {
     margin-top: 0.5rem;
-    padding-left: 1.2rem;
+    padding-inline-start: 1.2rem;
     list-style: disc;
   }
   li + li {

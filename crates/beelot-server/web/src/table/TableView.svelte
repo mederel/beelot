@@ -218,7 +218,8 @@
     grid-template-rows: auto 1fr auto;
     height: 100dvh;
     overflow: hidden;
-    padding: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) 0 max(0.5rem, env(safe-area-inset-left));
+    padding-block: max(0.5rem, env(safe-area-inset-top)) 0;
+    padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
     --hand-cw: clamp(3.9rem, 18.5vw, 6.4rem);
     --trick-cw: clamp(3.5rem, 15vw, 5.4rem);
     /* The room the header, the margins, the notch, the home indicator and the hand take, whatever its size: the auction panel never grows past the rest of the screen. */

@@ -70,7 +70,7 @@
   .toggle {
     position: absolute;
     z-index: 10;
-    right: 0.6rem;
+    inset-inline-end: 0.6rem;
     bottom: 0.6rem;
     display: grid;
     place-items: center;
@@ -84,7 +84,7 @@
   .tray {
     position: absolute;
     z-index: 10;
-    right: 0.6rem;
+    inset-inline-end: 0.6rem;
     bottom: 4rem;
     display: grid;
     gap: 0.25rem;
@@ -102,7 +102,7 @@
     min-height: 2.75rem; /* 44 px: the smallest target on a touch screen */
     padding: 0 0.8rem;
     border-radius: 0.8rem;
-    text-align: left;
+    text-align: start;
     font-weight: 600;
     font-size: 0.88rem;
   }

@@ -60,7 +60,7 @@
     border-bottom: 1px solid rgb(127 127 127 / 0.25);
   }
   th {
-    text-align: left;
+    text-align: start;
   }
   /* In the round result the slate scrolls: the teams' names stay above their columns. */
   thead th {
@@ -71,7 +71,7 @@
   }
   th.team,
   td {
-    text-align: right;
+    text-align: end;
     width: 30%;
     overflow-wrap: anywhere;
   }

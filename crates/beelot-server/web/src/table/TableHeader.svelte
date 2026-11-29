@@ -128,7 +128,7 @@
      (a 1024 px tablet needs it). A narrow portrait screen has no room for both (see e2e/key-screens.spec.ts). */
   @media (min-width: 37.5rem) and (max-width: 67rem) {
     .header {
-      padding-right: 10rem;
+      padding-inline-end: 10rem;
     }
   }
   .menu-wrap {
@@ -161,13 +161,16 @@
     position: absolute;
     z-index: 50;
     top: calc(100% + 0.4rem);
-    left: 0;
+    inset-inline-start: 0;
     display: grid;
     min-width: 14rem;
     padding: 0.4rem;
     border-radius: 1.1rem;
     background: rgb(20 17 40 / 0.95);
     transform-origin: top left;
+  }
+  :global([dir="rtl"]) .menu {
+    transform-origin: top right;
   }
   .menu-title {
     padding: 0.5rem 0.75rem 0.4rem;
@@ -186,7 +189,7 @@
     color: var(--color-ink);
     font-weight: 600;
     text-decoration: none;
-    text-align: left;
+    text-align: start;
   }
   .menu button:hover,
   .menu a:hover {

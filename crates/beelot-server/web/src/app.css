@@ -61,10 +61,22 @@
   unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
 }
 
+/* Arabic (US-224): Geist and Bricolage have no Arabic letters either, so both stacks fall back to Noto Sans Arabic for
+   that script only (the Arabic block, the Arabic-Indic digits and the presentation forms the page may write). Its
+   unicode-range keeps every other page from downloading it. */
+@font-face {
+  font-family: "Noto Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0660-0669, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+061C, U+06D4, U+2705, U+2713-2714, U+26A1;
+}
+
 /* ---------------------------------------------------------------- tokens */
 @theme {
-  --font-sans: "Geist", "Noto Sans Armenian", "Noto Sans Greek", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Bricolage", "Geist", "Noto Sans Armenian", "Noto Sans Greek", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Geist", "Noto Sans Armenian", "Noto Sans Greek", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage", "Geist", "Noto Sans Armenian", "Noto Sans Greek", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
 
   --color-night-950: #07060f;
   --color-night-900: #0b0a14;
@@ -302,6 +314,18 @@
   transition-duration: 0.01ms !important;
 }
 
+/* In a right-to-left language (US-224) the directional icons point the other way: "next" is to the left. */
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-corner-up-left,
+[dir="rtl"] .lucide-corner-up-right,
+[dir="rtl"] .lucide-undo-2,
+[dir="rtl"] .lucide-redo-2 {
+  scale: -1 1;
+}
+
 /* ---------------------------------------------------------------- shared pieces */
 @layer components {
   .glass {
@@ -385,11 +409,13 @@
     width: 100%;
     max-width: 68rem;
     margin-inline: auto;
-    padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 7.5rem max(1rem, env(safe-area-inset-left));
+    padding-block: max(1.25rem, env(safe-area-inset-top)) 7.5rem;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
   }
   @media (min-width: 1024px) {
     .page {
-      padding: 2.5rem max(2.5rem, env(safe-area-inset-right)) 3rem max(2.5rem, env(safe-area-inset-left));
+      padding-block: 2.5rem 3rem;
+      padding-inline: max(2.5rem, env(safe-area-inset-left)) max(2.5rem, env(safe-area-inset-right));
     }
   }
   .page-title {
@@ -414,7 +440,7 @@
   }
   .data-table th, .data-table td {
     padding: 0.7rem 0.75rem;
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
   }
   /* A player's name is 30 characters without a space at most: the cell breaks it rather than widen the page (US-204). */

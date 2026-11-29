@@ -9,7 +9,7 @@ import type { Coded, Dictionary, Language, MessageTable, Params } from "./types"
 
 export type { Coded, Language } from "./types";
 
-export const LANGUAGES: Language[] = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el"];
+export const LANGUAGES: Language[] = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el", "ar"];
 
 interface Locale {
   dictionary: Dictionary;
@@ -61,6 +61,8 @@ const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագա�
 const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
 const germanRankNames: Record<string, string> = { A: "Ass", K: "König", Q: "Dame", J: "Bube" };
 const italianRankNames: Record<string, string> = { A: "asso", K: "re", Q: "donna", J: "fante" };
+// Arabic (US-224): the rank words of a card's name, «آس القلب» (ace of hearts).
+const arabicRankNames: Record<string, string> = { A: "آس", K: "ملك", Q: "سيدة", J: "جاك" };
 
 const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable }>> = {
   fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages })),
@@ -70,7 +72,8 @@ const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: 
   hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages })),
   el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages })),
   de: () => import("./de").then((module) => ({ dictionary: module.de, messages: module.deMessages })),
-  it: () => import("./it").then((module) => ({ dictionary: module.it, messages: module.itMessages }))
+  it: () => import("./it").then((module) => ({ dictionary: module.it, messages: module.itMessages })),
+  ar: () => import("./ar").then((module) => ({ dictionary: module.ar, messages: module.arMessages }))
 };
 
 const locales: Record<Language, Locale | null> = {
@@ -188,6 +191,21 @@ const locales: Record<Language, Locale | null> = {
       { A: "asso", K: "re", Q: "ober", J: "under", "10": "banner" },
       (rank, suit) => `${rank} di ${suit}`
     )
+  },
+  // Arabic (US-224): right to left; the suits and contracts as Arabic players name them, the card's name with the suit
+  // in the definite form («آس القلب»); the faces keep the Latin initials printed on the decks of the region.
+  ar: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "برسيم", diamonds: "ماسة", hearts: "قلب", spades: "بستوني", "all trumps": "الكل أتو", "no trumps": "بدون أتو" },
+    rankLabels: { A: "A", K: "K", Q: "Q", J: "J" },
+    cardName: (rank, suit) => `${arabicRankNames[rank] ?? rank} ال${suit}`,
+    swiss: swissWords(
+      { hearts: "أجراس", diamonds: "دروع", spades: "بلوط", clubs: "ورود" },
+      SWISS_RANK_LABELS,
+      { A: "آس", K: "ملك", Q: "أوبر", J: "أوندر", "10": "راية" },
+      (rank, suit) => `${rank} ال${suit}`
+    )
   }
 };
 
@@ -222,22 +240,54 @@ export async function loadLanguage(lang: Language): Promise<void> {
   locale.dictionary = loaded.dictionary;
 }
 
+// The languages laid out right to left (US-224): the page's direction follows the language.
+export function isRTL(lang: Language = state.language): boolean {
+  return lang === "ar";
+}
+
+function applyDirection(lang: Language): void {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = isRTL(lang) ? "rtl" : "ltr";
+}
+
 export async function setLanguage(next: Language): Promise<void> {
   if (!LANGUAGES.includes(next) || next === state.language) return;
   await loadLanguage(next).catch(() => {});
   local.setItem(KEYS.language, next);
   state.language = next;
-  if (typeof document !== "undefined") document.documentElement.lang = next;
+  applyDirection(next);
 }
 
 function locale(lang: Language = state.language): Locale | null {
   return locales[lang];
 }
 
-// `t("Win {0} of {1}", a, b)`: the text in the language, with its placeholders filled.
+// The locale the numbers of a language are written in. Arabic (US-224) follows the player's region: a Maghreb browser
+// (ar-MA, ar-DZ, ar-TN) gets Western digits, a Mashreq one (ar-LB, ar-EG, ar-SA, …) Arabic-Indic; no Arabic region falls
+// back to the CLDR default of "ar" (Western digits in current CLDR).
+function numberLocale(lang: Language = state.language): string {
+  if (lang !== "ar") return lang;
+  const region = /^ar-([A-Za-z]{2})/i.exec(typeof navigator === "undefined" ? "" : (navigator.language ?? ""))?.[1];
+  return region ? `ar-${region.toUpperCase()}` : "ar";
+}
+
+// A number in the language, in the region's digits for Arabic (US-224).
+export function formatNumberIn(lang: Language, value: number | string): string {
+  return Number(value).toLocaleString(numberLocale(lang));
+}
+
+// `t("Win {0} of {1}", a, b)`: the text in the language, with its placeholders filled. A numeric placeholder is
+// formatted in the language's digits only for Arabic (US-224: the region's digits); the other languages stringify,
+// as they always have.
 export function t(text: string, ...args: unknown[]): string {
   const out = locale()?.dictionary[text] ?? text;
-  return args.length ? out.replace(/\{(\d+)\}/g, (_, index) => String(args[Number(index)])) : out;
+  return args.length
+    ? out.replace(/\{(\d+)\}/g, (_, index) => {
+        const arg = args[Number(index)];
+        return typeof arg === "number" && state.language === "ar" ? formatNumber(arg) : String(arg);
+      })
+    : out;
 }
 
 // Whether the language has its own text for this key (the translation tests use it).
@@ -263,7 +313,11 @@ export function suitName(suit: string | null | undefined, capitalised = true): s
 export function renderMessage(code: string, params: Params = {}, lang: Language = state.language): string | null {
   const text = (lang === "en" ? englishMessages : locales[lang]?.messages)?.[code];
   if (text === undefined) return null;
-  const helpers = { you: (name: string) => name === "You", suit: (word: string, cap?: boolean) => suitNameIn(lang, word, cap) };
+  const helpers = {
+    you: (name: string) => name === "You",
+    suit: (word: string, cap?: boolean) => suitNameIn(lang, word, cap),
+    num: (value: unknown) => formatNumberIn(lang, Number(value))
+  };
   return typeof text === "function" ? text(params, helpers) : text;
 }
 
@@ -313,7 +367,7 @@ export function playerName(name: string | null | undefined): string {
 }
 
 export function formatNumber(value: number | string): string {
-  return Number(value).toLocaleString(state.language);
+  return formatNumberIn(state.language, value);
 }
 
-if (typeof document !== "undefined") document.documentElement.lang = state.language;
+applyDirection(state.language);

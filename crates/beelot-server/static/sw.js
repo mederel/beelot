@@ -8,11 +8,12 @@
 // that name never changes, so the copy kept here is used first and the server is asked only for a name not kept yet. A new
 // version is seen on the next load all the same: the page is revalidated, and it names the new files. The cache's name changes
 // with the content of the files, so a new build throws the old copies away.
-const CACHE = "beelot-shell-1a2cc71b9cb7";
+const CACHE = "beelot-shell-b860ec41c3b0";
 const FILES = [
   "/",
   "/apple-touch-icon.png",
-  "/assets/app-CBexjOyN.js",
+  "/assets/app-ChrRB1Hp.js",
+  "/assets/ar-DsMGdOlY.js",
   "/assets/bg-DlhSpKlO.js",
   "/assets/bricolage-grotesque-latin-ext-wght-normal-CcLUaPy7.woff2",
   "/assets/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2",
@@ -26,9 +27,10 @@ const FILES = [
   "/assets/hy-CNs7OdQc.js",
   "/assets/it-ogLn1ePV.js",
   "/assets/nl-y4LOSH8L.js",
+  "/assets/noto-sans-arabic-arabic-wght-normal-BhzieyvS.woff2",
   "/assets/noto-sans-armenian-armenian-wght-normal-BU0Cf2gc.woff2",
   "/assets/noto-sans-greek-wght-normal-Ymb6dZNd.woff2",
-  "/assets/style-mpHA8Aqx.css",
+  "/assets/style-B0r0D26h.css",
   "/assets/telemetry-B5Pjjv2u.js",
   "/favicon.svg",
   "/icon-192.png",

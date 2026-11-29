@@ -354,7 +354,7 @@
   }
   dd {
     font-weight: 650;
-    text-align: right;
+    text-align: end;
   }
   .result {
     padding: 0.2rem 0.6rem;
