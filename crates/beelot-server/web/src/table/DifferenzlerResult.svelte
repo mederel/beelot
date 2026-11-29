@@ -5,6 +5,7 @@
   import { rankedRows, type DifferenzlerRow } from "$lib/models/differenzler";
 
   let { rows, final = false }: { rows: DifferenzlerRow[]; final?: boolean } = $props();
+  const shown = (value: number | null) => (value === null ? "—" : formatNumber(value));
 </script>
 
 <table class="results tabular">
@@ -26,13 +27,13 @@
     {#each final ? rankedRows(rows) : rows as row (row.seat)}
       <tr class:mine={row.mine}>
         {#if final}
-          <td>{row.place}</td>
+          <td>{shown(row.place)}</td>
           <th scope="row" class="name">{playerName(row.name)}</th>
         {:else}
           <th scope="row" class="name">{playerName(row.name)}</th>
-          <td>{row.prediction ?? "—"}</td>
-          <td>{row.taken}</td>
-          <td>{row.penalty ?? "—"}</td>
+          <td>{shown(row.prediction)}</td>
+          <td>{shown(row.taken)}</td>
+          <td>{shown(row.penalty)}</td>
         {/if}
         <td><strong>{formatNumber(row.total)}</strong></td>
       </tr>
@@ -63,7 +64,7 @@
     border-top: 1px solid rgb(255 255 255 / 0.08);
   }
   .name {
-    text-align: left;
+    text-align: start;
   }
   .mine {
     color: var(--color-honey-300);

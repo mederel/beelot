@@ -103,3 +103,17 @@ export async function expectScoresClear(page: Page) {
   });
   expect(covered, "the scores under the account button").toEqual([]);
 }
+
+/** The status line does not show through the title of a deal's result: the header is taller than the teams'. */
+export async function expectResultTitleClear(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const title = document.querySelector("section.result h2")!.getBoundingClientRect();
+        const status = document.querySelector(".status-row")!;
+        const box = status.getBoundingClientRect();
+        return getComputedStyle(status).opacity === "0" || box.bottom <= title.top || box.top >= title.bottom;
+      })
+    )
+    .toBe(true);
+}

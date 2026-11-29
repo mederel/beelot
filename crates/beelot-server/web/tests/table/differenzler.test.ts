@@ -1,9 +1,9 @@
 // Differenzler's own parts of the table (US-222): the prediction panel, the scores in the header and the results.
 import assert from "node:assert/strict";
 import { flushSync, mount, unmount } from "svelte";
-import { test } from "vitest";
+import { test, vi } from "vitest";
 import { differenzlerRows } from "$lib/models/differenzler";
-import { suitName } from "$lib/i18n/i18n.svelte";
+import { loadLanguage, setLanguage, suitName } from "$lib/i18n/i18n.svelte";
 import { playView } from "$lib/models/game-events";
 import DifferenzlerResult from "../../src/table/DifferenzlerResult.svelte";
 import DifferenzlerScores from "../../src/table/DifferenzlerScores.svelte";
@@ -58,6 +58,12 @@ test("the panel steps by 1 and 10 within the bounds and sends the prediction", (
   done();
 });
 
+test("the signed numbers and the range read left to right in a right-to-left language", () => {
+  const { target, done } = render(PredictionPanel, { disabled: false, onpredict: () => {} });
+  for (const control of target.querySelectorAll("[data-step], input")) assert.equal(control.getAttribute("dir"), "ltr");
+  done();
+});
+
 test("the header gives each player's points against the prediction and the total, and the deal", () => {
   const rows = differenzlerRows(snapshot({ taken: [12, 0, 30] }))!;
   const { target, done } = render(DifferenzlerScores, { rows, deal: 3, deals: 12 });
@@ -103,4 +109,19 @@ test("a deal's end is announced without a contract", () => {
   const board = { seats: [{ name: "You" }], activePlayerIndex: 0, currentTrick: [], completedTricks: 12, reviewingCompletedTrick: false, roundResult: {}, variant: "DIFFERENZLER" };
   const view = playView(board as never, { complete: false } as never);
   assert.deepEqual(view.kind === "play" && view.round, { made: null });
+});
+
+test("an Arabic player of the Mashreq reads the scores in their digits", async () => {
+  vi.stubGlobal("navigator", { language: "ar-EG", languages: ["ar-EG"] });
+  await loadLanguage("ar");
+  await setLanguage("ar");
+  const rows = differenzlerRows(snapshot({ taken: [12, 0, 30] }))!;
+  const header = render(DifferenzlerScores, { rows, deal: 3, deals: 12 });
+  assert.deepEqual(texts(header.target, "[data-player] [data-taken]"), ["١٢ / ٤٠", "٠ / ٦٠", "٣٠ / ٥٠"]);
+  header.done();
+  const result = render(DifferenzlerResult, { rows });
+  assert.deepEqual(texts(result.target, "tbody tr:first-child td").slice(0, 2), ["٤٠", "١٢"]);
+  result.done();
+  await setLanguage("en");
+  vi.unstubAllGlobals();
 });

@@ -2,7 +2,7 @@
   // A seat at the table: the avatar (a bot's face changes with the game, US-088), the name and team, the cards left, the
   // dealer token (it slides to the next dealer, US-097), the contract badge, the latest call and the thinking dots.
   import { fly, scale } from "$lib/ui/motion";
-  import { localized, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
+  import { localized, playerName, suitName, t, formatNumber } from "$lib/i18n/i18n.svelte";
   import { callKind } from "$lib/models/contract-badge";
   import { settings } from "$lib/stores/settings.svelte";
   import Avatar from "$lib/avatars/Avatar.svelte";
@@ -25,7 +25,7 @@
   // Differenzler (US-222): no team; the seat shows its points against its prediction while the cards are played.
   const row = $derived(game.differenzler?.rows[seat.index] ?? null);
   const side = $derived(row ? (seat.index === game.viewer ? 0 : 1) : seat.index % 2);
-  const progress = $derived(row && game.stage === "play" ? `${row.taken} / ${row.prediction ?? "—"}` : "");
+  const progress = $derived(row && game.stage === "play" ? `${formatNumber(row.taken)} / ${row.prediction === null ? "—" : formatNumber(row.prediction)}` : "");
   const label = $derived(
     (row
       ? t("{0}, {1}{2}", playerName(seat.name), count, seat.active ? t(", active player") : "") + (progress ? t(", {0} taken of {1} predicted", row.taken, row.prediction ?? "—") : "")

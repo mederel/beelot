@@ -16,7 +16,7 @@
 </script>
 
 {#snippet step(by: number)}
-  <button type="button" class="step tabular" data-step={by} {disabled} aria-label={by > 0 ? t("Add {0}", by) : t("Subtract {0}", -by)} onclick={() => (typed = String(stepPrediction(typed, by)))}>
+  <button type="button" class="step tabular" dir="ltr" data-step={by} {disabled} aria-label={by > 0 ? t("Add {0}", by) : t("Subtract {0}", -by)} onclick={() => (typed = String(stepPrediction(typed, by)))}>
     {by > 0 ? `+${by}` : `−${-by}`}
   </button>
 {/snippet}
@@ -25,7 +25,7 @@
   <div class="row">
     {@render step(-10)}
     {@render step(-1)}
-    <input class="points tabular" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0–{MAX_PREDICTION}" aria-label={t("Your prediction, from 0 to 157")} aria-invalid={typed !== "" && points === null} bind:value={typed} {disabled} />
+    <input class="points tabular" dir="ltr" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0–{MAX_PREDICTION}" aria-label={t("Your prediction, from 0 to 157")} aria-invalid={typed !== "" && points === null} bind:value={typed} {disabled} />
     {@render step(1)}
     {@render step(10)}
   </div>

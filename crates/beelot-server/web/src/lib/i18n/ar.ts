@@ -778,7 +778,6 @@ export const ar: Dictionary = {
   "Enter a player name.": "أدخل اسم لاعب.",
 
   // The redesign (US-198)
-  "Trick {0} / 8": "أكلة {0} / 8",
   "Us": "نحن",
   "Them": "هم",
   "Seats": "المقاعد",
@@ -959,7 +958,45 @@ export const ar: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "الفريق صاحب أفضل إعلان وحده يسجل: ثلاث متتالية 20، أربع 50، خمس أو أكثر 100، أربع من نفس الرتبة 100 إلى 200؛ وإن تساوى أفضل إعلانين ولم يكن أحدهما بأتو، فلا يُحتسب. ملك وسيدة الأتو، المسميان Pilotta وRe-Pilotta، تساوي 20. يجب أن يبلغ فريق المزايدة إعلانه وأن يسجل أكثر من الخصوم. النقاط تُحتسب بالعشرات (6 للفريق صاحب جاك الأتو): فريق المزايدة يضيف إعلانه؛ وإعلان فاشل يعطي الإعلان والبطاقات وكل الإعلانات للخصوم؛ وتوزيع مضاعف يعطي كل شيء لفائزه، الإعلان ضعفين أو أربعة. كابو تساوي 25، والدفاع الذي يربح كل الأكات يفوز بالمباراة. تُلعب Pilotta حتى 351 افتراضيًا.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Vida، ابنة عم Pilotta اليونانية، تُختار في قواعد الطاولة: الدبل، المسمى فيدا، يتصاعد إلى كونترا فيدا وفيدا ثالثة ورابعة، والإعلان يحتسب ضعفين وأربعة وستة وثمانية. المصادر اليونانية تُلعب أيضًا في اتجاه عقارب الساعة، وتترك أحيانًا لفريق المزايدة الفوز بمجرد بلوغه إعلانه وحده، وتحتفظ بالنقاط؛ Beelot لا لا يّقع."
+    "Vida، ابنة عم Pilotta اليونانية، تُختار في قواعد الطاولة: الدبل، المسمى فيدا، يتصاعد إلى كونترا فيدا وفيدا ثالثة ورابعة، والإعلان يحتسب ضعفين وأربعة وستة وثمانية. المصادر اليونانية تُلعب أيضًا في اتجاه عقارب الساعة، وتترك أحيانًا لفريق المزايدة الفوز بمجرد بلوغه إعلانه وحده، وتحتفظ بالنقاط؛ Beelot لا لا يّقع.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · التوزيع {1} من {2}، نقاط جزائك {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "نسخة Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Differenzler لعبة ياس سويسرية لثلاثة أو أربعة لاعبين، كل لنفسه. توزع البطاقات الـ36 كلها ثلاثًا ثلاثًا، ولون البطاقة الأخيرة للموزع هو الأتو؛ وتبقى هذه البطاقة مكشوفة حتى أول لعب. بدءًا من يسار الموزع، يعلن كل لاعب عدد نقاط البطاقات التي سيحصل عليها، من 0 إلى 157، والموزع أخيرًا. ترتيب البطاقات وقواعد اتباع اللون كما في Schieber، لكن لا يجوز لعب أتو أصغر إلا لمن لا يملك أي بطاقة من اللون المطلوب. لا يوجد Weis ولا Stöck ولا مكافأة على أخذ كل الأكلات.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "بعد التوزيع، جزاء كل لاعب هو الفرق بين ما أعلنه والنقاط التي حصل عليها، وتُحسب الأكلة الأخيرة بـ5 نقاط. المباراة 12 توزيعًا؛ ويفوز صاحب أقل مجموع من نقاط الجزاء، وعند التعادل يفوز صاحب الجزاء الأقل في التوزيع الأخير.",
+  "Number of players": "عدد اللاعبين",
+  "{0} players": "{0} لاعبين",
+  "A match is 12 deals: the lowest total of penalty points wins.": "المباراة 12 توزيعًا: يفوز صاحب أقل مجموع من نقاط الجزاء.",
+  "Place {0}": "المركز {0}",
+  "Place": "المركز",
+  "Predicted": "المعلن",
+  "Taken": "المحصَّل",
+  "Penalty": "الجزاء",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: المحصَّل {1}، المعلن {2}، نقاط الجزاء {3}",
+  "Player {0}": "اللاعب {0}",
+  "Sit here, seat {0}": "اجلس هنا، المقعد {0}",
+  "Add {0}": "أضف {0}",
+  "Subtract {0}": "اطرح {0}",
+  "Your prediction, from 0 to 157": "إعلانك، من 0 إلى 157",
+  "Predict": "أعلن",
+  "Predict {0}": "أعلن {0}",
+  "{0}, {1}{2}": "{0}، {1}{2}",
+  "Three-player card table": "طاولة ورق لثلاثة لاعبين",
+  "Trick {0} / {1}": "أكلة {0} / {1}",
+  "The deal is over.": "انتهى التوزيع.",
+  "You win the match!": "أنت تفوز بالمباراة!",
+  "{0} wins the match!": "{0} يفوز بالمباراة!",
+  "Deal {0} of {1}. Penalty points: {2}.": "التوزيع {0} من {1}. نقاط الجزاء: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: المعلن {1}، المحصَّل {2}، الجزاء {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "ياس سويسري لحسابك: أعلن نقاطك وحققها",
+  "Third player": "اللاعب الثالث",
+  "Predict your points": "أعلن نقاطك",
+  "Your turn to predict": "دورك في إعلان النقاط",
+  "{0}, your turn to predict": "{0}، دورك في إعلان النقاط",
+  ", {0} taken of {1} predicted": "، المحصَّل {0} من {1} معلنة"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.
@@ -1137,5 +1174,19 @@ export const arMessages: MessageTable = {
   "coiffeur-no-target": "مباراة Coiffeur بلا هدف: تنتهي حين تمتلئ اللوحتان.",
   "cell-filled": "فريقك لعب هذا العقد بالفعل.",
   "play-does-not-fit-cell": "العب عقد هذه الخانة؛ الجوكر وحده يلعب أي عقد.",
-  "coiffeur-choice-only-in-coiffeur": "لا يُختار عقد من اللوح إلا في Coiffeur."
+  "coiffeur-choice-only-in-coiffeur": "لا يُختار عقد من اللوح إلا في Coiffeur.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "لا تُعلن النقاط إلا في Differenzler.",
+  "prediction-too-high": "أعلن من 0 إلى 157 نقطة.",
+  "player-count-only-in-differenzler": "طاولة Differenzler وحدها تختار عدد اللاعبين.",
+  "public-player-count": "الطاولات العامة يلعبها أربعة دائمًا.",
+  "owner-sets-player-count": "صاحب الطاولة وحده يغيّر عدد اللاعبين.",
+  "player-count-locked": "لا يمكن تغيير عدد اللاعبين بعد بدء اللعبة.",
+  "invalid-player-count": "يلعب Differenzler ثلاثة أو أربعة.",
+  "too-many-seated": "المقعد الرابع مشغول: لا يمكن اللعب بثلاثة إلا حين يفرغ.",
+  "differenzler-no-target": "مباراة Differenzler بلا هدف: تنتهي بعد اثني عشر توزيعًا.",
+  "auction-dealt-differenzler": "أعلن نقاط البطاقات التي ستحصل عليها، من 0 إلى 157.",
+  "call-prediction": (p: Params, h: Helpers) => h.num(p.value),
+  "auction-trump-card": (p: Params, h: Helpers) => `الأتو: ${h.suit(p.trump, false)}. أعلن نقاط البطاقات التي ستحصل عليها، من 0 إلى 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "أنت تعلن" : `${p.name} يعلن`} ${h.num(p.value)} نقطة.`
 };

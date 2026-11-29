@@ -6,7 +6,7 @@ import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
 import { TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
-import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectScoresClear } from "./differenzler";
+import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 const EXEMPTIONS: Exemption[] = [
@@ -167,6 +167,7 @@ test.describe("the table", () => {
     await openTable(page, differenzlerResult(fixture("round_over_with_announcements")), `/play/bot/game/${TABLE_ID}`);
     await expect(page.locator("section.result tbody tr")).toHaveCount(4);
     await expectScoresClear(page);
+    await expectResultTitleClear(page);
     await expectLayout(page, "the Differenzler round result", TABLE);
     await openTable(page, differenzlerResult(fixture("round_over_with_announcements"), true), `/play/bot/game/${TABLE_ID}`);
     await expect(page.getByRole("dialog").locator("tbody tr")).toHaveCount(4);

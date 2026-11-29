@@ -6,7 +6,8 @@ export const MAX_PREDICTION = 157;
 
 // The prediction typed in the field, or null when it is not a whole number from 0 to 157.
 export function validPrediction(text: string): number | null {
-  const typed = text.trim();
+  // An Arabic keyboard writes the Arabic-Indic digits (US-224).
+  const typed = text.trim().replace(/[٠-٩]/g, (digit) => String(digit.charCodeAt(0) - 0x660));
   if (!/^\d{1,3}$/.test(typed)) return null;
   const value = Number(typed);
   return value <= MAX_PREDICTION ? value : null;

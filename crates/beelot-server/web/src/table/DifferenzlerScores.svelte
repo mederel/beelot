@@ -7,6 +7,7 @@
   import SuitText from "$lib/ui/SuitText.svelte";
 
   let { rows, deal, deals, trump = null }: { rows: DifferenzlerRow[]; deal: number; deals: number; trump?: string | null } = $props();
+  const shown = (value: number | null) => (value === null ? "—" : formatNumber(value));
   const suit = $derived(trump?.toUpperCase() ?? "");
 </script>
 
@@ -16,7 +17,7 @@
     {#each rows as row (row.seat)}
       <li data-player class:mine={row.mine} aria-label={t("{0}: {1} taken, {2} predicted, {3} penalty points", playerName(row.name), row.taken, row.prediction ?? "—", row.total)}>
         <span class="name" data-name>{playerName(row.name)}</span>
-        <span class="taken tabular" data-taken>{row.taken} / {row.prediction ?? "—"}</span>
+        <span class="taken tabular" data-taken>{shown(row.taken)} / {shown(row.prediction)}</span>
         <strong class="tabular" data-total>{formatNumber(row.total)}</strong>
       </li>
     {/each}

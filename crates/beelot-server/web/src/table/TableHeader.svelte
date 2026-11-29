@@ -99,7 +99,8 @@
   {/if}
 </header>
 
-<div class="status-row">
+<!-- Differenzler (US-222): a deal's result reaches up to the status line, which is still announced but not drawn. -->
+<div class="status-row" class:under-result={Boolean(game.round?.rows) && game.stage === "play"}>
   <p class="status" class:flash={game.statusFlash} role="status">
     {#key game.status}<span in:fly={{ y: 6, duration: 200 }}><SuitText text={game.status} /></span>{/key}
   </p>
@@ -325,6 +326,9 @@
   .target.deal:focus-visible {
     outline: 2px solid var(--color-honey-500);
     outline-offset: 2px;
+  }
+  .under-result {
+    opacity: 0;
   }
   .status-row {
     display: flex;

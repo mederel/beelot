@@ -22,7 +22,7 @@
   });
 </script>
 
-<section class="result glass" class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
+<section class="result glass" class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} class:individual={Boolean(round.rows)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
   <h2 id="round-title">{round.title}</h2>
   {#if game.coiffeurSlate}
     <!-- Coiffeur (US-221): the slate with the cell just written, in place of the round's points. -->
@@ -70,6 +70,10 @@
   /* The slate makes the panel taller: centred, it stays clear of the status line above it. */
   .result.coiffeur {
     translate: -50% -50%;
+  }
+  /* Differenzler (US-222): the header holds a score for each player; the panel starts a little lower. */
+  .result.individual {
+    translate: -50% -52%;
   }
   @media (max-height: 640px) {
     .result.coiffeur .slate {

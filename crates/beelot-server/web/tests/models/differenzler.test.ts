@@ -21,6 +21,13 @@ test("a prediction is a whole number from 0 to 157", () => {
   assert.equal(validPrediction(" 40 "), 40);
 });
 
+test("a prediction may be typed with Arabic-Indic digits, as an Arabic keyboard writes them", () => {
+  assert.equal(validPrediction("١٥٧"), 157);
+  assert.equal(validPrediction("٠"), 0);
+  assert.equal(validPrediction("١٥٨"), null);
+  assert.equal(stepPrediction("٤٠", 10), 50);
+});
+
 test("a step stays within the bounds, and starts from 0 when nothing is typed", () => {
   assert.equal(stepPrediction("", 10), 10);
   assert.equal(stepPrediction("", -1), 0);
