@@ -7,6 +7,7 @@ import { MUSIC_KEY, MUSIC_VOLUME_KEY, musicEnabled, musicVolumeLevel, type Music
 import { setVibration, vibrationEnabled } from "$lib/fx/haptics";
 import { readUnlockedThemes, resolveEffectsLevel, resolvePace, resolveTheme, saveUnlockedThemes, type EffectsLevel, type Pace } from "$lib/models/prefs";
 import { paceDelay, type DelayName } from "$lib/models/prefs";
+import { resolveFaceSet, type FaceSet } from "$lib/cards/faces.svelte";
 
 const read = (key: string): string | null => local.getItem(key);
 const write = (key: string, value: string): void => void local.setItem(key, value);
@@ -21,6 +22,7 @@ function systemReducesMotion(): boolean {
 export const settings = $state({
   effects: resolveEffectsLevel(read(KEYS.effects), read(KEYS.reducedMotion), systemReducesMotion()) as EffectsLevel,
   pace: resolvePace(read(KEYS.pace)) as Pace,
+  cardFaces: resolveFaceSet(read(KEYS.cardFaces)) as FaceSet,
   theme: resolveTheme(read(KEYS.theme), unlocked),
   unlocked,
   sound: read(KEYS.soundEnabled) !== "false",
@@ -53,6 +55,12 @@ export function setPace(pace: Pace): void {
   settings.pace = pace;
   write(KEYS.pace, pace);
   applySettings();
+}
+
+/** The faces of the cards in a Jass game (US-220). */
+export function setCardFaces(faces: FaceSet): void {
+  settings.cardFaces = resolveFaceSet(faces);
+  write(KEYS.cardFaces, settings.cardFaces);
 }
 
 export function setTheme(theme: string): void {

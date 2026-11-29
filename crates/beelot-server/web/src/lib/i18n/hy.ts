@@ -362,6 +362,11 @@ export const hy: Dictionary = {
   "Hide reason": "Թաքցնել պատճառը",
   "Pace": "Տեմպ",
   "Choose how fast the bots play and the table moves.": "Ընտրիր, թե որքան արագ են խաղում բոտերը և շարժվում սեղանը։",
+  "Cards in Jass": "Քարտերը ջասում",
+  "French suits": "Ֆրանսիական գույներ",
+  "Swiss suits": "Շվեյցարական գույներ",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Շիբերում խաղա սրտով, ղառով, պիկով և խաչով, կամ զանգերով, վահաններով, կաղիններով և վարդերով։",
   "Normal": "Սովորական",
   "Quick": "Արագ",
   "Forest": "Անտառ",

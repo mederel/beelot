@@ -4,16 +4,20 @@
   // comes from `--cw` (the card's width) set by the parent; everything inside scales with it (container units).
   import type { Card } from "$lib/api/types";
   import { cardName, rankLabel } from "$lib/i18n/i18n.svelte";
+  import { activeFaces } from "./faces.svelte";
+  import { swissKey } from "./suit-shapes";
   import Suit from "./Suit.svelte";
 
   let { card, label = true, class: extra = "" }: { card: Pick<Card, "rank" | "suit">; label?: boolean; class?: string } = $props();
 
-  const red = $derived(card.suit === "HEARTS" || card.suit === "DIAMONDS");
+  // The Swiss faces (US-220) give each suit its own ink; the French ones are red or black.
+  const swiss = $derived(activeFaces() === "swiss" ? `swiss-${swissKey(card.suit)}` : "");
+  const red = $derived(!swiss && (card.suit === "HEARTS" || card.suit === "DIAMONDS"));
   const court = $derived(card.rank === "J" || card.rank === "Q" || card.rank === "K");
   const shown = $derived(rankLabel(card.rank));
 </script>
 
-<div class="face {extra}" class:red class:court role={label ? "img" : undefined} aria-label={label ? cardName(card) : undefined} data-card="{card.rank}-{card.suit}">
+<div class="face {swiss} {extra}" class:red class:court role={label ? "img" : undefined} aria-label={label ? cardName(card) : undefined} data-card="{card.rank}-{card.suit}">
   <span class="index top" aria-hidden="true"><b>{shown}</b><Suit suit={card.suit} /></span>
   <span class="index bottom" aria-hidden="true"><b data-rank={shown}></b><Suit suit={card.suit} /></span>
   {#if court}
@@ -60,6 +64,18 @@
   }
   .red {
     --ink: var(--color-card-red);
+  }
+  .swiss-roses {
+    --ink: var(--color-swiss-roses);
+  }
+  .swiss-bells {
+    --ink: var(--color-swiss-bells);
+  }
+  .swiss-acorns {
+    --ink: var(--color-swiss-acorns);
+  }
+  .swiss-shields {
+    --ink: var(--color-swiss-shields);
   }
   .index {
     position: absolute;

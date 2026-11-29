@@ -13,6 +13,7 @@
   import SuitText from "$lib/ui/SuitText.svelte";
   import Bee from "$lib/brand/Bee.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
+  import { setDeck } from "$lib/cards/faces.svelte";
   import { MOMENTS } from "$lib/models/moments";
   import { TableGame } from "./game.svelte";
   import TableHeader from "./TableHeader.svelte";
@@ -45,11 +46,19 @@
     }
   });
 
+  // A Jass game wears the faces chosen in Settings (US-220); every other game, and every page off the table, the French ones.
+  $effect(() => {
+    setDeck(game.info?.variant, settings.cardFaces);
+  });
+
   onMount(() => {
     game.anchors.layer = layer;
     game.load();
   });
-  onDestroy(() => game.destroy());
+  onDestroy(() => {
+    setDeck(null, settings.cardFaces);
+    game.destroy();
+  });
 
   const placements = ["top", "left", "right"] as const;
   const seatAt = (placement: string) => game.seats.find((seat) => game.placement(seat.index) === placement);

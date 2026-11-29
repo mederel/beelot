@@ -385,6 +385,11 @@ export const fr: Dictionary = {
   "Hide reason": "Masquer la raison",
   "Pace": "Rythme",
   "Choose how fast the bots play and the table moves.": "Choisis la vitesse des bots et de la table.",
+  "Cards in Jass": "Cartes au jass",
+  "French suits": "Couleurs françaises",
+  "Swiss suits": "Couleurs suisses",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Au Chibre, joue avec cœur, carreau, pique et trèfle, ou avec grelots, écus, glands et roses.",
   "Normal": "Normal",
   "Quick": "Rapide",
   "Forest": "Forêt",

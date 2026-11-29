@@ -385,6 +385,11 @@ export const nl: Dictionary = {
   "Hide reason": "Reden verbergen",
   "Pace": "Tempo",
   "Choose how fast the bots play and the table moves.": "Kies hoe snel de bots spelen en de tafel beweegt.",
+  "Cards in Jass": "Kaarten bij jassen",
+  "French suits": "Franse kleuren",
+  "Swiss suits": "Zwitserse kleuren",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Speel bij Schieber met harten, ruiten, schoppen en klaveren, of met bellen, schilden, eikels en rozen.",
   "Normal": "Normaal",
   "Quick": "Snel",
   "Forest": "Bos",

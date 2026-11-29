@@ -99,6 +99,11 @@
   --color-card-edge: #e9e0cc;
   --color-card-red: #d41d35;
   --color-card-black: #17142e;
+  /* The inks of the Swiss suits (US-220), dark enough to read on the ivory card. */
+  --color-swiss-roses: #c0182f;
+  --color-swiss-bells: #8a5300;
+  --color-swiss-acorns: #2f5a1c;
+  --color-swiss-shields: #17142e;
   --color-suit-red-dark: #ff7a92;
   --color-suit-red-on-honey: #9f0e24;
 

@@ -375,6 +375,11 @@ export const el: Dictionary = {
   "Hide reason": "Απόκρυψη αιτίας",
   "Pace": "Ρυθμός",
   "Choose how fast the bots play and the table moves.": "Διάλεξε πόσο γρήγορα παίζουν τα μποτ και κινείται το τραπέζι.",
+  "Cards in Jass": "Τράπουλα στο τζας",
+  "French suits": "Γαλλικά χρώματα",
+  "Swiss suits": "Ελβετικά χρώματα",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "Στο Σίμπερ παίξε με κούπα, καρό, μπαστούνι και σπαθί, ή με κουδούνια, ασπίδες, βελανίδια και τριαντάφυλλα.",
   "Normal": "Κανονικός",
   "Quick": "Γρήγορος",
   "Forest": "Δάσος",

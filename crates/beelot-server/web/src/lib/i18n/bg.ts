@@ -373,6 +373,11 @@ export const bg: Dictionary = {
   "Hide reason": "Скрий причината",
   "Pace": "Темпо",
   "Choose how fast the bots play and the table moves.": "Изберете колко бързо играят ботовете и тече масата.",
+  "Cards in Jass": "Карти в джас",
+  "French suits": "Френски бои",
+  "Swiss suits": "Швейцарски бои",
+  "In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.":
+    "В Шибер играйте с купа, каро, пика и спатия или със звънци, щитове, жълъди и рози.",
   "Normal": "Нормално",
   "Quick": "Бързо",
   "Forest": "Гора",
