@@ -62,6 +62,13 @@
   th {
     text-align: left;
   }
+  /* In the round result the slate scrolls: the teams' names stay above their columns. */
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: rgb(28 25 58);
+  }
   th.team,
   td {
     text-align: right;

@@ -2,6 +2,7 @@
 // and Dutch, checked for the four layout invariants and for labels that are cut or wrapped too far; then the text-size cases (the
 // browser's font at 200%, the page zoomed to 200%, large text on a phone). The tables are recorded snapshots served from the
 // page's side (mock.ts), so the checks run on the content that no real game produces on demand.
+import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout, findLayoutViolations, describe } from "./layout";
@@ -127,6 +128,15 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("button.mode")).toHaveCount(6);
       await expectFits(page, `the Schieber choice in ${language}`, TABLE);
+      // Coiffeur (US-221): the ten cells, then a joker's ten contracts.
+      const coiffeur = coiffeurChoice(worstCase("classic_auction_round_2"), ["SLALOM", "GUSTAV", "JOKER1", "JOKER2"]);
+      await serveApi(page, { table: coiffeur });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("[data-multiplier]")).toHaveCount(10);
+      await expectFits(page, `the Coiffeur choice in ${language}`, TABLE);
+      await page.locator('button[data-choice="JOKER1"]').click();
+      await expect(page.locator("[data-play]")).toHaveCount(10);
+      await expectFits(page, `the joker's contract in ${language}`, TABLE);
     });
 
     test("mid-trick, with eight cards in hand", async ({ page }) => {
@@ -166,6 +176,12 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.result")).toBeVisible();
       await expectFits(page, `the Schieber round result in ${language}`, TABLE);
+      // Coiffeur (US-221): a full slate of the largest scores, 2,570 a cell and five-digit totals.
+      const coiffeur = coiffeurResult(worstCase("round_over_with_announcements"), 10, true);
+      await serveApi(page, { table: coiffeur });
+      await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.result tbody tr")).toHaveCount(10);
+      await expectFits(page, `the Coiffeur slate in ${language}`, TABLE);
       const end = worstCase("round_over_with_announcements");
       end.match = {
         complete: true,

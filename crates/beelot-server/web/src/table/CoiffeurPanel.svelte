@@ -26,7 +26,7 @@
   <p class="step">{t("{0}: what do you play?", cellName(asking))}</p>
   <div class="cells" role="group" aria-label={cellName(asking)}>
     {#each plays as play (coiffeurPlayCode(play))}
-      <button type="button" class="cell" class:wide={play.kind !== "SUIT"} data-choice={coiffeurPlayCode(play)} data-play {disabled} onclick={() => onchoose({ cell: asking!, play })}>
+      <button type="button" class="cell play" data-choice={coiffeurPlayCode(play)} data-play {disabled} onclick={() => onchoose({ cell: asking!, play })}>
         {#if play.kind === "SUIT"}<Suit suit={play.suit} />{/if}
         <span>{playName(play)}</span>
       </button>
@@ -79,8 +79,12 @@
     font-size: 0.85rem;
     cursor: pointer;
   }
-  .cell.wide {
-    grid-column: span 2;
+  /* The second step's plays: up to ten (a joker's), in rows of four, as low as a touch target allows. */
+  .cell.play {
+    min-height: 2.75rem;
+    padding: 0.25rem;
+    font-size: 0.78rem;
+    line-height: 1.15;
   }
   .cell :global(.suit) {
     width: 1.3rem;

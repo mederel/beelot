@@ -5,7 +5,7 @@
 // What moves is frozen: the page's effects are off (fixtures.ts) and the screenshot disables animations, every table is a
 // recorded snapshot (mock.ts), and the clock is one instant.
 import { expect, test } from "./fixtures";
-import { SCREENS, TRANSLATED } from "./screenshot-list";
+import { ENGLISH_EXTRAS, SCREENS, TRANSLATED } from "./screenshot-list";
 import { SHOW } from "./screens";
 
 const NOW = new Date("2026-11-20T12:00:00Z");
@@ -21,7 +21,7 @@ async function photograph(page: import("@playwright/test").Page, screen: keyof t
 }
 
 test.describe("the key screens in English", () => {
-  for (const screen of SCREENS) {
+  for (const screen of [...SCREENS, ...ENGLISH_EXTRAS]) {
     test(`the ${screen.replace("-", " ")}`, async ({ page }) => {
       await photograph(page, screen, screen);
     });

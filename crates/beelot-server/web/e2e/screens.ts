@@ -2,6 +2,7 @@
 // accessibility checks (US-207) look at the same eight screens, so a screen is added in one place.
 import { expect, type Page } from "@playwright/test";
 import type { EXTRA_SCREENS, SCREENS } from "./screenshot-list";
+import { coiffeurResult } from "./coiffeur";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 const signedIn = { signedIn: true, name: "Ana" };
@@ -43,6 +44,11 @@ export const SHOW: Record<(typeof SCREENS)[number] | (typeof EXTRA_SCREENS)[numb
     await openTable(page, table, `/online/private/table/${TABLE_ID}`);
     await expect(page.locator(".hand")).toBeVisible();
     await expect(page.locator(".hand .swiss-bells, .hand .swiss-shields, .hand .swiss-acorns, .hand .swiss-roses").first()).toBeVisible();
+  },
+  // Coiffeur's slate (US-221) at the end of a deal, half full, the cell just written marked.
+  async "coiffeur-slate"(page) {
+    await openTable(page, coiffeurResult(fixture("round_over_with_announcements"), 6), `/play/bot/game/${TABLE_ID}`);
+    await expect(page.locator("section.result tbody tr")).toHaveCount(10);
   },
   async "round-result"(page) {
     await openTable(page, fixture("round_over_with_announcements"), `/play/bot/game/${TABLE_ID}`);
