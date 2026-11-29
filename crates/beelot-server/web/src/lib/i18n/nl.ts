@@ -783,7 +783,6 @@ export const nl: Dictionary = {
   "Enter a player name.": "Vul een spelersnaam in.",
 
   // The redesign (US-198)
-  "Trick {0} / 8": "Slag {0} / 8",
   "Us": "Wij",
   "Them": "Zij",
   "Seats": "Plaatsen",
@@ -964,7 +963,45 @@ export const nl: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Alleen het team met de beste melding scoort: drie op volgorde 20, vier 50, vijf of meer 100, vier gelijke kaarten 100 tot 200; als de beste van beide teams gelijk zijn en geen van beide in troef is, telt er geen. Heer en vrouw van troef, gemeld als Pilotta en Re-Pilotta, zijn 20 waard. Het biedende team moet zijn bod halen en meer scoren dan de tegenstanders. De score wordt in tientallen bijgehouden (een 6 gaat naar het team met de troefboer): het biedende team krijgt zijn bod erbij; een nat bod geeft het bod, de kaarten en alle meldingen aan de tegenstanders; een gedoubleerd spel geeft alles aan de winnaar, het bod twee of vier keer. Een capot is 25 waard, en een verdediging die alle slagen haalt wint de partij. Pilotta wordt standaard tot 351 gespeeld.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Vida, de Griekse neef, kies je in de regels van de tafel: het doublet, vida genoemd, gaat verder naar kontra vida, derde en vierde vida, waarbij het bod twee, vier, zes en acht keer telt. De Griekse bronnen spelen ook met de klok mee, laten het biedende team soms winnen door alleen zijn bod te halen, en tellen in punten; Beelot niet."
+    "Vida, de Griekse neef, kies je in de regels van de tafel: het doublet, vida genoemd, gaat verder naar kontra vida, derde en vierde vida, waarbij het bod twee, vier, zes en acht keer telt. De Griekse bronnen spelen ook met de klok mee, laten het biedende team soms winnen door alleen zijn bod te halen, en tellen in punten; Beelot niet.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · spel {1} van {2}, jouw strafpunten: {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Variant Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Differenzler is een Zwitserse jas voor drie of vier spelers, ieder voor zich. Alle 36 kaarten worden per drie gedeeld en de kleur van de laatste kaart van de deler is troef; die kaart blijft open liggen tot de eerste uitkomst. Te beginnen links van de deler kondigt iedere speler aan hoeveel kaartpunten hij zal halen, van 0 tot 157, de deler als laatste. De kaarten hebben de volgorde en speelregels van Schieber, maar een lagere troef spelen mag alleen als je geen kaart van de gevraagde kleur hebt. Er zijn geen Weis, geen Stöck en geen matchbonus.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Na het spel is de straf van iedere speler het verschil tussen de aankondiging en de gehaalde punten, waarbij de laatste slag 5 telt. Een partij is 12 spellen; het laagste totaal aan strafpunten wint, en bij gelijke stand telt de laagste straf in het laatste spel.",
+  "Number of players": "Aantal spelers",
+  "{0} players": "{0} spelers",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Een partij is 12 spellen: het laagste totaal aan strafpunten wint.",
+  "Place {0}": "Plaats {0}",
+  "Place": "Plaats",
+  "Predicted": "Aangekondigd",
+  "Taken": "Gehaald",
+  "Penalty": "Straf",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: {1} gehaald, {2} aangekondigd, {3} strafpunten",
+  "Player {0}": "Speler {0}",
+  "Sit here, seat {0}": "Hier gaan zitten, plaats {0}",
+  "Add {0}": "{0} erbij",
+  "Subtract {0}": "{0} eraf",
+  "Your prediction, from 0 to 157": "Jouw aankondiging, van 0 tot 157",
+  "Predict": "Aankondigen",
+  "Predict {0}": "{0} aankondigen",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Kaarttafel voor drie spelers",
+  "Trick {0} / {1}": "Slag {0} / {1}",
+  "The deal is over.": "Het spel is afgelopen.",
+  "You win the match!": "Jij wint de partij!",
+  "{0} wins the match!": "{0} wint de partij!",
+  "Deal {0} of {1}. Penalty points: {2}.": "Spel {0} van {1}. Strafpunten: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: {1} aangekondigd, {2} gehaald, straf {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Zwitsers jassen voor jezelf: kondig je punten aan en haal ze precies",
+  "Third player": "Derde speler",
+  "Predict your points": "Kondig je punten aan",
+  "Your turn to predict": "Jij moet aankondigen",
+  "{0}, your turn to predict": "{0}, jij moet aankondigen",
+  ", {0} taken of {1} predicted": ", {0} gehaald van {1} aangekondigd"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1137,5 +1174,19 @@ export const nlMessages: MessageTable = {
   "coiffeur-no-target": "Een partij Coiffeur heeft geen doel: ze eindigt als beide leien vol zijn.",
   "cell-filled": "Je team heeft dit spel al gespeeld.",
   "play-does-not-fit-cell": "Speel het spel van dit vak; alleen een joker speelt elk spel.",
-  "coiffeur-choice-only-in-coiffeur": "Alleen bij Coiffeur kies je een spel van je lei."
+  "coiffeur-choice-only-in-coiffeur": "Alleen bij Coiffeur kies je een spel van je lei.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Alleen bij Differenzler kondig je je punten aan.",
+  "prediction-too-high": "Kondig van 0 tot 157 punten aan.",
+  "player-count-only-in-differenzler": "Alleen een Differenzlertafel kiest het aantal spelers.",
+  "public-player-count": "Openbare tafels worden altijd met vier gespeeld.",
+  "owner-sets-player-count": "Alleen de tafeleigenaar kan het aantal spelers wijzigen.",
+  "player-count-locked": "Het aantal spelers kan na de start niet meer worden gewijzigd.",
+  "invalid-player-count": "Differenzler speel je met drie of vier.",
+  "too-many-seated": "De vierde plaats is bezet: met drie spelen kan pas als die vrij is.",
+  "differenzler-no-target": "Een partij Differenzler heeft geen doel: ze eindigt na twaalf spellen.",
+  "auction-dealt-differenzler": "Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Troef: ${h.suit(p.trump)}. Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij kondigt" : `${p.name} kondigt`} ${p.value} punten aan.`
 };

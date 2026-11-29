@@ -741,7 +741,6 @@ export const hy: Dictionary = {
     "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} Բլոտ = {3}։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} Բլոտ = {7}։",
   "The auction has not finished.": "Աճուրդը դեռ չի ավարտվել։",
   "Enter a player name.": "Մուտքագրիր խաղացողի անունը։",
-  "Trick {0} / 8": "Կաշառք {0} / 8",
   "Us": "Մենք",
   "Them": "Նրանք",
   "Seats": "Տեղեր",
@@ -922,7 +921,45 @@ export const hy: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Միավոր է ստանում միայն լավագույն հայտարարությունն ունեցող թիմը՝ երեք հաջորդական 20, չորս 50, հինգ կամ ավելի 100, չորս միանման քարտ 100-ից 200․ երբ երկու թիմերի լավագույնները հավասար են, և ոչ մեկը կոզով չէ, ոչ մեկը չի հաշվվում։ Կոզի թագավորն ու թագուհին՝ Պիլոտա և Ռե-Պիլոտա, արժեն 20։ Հայտարարող թիմը պետք է հասնի իր հայտին և ավելի շատ վաստակի, քան հակառակորդները։ Հաշիվը պահվում է տասնյակներով (6-ը գնում է կոզի վալետն ունեցող թիմին)․ հայտարարող թիմն ավելացնում է իր հայտը, ձախողված հայտը հակառակորդներին է տալիս հայտը, քարտերը և բոլոր հայտարարությունները, իսկ կոնտրայով բաժանումը ամեն ինչ տալիս է հաղթողին՝ հայտը կրկնակի կամ քառապատիկ։ Կապուտն արժե 25, իսկ բոլոր կաշառքները վերցնող պաշտպանությունը հաղթում է խաղը։ Պիլոտան լռելյայն խաղացվում է մինչև 351։",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Վիդան՝ նրա հունական զարմիկը, ընտրվում է սեղանի կանոններում․ կոնտրան, որ կոչվում է վիդա, շարունակվում է կոնտրա վիդայով, երրորդ և չորրորդ վիդայով, և հայտը հաշվվում է երկու, չորս, վեց և ութ անգամ։ Հունական աղբյուրները նաև խաղում են ժամացույցի սլաքի ուղղությամբ, երբեմն թույլ են տալիս հայտարարող թիմին հաղթել միայն իր հայտին հասնելով և հաշիվը պահում են միավորներով․ Beelot-ը՝ ոչ։"
+    "Վիդան՝ նրա հունական զարմիկը, ընտրվում է սեղանի կանոններում․ կոնտրան, որ կոչվում է վիդա, շարունակվում է կոնտրա վիդայով, երրորդ և չորրորդ վիդայով, և հայտը հաշվվում է երկու, չորս, վեց և ութ անգամ։ Հունական աղբյուրները նաև խաղում են ժամացույցի սլաքի ուղղությամբ, երբեմն թույլ են տալիս հայտարարող թիմին հաղթել միայն իր հայտին հասնելով և հաշիվը պահում են միավորներով․ Beelot-ը՝ ոչ։",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · բաժանում {1}՝ {2}-ից, ձեր տուգանային միավորները՝ {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Differenzler տարբերակ",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Differenzler-ը շվեյցարական ջաս է երեք կամ չորս խաղացողի համար, ամեն մեկն իր համար։ Բոլոր 36 քարտերը բաժանվում են երեքական, և բաժանողի վերջին քարտի գույնը կոզր է․ քարտը բաց է մնում մինչև առաջին քայլը։ Բաժանողի ձախից սկսած՝ ամեն խաղացող հայտարարում է, թե քարտերի քանի միավոր է վերցնելու՝ 0-ից 157, բաժանողը՝ վերջինը։ Քարտերի ուժն ու խաղի կանոնները նույնն են, ինչ Schieber-ում, բայց ավելի թույլ կոզր կարող է խաղալ միայն նա, ով պահանջված գույնի քարտ չունի։ Weis, Stöck և բոլոր կաշառքների պարգև չկա։",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Բաժանումից հետո ամեն խաղացողի տուգանքը նրա հայտարարածի և վերցրած միավորների տարբերությունն է, վերջին կաշառքը՝ 5։ Խաղը 12 բաժանում է․ հաղթում է տուգանային միավորների ամենափոքր գումարը, իսկ հավասարության դեպքում՝ վերջին բաժանման ավելի փոքր տուգանքը։",
+  "Number of players": "Խաղացողների թիվը",
+  "{0} players": "{0} խաղացող",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Խաղը 12 բաժանում է․ հաղթում է տուգանային միավորների ամենափոքր գումարը։",
+  "Place {0}": "{0}-րդ տեղ",
+  "Place": "Տեղ",
+  "Predicted": "Հայտարարած",
+  "Taken": "Վերցրած",
+  "Penalty": "Տուգանք",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}․ վերցրած՝ {1}, հայտարարած՝ {2}, տուգանային միավորներ՝ {3}",
+  "Player {0}": "Խաղացող {0}",
+  "Sit here, seat {0}": "Նստիր այստեղ, տեղ {0}",
+  "Add {0}": "Ավելացնել {0}",
+  "Subtract {0}": "Հանել {0}",
+  "Your prediction, from 0 to 157": "Քո հայտարարությունը՝ 0-ից 157",
+  "Predict": "Հայտարարել",
+  "Predict {0}": "Հայտարարել {0}",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Երեք խաղացողի սեղան",
+  "Trick {0} / {1}": "Կաշառք {0} / {1}",
+  "The deal is over.": "Բաժանումն ավարտվեց։",
+  "You win the match!": "Դու հաղթում ես խաղը։",
+  "{0} wins the match!": "{0}-ը հաղթում է խաղը։",
+  "Deal {0} of {1}. Penalty points: {2}.": "Բաժանում {0}՝ {1}-ից։ Տուգանային միավորներ՝ {2}։",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}․ հայտարարած՝ {1}, վերցրած՝ {2}, տուգանք՝ {3}։",
+  "Swiss Jass for yourself: announce your points and hit them": "Շվեյցարական ջաս ամեն մեկն իր համար․ հայտարարիր միավորներդ և ճիշտ վերցրու",
+  "Third player": "Երրորդ խաղացող",
+  "Predict your points": "Հայտարարիր միավորներդ",
+  "Your turn to predict": "Քո հերթն է հայտարարելու",
+  "{0}, your turn to predict": "{0}, քո հերթն է հայտարարելու",
+  ", {0} taken of {1} predicted": ", վերցրած՝ {0}, հայտարարած՝ {1}"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1095,5 +1132,19 @@ export const hyMessages: MessageTable = {
   "coiffeur-no-target": "Կուաֆյորի խաղը նպատակ չունի․ այն ավարտվում է, երբ երկու աղյուսակները լցվում են։",
   "cell-filled": "Քո թիմն արդեն խաղացել է այս խաղը։",
   "play-does-not-fit-cell": "Խաղա այս վանդակի խաղը․ միայն ջոկերը կարող է խաղալ ցանկացած խաղ։",
-  "coiffeur-choice-only-in-coiffeur": "Աղյուսակից խաղ ընտրում են միայն Կուաֆյորում։"
+  "coiffeur-choice-only-in-coiffeur": "Աղյուսակից խաղ ընտրում են միայն Կուաֆյորում։",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Միավորները հայտարարում են միայն Differenzler-ում։",
+  "prediction-too-high": "Հայտարարիր 0-ից 157 միավոր։",
+  "player-count-only-in-differenzler": "Խաղացողների թիվն ընտրում է միայն Differenzler-ի սեղանը։",
+  "public-player-count": "Հանրային սեղաններում միշտ խաղում են չորսով։",
+  "owner-sets-player-count": "Խաղացողների թիվը կարող է փոխել միայն սեղանի տերը։",
+  "player-count-locked": "Խաղը սկսելուց հետո խաղացողների թիվը չի փոխվում։",
+  "invalid-player-count": "Differenzler խաղում են երեքով կամ չորսով։",
+  "too-many-seated": "Չորրորդ տեղը զբաղված է․ երեքով կարելի է խաղալ միայն երբ այն ազատ է։",
+  "differenzler-no-target": "Differenzler-ի խաղը նպատակային հաշիվ չունի․ ավարտվում է տասներկու բաժանումից հետո։",
+  "auction-dealt-differenzler": "Հայտարարիր, թե քարտերի քանի միավոր ես վերցնելու՝ 0-ից 157։",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Կոզր՝ ${h.suit(p.trump)}։ Հայտարարիր, թե քարտերի քանի միավոր ես վերցնելու՝ 0-ից 157։`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Դու հայտարարում ես" : `${p.name}-ը հայտարարում է`} ${p.value} միավոր։`
 };

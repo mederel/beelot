@@ -192,5 +192,19 @@ export const englishMessages: MessageTable = {
   "coiffeur-no-target": "A Coiffeur match has no target: it ends when both slates are full.",
   "cell-filled": "Your team has already played this contract.",
   "play-does-not-fit-cell": "Play this cell's own contract; only a joker plays any contract.",
-  "coiffeur-choice-only-in-coiffeur": "Only in Coiffeur do you choose a contract of your slate."
+  "coiffeur-choice-only-in-coiffeur": "Only in Coiffeur do you choose a contract of your slate.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Only in Differenzler do you predict your points.",
+  "prediction-too-high": "Predict from 0 to 157 points.",
+  "player-count-only-in-differenzler": "Only a Differenzler table chooses how many play.",
+  "public-player-count": "Public tables are always played by four.",
+  "owner-sets-player-count": "Only the table owner can change the number of players.",
+  "player-count-locked": "The number of players cannot change after the game starts.",
+  "invalid-player-count": "Differenzler is played by three or four.",
+  "too-many-seated": "The fourth seat is taken: three can play only once it is free.",
+  "differenzler-no-target": "A Differenzler match has no target: it ends after twelve deals.",
+  "auction-dealt-differenzler": "Predict the card points you will take, from 0 to 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `${h.suit(p.trump, true)} are trump. Predict the card points you will take, from 0 to 157.`,
+  "auction-predicts": (p: Params) => `${p.name} announces ${p.value} points.`
 };

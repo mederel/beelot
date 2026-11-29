@@ -770,7 +770,6 @@ export const bg: Dictionary = {
   "Enter a player name.": "Въведете име на играч.",
 
   // The redesign (US-198)
-  "Trick {0} / 8": "Ръка {0} / 8",
   "Us": "Ние",
   "Them": "Те",
   "Seats": "Места",
@@ -960,7 +959,45 @@ export const bg: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Точки печели само отборът с най-силния анонс: три поред 20, четири 50, пет или повече 100, четири еднакви карти от 100 до 200; когато най-силните на двата отбора са равни и никой не е коз, не се брои нито един. Поп и дама коз, обявени като пилота и ре-пилота, носят 20. Обявилият отбор трябва да изпълни обявата си и да вземе повече от противниците. Резултатът се води в десетици (шестицата отива при отбора с валето коз): обявилият отбор добавя обявата си; паднала обява дава обявата, картите и всички анонси на противниците; контрирано раздаване дава всичко на победителя, а обявата се брои два или четири пъти. Капото носи 25, а защита, която вземе всички ръце, печели мача. Пилотата се играе до 351 по подразбиране.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Вида, гръцката ѝ братовчедка, се избира в правилата на масата: контрата, наречена вида, продължава с контра вида, трета и четвърта вида, като обявата се брои два, четири, шест и осем пъти. Гръцките източници играят и по часовниковата стрелка, понякога оставят обявилия отбор да спечели само с изпълнената обява и водят резултата в точки; Beelot не го прави."
+    "Вида, гръцката ѝ братовчедка, се избира в правилата на масата: контрата, наречена вида, продължава с контра вида, трета и четвърта вида, като обявата се брои два, четири, шест и осем пъти. Гръцките източници играят и по часовниковата стрелка, понякога оставят обявилия отбор да спечели само с изпълнената обява и водят резултата в точки; Beelot не го прави.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · раздаване {1} от {2}, вашите наказателни точки: {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Вариант Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Differenzler е швейцарски джас за трима или четирима, всеки за себе си. Всичките 36 карти се раздават по три и цветът на последната карта на раздаващия е коз; картата остава открита до първия изход. Като се започне отляво на раздаващия, всеки обявява колко точки от картите ще вземе, от 0 до 157, а раздаващият – последен. Силата на картите и правилата за игра са като в Schieber, но по-слаб коз може да се играе само от играч без карта от поискания цвят. Няма Weis, Stöck и премия за всички ръце.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "След раздаването наказанието на всеки е разликата между обявеното и взетите точки, като последната ръка носи 5. Играта е 12 раздавания; печели най-малкият сбор наказателни точки, а при равенство – по-малкото наказание в последното раздаване.",
+  "Number of players": "Брой играчи",
+  "{0} players": "{0} играчи",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Играта е 12 раздавания: печели най-малкият сбор наказателни точки.",
+  "Place {0}": "{0}-о място",
+  "Place": "Място",
+  "Predicted": "Обявени",
+  "Taken": "Взети",
+  "Penalty": "Наказание",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: {1} взети, {2} обявени, {3} наказателни точки",
+  "Player {0}": "Играч {0}",
+  "Sit here, seat {0}": "Седнете тук, място {0}",
+  "Add {0}": "Добавете {0}",
+  "Subtract {0}": "Извадете {0}",
+  "Your prediction, from 0 to 157": "Вашата обява, от 0 до 157",
+  "Predict": "Обявяване",
+  "Predict {0}": "Обявяване на {0}",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Картова маса за трима",
+  "Trick {0} / {1}": "Ръка {0} / {1}",
+  "The deal is over.": "Раздаването приключи.",
+  "You win the match!": "Печелите играта!",
+  "{0} wins the match!": "{0} печели играта!",
+  "Deal {0} of {1}. Penalty points: {2}.": "Раздаване {0} от {1}. Наказателни точки: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: {1} обявени, {2} взети, наказание {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Швейцарски джас всеки за себе си: обявете точките си и ги уцелете",
+  "Third player": "Трети играч",
+  "Predict your points": "Обявете точките си",
+  "Your turn to predict": "Ваш ред е да обявите точките си",
+  "{0}, your turn to predict": "{0}, ваш ред е да обявите точките си",
+  ", {0} taken of {1} predicted": ", {0} взети от {1} обявени"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1133,5 +1170,19 @@ export const bgMessages: MessageTable = {
   "coiffeur-no-target": "Партия Коафьор няма цел: тя свършва, когато двете табла се напълнят.",
   "cell-filled": "Отборът ви вече е изиграл тази игра.",
   "play-does-not-fit-cell": "Играйте играта на тази клетка; само жокерът играе всяка игра.",
-  "coiffeur-choice-only-in-coiffeur": "Само в Коафьор избирате игра от таблото си."
+  "coiffeur-choice-only-in-coiffeur": "Само в Коафьор избирате игра от таблото си.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Точките си се обявяват само в Differenzler.",
+  "prediction-too-high": "Обявете от 0 до 157 точки.",
+  "player-count-only-in-differenzler": "Само маса за Differenzler избира броя на играчите.",
+  "public-player-count": "Публичните маси винаги се играят от четирима.",
+  "owner-sets-player-count": "Само собственикът на масата може да промени броя на играчите.",
+  "player-count-locked": "Броят на играчите не може да се променя след началото на играта.",
+  "invalid-player-count": "Differenzler се играе от трима или четирима.",
+  "too-many-seated": "Четвъртото място е заето: трима могат да играят само когато е свободно.",
+  "differenzler-no-target": "Играта на Differenzler няма цел: приключва след дванадесет раздавания.",
+  "auction-dealt-differenzler": "Обявете колко точки от картите ще вземете, от 0 до 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Коз: ${h.suit(p.trump)}. Обявете колко точки от картите ще вземете, от 0 до 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} ${p.value} точки.`
 };
