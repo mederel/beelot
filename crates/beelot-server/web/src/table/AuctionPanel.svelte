@@ -11,6 +11,7 @@
   import Suit from "$lib/cards/Suit.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import ChoosingPanel from "./ChoosingPanel.svelte";
+  import { GAME_RANKS } from "$lib/models/auction-sheet";
   import type { TableGame } from "./game.svelte";
 
   let { game }: { game: TableGame } = $props();
@@ -118,7 +119,7 @@
         </Button>
       {/if}
       {#if model.bid && !model.closed}
-        <Button class={hintOn("contract") ? "bid hinted" : "bid"} disabled={model.bid.disabled || disabled || (!model.ranked && value === null) || suit === null} aria-describedby="auction-reason" onclick={() => game.bid("contract", { value: model.ranked ? model.bid!.value : value!, suit: suit! })}>
+        <Button class={hintOn("contract") ? "bid hinted" : "bid"} disabled={model.bid.disabled || disabled || (!model.ranked && value === null) || suit === null} aria-describedby="auction-reason" onclick={() => game.bid("contract", { value: model.ranked ? GAME_RANKS[suit!] : value!, suit: suit! })}>
           <SuitText text={t("Bid {0}", model.ranked ? contractName(suit ?? "") : `${valueName(value)} ${contractName(suit ?? "")}`)} />
         </Button>
       {/if}
