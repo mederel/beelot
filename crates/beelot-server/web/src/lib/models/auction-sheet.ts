@@ -38,7 +38,7 @@ export const REASONS = {
   dealerPlays: "The dealer must play: choose trumps"
 };
 
-export type AuctionMode = "bid" | "suit" | "take" | "choose" | "coiffeur";
+export type AuctionMode = "bid" | "suit" | "take" | "choose" | "coiffeur" | "predict";
 
 // Schieber (US-220): the six modes a chooser may name, and what each multiplies the scores by when the table plays the
 // multipliers (Eicheln and Rosen once, Schellen and Schilten twice, Obenabe three and Undenufe four times).
@@ -102,6 +102,7 @@ export function auctionSheet(
 ): AuctionSheetModel {
   if (bidding.variant === "SCHIEBER") return schieberSheet(bidding, options.multipliers !== false);
   if (bidding.variant === "COIFFEUR") return coiffeurSheet(bidding);
+  if (bidding.variant === "DIFFERENZLER") return predictionSheet(bidding);
   const ranked = bidding.variant === "BULGARIAN";
   // Bazar Blot (US-216) bids tens of points, from 8 to 24 or kaput, in a suit or no trumps; after a contra nobody bids.
   const bazar = bidding.variant === "BAZAR_BLOT";
@@ -223,4 +224,25 @@ export function callsAfterOwn(auction: Call[] | null | undefined, humanName: str
   const list = Array.isArray(auction) ? auction : [];
   const own = list.map((entry) => entry.playerName).lastIndexOf(humanName);
   return own < 0 ? [] : list.slice(own + 1);
+}
+
+// Differenzler (US-222): nothing to choose among, only a number to predict, on a panel of its own.
+function predictionSheet(bidding: AuctionInput): AuctionSheetModel {
+  return {
+    mode: "predict",
+    ranked: false,
+    title: "Predict your points",
+    titleSuit: null,
+    history: [],
+    enabled: Boolean(bidding.playerTurn) && !bidding.complete,
+    take: null,
+    suits: [],
+    values: null,
+    pass: { disabled: true, reason: null },
+    coinche: { shown: false, disabled: true, label: "Coinche" },
+    recontra: { shown: false, disabled: true, label: "Recontra!" },
+    closed: false,
+    bid: null,
+    schieben: { shown: false, disabled: true }
+  };
 }

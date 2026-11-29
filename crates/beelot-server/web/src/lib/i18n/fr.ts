@@ -788,7 +788,6 @@ export const fr: Dictionary = {
   "Enter a player name.": "Saisissez un nom de joueur.",
 
   // The redesign (US-198)
-  "Trick {0} / 8": "Pli {0} / 8",
   "Us": "Nous",
   "Them": "Eux",
   "Seats": "Places",
@@ -970,7 +969,45 @@ export const fr: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Seule l'équipe qui a la meilleure déclaration marque : trois cartes qui se suivent 20, quatre 50, cinq ou plus 100, quatre cartes de même rang de 100 à 200 ; quand les meilleures des deux équipes sont égales et qu'aucune n'est à l'atout, aucune ne compte. Le roi et la dame d'atout, annoncés Pilotta et Re-Pilotta, valent 20. L'équipe qui a annoncé doit atteindre son annonce et marquer plus que ses adversaires. Les scores se comptent en dizaines (un 6 va à l'équipe qui a le valet d'atout) : l'équipe qui a annoncé ajoute son annonce ; une annonce chutée donne l'annonce, les cartes et toutes les déclarations aux adversaires ; une donne contrée donne tout à son gagnant, l'annonce comptant deux ou quatre fois. Un capot vaut 25, et une défense qui remporte tous les plis gagne la partie. La Pilotta se joue en 351 par défaut.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "La Vida, sa cousine grecque, se choisit dans les règles de la table : le contre, appelé vida, monte encore à kontra vida, troisième et quatrième vida, l'annonce comptant deux, quatre, six et huit fois. Les sources grecques jouent aussi dans le sens des aiguilles d'une montre, laissent parfois gagner l'équipe qui a annoncé dès qu'elle atteint son annonce, et comptent en points ; pas Beelot."
+    "La Vida, sa cousine grecque, se choisit dans les règles de la table : le contre, appelé vida, monte encore à kontra vida, troisième et quatrième vida, l'annonce comptant deux, quatre, six et huit fois. Les sources grecques jouent aussi dans le sens des aiguilles d'une montre, laissent parfois gagner l'équipe qui a annoncé dès qu'elle atteint son annonce, et comptent en points ; pas Beelot.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · donne {1} sur {2}, vos points de pénalité : {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Variante Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Le Differenzler est un Jass suisse à trois ou quatre joueurs, chacun pour soi. Les 36 cartes sont distribuées par trois, et la couleur de la dernière carte du donneur est atout ; cette carte reste visible jusqu'à la première entame. En commençant à gauche du donneur, chaque joueur annonce combien de points de cartes il fera, de 0 à 157, le donneur en dernier. Les cartes ont l'ordre et les règles de jeu du Chibre, mais on ne peut jouer un atout plus faible que si l'on n'a aucune carte de la couleur demandée. Il n'y a ni Weis, ni stöck, ni bonus de match.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Après la donne, la pénalité de chacun est la différence entre son annonce et les points qu'il a faits, le dernier pli comptant 5. Une partie compte 12 donnes ; le plus petit total de points de pénalité gagne, et une égalité revient à la plus petite pénalité de la dernière donne.",
+  "Number of players": "Nombre de joueurs",
+  "{0} players": "{0} joueurs",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Une partie compte 12 donnes : le plus petit total de points de pénalité gagne.",
+  "Place {0}": "{0}e place",
+  "Place": "Place",
+  "Predicted": "Annoncé",
+  "Taken": "Fait",
+  "Penalty": "Pénalité",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0} : {1} faits, {2} annoncés, {3} points de pénalité",
+  "Player {0}": "Joueur {0}",
+  "Sit here, seat {0}": "S'asseoir ici, place {0}",
+  "Add {0}": "Ajouter {0}",
+  "Subtract {0}": "Retirer {0}",
+  "Your prediction, from 0 to 157": "Votre annonce, de 0 à 157",
+  "Predict": "Annoncer",
+  "Predict {0}": "Annoncer {0}",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Table de cartes à trois joueurs",
+  "Trick {0} / {1}": "Pli {0} / {1}",
+  "The deal is over.": "La donne est terminée.",
+  "You win the match!": "Vous remportez la partie !",
+  "{0} wins the match!": "{0} remporte la partie !",
+  "Deal {0} of {1}. Penalty points: {2}.": "Donne {0} sur {1}. Points de pénalité : {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0} : {1} annoncés, {2} faits, pénalité {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Jass suisse chacun pour soi : annonce tes points et fais-les",
+  "Third player": "Troisième joueur",
+  "Predict your points": "Annoncez vos points",
+  "Your turn to predict": "À vous d'annoncer vos points",
+  "{0}, your turn to predict": "{0}, à vous d'annoncer vos points",
+  ", {0} taken of {1} predicted": ", {0} faits sur {1} annoncés"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1143,5 +1180,19 @@ export const frMessages: MessageTable = {
   "coiffeur-no-target": "Une partie de Coiffeur n'a pas d'objectif : elle finit quand les deux ardoises sont pleines.",
   "cell-filled": "Votre équipe a déjà joué ce contrat.",
   "play-does-not-fit-cell": "Jouez le contrat de cette case ; seul un joker joue n'importe quel contrat.",
-  "coiffeur-choice-only-in-coiffeur": "On ne choisit un contrat de son ardoise qu'au Coiffeur."
+  "coiffeur-choice-only-in-coiffeur": "On ne choisit un contrat de son ardoise qu'au Coiffeur.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "On n'annonce ses points qu'au Differenzler.",
+  "prediction-too-high": "Annoncez de 0 à 157 points.",
+  "player-count-only-in-differenzler": "Seule une table de Differenzler choisit le nombre de joueurs.",
+  "public-player-count": "Les tables publiques se jouent toujours à quatre.",
+  "owner-sets-player-count": "Seul le propriétaire de la table peut changer le nombre de joueurs.",
+  "player-count-locked": "Le nombre de joueurs ne peut plus changer une fois la partie commencée.",
+  "invalid-player-count": "Le Differenzler se joue à trois ou à quatre.",
+  "too-many-seated": "La quatrième place est occupée : on ne peut jouer à trois que lorsqu'elle est libre.",
+  "differenzler-no-target": "Une partie de Differenzler n'a pas d'objectif : elle finit après douze donnes.",
+  "auction-dealt-differenzler": "Annoncez les points de cartes que vous ferez, de 0 à 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Atout : ${h.suit(p.trump)}. Annoncez les points de cartes que vous ferez, de 0 à 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Vous annoncez" : `${p.name} annonce`} ${p.value} points.`
 };

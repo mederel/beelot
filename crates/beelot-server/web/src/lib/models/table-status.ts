@@ -9,16 +9,21 @@ export interface StatusInput {
   myTurn: boolean;
   activeName: string;
   passAndPlay: boolean;
+  /** Differenzler (US-222): the auction is a round of predictions. */
+  predicting?: boolean;
 }
 
-export function tableStatus({ phase, complete, roundOver, dealing, reviewingTrick, trickWinner, myTurn, activeName, passAndPlay }: StatusInput): { text: string; args: string[] } {
+export function tableStatus({ phase, complete, roundOver, dealing, reviewingTrick, trickWinner, myTurn, activeName, passAndPlay, predicting }: StatusInput): {
+  text: string;
+  args: string[];
+} {
   if (phase === "bidding" && complete) return { text: "The auction is over", args: [] };
   if (phase === "play") {
     if (roundOver) return { text: "Round over", args: [] };
     if (dealing) return { text: "Dealing the remaining cards…", args: [] };
     if (reviewingTrick) return { text: "{0} takes the trick", args: [trickWinner ?? ""] };
   }
-  const verb = phase === "bidding" ? "bid" : "play";
+  const verb = phase !== "bidding" ? "play" : predicting ? "predict" : "bid";
   if (!myTurn) return { text: "{0} is thinking…", args: [activeName] };
   // On a shared device "You" is ambiguous: name the player who holds it.
   return passAndPlay ? { text: `{0}, your turn to ${verb}`, args: [activeName] } : { text: `Your turn to ${verb}`, args: [] };

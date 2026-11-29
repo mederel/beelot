@@ -505,6 +505,7 @@ async fn public_tables_always_play_with_announcements() {
             klaverjas_rules: None,
             pilotta_rules: None,
             schieber_rules: None,
+            differenzler_players: None,
             turn_timer: None,
             target: None,
         },

@@ -47,7 +47,8 @@ export function contractFromAuction(calls: Call[]): ContractView | null {
 // Reads the contract of a board, or null when no one has declared.
 export function contractFromBoard(board: Pick<Board, "declaringPlayerIndex" | "seats" | "variant" | "contractValue" | "trump" | "coinched">): ContractView | null {
   const index = board.declaringPlayerIndex;
-  if (index == null || index < 0) return null;
+  // Nobody takes a contract in Differenzler (US-222).
+  if (index == null || index < 0 || board.variant === "DIFFERENZLER") return null;
   return {
     player: board.seats[index].name,
     value: board.variant === "CONTREE" ? board.contractValue : null,

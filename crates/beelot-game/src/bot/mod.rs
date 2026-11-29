@@ -3,6 +3,7 @@
 
 pub mod arena;
 pub mod coiffeur;
+pub mod differenzler;
 pub mod hand_features;
 pub mod hints;
 pub mod klaberjass;

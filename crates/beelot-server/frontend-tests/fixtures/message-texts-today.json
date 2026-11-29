@@ -1523,5 +1523,90 @@
     "en": "Chloe plays a joker as Gustav from Undenufe.",
     "fr": "Chloe joue un joker en Gustav (Undenufe d'abord).",
     "nl": "Chloe speelt een joker als Gustav (eerst Undenufe)."
+  },
+  "Only in Differenzler do you predict your points.": {
+    "en": "Only in Differenzler do you predict your points.",
+    "fr": "On n'annonce ses points qu'au Differenzler.",
+    "nl": "Alleen bij Differenzler kondig je je punten aan."
+  },
+  "Predict from 0 to 157 points.": {
+    "en": "Predict from 0 to 157 points.",
+    "fr": "Annoncez de 0 à 157 points.",
+    "nl": "Kondig van 0 tot 157 punten aan."
+  },
+  "Only a Differenzler table chooses how many play.": {
+    "en": "Only a Differenzler table chooses how many play.",
+    "fr": "Seule une table de Differenzler choisit le nombre de joueurs.",
+    "nl": "Alleen een Differenzlertafel kiest het aantal spelers."
+  },
+  "Public tables are always played by four.": {
+    "en": "Public tables are always played by four.",
+    "fr": "Les tables publiques se jouent toujours à quatre.",
+    "nl": "Openbare tafels worden altijd met vier gespeeld."
+  },
+  "Only the table owner can change the number of players.": {
+    "en": "Only the table owner can change the number of players.",
+    "fr": "Seul le propriétaire de la table peut changer le nombre de joueurs.",
+    "nl": "Alleen de tafeleigenaar kan het aantal spelers wijzigen."
+  },
+  "The number of players cannot change after the game starts.": {
+    "en": "The number of players cannot change after the game starts.",
+    "fr": "Le nombre de joueurs ne peut plus changer une fois la partie commencée.",
+    "nl": "Het aantal spelers kan na de start niet meer worden gewijzigd."
+  },
+  "Differenzler is played by three or four.": {
+    "en": "Differenzler is played by three or four.",
+    "fr": "Le Differenzler se joue à trois ou à quatre.",
+    "nl": "Differenzler speel je met drie of vier."
+  },
+  "The fourth seat is taken: three can play only once it is free.": {
+    "en": "The fourth seat is taken: three can play only once it is free.",
+    "fr": "La quatrième place est occupée : on ne peut jouer à trois que lorsqu'elle est libre.",
+    "nl": "De vierde plaats is bezet: met drie spelen kan pas als die vrij is."
+  },
+  "A Differenzler match has no target: it ends after twelve deals.": {
+    "en": "A Differenzler match has no target: it ends after twelve deals.",
+    "fr": "Une partie de Differenzler n'a pas d'objectif : elle finit après douze donnes.",
+    "nl": "Een partij Differenzler heeft geen doel: ze eindigt na twaalf spellen."
+  },
+  "Predict the card points you will take, from 0 to 157.": {
+    "en": "Predict the card points you will take, from 0 to 157.",
+    "fr": "Annoncez les points de cartes que vous ferez, de 0 à 157.",
+    "nl": "Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157."
+  },
+  "40": {
+    "en": "40",
+    "fr": "40",
+    "nl": "40"
+  },
+  "Clubs are trump. Predict the card points you will take, from 0 to 157.": {
+    "en": "Clubs are trump. Predict the card points you will take, from 0 to 157.",
+    "fr": "Atout : Trèfle. Annoncez les points de cartes que vous ferez, de 0 à 157.",
+    "nl": "Troef: Klaveren. Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157."
+  },
+  "Diamonds are trump. Predict the card points you will take, from 0 to 157.": {
+    "en": "Diamonds are trump. Predict the card points you will take, from 0 to 157.",
+    "fr": "Atout : Carreau. Annoncez les points de cartes que vous ferez, de 0 à 157.",
+    "nl": "Troef: Ruiten. Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157."
+  },
+  "Hearts are trump. Predict the card points you will take, from 0 to 157.": {
+    "en": "Hearts are trump. Predict the card points you will take, from 0 to 157.",
+    "fr": "Atout : Cœur. Annoncez les points de cartes que vous ferez, de 0 à 157.",
+    "nl": "Troef: Harten. Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157."
+  },
+  "Spades are trump. Predict the card points you will take, from 0 to 157.": {
+    "en": "Spades are trump. Predict the card points you will take, from 0 to 157.",
+    "fr": "Atout : Pique. Annoncez les points de cartes que vous ferez, de 0 à 157.",
+    "nl": "Troef: Schoppen. Kondig aan hoeveel kaartpunten je zult halen, van 0 tot 157."
+  },
+  "You announces 40 points.": {
+    "en": "You announces 40 points.",
+    "fr": "Vous annoncez 40 points.",
+    "nl": "Jij kondigt 40 punten aan."
+  },
+  "Chloe announces 40 points.": {
+    "en": "Chloe announces 40 points.",
+    "fr": "Chloe annonce 40 points.",
+    "nl": "Chloe kondigt 40 punten aan."
   }
 }

@@ -754,7 +754,6 @@ export const de: Dictionary = {
     "Nord–Süd: {0} Kartenpunkte + {1} Dix de der + {2} Belote = {3}. Ost–West: {4} Kartenpunkte + {5} Dix de der + {6} Belote = {7}.",
   "The auction has not finished.": "Die Auktion ist noch nicht beendet.",
   "Enter a player name.": "Gib einen Spielernamen ein.",
-  "Trick {0} / 8": "Stich {0} / 8",
   "Us": "Wir",
   "Them": "Sie",
   "Seats": "Plätze",
@@ -930,7 +929,45 @@ export const de: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Nur das Team mit der besten Meldung punktet: drei in Folge 20, vier 50, fünf oder mehr 100, vier gleiche 100 bis 200; sind die besten beider Teams gleich und keine im Trumpf, zählt keine. König und Dame im Trumpf, Pilotta und Re-Pilotta genannt, zählen 20. Das bietende Team muss sein Gebot erreichen und mehr Punkte machen als die Gegner. Gezählt wird in Zehnern (eine 6 geht an das Team mit dem Trumpfbuben): Das bietende Team schreibt sein Gebot dazu; ein gescheitertes Gebot gibt das Gebot, die Karten und jede Meldung den Gegnern; ein kontriertes Spiel gibt alles seinem Gewinner, das Gebot zwei- oder vierfach. Ein Capot zählt 25, und eine Verteidigung, die alle Stiche macht, gewinnt die Partie. Pilotta wird standardmässig auf 351 gespielt.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Vida, ihre griechische Verwandte, wird in den Tischregeln gewählt: Das Kontra, Vida genannt, steigt weiter zu Kontra Vida, dritter und vierter Vida, und das Gebot zählt zwei-, vier-, sechs- und achtfach. Die griechischen Quellen spielen auch im Uhrzeigersinn, lassen das bietende Team manchmal schon mit dem Erreichen seines Gebots gewinnen und zählen in Punkten; Beelot tut das nicht."
+    "Vida, ihre griechische Verwandte, wird in den Tischregeln gewählt: Das Kontra, Vida genannt, steigt weiter zu Kontra Vida, dritter und vierter Vida, und das Gebot zählt zwei-, vier-, sechs- und achtfach. Die griechischen Quellen spielen auch im Uhrzeigersinn, lassen das bietende Team manchmal schon mit dem Erreichen seines Gebots gewinnen und zählen in Punkten; Beelot tut das nicht.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · Spiel {1} von {2}, deine Strafpunkte: {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Variante Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Der Differenzler ist ein Schweizer Jass für drei oder vier Personen, alle gegen alle. Alle 36 Karten werden zu dritt gegeben, und die Farbe der letzten Karte der gebenden Person ist Trumpf; die Karte bleibt bis zum ersten Ausspiel offen. Beginnend links von der gebenden Person sagt reihum jede an, wie viele Kartenpunkte sie machen wird, von 0 bis 157, die gebende Person zuletzt. Rang und Spielregeln der Karten sind wie beim Schieber, aber untertrumpfen darf nur, wer keine Karte der ausgespielten Farbe hat. Es gibt keinen Weis, keine Stöck und keinen Matchbonus.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Nach dem Spiel ist die Strafe jeder Person die Differenz zwischen ihrer Ansage und den gemachten Punkten, wobei der letzte Stich 5 zählt. Eine Partie dauert 12 Spiele; die tiefste Summe an Strafpunkten gewinnt, bei Gleichstand die kleinere Strafe im letzten Spiel.",
+  "Number of players": "Anzahl Spieler",
+  "{0} players": "{0} Spieler",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Eine Partie dauert 12 Spiele: Die tiefste Summe an Strafpunkten gewinnt.",
+  "Place {0}": "Platz {0}",
+  "Place": "Platz",
+  "Predicted": "Angesagt",
+  "Taken": "Gemacht",
+  "Penalty": "Strafe",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: {1} gemacht, {2} angesagt, {3} Strafpunkte",
+  "Player {0}": "Spieler {0}",
+  "Sit here, seat {0}": "Hier Platz nehmen, Platz {0}",
+  "Add {0}": "{0} mehr",
+  "Subtract {0}": "{0} weniger",
+  "Your prediction, from 0 to 157": "Deine Ansage, von 0 bis 157",
+  "Predict": "Ansagen",
+  "Predict {0}": "{0} ansagen",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Kartentisch für drei Spieler",
+  "Trick {0} / {1}": "Stich {0} / {1}",
+  "The deal is over.": "Das Spiel ist vorbei.",
+  "You win the match!": "Du gewinnst die Partie!",
+  "{0} wins the match!": "{0} gewinnt die Partie!",
+  "Deal {0} of {1}. Penalty points: {2}.": "Spiel {0} von {1}. Strafpunkte: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: {1} angesagt, {2} gemacht, Strafe {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Schweizer Jass für dich allein: Sag deine Punkte an und triff sie",
+  "Third player": "Dritter Spieler",
+  "Predict your points": "Sag deine Punkte an",
+  "Your turn to predict": "Du bist mit Ansagen dran",
+  "{0}, your turn to predict": "{0}, du bist mit Ansagen dran",
+  ", {0} taken of {1} predicted": ", {0} gemacht von {1} angesagt"
 };
 
 export const deMessages: MessageTable = {
@@ -1100,5 +1137,19 @@ export const deMessages: MessageTable = {
   "coiffeur-no-target": "Eine Coiffeur-Partie hat kein Ziel: Sie endet, wenn beide Tafeln voll sind.",
   "cell-filled": "Dein Team hat diese Ansage schon gespielt.",
   "play-does-not-fit-cell": "Spiel die Ansage dieses Felds; nur ein Joker spielt jede Ansage.",
-  "coiffeur-choice-only-in-coiffeur": "Nur im Coiffeur wählst du eine Ansage deiner Tafel."
+  "coiffeur-choice-only-in-coiffeur": "Nur im Coiffeur wählst du eine Ansage deiner Tafel.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Nur beim Differenzler sagst du deine Punkte an.",
+  "prediction-too-high": "Sag 0 bis 157 Punkte an.",
+  "player-count-only-in-differenzler": "Nur ein Differenzler-Tisch wählt die Anzahl Spieler.",
+  "public-player-count": "Öffentliche Tische werden immer zu viert gespielt.",
+  "owner-sets-player-count": "Nur wer den Tisch besitzt, kann die Anzahl Spieler ändern.",
+  "player-count-locked": "Die Anzahl Spieler kann nach Spielbeginn nicht mehr geändert werden.",
+  "invalid-player-count": "Differenzler wird zu dritt oder zu viert gespielt.",
+  "too-many-seated": "Der vierte Platz ist besetzt: Zu dritt geht es erst, wenn er frei ist.",
+  "differenzler-no-target": "Eine Differenzler-Partie hat kein Ziel: Sie endet nach zwölf Spielen.",
+  "auction-dealt-differenzler": "Sag an, wie viele Kartenpunkte du machen wirst, von 0 bis 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Trumpf: ${h.suit(p.trump, true)}. Sag an, wie viele Kartenpunkte du machen wirst, von 0 bis 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Du sagst" : `${p.name} sagt`} ${p.value} Punkte an.`
 };

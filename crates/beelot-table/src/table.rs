@@ -330,6 +330,8 @@ fn auction_error(error: GameError) -> Refusal {
         GameError::CellFilled => msg::CELL_FILLED,
         GameError::PlayDoesNotFitCell => msg::PLAY_DOES_NOT_FIT_CELL,
         GameError::CoiffeurChoiceOnlyInCoiffeur => msg::COIFFEUR_CHOICE_ONLY_IN_COIFFEUR,
+        GameError::PredictionOnlyInDifferenzler => msg::PREDICTION_ONLY_IN_DIFFERENZLER,
+        GameError::PredictionTooHigh => msg::PREDICTION_TOO_HIGH,
         other => return board_error(other),
     };
     conflict(error.code(), message)
@@ -393,8 +395,12 @@ impl HintInput {
                         BidHint::Contract { value, suit: trump }
                     }
                     AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
-                    AuctionDecision::Choose { .. } | AuctionDecision::ChooseCoiffeur { .. } => {
-                        unreachable!("Schieber and Coiffeur offer no hints (Variant::has_hints)")
+                    AuctionDecision::Choose { .. }
+                    | AuctionDecision::ChooseCoiffeur { .. }
+                    | AuctionDecision::Predict { .. } => {
+                        unreachable!(
+                            "Schieber, Coiffeur and Differenzler offer no hints (Variant::has_hints)"
+                        )
                     }
                 };
                 Hint::Bid {
@@ -978,6 +984,7 @@ impl Table {
                 klaverjas_rules,
                 pilotta_rules,
                 schieber_rules,
+                differenzler_players,
                 turn_timer,
                 target,
             } => {
@@ -997,6 +1004,9 @@ impl Table {
                 }
                 if let Some(rules) = schieber_rules {
                     lobby.set_schieber_rules(*seat, *rules)?;
+                }
+                if let Some(players) = differenzler_players {
+                    lobby.set_differenzler_players(*seat, *players)?;
                 }
                 if let Some(seconds) = turn_timer {
                     lobby.set_turn_timer(*seat, *seconds)?;
@@ -1168,23 +1178,23 @@ impl Table {
         } else {
             None
         };
-        let bidding = BiddingState::dealt_from(
-            self.lobby.variant(),
-            dealer,
-            Box::new(SplitMix64::new(seed)),
-            deck,
-        )
-        .with_announcements(self.lobby.announcements())
-        .with_all_trumps(self.lobby.all_trumps())
-        .with_klaverjas_rules(self.lobby.klaverjas_rules())
-        .with_pilotta_rules(self.lobby.pilotta_rules())
-        .with_schieber_rules(self.lobby.schieber_rules())
-        .with_coiffeur_slate(
-            self.game
-                .as_ref()
-                .and_then(|game| game.score.coiffeur_slate())
-                .unwrap_or_default(),
-        );
+        let rng = Box::new(SplitMix64::new(seed));
+        let bidding = if self.lobby.variant() == Variant::Differenzler {
+            BiddingState::differenzler(dealer, rng, deck, self.lobby.differenzler_players())
+        } else {
+            BiddingState::dealt_from(self.lobby.variant(), dealer, rng, deck)
+                .with_announcements(self.lobby.announcements())
+                .with_all_trumps(self.lobby.all_trumps())
+                .with_klaverjas_rules(self.lobby.klaverjas_rules())
+                .with_pilotta_rules(self.lobby.pilotta_rules())
+                .with_schieber_rules(self.lobby.schieber_rules())
+                .with_coiffeur_slate(
+                    self.game
+                        .as_ref()
+                        .and_then(|game| game.score.coiffeur_slate())
+                        .unwrap_or_default(),
+                )
+        };
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
         self.auction_id = deal_id(seed, self.auction_deals);
@@ -1275,6 +1285,7 @@ impl Table {
                 klaverjas_rules,
                 pilotta_rules,
                 schieber_rules,
+                differenzler_players,
                 turn_timer,
                 target,
             } => {
@@ -1284,6 +1295,7 @@ impl Table {
                     && klaverjas_rules.is_none()
                     && pilotta_rules.is_none()
                     && schieber_rules.is_none()
+                    && differenzler_players.is_none()
                     && turn_timer.is_none()
                     && target.is_none()
                 {
@@ -1298,6 +1310,7 @@ impl Table {
                         klaverjas_rules,
                         pilotta_rules,
                         schieber_rules,
+                        differenzler_players,
                         turn_timer,
                         target,
                     },
@@ -1314,6 +1327,9 @@ impl Table {
                 self.auction(actor, now, AuctionDecision::Bid { value, trump })?
             }
             Action::Coinche => self.auction(actor, now, AuctionDecision::Coinche)?,
+            Action::Predict { points } => {
+                self.auction(actor, now, AuctionDecision::Predict { points })?
+            }
             Action::Recontra => self.auction(actor, now, AuctionDecision::Recontra)?,
             Action::Schieben => {
                 if !self.lobby.variant().chooses_by_push() {
@@ -1483,6 +1499,9 @@ impl Table {
     fn new_match_score(&self) -> MatchScore {
         if self.lobby.variant() == Variant::Coiffeur {
             return MatchScore::coiffeur();
+        }
+        if self.lobby.variant() == Variant::Differenzler {
+            return MatchScore::differenzler(self.lobby.differenzler_players());
         }
         MatchScore::to(self.lobby.target()).expect("the lobby holds a valid target")
     }

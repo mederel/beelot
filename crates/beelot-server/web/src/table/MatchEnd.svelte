@@ -14,8 +14,9 @@
   import Button from "$lib/ui/Button.svelte";
   import { inertPage, portal } from "$lib/ui/portal";
   import Bee from "$lib/brand/Bee.svelte";
-  import type { TableGame } from "./game.svelte";
+  import { winnerTitle, type TableGame } from "./game.svelte";
   import CoiffeurSlate from "./CoiffeurSlate.svelte";
+  import DifferenzlerResult from "./DifferenzlerResult.svelte";
 
   let { game }: { game: TableGame } = $props();
   const model = $derived(game.matchEnd!);
@@ -51,10 +52,14 @@
       {#if celebrating}<Trophy size={56} strokeWidth={1.8} />{:else}<Bee size="4rem" />{/if}
     </div>
     {#if celebrating}<p class="sticker" in:scale={{ start: 0.3, duration: 600, delay: 150 }}>{t(first ?? "Victory!")}</p>{/if}
-    <h2 id="match-end-title">{t("{0} win the match!", t(model.winner))}</h2>
+    <h2 id="match-end-title" class:named={Boolean(model.ranking)}>{model.ranking ? winnerTitle(model.winner) : t("{0} win the match!", t(model.winner))}</h2>
     {#if model.goal}<p class="goal">{model.goal.message}</p>{/if}
 
     <p class="eyebrow">{t("Final score")}</p>
+    {#if model.ranking}
+      <!-- Differenzler (US-222): everyone for themselves, so the players are ranked. -->
+      <div class="recap glass"><DifferenzlerResult rows={model.ranking} final /></div>
+    {:else}
     <div class="podium">
       {#each model.podium as step, index (step.team)}
         <div class="step" data-place={step.place} in:fly={{ y: 50, duration: 600, delay: game.matchEndAnimate ? 250 + index * 150 : 0 }}>
@@ -64,7 +69,9 @@
         </div>
       {/each}
     </div>
+    {/if}
 
+    {#if !model.ranking}
     {#if game.coiffeurSlate}
       <!-- Coiffeur (US-221): the full slate, from which the totals come. -->
       <div class="recap glass"><CoiffeurSlate slate={game.coiffeurSlate} last={null} teams={game.slateTeams} /></div>
@@ -80,6 +87,7 @@
         <p>{t(team.team)}: {team.items.length ? team.items.map(({ kind, count }) => `${t(labels[kind])} ×${count}`).join(", ") : t("None")}</p>
       {/each}
     </div>
+    {/if}
     {/if}
 
     {#if rematch.status}<p class="rematch" role="status">{rematch.status}</p>{/if}
@@ -158,6 +166,11 @@
   h2 {
     font-size: clamp(1.8rem, 7vw, 2.5rem);
     font-weight: 800;
+  }
+  /* Differenzler (US-222) names the winner, up to thirty characters. */
+  h2.named {
+    font-size: clamp(1.4rem, 6vw, 2.5rem);
+    overflow-wrap: anywhere;
   }
   .goal {
     color: var(--color-honey-300);

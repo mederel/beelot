@@ -2,7 +2,7 @@
 //! matches with bots, private tables and solo games never do, and an abandoned match is never recorded. A guest or a
 //! deleted account takes part with a new player's rating but keeps none.
 
-use beelot_game::Team;
+use beelot_game::{Team, Variant};
 use sqlx::MySqlConnection;
 use uuid::Uuid;
 
@@ -13,8 +13,9 @@ use crate::tables::finished::Mode;
 
 /// Whether the match is one that moves ratings.
 pub fn is_rated(stored: &StoredMatch) -> bool {
-    // An individual match (US-222) has no winning team, and no rating.
-    stored.mode == Mode::Public
+    // Differenzler is played by everyone for themselves (US-222), and no individual match is rated: there are no teams.
+    stored.variant != Variant::Differenzler
+        && stored.mode == Mode::Public
         && stored.winning_team.is_some()
         && stored.seats.len() == stored.variant.seat_count()
         && stored.seats.iter().all(|seat| !seat.bot)
@@ -90,7 +91,6 @@ pub async fn apply(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Resu
 mod tests {
     use super::*;
     use crate::db::matches::StoredSeat;
-    use beelot_game::Variant;
     use time::OffsetDateTime;
 
     fn stored(mode: Mode, bots: usize) -> StoredMatch {
@@ -118,6 +118,13 @@ mod tests {
                 .collect(),
             rounds: Vec::new(),
         }
+    }
+
+    #[test]
+    fn differenzler_is_never_rated() {
+        let mut individual = stored(Mode::Public, 0);
+        individual.variant = Variant::Differenzler;
+        assert!(!is_rated(&individual));
     }
 
     #[test]

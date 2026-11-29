@@ -39,6 +39,8 @@ pub struct LocalOptions {
     pub klaverjas_rules: KlaverjasRules,
     pub pilotta_rules: PilottaRules,
     pub schieber_rules: SchieberRules,
+    /// How many play Differenzler, three or four (US-222).
+    pub differenzler_players: usize,
 }
 
 impl Default for LocalOptions {
@@ -50,6 +52,7 @@ impl Default for LocalOptions {
             klaverjas_rules: KlaverjasRules::default(),
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
+            differenzler_players: 4,
         }
     }
 }
@@ -381,10 +384,27 @@ impl TableRegistry {
         account: Option<Uuid>,
     ) -> Result<Access, AppError> {
         let target = valid_target_for(variant, options.schieber_rules, options.target)?;
-        // A two-seat variant names two seats; the lobby keeps four slots, so the others are blank.
+        let players = if variant == Variant::Differenzler {
+            options.differenzler_players
+        } else {
+            variant.seat_count()
+        };
+        // A table of three names three seats and nobody in a fourth.
+        let fourth_named = seats
+            .as_ref()
+            .and_then(|names| names.get(3))
+            .and_then(Option::as_deref)
+            .is_some_and(|name| !name.trim().is_empty());
+        if players == 3 && fourth_named {
+            return Err(AppError::Conflict {
+                code: "too-many-seated",
+                message: msg::TOO_MANY_SEATED,
+            });
+        }
+        // A smaller table names its own seats; the lobby keeps four slots, so the others are blank.
         let seats = seats.map(|mut names| {
-            if variant.seat_count() == 2 && names.len() == 2 {
-                names.extend([None, None]);
+            if players < 4 && names.len() == players {
+                names.resize(4, None);
             }
             names
         });
@@ -405,7 +425,8 @@ impl TableRegistry {
             )
             .with_klaverjas_rules(options.klaverjas_rules)
             .with_pilotta_rules(options.pilotta_rules)
-            .with_schieber_rules(options.schieber_rules),
+            .with_schieber_rules(options.schieber_rules)
+            .with_differenzler_players(options.differenzler_players),
             self.table_setup(),
             self.now(),
         );

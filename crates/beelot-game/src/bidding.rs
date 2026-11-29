@@ -2,12 +2,16 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::board::{BazarContract, CoiffeurContract, GameBoard, PilottaContract, SchieberContract};
+use crate::board::{
+    BazarContract, CoiffeurContract, DifferenzlerContract, GameBoard, PilottaContract,
+    SchieberContract,
+};
 use crate::card::{
     Card, KlaverjasRules, PilottaRules, Rank, SchieberRules, Seat, Suit, Team, Trump, Variant,
 };
 use crate::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use crate::deck::{Deck, Gathering};
+use crate::differenzler;
 use crate::error::GameError;
 use crate::rng::RandomSource;
 
@@ -57,6 +61,8 @@ pub enum CallType {
     Coinche,
     /// Bazar Blot (US-216): the bidding team answers a contra (a `Coinche`).
     Recontra,
+    /// Differenzler (US-222): the card points a player expects to take, in `value`.
+    Predict,
 }
 
 /// A call made from the given seat; `value` is set for a bid, `trump` for a bid or a chosen trump.
@@ -69,6 +75,14 @@ pub struct SeatCall {
     pub value: i32,
     #[serde(rename = "suit", alias = "trump")]
     pub trump: Option<Trump>,
+}
+
+fn four() -> usize {
+    4
+}
+
+fn is_four(players: &usize) -> bool {
+    *players == 4
 }
 
 /// A seat's view of the auction, for bots. `highest_bidder_seat` is `-1` in JSON before the first bid.
@@ -106,6 +120,12 @@ pub struct AuctionView {
     /// Coiffeur (US-221): the cells this seat's team has still to play; empty in the other variants.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub coiffeur_open: Vec<CoiffeurCell>,
+    /// How many seats play the deal.
+    #[serde(default = "four", skip_serializing_if = "is_four")]
+    pub players: usize,
+    /// Differenzler (US-222): the predictions made so far, by seat; empty in the other variants.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub predictions: Vec<Option<u16>>,
 }
 
 impl AuctionView {
@@ -146,6 +166,10 @@ pub enum AuctionDecision {
     /// Coiffeur (US-221): a cell of the team's slate and what is played in it.
     ChooseCoiffeur {
         choice: CoiffeurChoice,
+    },
+    /// Differenzler (US-222): the card points the seat expects to take.
+    Predict {
+        points: u16,
     },
 }
 
@@ -207,6 +231,8 @@ pub struct BiddingState {
     schieber_rules: SchieberRules,
     /// Coiffeur: both teams' slates, which say what each may still choose (US-221).
     coiffeur_slate: CoiffeurSlate,
+    /// Differenzler (US-222): each seat's prediction, once made.
+    predictions: [Option<u16>; 4],
 }
 
 impl std::fmt::Debug for BiddingState {
@@ -240,6 +266,7 @@ impl std::fmt::Debug for BiddingState {
             .field("pushed", &self.pushed)
             .field("schieber_rules", &self.schieber_rules)
             .field("coiffeur_slate", &self.coiffeur_slate)
+            .field("predictions", &self.predictions)
             .finish_non_exhaustive()
     }
 }
@@ -261,6 +288,24 @@ impl BiddingState {
         deck: Option<Deck>,
     ) -> Self {
         Self::dealt_to(variant, variant.seat_count(), dealer, rng, deck)
+    }
+
+    /// A Differenzler deal (US-222) at a table of three or four players.
+    ///
+    /// # Panics
+    ///
+    /// When `players` is neither 3 nor 4.
+    pub fn differenzler(
+        dealer: Seat,
+        rng: Box<dyn RandomSource + Send>,
+        deck: Option<Deck>,
+        players: usize,
+    ) -> Self {
+        assert!(
+            (3..=4).contains(&players),
+            "Differenzler seats three or four players."
+        );
+        Self::dealt_to(Variant::Differenzler, players, dealer, rng, deck)
     }
 
     /// [`BiddingState::dealt_from`] at a table of `seats` players.
@@ -300,6 +345,7 @@ impl BiddingState {
             pushed: false,
             schieber_rules: SchieberRules::default(),
             coiffeur_slate: CoiffeurSlate::default(),
+            predictions: [None; 4],
         };
         let deck =
             deck.unwrap_or_else(|| Deck::shuffled_kind(variant.deck_kind(), &mut *state.rng));
@@ -355,6 +401,7 @@ impl BiddingState {
             pushed: false,
             schieber_rules: SchieberRules::default(),
             coiffeur_slate: CoiffeurSlate::default(),
+            predictions: [None; 4],
         }
     }
 
@@ -453,6 +500,9 @@ impl BiddingState {
         self.require_active(seat)?;
         if self.variant.chooses_by_push() {
             return self.schieben(seat);
+        }
+        if self.variant == Variant::Differenzler {
+            return Err(GameError::InvalidBid);
         }
         if self.names_trump() && seat == self.dealer {
             return Err(GameError::DealerMustChooseTrump);
@@ -736,6 +786,7 @@ impl BiddingState {
             AuctionDecision::Recontra => self.recontra(seat),
             AuctionDecision::Choose { trump } => self.choose(seat, trump),
             AuctionDecision::ChooseCoiffeur { choice } => self.choose_coiffeur(seat, choice),
+            AuctionDecision::Predict { points } => self.predict(seat, points),
         }
     }
 
@@ -804,6 +855,41 @@ impl BiddingState {
         Ok(())
     }
 
+    /// Differenzler (US-222): the seat predicts the card points it will take; after the last prediction the board
+    /// starts, trumps being the suit of the dealer's last card, and the player after the dealer leads.
+    pub fn predict(&mut self, seat: Seat, points: u16) -> Result<(), GameError> {
+        if self.variant != Variant::Differenzler {
+            return Err(GameError::PredictionOnlyInDifferenzler);
+        }
+        self.require_active(seat)?;
+        if points > differenzler::MAX_PREDICTION {
+            return Err(GameError::PredictionTooHigh);
+        }
+        self.record_call(seat, CallType::Predict, points.into(), None);
+        self.predictions[seat] = Some(points);
+        self.active = (self.active + 1) % self.seats();
+        if self.predictions[..self.seats()].iter().all(Option::is_some) {
+            self.completed_board = Some(GameBoard::from_differenzler(
+                self.hands.clone(),
+                DifferenzlerContract {
+                    trump_card: self.upturned_card.expect("the trump card is shown"),
+                    predictions: self.predictions[..self.seats()]
+                        .iter()
+                        .flatten()
+                        .copied()
+                        .collect(),
+                },
+                self.dealer,
+            ));
+        }
+        Ok(())
+    }
+
+    /// Differenzler: each seat's prediction, once made.
+    pub fn predictions(&self) -> [Option<u16>; 4] {
+        self.predictions
+    }
+
     /// What the given seat can see when making a call: its own hand, the upturned card and the auction.
     pub fn auction_view(&self, seat: Seat) -> AuctionView {
         AuctionView {
@@ -826,6 +912,12 @@ impl BiddingState {
             schieber_rules: self.schieber_rules,
             coiffeur_open: if self.variant == Variant::Coiffeur {
                 self.coiffeur_slate.open(Team::of(seat))
+            } else {
+                Vec::new()
+            },
+            players: self.seats(),
+            predictions: if self.variant == Variant::Differenzler {
+                self.predictions[..self.seats()].to_vec()
             } else {
                 Vec::new()
             },
@@ -939,7 +1031,7 @@ impl BiddingState {
     }
 
     /// How many seats play this deal.
-    fn seats(&self) -> usize {
+    pub fn seats(&self) -> usize {
         self.seats
     }
 
@@ -979,6 +1071,9 @@ impl BiddingState {
             Variant::Bela | Variant::Klaberjass => &[3, 3],
             Variant::Schieber | Variant::Coiffeur => &[3, 3, 3],
             Variant::Classic => &[3, 2],
+            // The whole deck in threes: 12 cards each for three players (US-222).
+            Variant::Differenzler if self.seats() == 3 => &[3, 3, 3, 3],
+            Variant::Differenzler => &[3, 3, 3],
         };
         let mut packets = Vec::with_capacity(sizes.len() * self.seats());
         for &size in sizes {
@@ -990,6 +1085,9 @@ impl BiddingState {
         }
         self.upturned_card = if matches!(self.variant, Variant::Classic | Variant::Klaberjass) {
             cards.next()
+        } else if self.variant == Variant::Differenzler {
+            // The deck's bottom card: the dealer's last one, which stays in their hand.
+            self.hands[self.dealer].last().copied()
         } else {
             None
         };
@@ -1023,6 +1121,7 @@ impl BiddingState {
         self.recontra = false;
         self.passes_after_contra = 0;
         self.doublings = 0;
+        self.predictions = [None; 4];
         self.completed_board = None;
         self.auction.clear();
     }

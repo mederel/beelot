@@ -37,7 +37,14 @@ export interface ResumeCard {
   yours: number;
   theirs: number;
   target: number;
+  /** Differenzler (US-222): the viewer's penalties and the deal, in place of the teams' scores. */
+  individual?: { total: number; deal: number; of: number };
 }
+
+const individualOf = (snapshot: Snapshot, seat: number): Pick<ResumeCard, "individual"> => {
+  const game = snapshot.differenzler;
+  return game ? { individual: { total: game.seats[seat]?.total ?? 0, deal: game.deal, of: game.deals } } : {};
+};
 
 // The card of a solo match in progress, or null when there is nothing to resume.
 export function resumeCard(snapshot: Snapshot | null | undefined): ResumeCard | null {
@@ -50,7 +57,8 @@ export function resumeCard(snapshot: Snapshot | null | undefined): ResumeCard | 
     variantLabel: snapshot.table.variantLabel,
     yours: mine ? match.northSouth : match.eastWest,
     theirs: mine ? match.eastWest : match.northSouth,
-    target: match.target
+    target: match.target,
+    ...individualOf(snapshot, snapshot.you ?? 0)
   };
 }
 
@@ -106,6 +114,7 @@ export function onlineResumeCard(snapshot: Snapshot | null | undefined): OnlineR
     waiting: snapshot.table.status === "WAITING_FOR_PLAYERS",
     yours: mine ? match.northSouth : match.eastWest,
     theirs: mine ? match.eastWest : match.northSouth,
-    target: match.target
+    target: match.target,
+    ...individualOf(snapshot, snapshot.you)
   };
 }

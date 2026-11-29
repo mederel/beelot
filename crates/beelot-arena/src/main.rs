@@ -39,6 +39,9 @@ struct Options {
     /// independent, or the previous pair's cards, gathered and cut as at a real table.
     #[arg(long, value_enum, default_value_t = DealingChoice::Shuffled)]
     dealing: DealingChoice,
+    /// How many play Differenzler.
+    #[arg(long, default_value_t = 4, value_parser = clap::value_parser!(u8).range(3..=4))]
+    players: u8,
     /// Where to write the report.
     #[arg(long, default_value = "target/bot-arena/report.txt")]
     report: PathBuf,
@@ -60,6 +63,8 @@ enum VariantChoice {
     Schieber,
     /// Coiffeur Jass (US-221), each deal from an empty slate; not part of `both` either.
     Coiffeur,
+    /// Differenzler Jass (US-222), for `--players` players; not part of `both` either.
+    Differenzler,
     Both,
 }
 
@@ -74,6 +79,7 @@ impl VariantChoice {
             VariantChoice::Pilotta => &[Variant::Pilotta],
             VariantChoice::Schieber => &[Variant::Schieber],
             VariantChoice::Coiffeur => &[Variant::Coiffeur],
+            VariantChoice::Differenzler => &[Variant::Differenzler],
             VariantChoice::Both => &[Variant::Classic, Variant::Contree],
         }
     }
@@ -113,6 +119,19 @@ fn run(options: Options) -> Result<(), String> {
     let all_trumps = matches!(options.all_trumps, Switch::On);
     let mut report = String::new();
     for &variant in options.variant.variants() {
+        if variant == Variant::Differenzler {
+            // Everyone for themselves: no teams to swap and no match to 1,000.
+            let section = beelot_arena::differenzler::report(
+                &*arena_bot(&options.first).map_err(|error| error.to_string())?,
+                &*arena_bot(&options.second).map_err(|error| error.to_string())?,
+                usize::from(options.players),
+                options.deals as usize,
+                options.seed,
+            );
+            println!("{section}");
+            report.push_str(&section);
+            continue;
+        }
         let section = arena
             .run(
                 variant,

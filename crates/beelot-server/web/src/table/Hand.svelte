@@ -21,9 +21,13 @@
   const swing = $derived(cardWidth * 1.4 * 1.2 * Math.sin((((count - 1) / 2) * step * Math.PI) / 180));
   const spacing = $derived(count > 1 ? Math.min(cardWidth * 0.8, (width - cardWidth - 2 * swing - 6) / (count - 1)) : 0);
 
+  // The outer cards hang lower than the middle ones; a hand of more than nine (Differenzler's
+  // twelve, US-222) hangs them no lower than a hand of eight does, to stay on the screen.
+  const sag = $derived(count > 9 ? (3.5 / ((count - 1) / 2)) ** 1.6 : 1);
+
   function pose(index: number) {
     const from = index - (count - 1) / 2;
-    return { x: from * spacing, rotate: from * step, drop: Math.abs(from) ** 1.6 * (cardWidth * 0.03) };
+    return { x: from * spacing, rotate: from * step, drop: Math.abs(from) ** 1.6 * (cardWidth * 0.03) * sag };
   }
 
   let probe: HTMLElement;
@@ -90,7 +94,7 @@
   }
 </script>
 
-<div class="hand" class:live={game.handLive} class:dealing={game.dealing} bind:clientWidth={width} bind:this={game.anchors.hand} aria-label={t(count === 5 ? "Your five cards" : "Your eight cards")} role="group">
+<div class="hand" class:live={game.handLive} class:dealing={game.dealing} bind:clientWidth={width} bind:this={game.anchors.hand} aria-label={t(game.differenzler ? "Your cards" : count === 5 ? "Your five cards" : "Your eight cards")} role="group">
   <span class="probe" bind:this={probe} aria-hidden="true"></span>
   {#each game.hand as item, index (item.key)}
     {@const p = pose(index)}

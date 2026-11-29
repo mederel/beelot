@@ -10,6 +10,7 @@ use super::sampling::SamplingStrategy;
 use crate::bidding::{AuctionDecision, AuctionView};
 use crate::board::{PlayView, SeatCard};
 use crate::card::{Card, Rank, Suit, Trump, Variant};
+use crate::differenzler::MAX_PREDICTION;
 use crate::rng::RandomSource;
 use crate::rules;
 
@@ -412,7 +413,8 @@ impl ArenaBot for NoAllTrumpsBiddingBot {
     }
 }
 
-/// Baseline bot: bids like the current bot, then plays a random legal card.
+/// Baseline bot: bids like the current bot, then plays a random legal card. In Differenzler, where the prediction is
+/// the bot's skill, it predicts an equal share of the 157 points (US-222).
 #[derive(Default)]
 struct RandomCardBot(RuleBasedStrategy);
 
@@ -422,6 +424,10 @@ impl ArenaBot for RandomCardBot {
     }
 
     fn decide_auction(&self, view: &AuctionView, _: &mut dyn RandomSource) -> AuctionDecision {
+        if view.variant == Variant::Differenzler {
+            let points = MAX_PREDICTION / view.players as u16;
+            return AuctionDecision::Predict { points };
+        }
         self.0.decide_auction(view)
     }
 

@@ -210,6 +210,51 @@
     "params": {}
   },
   {
+    "code": "prediction-only-in-differenzler",
+    "english": "Only in Differenzler do you predict your points.",
+    "params": {}
+  },
+  {
+    "code": "prediction-too-high",
+    "english": "Predict from 0 to 157 points.",
+    "params": {}
+  },
+  {
+    "code": "player-count-only-in-differenzler",
+    "english": "Only a Differenzler table chooses how many play.",
+    "params": {}
+  },
+  {
+    "code": "public-player-count",
+    "english": "Public tables are always played by four.",
+    "params": {}
+  },
+  {
+    "code": "owner-sets-player-count",
+    "english": "Only the table owner can change the number of players.",
+    "params": {}
+  },
+  {
+    "code": "player-count-locked",
+    "english": "The number of players cannot change after the game starts.",
+    "params": {}
+  },
+  {
+    "code": "invalid-player-count",
+    "english": "Differenzler is played by three or four.",
+    "params": {}
+  },
+  {
+    "code": "too-many-seated",
+    "english": "The fourth seat is taken: three can play only once it is free.",
+    "params": {}
+  },
+  {
+    "code": "differenzler-no-target",
+    "english": "A Differenzler match has no target: it ends after twelve deals.",
+    "params": {}
+  },
+  {
     "code": "bot-took-over",
     "english": "A bot has taken over this seat for the rest of the match.",
     "params": {}
@@ -1147,6 +1192,46 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-differenzler",
+    "english": "Predict the card points you will take, from 0 to 157.",
+    "params": {}
+  },
+  {
+    "code": "call-prediction",
+    "english": "40",
+    "params": {
+      "value": "40"
+    }
+  },
+  {
+    "code": "auction-trump-card",
+    "english": "Clubs are trump. Predict the card points you will take, from 0 to 157.",
+    "params": {
+      "trump": "CLUBS"
+    }
+  },
+  {
+    "code": "auction-trump-card",
+    "english": "Diamonds are trump. Predict the card points you will take, from 0 to 157.",
+    "params": {
+      "trump": "DIAMONDS"
+    }
+  },
+  {
+    "code": "auction-trump-card",
+    "english": "Hearts are trump. Predict the card points you will take, from 0 to 157.",
+    "params": {
+      "trump": "HEARTS"
+    }
+  },
+  {
+    "code": "auction-trump-card",
+    "english": "Spades are trump. Predict the card points you will take, from 0 to 157.",
+    "params": {
+      "trump": "SPADES"
+    }
+  },
+  {
     "code": "auction-deciding",
     "english": "You is deciding.",
     "params": {
@@ -1214,6 +1299,14 @@
     "english": "You pushes to their partner.",
     "params": {
       "name": "You"
+    }
+  },
+  {
+    "code": "auction-predicts",
+    "english": "You announces 40 points.",
+    "params": {
+      "name": "You",
+      "value": "40"
     }
   },
   {
@@ -1681,6 +1774,14 @@
     "english": "Chloe pushes to their partner.",
     "params": {
       "name": "Chloe"
+    }
+  },
+  {
+    "code": "auction-predicts",
+    "english": "Chloe announces 40 points.",
+    "params": {
+      "name": "Chloe",
+      "value": "40"
     }
   },
   {

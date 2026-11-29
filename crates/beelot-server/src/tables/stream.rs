@@ -260,6 +260,7 @@ fn call_of(seat: usize, decision: AuctionDecision) -> SeatCall {
         AuctionDecision::ChooseCoiffeur { choice } => {
             (CallType::Trump, 0, Some(choice.play.mode(0)))
         }
+        AuctionDecision::Predict { points } => (CallType::Predict, i32::from(points), None),
     };
     SeatCall {
         seat,

@@ -88,8 +88,8 @@
     busy = true;
     const values = { ...setup, seats: [...seats], playerName: owner };
     try {
-      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers } = setup;
-      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers });
+      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players } = setup;
+      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players });
       const access = await api.createTable(createRequest(mode, values));
       if (mode === "crew") {
         setPrivateSession(access);
@@ -105,7 +105,11 @@
   }
 
   const seatLabels = $derived(
-    seatCountOf(setup.variant) === 2 ? ["First player", "Second player"] : ["North", "East", "South", "West"]
+    seatCountOf(setup.variant, setup.players) === 2
+      ? ["First player", "Second player"]
+      : seatCountOf(setup.variant, setup.players) === 3
+        ? ["First player", "Second player", "Third player"]
+        : ["North", "East", "South", "West"]
   );
   const onOff = $derived([
     { value: "on", label: t("On") },
@@ -141,7 +145,7 @@
     />
 
     <div class="variants" role="radiogroup" aria-label={t("Game variant")}>
-      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }, { value: "COIFFEUR", title: "Coiffeur", text: "Swiss Jass: play every contract once and fill your slate" }] as variant (variant.value)}
+      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }, { value: "COIFFEUR", title: "Coiffeur", text: "Swiss Jass: play every contract once and fill your slate" }, { value: "DIFFERENZLER", title: "Differenzler", text: "Swiss Jass for yourself: announce your points and hit them" }] as variant (variant.value)}
         <label class="variant" class:checked={setup.variant === variant.value}>
           <input type="radio" name="setup-variant" value={variant.value} checked={setup.variant === variant.value} onchange={() => changeVariant(variant.value as Setup["variant"])} />
           <strong>{t(variant.title)}</strong>
@@ -150,6 +154,12 @@
       {/each}
     </div>
     <button class="what" type="button" onclick={whatIsThis}><CircleHelp size={16} aria-hidden="true" />{t("Open the rules and card order")}</button>
+
+    {#if blocks.players}
+      <div transition:slide={{ duration: 220 }}>
+        <Segmented name="setup-players" label={t("Number of players")} size="sm" bind:value={setup.players} options={[{ value: 3, label: t("{0} players", 3) }, { value: 4, label: t("{0} players", 4) }]} />
+      </div>
+    {/if}
 
     {#if blocks.seats}
       <fieldset class="seats" transition:slide={{ duration: 220 }}>
@@ -194,6 +204,8 @@
         <div class="more-body">
           {#if blocks.target}
             <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant, setup.multipliers).map((value) => ({ value, label: formatNumber(value) }))} />
+          {:else if setup.variant === "DIFFERENZLER"}
+            <p class="no-target">{t("A match is 12 deals: the lowest total of penalty points wins.")}</p>
           {:else}
             <p class="no-target">{t("A match is twenty deals: each team plays every contract of its slate once.")}</p>
           {/if}

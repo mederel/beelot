@@ -3,6 +3,7 @@
 import { expect, type Page } from "@playwright/test";
 import type { EXTRA_SCREENS, SCREENS } from "./screenshot-list";
 import { coiffeurResult } from "./coiffeur";
+import { differenzlerPrediction } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 const signedIn = { signedIn: true, name: "Ana" };
@@ -49,6 +50,12 @@ export const SHOW: Record<(typeof SCREENS)[number] | (typeof EXTRA_SCREENS)[numb
   async "coiffeur-slate"(page) {
     await openTable(page, coiffeurResult(fixture("round_over_with_announcements"), 6), `/play/bot/game/${TABLE_ID}`);
     await expect(page.locator("section.result tbody tr")).toHaveCount(10);
+  },
+  // Differenzler's prediction (US-222): three seats, twelve cards, the trump card and the number to announce.
+  async "differenzler-prediction"(page) {
+    await openTable(page, differenzlerPrediction(fixture("classic_auction_round_2")), `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction input")).toBeVisible();
+    await expect(page.locator(".hand .hand-card")).toHaveCount(12);
   },
   async "round-result"(page) {
     await openTable(page, fixture("round_over_with_announcements"), `/play/bot/game/${TABLE_ID}`);

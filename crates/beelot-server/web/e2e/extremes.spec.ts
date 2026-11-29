@@ -3,6 +3,7 @@
 // browser's font at 200%, the page zoomed to 200%, large text on a phone). The tables are recorded snapshots served from the
 // page's side (mock.ts), so the checks run on the content that no real game produces on demand.
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
+import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectScoresClear } from "./differenzler";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout, findLayoutViolations, describe } from "./layout";
@@ -137,6 +138,27 @@ for (const language of LANGUAGES) {
       await page.locator('button[data-choice="JOKER1"]').click();
       await expect(page.locator("[data-play]")).toHaveCount(10);
       await expectFits(page, `the joker's contract in ${language}`, TABLE);
+    });
+
+    test("Differenzler's prediction, trick, result and match end, with the longest names and numbers", async ({ page }) => {
+      const open = async (table: ReturnType<typeof worstCase>, path: string) => {
+        await serveApi(page, { table });
+        await page.goto(path, { waitUntil: "networkidle" });
+      };
+      await open(differenzlerPrediction(worstCase("classic_auction_round_2"), true), `/play/bot/bidding/${TABLE_ID}`);
+      await expect(page.locator("section.auction input")).toBeVisible();
+      await expectScoresClear(page);
+      await expectFits(page, `the Differenzler prediction in ${language}`, TABLE);
+      await open(differenzlerTrick(worstCase("trick_under_review"), 4, true), `/online/private/table/${TABLE_ID}`);
+      await expect(page.locator(".hand .hand-card")).toHaveCount(9);
+      await expectScoresClear(page);
+      await expectFits(page, `a Differenzler trick in ${language}`, TABLE);
+      await open(differenzlerResult(worstCase("round_over_with_announcements"), false, true), `/play/bot/game/${TABLE_ID}`);
+      await expect(page.locator("section.result tbody tr")).toHaveCount(4);
+      await expectFits(page, `the Differenzler round result in ${language}`, TABLE);
+      await open(differenzlerResult(worstCase("round_over_with_announcements"), true, true), `/play/bot/game/${TABLE_ID}`);
+      await expect(page.getByRole("dialog").locator("tbody tr")).toHaveCount(4);
+      await expectFits(page, `the Differenzler match end in ${language}`);
     });
 
     test("mid-trick, with eight cards in hand", async ({ page }) => {

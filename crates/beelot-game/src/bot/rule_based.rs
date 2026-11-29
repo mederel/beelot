@@ -427,6 +427,9 @@ impl BotStrategy for RuleBasedStrategy {
         if view.variant == Variant::Coiffeur {
             return super::coiffeur::decide_auction(view);
         }
+        if view.variant == Variant::Differenzler {
+            return super::differenzler::decide_auction(view);
+        }
         if view.variant == Variant::Schieber {
             return super::schieber::decide_auction(view);
         }
@@ -462,6 +465,9 @@ impl BotStrategy for RuleBasedStrategy {
         }
         if view.variant.chooses_by_push() {
             return super::schieber::choose_card(view);
+        }
+        if view.variant == Variant::Differenzler {
+            return super::differenzler::choose_card(view);
         }
         let trump = view.trump;
         let memory = CardMemory::new(view);
@@ -808,6 +814,8 @@ mod tests {
             pushed: false,
             schieber_rules: Default::default(),
             coiffeur_open: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
         }
     }
 
@@ -847,6 +855,8 @@ mod tests {
             pushed: false,
             schieber_rules: Default::default(),
             coiffeur_open: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
         }
     }
 

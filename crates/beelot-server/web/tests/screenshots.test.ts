@@ -16,9 +16,10 @@ test("the story's screens and sizes: eight screens on six sizes, and one screen 
   assert.equal(Object.keys(TRANSLATED).length, 6);
   assert.equal(TRANSLATED.de, "schieber-trick", "the Swiss-faced hand of a Schieber trick, in German (US-220)");
   assert.equal(SCREENSHOT_SIZES.length, 6);
-  // Coiffeur's slate (US-221) is photographed in English, without the accessibility checks of the eight screens.
-  assert.deepEqual([...ENGLISH_EXTRAS], ["coiffeur-slate"]);
-  assert.equal(IMAGES.length, 15);
+  // Coiffeur's slate (US-221) and Differenzler's prediction (US-222) are photographed in English, without the accessibility
+  // checks of the eight screens.
+  assert.deepEqual([...ENGLISH_EXTRAS], ["coiffeur-slate", "differenzler-prediction"]);
+  assert.equal(IMAGES.length, 16);
 });
 
 test("Playwright is pinned to an exact version, and the container's image is taken from it", () => {

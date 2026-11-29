@@ -54,7 +54,9 @@ pub fn legal_cards_in(
 ) -> Vec<Card> {
     match ranking {
         Ranking::Belote => legal_cards_with(hand, trick, trump, trumping),
-        Ranking::Jass => jass::legal_cards(hand, trick, trump),
+        Ranking::Jass => {
+            jass::legal_cards_with(hand, trick, trump, trumping == Trumping::Differenzler)
+        }
     }
 }
 
@@ -69,7 +71,9 @@ pub fn illegal_reason_in(
 ) -> Option<IllegalReason> {
     match ranking {
         Ranking::Belote => illegal_reason_with(hand, trick, trump, trumping, card),
-        Ranking::Jass => jass::illegal_reason(hand, trick, trump, card),
+        Ranking::Jass => {
+            jass::illegal_reason_with(hand, trick, trump, trumping == Trumping::Differenzler, card)
+        }
     }
 }
 
@@ -174,6 +178,8 @@ pub enum Trumping {
     /// The Jass games (US-220): a player may trump instead of following, may not undertrump while holding another
     /// card, and need not play the Jack of trumps when it is their only trump. Played with [`Ranking::Jass`].
     Jass,
+    /// Differenzler (US-222): as [`Trumping::Jass`], but a player holding no card of the suit led may undertrump.
+    Differenzler,
 }
 
 impl Trumping {

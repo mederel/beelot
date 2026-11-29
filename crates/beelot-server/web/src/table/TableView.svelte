@@ -73,7 +73,7 @@
   <h1 class="visually-hidden">{game.title}</h1>
   <TableHeader {game} onRules={openRules} />
 
-  <div class="felt" bind:this={felt} aria-label={t(game.seatCount === 2 ? "Two-player card table" : "Four-player card table")}>
+  <div class="felt" bind:this={felt} aria-label={t(game.seatCount === 2 ? "Two-player card table" : game.seatCount === 3 ? "Three-player card table" : "Four-player card table")}>
     <div class="ring" aria-hidden="true"></div>
     {#each placements as placement (placement)}
       {@const seat = seatAt(placement)}
@@ -84,13 +84,19 @@
 
     <div class="centre" bind:this={game.anchors.centre}>
       {#if game.stage === "play"}
-        <span class="trick-count" aria-hidden="true">{t("Trick {0} / 8", game.completedTricks)}</span>
+        <span class="trick-count" aria-hidden="true">{t("Trick {0} / {1}", game.completedTricks, game.tricks)}</span>
       {/if}
       <Trick {game} />
       {#if game.stage === "auction" && game.auction?.bidding.upturnedCard && !game.dealing}
         <!-- Classic Belote: the card to take stays face up in the middle of the table, as in a real deal, until a player takes it. -->
         <div class="upturned-card" aria-hidden="true" in:fly={{ y: settings.effects === "full" ? -90 : 0, duration: 420, opacity: 0 }}>
           <PlayingCard card={game.auction.bidding.upturnedCard} />
+        </div>
+      {/if}
+      {#if game.stage === "play" && game.snapshot?.differenzler?.trumpCard && !game.dealing}
+        <!-- Differenzler (US-222): the card that named the trump stays face up until the first card is led. -->
+        <div class="upturned-card" aria-hidden="true">
+          <PlayingCard card={game.snapshot.differenzler.trumpCard} />
         </div>
       {/if}
       {#if game.stage === "lobby"}

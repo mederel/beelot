@@ -109,8 +109,9 @@ async fn the_pages_own_files_are_gzipped_for_a_browser_that_accepts_it() {
         assert_eq!(response.headers()["content-encoding"], "gzip", "{path}");
         let sent = body_bytes(response).await.len();
         // 120,000 when US-208 set it (112,553 then); 130,000 since Schieber (US-220), whose cards, choice and texts brought
-        // the script to 123,246: the size of then plus about 5%.
-        assert!(sent < 130_000, "{path} is {sent} bytes");
+        // the script to 123,246; 140,000 since Differenzler (US-222), whose panel, scores and texts brought it from about
+        // 127,700 to 132,323: the size of then plus about 5%.
+        assert!(sent < 140_000, "{path} is {sent} bytes");
     }
     let sent = body_bytes(get_with(&script, Some("gzip")).await)
         .await

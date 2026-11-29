@@ -185,6 +185,7 @@ async fn stores_the_match_with_its_seats_and_rounds_and_names_seats_after_their_
 fn individual(account: Uuid) -> FinishedMatch {
     let mut match_ = finished(Some(account), Vec::new(), false);
     match_.mode = Mode::Public;
+    match_.variant = Variant::Differenzler;
     match_.north_south_score = 0;
     match_.east_west_score = 0;
     match_.winning_team = None;
@@ -228,6 +229,7 @@ async fn stores_an_individual_match_with_places_predictions_and_no_team() {
     assert_eq!(team.rounds[0].declaring_team, Some(Team::NorthSouth));
     assert!(team.rounds[0].seats.is_empty());
     let own = found.iter().find(|m| m.winning_team.is_none()).unwrap();
+    assert_eq!(own.variant, Variant::Differenzler);
     let seats: Vec<_> = own
         .seats
         .iter()
@@ -258,8 +260,7 @@ async fn an_individual_match_moves_no_rating() {
     for seat in &mut match_.seats {
         seat.bot = false;
     }
-    // A full, all-human public table: only the lack of a winning team keeps it unrated.
-    match_.variant = Variant::Classic;
+    // A full, all-human public table, which any other variant would rate.
     match_.seats.push(FinishedSeat {
         account: None,
         name: "Dee".into(),
@@ -586,6 +587,7 @@ async fn the_statistics_of_several_matches_are_pinned() {
                 {"key": "BAZAR_BLOT", "played": 0, "won": 0, "lost": 0, "winRate": null},
                 {"key": "PILOTTA", "played": 0, "won": 0, "lost": 0, "winRate": null},
                 {"key": "SCHIEBER", "played": 0, "won": 0, "lost": 0, "winRate": null},
+                {"key": "DIFFERENZLER", "played": 0, "won": 0, "lost": 0, "winRate": null},
             ],
             "byDifficulty": [
                 {"key": "RELAXED", "played": 1, "won": 0, "lost": 1, "winRate": 0},

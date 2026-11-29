@@ -8,6 +8,7 @@
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { settings } from "$lib/stores/settings.svelte";
   import SuitText from "$lib/ui/SuitText.svelte";
+  import DifferenzlerScores from "./DifferenzlerScores.svelte";
   import type { TableGame } from "./game.svelte";
 
   let { game, onRules }: { game: TableGame; onRules: () => void } = $props();
@@ -41,7 +42,7 @@
 <svelte:window onclick={outside} onkeydown={(event) => event.key === "Escape" && menu && closeMenu(true)} />
 
 <div class="top">
-<header class="header">
+<header class="header" class:individual={game.differenzler && game.stage !== "lobby"}>
   <div class="menu-wrap">
     <button bind:this={menuButton} class="icon-button" type="button" aria-controls="table-menu" aria-expanded={menu} aria-label={t("Menu")} onclick={() => (menu = !menu)}>
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
@@ -61,7 +62,9 @@
     {/if}
   </div>
 
-  {#if game.score}
+  {#if game.differenzler && game.stage !== "lobby"}
+    <div class="individual-scores"><DifferenzlerScores {...game.differenzler} /></div>
+  {:else if game.score}
     {@const [north, east] = game.score.teams}
     <div class="scores" role="group" aria-label={t("Score")}>
       <div class="team" class:mine={north.mine} data-team="0">
@@ -96,7 +99,8 @@
   {/if}
 </header>
 
-<div class="status-row">
+<!-- Differenzler (US-222): a deal's result reaches up to the status line, which is still announced but not drawn. -->
+<div class="status-row" class:under-result={Boolean(game.round?.rows) && game.stage === "play"}>
   <p class="status" class:flash={game.statusFlash} role="status">
     {#key game.status}<span in:fly={{ y: 6, duration: 200 }}><SuitText text={game.status} /></span>{/key}
   </p>
@@ -133,6 +137,26 @@
   }
   .menu-wrap {
     position: relative;
+  }
+  .individual-scores {
+    min-width: 0;
+  }
+  /* Differenzler (US-222): up to four players' scores do not fit beside the account button on a narrow screen, so they take
+     a row of their own under the menu. */
+  @media (max-width: 37.49rem) {
+    .header.individual .menu-wrap,
+    .header.individual > :global(.icon-button),
+    .header.individual > .icon-spacer {
+      grid-row: 1;
+    }
+    .header.individual > :global(.hint),
+    .header.individual > .icon-spacer {
+      grid-column: 3;
+    }
+    .header.individual .individual-scores {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
   }
   .icon-button,
   .icon-spacer {
@@ -302,6 +326,9 @@
   .target.deal:focus-visible {
     outline: 2px solid var(--color-honey-500);
     outline-offset: 2px;
+  }
+  .under-result {
+    opacity: 0;
   }
   .status-row {
     display: flex;

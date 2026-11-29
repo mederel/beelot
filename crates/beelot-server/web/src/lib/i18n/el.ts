@@ -757,7 +757,6 @@ export const el: Dictionary = {
     "Βορράς–Νότος: {0} πόντοι φύλλων + {1} Dix de der + {2} Μπελότ = {3}. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} Dix de der + {6} Μπελότ = {7}.",
   "The auction has not finished.": "Η δημοπρασία δεν έχει τελειώσει.",
   "Enter a player name.": "Γράψε ένα όνομα παίκτη.",
-  "Trick {0} / 8": "Μπάζα {0} / 8",
   "Us": "Εμείς",
   "Them": "Αυτοί",
   "Seats": "Θέσεις",
@@ -934,7 +933,45 @@ export const el: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Γράφει μόνο η ομάδα με την καλύτερη δήλωση: τρία στη σειρά 20, τέσσερα 50, πέντε ή περισσότερα 100, τέσσερα ίδια 100 έως 200· όταν οι καλύτερες των δύο ομάδων είναι ίσες και καμία δεν είναι στο ατού, δεν μετρά καμία. Ο ρήγας και η ντάμα του ατού, που λέγονται Πιλόττα και Ρε-Πιλόττα, αξίζουν 20. Η ομάδα που δήλωσε πρέπει να φτάσει τη δήλωσή της και να κάνει περισσότερα από τους αντιπάλους. Το σκορ κρατιέται σε δεκάδες (το 6 πάει στην ομάδα που έχει τον βαλέ του ατού): η ομάδα που δήλωσε προσθέτει τη δήλωσή της· μια δήλωση που πέφτει δίνει τη δήλωση, τα φύλλα και κάθε δήλωση συνδυασμών στους αντιπάλους· ένα μοίρασμα με κλειστό τα δίνει όλα στον νικητή, με τη δήλωση δύο ή τέσσερις φορές. Το καπό αξίζει 25, και μια άμυνα που παίρνει όλες τις μπάζες κερδίζει την παρτίδα. Η Πιλόττα παίζεται στους 351 από προεπιλογή.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "Η Βίδα, η ελληνική της ξαδέρφη, επιλέγεται στους κανόνες του τραπεζιού: το κλειστό, που λέγεται βίδα, ανεβαίνει σε κόντρα βίδα, τρίτη και τέταρτη βίδα, με τη δήλωση να μετρά δύο, τέσσερις, έξι και οκτώ φορές. Οι ελληνικές πηγές παίζουν επίσης δεξιόστροφα, μερικές φορές αφήνουν την ομάδα που δήλωσε να κερδίσει μόνο φτάνοντας τη δήλωσή της, και κρατούν το σκορ σε πόντους· το Beelot όχι."
+    "Η Βίδα, η ελληνική της ξαδέρφη, επιλέγεται στους κανόνες του τραπεζιού: το κλειστό, που λέγεται βίδα, ανεβαίνει σε κόντρα βίδα, τρίτη και τέταρτη βίδα, με τη δήλωση να μετρά δύο, τέσσερις, έξι και οκτώ φορές. Οι ελληνικές πηγές παίζουν επίσης δεξιόστροφα, μερικές φορές αφήνουν την ομάδα που δήλωσε να κερδίσει μόνο φτάνοντας τη δήλωσή της, και κρατούν το σκορ σε πόντους· το Beelot όχι.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · μοιρασιά {1} από {2}, οι πόντοι ποινής σου: {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Παραλλαγή Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Το Differenzler είναι ελβετικό τζας για τρεις ή τέσσερις παίκτες, ο καθένας για τον εαυτό του. Και τα 36 φύλλα μοιράζονται ανά τρία, και το χρώμα του τελευταίου φύλλου του μοιραστή είναι ατού· το φύλλο μένει ανοιχτό ως το πρώτο παίξιμο. Ξεκινώντας αριστερά από τον μοιραστή, κάθε παίκτης δηλώνει πόσους πόντους φύλλων θα πάρει, από 0 έως 157, με τον μοιραστή τελευταίο. Τα φύλλα έχουν τη σειρά και τους κανόνες του Schieber, αλλά χαμηλότερο ατού παίζει μόνο όποιος δεν έχει φύλλο του χρώματος που ζητήθηκε. Δεν υπάρχουν Weis, Stöck ούτε μπόνους για όλες τις μπάζες.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Μετά τη μοιρασιά, η ποινή του καθενός είναι η διαφορά ανάμεσα στη δήλωσή του και στους πόντους που πήρε, με την τελευταία μπάζα να μετρά 5. Μια παρτίδα έχει 12 μοιρασιές· κερδίζει το μικρότερο σύνολο πόντων ποινής, και στην ισοπαλία η μικρότερη ποινή της τελευταίας μοιρασιάς.",
+  "Number of players": "Αριθμός παικτών",
+  "{0} players": "{0} παίκτες",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Μια παρτίδα έχει 12 μοιρασιές: κερδίζει το μικρότερο σύνολο πόντων ποινής.",
+  "Place {0}": "{0}η θέση",
+  "Place": "Θέση",
+  "Predicted": "Δήλωση",
+  "Taken": "Πόντοι",
+  "Penalty": "Ποινή",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: πήρε {1}, δήλωσε {2}, πόντοι ποινής {3}",
+  "Player {0}": "Παίκτης {0}",
+  "Sit here, seat {0}": "Κάθισε εδώ, θέση {0}",
+  "Add {0}": "Πρόσθεσε {0}",
+  "Subtract {0}": "Αφαίρεσε {0}",
+  "Your prediction, from 0 to 157": "Η δήλωσή σου, από 0 έως 157",
+  "Predict": "Δήλωση",
+  "Predict {0}": "Δήλωση {0}",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Τραπέζι για τρεις παίκτες",
+  "Trick {0} / {1}": "Μπάζα {0} / {1}",
+  "The deal is over.": "Η μοιρασιά τελείωσε.",
+  "You win the match!": "Κερδίζεις την παρτίδα!",
+  "{0} wins the match!": "{0} κερδίζει την παρτίδα!",
+  "Deal {0} of {1}. Penalty points: {2}.": "Μοιρασιά {0} από {1}. Πόντοι ποινής: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: δήλωσε {1}, πήρε {2}, ποινή {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Ελβετικό τζας ο καθένας για τον εαυτό του: δήλωσε τους πόντους σου και πέτυχέ τους",
+  "Third player": "Τρίτος παίκτης",
+  "Predict your points": "Δήλωσε τους πόντους σου",
+  "Your turn to predict": "Σειρά σου να δηλώσεις πόντους",
+  "{0}, your turn to predict": "{0}, σειρά σου να δηλώσεις πόντους",
+  ", {0} taken of {1} predicted": ", πήρε {0}, δήλωσε {1}"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1111,5 +1148,19 @@ export const elMessages: MessageTable = {
   "coiffeur-no-target": "Μια παρτίδα Κουαφέρ δεν έχει στόχο: τελειώνει όταν γεμίσουν και οι δύο πίνακες.",
   "cell-filled": "Η ομάδα σου έχει ήδη παίξει αυτό το παιχνίδι.",
   "play-does-not-fit-cell": "Παίξε το παιχνίδι αυτού του κουτιού· μόνο ένα τζόκερ παίζει οποιοδήποτε παιχνίδι.",
-  "coiffeur-choice-only-in-coiffeur": "Μόνο στο Κουαφέρ διαλέγεις παιχνίδι από τον πίνακά σου."
+  "coiffeur-choice-only-in-coiffeur": "Μόνο στο Κουαφέρ διαλέγεις παιχνίδι από τον πίνακά σου.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Μόνο στο Differenzler δηλώνεις τους πόντους σου.",
+  "prediction-too-high": "Δήλωσε από 0 έως 157 πόντους.",
+  "player-count-only-in-differenzler": "Μόνο ένα τραπέζι Differenzler διαλέγει τον αριθμό των παικτών.",
+  "public-player-count": "Τα δημόσια τραπέζια παίζονται πάντα με τέσσερις.",
+  "owner-sets-player-count": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τον αριθμό των παικτών.",
+  "player-count-locked": "Ο αριθμός των παικτών δεν αλλάζει αφού αρχίσει το παιχνίδι.",
+  "invalid-player-count": "Το Differenzler παίζεται με τρεις ή τέσσερις.",
+  "too-many-seated": "Η τέταρτη θέση είναι πιασμένη: με τρεις παίζεται μόνο όταν ελευθερωθεί.",
+  "differenzler-no-target": "Μια παρτίδα Differenzler δεν έχει στόχο: τελειώνει μετά από δώδεκα μοιρασιές.",
+  "auction-dealt-differenzler": "Δήλωσε πόσους πόντους φύλλων θα πάρεις, από 0 έως 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Ατού: ${h.suit(p.trump)}. Δήλωσε πόσους πόντους φύλλων θα πάρεις, από 0 έως 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Δηλώνεις" : `${p.name} δηλώνει`} ${p.value} πόντους.`
 };

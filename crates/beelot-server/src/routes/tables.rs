@@ -61,6 +61,8 @@ struct CreateRequest {
     pilotta_rules: Option<PilottaRules>,
     /// The Schieber rule set (US-220); multipliers on when absent.
     schieber_rules: Option<SchieberRules>,
+    /// How many play a Differenzler table, three or four (US-222); four when absent.
+    differenzler_players: Option<i64>,
     target: Option<i32>,
     seats: Option<Vec<Option<String>>>,
     #[serde(default)]
@@ -113,6 +115,11 @@ async fn create(
     let account = session.account();
     let registry = &state.registry;
     let schieber_rules = request.schieber_rules.unwrap_or_default();
+    let differenzler_players = match request.differenzler_players {
+        None | Some(4) => 4,
+        Some(3) => 3,
+        Some(_) => return Err(AppError::BadRequest),
+    };
     let access = match request.kind {
         Kind::Local => registry.create_local(
             variant,
@@ -126,6 +133,7 @@ async fn create(
                 klaverjas_rules: request.klaverjas_rules.unwrap_or_default(),
                 pilotta_rules: request.pilotta_rules.unwrap_or_default(),
                 schieber_rules,
+                differenzler_players,
             },
             request.seats,
             account,

@@ -111,6 +111,7 @@ The reference lives on the site, one page per topic:
 | [Pilotta](https://mederel.github.io/beelot/docs/pilotta.html) | the Cypriot Belote and the Greek Vida: their rules and the Greek interface |
 | [Schieber](https://mederel.github.io/beelot/docs/schieber.html) | the Swiss Jass: its rules, the Swiss cards and the German and Italian interfaces |
 | [Coiffeur](https://mederel.github.io/beelot/docs/coiffeur.html) | the Swiss Jass of the slate: ten contracts a team, twenty deals |
+| [Differenzler](https://mederel.github.io/beelot/docs/differenzler.html) | the individual Swiss Jass: predict your points, pay the difference |
 | [Layout tests](https://mederel.github.io/beelot/docs/layout-tests.html) | the checks that every screen fits every device |
 | [Release build](https://mederel.github.io/beelot/docs/release.html) | releases and publishing the apt repository |
 | [Bot arena](https://mederel.github.io/beelot/docs/arena.html) | pit the bots against each other |

@@ -752,7 +752,6 @@ export const it: Dictionary = {
     "Nord–Sud: {0} punti carte + {1} Dix de der + {2} Belote = {3}. Est–Ovest: {4} punti carte + {5} Dix de der + {6} Belote = {7}.",
   "The auction has not finished.": "L'asta non è ancora finita.",
   "Enter a player name.": "Inserisci il nome di un giocatore.",
-  "Trick {0} / 8": "Presa {0} / 8",
   "Us": "Noi",
   "Them": "Loro",
   "Seats": "Posti",
@@ -929,7 +928,45 @@ export const it: Dictionary = {
   "Only the team holding the best declaration scores: three in sequence 20, four 50, five or more 100, four of a kind 100 to 200; when the best of both teams are equal and neither is in trumps, none counts. The king and queen of trumps, called Pilotta and Re-Pilotta, are worth 20. The bidding team must reach its bid and score more than the opponents. Scores are kept in tens (a 6 goes to the team holding the jack of trumps): the bidding team adds its bid; a failed bid gives the bid, the cards and every declaration to the opponents; a doubled deal gives everything to its winner, the bid two or four times. A capot is worth 25, and a defence taking every trick wins the match. Pilotta is played to 351 by default.":
     "Segna solo la squadra con la dichiarazione migliore: tre in sequenza 20, quattro 50, cinque o più 100, quattro uguali da 100 a 200; quando le migliori delle due squadre sono uguali e nessuna è a briscola, non conta nessuna. Re e donna di briscola, chiamati Pilotta e Re-Pilotta, valgono 20. La squadra dichiarante deve raggiungere la sua dichiarazione e fare più punti degli avversari. Il punteggio si tiene in decine (un 6 va alla squadra che ha il fante di briscola): la squadra dichiarante aggiunge la sua dichiarazione; una dichiarazione fallita dà agli avversari la dichiarazione, le carte e ogni combinazione; una mano contrata dà tutto al vincitore, la dichiarazione due o quattro volte. Un cappotto vale 25, e una difesa che fa tutte le prese vince la partita. La Pilotta si gioca a 351 per impostazione predefinita.",
   "Vida, its Greek cousin, is chosen in the table's rules: the double, called vida, climbs on to kontra vida, third and fourth vida, the bid counting two, four, six and eight times. The Greek sources also play clockwise, sometimes let the bidding team win by reaching its bid alone, and keep the score in points; Beelot does not.":
-    "La Vida, la sua cugina greca, si sceglie nelle regole del tavolo: il contro, chiamato vida, sale a kontra vida, terza e quarta vida, e la dichiarazione conta due, quattro, sei e otto volte. Le fonti greche giocano anche in senso orario, a volte fanno vincere la squadra dichiarante se raggiunge soltanto la sua dichiarazione, e tengono il punteggio in punti; Beelot no."
+    "La Vida, la sua cugina greca, si sceglie nelle regole del tavolo: il contro, chiamato vida, sale a kontra vida, terza e quarta vida, e la dichiarazione conta due, quattro, sei e otto volte. Le fonti greche giocano anche in senso orario, a volte fanno vincere la squadra dichiarante se raggiunge soltanto la sua dichiarazione, e tengono il punteggio in punti; Beelot no.",
+  // Differenzler (US-222).
+  "{0} · deal {1} of {2}, your penalty points {3}": "{0} · mano {1} di {2}, i tuoi punti di penalità: {3}",
+  "Differenzler": "Differenzler",
+  "Differenzler variant": "Variante Differenzler",
+  "Differenzler is a Swiss Jass for three or four players, each for themselves. All 36 cards are dealt in threes, and the suit of the dealer's last card is trump; the card stays face up until the first lead. Starting left of the dealer, each player announces how many card points they will take, from 0 to 157, the dealer last. Cards rank and follow as in Schieber, but a player may play a lower trump only when they hold no card of the suit led. There are no Weis, no Stöck and no match bonus.":
+    "Il Differenzler è un Jass svizzero per tre o quattro giocatori, ognuno per sé. Le 36 carte si distribuiscono a tre a tre e il seme dell'ultima carta del mazziere è briscola; la carta resta scoperta fino alla prima uscita. A cominciare dalla sinistra del mazziere, ogni giocatore annuncia quanti punti di carte farà, da 0 a 157, il mazziere per ultimo. Le carte hanno l'ordine e le regole di gioco dello Schieber, ma si può giocare una briscola più bassa solo se non si hanno carte del seme di uscita. Non ci sono Weis, né Stöck, né premio di match.",
+  "After the deal, each player's penalty is the difference between their announcement and the points they took, the last trick counting 5. A match is 12 deals; the lowest total of penalty points wins, a tie going to the lower penalty on the last deal.":
+    "Dopo la mano, la penalità di ciascuno è la differenza tra il suo annuncio e i punti fatti, con l'ultima presa che vale 5. Una partita dura 12 mani; vince il totale di punti di penalità più basso e, a parità, la penalità minore nell'ultima mano.",
+  "Number of players": "Numero di giocatori",
+  "{0} players": "{0} giocatori",
+  "A match is 12 deals: the lowest total of penalty points wins.": "Una partita dura 12 mani: vince il totale di punti di penalità più basso.",
+  "Place {0}": "{0}º posto",
+  "Place": "Posto",
+  "Predicted": "Annunciati",
+  "Taken": "Fatti",
+  "Penalty": "Penalità",
+  "{0}: {1} taken, {2} predicted, {3} penalty points": "{0}: {1} fatti, {2} annunciati, {3} punti di penalità",
+  "Player {0}": "Giocatore {0}",
+  "Sit here, seat {0}": "Siediti qui, posto {0}",
+  "Add {0}": "Aggiungi {0}",
+  "Subtract {0}": "Togli {0}",
+  "Your prediction, from 0 to 157": "Il tuo annuncio, da 0 a 157",
+  "Predict": "Annuncia",
+  "Predict {0}": "Annuncia {0}",
+  "{0}, {1}{2}": "{0}, {1}{2}",
+  "Three-player card table": "Tavolo da gioco a tre",
+  "Trick {0} / {1}": "Presa {0} / {1}",
+  "The deal is over.": "La mano è finita.",
+  "You win the match!": "Vinci la partita!",
+  "{0} wins the match!": "{0} vince la partita!",
+  "Deal {0} of {1}. Penalty points: {2}.": "Mano {0} di {1}. Punti di penalità: {2}.",
+  "{0}: {1} predicted, {2} taken, {3} penalty.": "{0}: {1} annunciati, {2} fatti, penalità {3}.",
+  "Swiss Jass for yourself: announce your points and hit them": "Jass svizzero ognuno per sé: annuncia i tuoi punti e centrali",
+  "Third player": "Terzo giocatore",
+  "Predict your points": "Annuncia i tuoi punti",
+  "Your turn to predict": "Tocca a te annunciare",
+  "{0}, your turn to predict": "{0}, tocca a te annunciare",
+  ", {0} taken of {1} predicted": ", {0} fatti su {1} annunciati"
 };
 
 export const itMessages: MessageTable = {
@@ -1099,5 +1136,19 @@ export const itMessages: MessageTable = {
   "coiffeur-no-target": "Una partita di Coiffeur non ha obiettivo: finisce quando le due lavagne sono piene.",
   "cell-filled": "La tua squadra ha già giocato questo contratto.",
   "play-does-not-fit-cell": "Gioca il contratto di questa casella; solo un jolly gioca qualsiasi contratto.",
-  "coiffeur-choice-only-in-coiffeur": "Solo nel Coiffeur scegli un contratto della tua lavagna."
+  "coiffeur-choice-only-in-coiffeur": "Solo nel Coiffeur scegli un contratto della tua lavagna.",
+  // Differenzler (US-222).
+  "prediction-only-in-differenzler": "Solo nel Differenzler si annunciano i propri punti.",
+  "prediction-too-high": "Annuncia da 0 a 157 punti.",
+  "player-count-only-in-differenzler": "Solo un tavolo di Differenzler sceglie il numero di giocatori.",
+  "public-player-count": "I tavoli pubblici si giocano sempre in quattro.",
+  "owner-sets-player-count": "Solo il proprietario del tavolo può cambiare il numero di giocatori.",
+  "player-count-locked": "Il numero di giocatori non si può più cambiare a partita iniziata.",
+  "invalid-player-count": "Il Differenzler si gioca in tre o in quattro.",
+  "too-many-seated": "Il quarto posto è occupato: in tre si gioca solo quando è libero.",
+  "differenzler-no-target": "Una partita di Differenzler non ha un obiettivo: finisce dopo dodici mani.",
+  "auction-dealt-differenzler": "Annuncia i punti di carte che farai, da 0 a 157.",
+  "call-prediction": (p: Params) => p.value,
+  "auction-trump-card": (p: Params, h: Helpers) => `Briscola: ${h.suit(p.trump)}. Annuncia i punti di carte che farai, da 0 a 157.`,
+  "auction-predicts": (p: Params, h: Helpers) => `${h.you(p.name) ? "Annunci" : `${p.name} annuncia`} ${p.value} punti.`
 };

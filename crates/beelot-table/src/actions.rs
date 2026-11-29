@@ -35,6 +35,9 @@ pub enum Action {
         /// The Schieber rule set (US-220).
         #[serde(default)]
         schieber_rules: Option<SchieberRules>,
+        /// How many play a Differenzler table, three or four (US-222).
+        #[serde(default)]
+        differenzler_players: Option<usize>,
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
@@ -52,6 +55,10 @@ pub enum Action {
         suit: Option<Trump>,
     },
     Coinche,
+    /// Differenzler: the card points the player expects to take in the deal (US-222).
+    Predict {
+        points: u16,
+    },
     /// Bazar Blot: the bidding team answers a contra (US-216).
     Recontra,
     /// Schieber: forehand pushes the choice of the trump to their partner (US-220).
@@ -112,6 +119,7 @@ mod tests {
                 klaverjas_rules: None,
                 pilotta_rules: None,
                 schieber_rules: None,
+                differenzler_players: None,
                 turn_timer: Some(30),
                 target: None,
             }

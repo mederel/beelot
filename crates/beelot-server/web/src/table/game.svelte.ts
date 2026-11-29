@@ -8,6 +8,7 @@
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
 import { api, type ApiError, currentSnapshot, forgetTableSession, setPrivateSession, tableToken } from "$lib/api/client";
 import type { Bidding, Board, Card, CoiffeurCell, CoiffeurPlay, CoiffeurSlate, Hint, IllegalCard, Match, Snapshot, TableInfo, TeamName, TutorialInfo } from "$lib/api/types";
+import { differenzlerRows, rankedRows, type DifferenzlerRow } from "$lib/models/differenzler";
 import { seatCountOf } from "$lib/models/seat-count";
 import type { Coded } from "$lib/i18n/types";
 import { sfx, type SoundName } from "$lib/audio/sfx";
@@ -30,7 +31,17 @@ import { callKind, contractAfterCall, contractFromAuction, contractFromBoard, ty
 import { auctionView, gameEvents, playView, type GameEvent, type GameView } from "$lib/models/game-events";
 import { forgetOnlineResume, forgetResume, onlineResumeCard, rememberOnlineResume, rememberResume } from "$lib/models/home-status";
 import { lobbyModel, type LobbyModel } from "$lib/models/lobby-model";
-import { createBeloteWatcher, matchEndModel, MOMENTS, momentsForRound, rematchView, type MatchEndModel, type MomentChip, type MomentKind } from "$lib/models/moments";
+import {
+  createBeloteWatcher,
+  individualMatchEnd,
+  matchEndModel,
+  MOMENTS,
+  momentsForRound,
+  rematchView,
+  type MatchEndModel,
+  type MomentChip,
+  type MomentKind
+} from "$lib/models/moments";
 import { leaveConfirmation } from "$lib/models/small";
 import { scoreBarAnnouncement, scoreBarModel, type ScoreBarModel } from "$lib/models/score-bar";
 import { tableChips, type Chip } from "$lib/models/table-chips";
@@ -50,6 +61,8 @@ export const PLACEMENTS: Placement[] = ["bottom", "left", "top", "right"];
 // Where a seat sits on the felt, from the viewer's seat: a two-seat table faces its two players across the felt (US-219).
 export function placementOf(seat: number, viewer: number, seatCount: number): Placement {
   if (seatCount === 2) return seat === viewer ? "bottom" : "top";
+  // Three players (US-222) sit at the bottom, left and right.
+  if (seatCount === 3) return (["bottom", "left", "right"] as const)[(seat - viewer + 3) % 3];
   return PLACEMENTS[(seat - viewer + 4) % 4];
 }
 const TEAMS: TeamName[] = ["North–South", "East–West"];
@@ -63,7 +76,9 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   BAZAR_BLOT: [3, 2, 3],
   PILOTTA: [3, 2, 3],
   SCHIEBER: [3, 3, 3],
-  COIFFEUR: [3, 3, 3]
+  COIFFEUR: [3, 3, 3],
+  // Differenzler (US-222) deals the 36 cards in threes: four packets to each of three players.
+  DIFFERENZLER: [3, 3, 3]
 };
 const UNDO_SHOWN_MS = 7000;
 
@@ -129,6 +144,8 @@ export interface RoundView {
   review: boolean;
   northSouth: number;
   eastWest: number;
+  /** Differenzler (US-222): each player's row, in place of the teams' points. */
+  rows?: DifferenzlerRow[];
 }
 
 type LeaveKind = "online" | "solo" | null;
@@ -138,7 +155,7 @@ function describe(event: GameEvent): string {
   if (event.type === "call") return t("{0}: {1}", playerName(event.player), localized(event.call));
   if (event.type === "card") return t("{0} played {1}.", playerName(event.player), cardName(event.card));
   if (event.type === "trick") return t("{0} wins the trick.", playerName(event.winner));
-  if (event.type === "round") return `${t(event.made ? "Contract made" : "Contract failed")}.`;
+  if (event.type === "round") return event.made === null ? t("The deal is over.") : `${t(event.made ? "Contract made" : "Contract failed")}.`;
   return t("{0} win the match!", t(event.winner));
 }
 
@@ -320,6 +337,11 @@ export function roundScoreText(round: any, board: Board): string {
   return (board.coinched ? t("Coinche doubles the awarded scores. {0}", detail) : detail) + announcements + bidLine(round);
 }
 
+/** Who won an individual match (US-222). */
+export function winnerTitle(name: string): string {
+  return name === "You" ? t("You win the match!") : t("{0} wins the match!", playerName(name));
+}
+
 // The games whose greeting this tab has already handled, so a reload at the very start does not greet twice.
 function markGreeted(game: string): boolean {
   const greeted = readJson<string[], string[]>(session, SESSION_KEYS.greeted, [], Array.isArray);
@@ -358,6 +380,8 @@ export class TableGame {
   status = $state("");
   statusFlash = $state(false);
   score = $state<ScoreBarModel | null>(null);
+  // Differenzler (US-222): the players' rows and the deal, in place of the teams' score bar.
+  differenzler = $state<{ rows: DifferenzlerRow[]; deal: number; deals: number; trump: string | null } | null>(null);
   // Coiffeur (US-221): whether the slate's sheet is open.
   slateOpen = $state(false);
   toast = $state<{ text: string; kind: ToastKind; key: number } | null>(null);
@@ -578,6 +602,9 @@ export class TableGame {
   private async present(snapshot: Snapshot): Promise<void> {
     this.snapshot = snapshot;
     this.info = snapshot.table;
+    const rows = differenzlerRows(snapshot);
+    const trump = snapshot.board?.trump ?? snapshot.bidding?.upturnedCard?.suit ?? null;
+    this.differenzler = rows ? { rows, deal: snapshot.differenzler!.deal, deals: snapshot.differenzler!.deals, trump } : null;
     this.tutorial = snapshot.tutorial ?? null;
     this.coachTapped = null;
     this.openHands = snapshot.board?.allHands ?? null;
@@ -663,9 +690,19 @@ export class TableGame {
     });
   }
 
-  /** How many seats play this table: four, and two in Klaberjass (US-219). */
+  /** How many seats play this table: four, two in Klaberjass (US-219), three or four in Differenzler (US-222). */
   get seatCount(): number {
-    return this.info ? seatCountOf(this.info.variant) : 4;
+    return this.info ? seatCountOf(this.info.variant, this.info.differenzlerPlayers) : 4;
+  }
+
+  /** The tricks of a deal, for the trick counter: Differenzler's 36 cards make nine or twelve. */
+  get tricks(): number {
+    return this.info?.variant === "DIFFERENZLER" ? 36 / this.seatCount : 8;
+  }
+
+  /** Whether the seat plays on the viewer's side: their partner's seats, or in Differenzler their own alone. */
+  allied(seat: number): boolean {
+    return this.differenzler ? seat === this.viewer : seat % 2 === this.viewer % 2;
   }
 
   placement(seat: number): Placement {
@@ -679,10 +716,20 @@ export class TableGame {
   }
 
   private showScore(match: Match | null | undefined, board: Board | null | undefined, myTeam: number | null): void {
+    if (this.differenzler) {
+      const { rows, deal, deals } = this.differenzler;
+      this.score = null;
+      const totals = rows.map((row) => `${playerName(row.name)} ${formatNumber(row.total)}`).join(", ");
+      this.announceScore(t("Deal {0} of {1}. Penalty points: {2}.", deal, deals, totals));
+      return;
+    }
     const model = scoreBarModel({ match, board, myTeam });
     this.score = model;
     if (!model) return;
-    const sentence = scoreBarAnnouncement(model, t, formatNumber, this.coiffeurDeal);
+    this.announceScore(scoreBarAnnouncement(model, t, formatNumber, this.coiffeurDeal));
+  }
+
+  private announceScore(sentence: string): void {
     if (sentence !== this.scoreSentence) {
       this.scoreSentence = sentence;
       live.score = sentence;
@@ -747,7 +794,14 @@ export class TableGame {
       this.rememberSolo(snapshot);
     }
     this.matchComplete = false;
-    this.showStatus({ phase: "bidding", complete: bidding.complete, myTurn: bidding.playerTurn, activeName: bidding.activePlayer, passAndPlay: table.passAndPlay });
+    this.showStatus({
+      phase: "bidding",
+      predicting: Boolean(this.differenzler),
+      complete: bidding.complete,
+      myTurn: bidding.playerTurn,
+      activeName: bidding.activePlayer,
+      passAndPlay: table.passAndPlay
+    });
     this.toaster.clear();
     this.chips = [];
     this.declare = null;
@@ -782,7 +836,8 @@ export class TableGame {
       call: animateDeal ? null : (bidding.calls.find((call) => call.playerName === seatNames[index].name)?.callCode ?? null)
     }));
     this.setContract(animateDeal ? null : contractFromAuction(bidding.auction), true);
-    this.bots.updateBidding("tbl", this.seats, bidding, snapshot.match);
+    // The bots' faces and lines speak of partners: they stay quiet in Differenzler (US-222).
+    if (!this.differenzler) this.bots.updateBidding("tbl", this.seats, bidding, snapshot.match);
     this.renderAuctionSheet(bidding, table, false);
     if (animateDeal && this.auction) this.auction.open = false;
     this.offerHint(!online && table.hints && bidding.playerTurn && !bidding.complete);
@@ -823,7 +878,7 @@ export class TableGame {
       open: bidding.playerTurn && !bidding.complete,
       busy: false,
       allTrumps: table.allTrumps,
-      upturned: model.mode === "take" ? bidding.upturnedCard : null,
+      upturned: model.mode === "take" || model.mode === "predict" ? bidding.upturnedCard : null,
       hand: orderHandForDisplay(bidding.hand, null, isJass(bidding.variant))
     };
   }
@@ -831,6 +886,7 @@ export class TableGame {
   // The one line that says why something is disabled, or else what passing means.
   private auctionReason(model: AuctionSheetModel, bidding: Bidding): string {
     const say = (reason: string, value?: unknown) => t(reason, typeof value === "string" ? playerName(value) : value);
+    if (model.mode === "predict") return "";
     if (!model.enabled && model.pass.reason) return say(model.pass.reason, model.pass.reasonValue);
     if (model.bid?.reason) return say(model.bid.reason);
     const refused = model.suits.find((item) => item.reason);
@@ -875,7 +931,8 @@ export class TableGame {
   }
 
   private async openingDeal(bidding: Bidding, table: TableInfo, gen: number): Promise<void> {
-    const steps = (FIRST_DEAL_STEPS[bidding.variant] ?? [3, 2]).map((size) => ({ sizes: table.seats.map(() => size), fromCentre: false }));
+    const packets = bidding.variant === "DIFFERENZLER" && table.seats.length === 3 ? [3, 3, 3, 3] : (FIRST_DEAL_STEPS[bidding.variant] ?? [3, 2]);
+    const steps = packets.map((size) => ({ sizes: table.seats.map(() => size), fromCentre: false }));
     await this.deal(steps, bidding.dealerIndex, 0, gen);
     if (gen !== this.gen) return;
     this.hand = orderHandForDisplay(bidding.hand, null, isJass(bidding.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
@@ -929,8 +986,8 @@ export class TableGame {
   }
 
   async bid(
-    action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose" | "chooseCoiffeur",
-    body: { suit?: string; value?: number; trump?: string; cell?: CoiffeurCell; play?: CoiffeurPlay } = {}
+    action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose" | "chooseCoiffeur" | "predict",
+    body: { suit?: string; value?: number; trump?: string; cell?: CoiffeurCell; play?: CoiffeurPlay; points?: number } = {}
   ): Promise<void> {
     this.clearHint();
     if (!this.auction || this.auction.busy) return;
@@ -948,25 +1005,27 @@ export class TableGame {
       const pilotta = this.auction.bidding.variant === "PILOTTA";
       const step = action === "coinche" ? 1 : (this.auction.bidding.doublings ?? 1) + 1;
       const own: Coded =
-        action === "pass"
-          ? { code: "call-pass", params: {} }
-          : action === "schieben"
-            ? { code: "call-schieben", params: {} }
-            : action === "choose"
-              ? { code: "call-trump", params: { trump: body.trump } }
-              : action === "chooseCoiffeur" && body.play
-                ? { code: "call-coiffeur", params: { play: coiffeurPlayCode(body.play) } }
-                : pilotta && (action === "coinche" || action === "recontra")
-                  ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
-                  : action === "coinche"
-                    ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
-                    : action === "recontra"
-                      ? { code: "call-recontra", params: {} }
-                      : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
-                        ? { code: "call-kaput", params: { trump: body.suit } }
-                        : action === "contract"
-                          ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
-                          : { code: "call-trump", params: { trump: body.suit } };
+        action === "predict"
+          ? { code: "call-prediction", params: { value: String(body.points) } }
+          : action === "pass"
+            ? { code: "call-pass", params: {} }
+            : action === "schieben"
+              ? { code: "call-schieben", params: {} }
+              : action === "choose"
+                ? { code: "call-trump", params: { trump: body.trump } }
+                : action === "chooseCoiffeur" && body.play
+                  ? { code: "call-coiffeur", params: { play: coiffeurPlayCode(body.play) } }
+                  : pilotta && (action === "coinche" || action === "recontra")
+                    ? { code: pilottaCallCode(this.info?.pilottaRules, step), params: {} }
+                    : action === "coinche"
+                      ? { code: this.auction.bidding.variant === "BAZAR_BLOT" ? "call-contra" : "call-coinche", params: {} }
+                      : action === "recontra"
+                        ? { code: "call-recontra", params: {} }
+                        : action === "contract" && body.value === KAPUT_BID && this.auction.bidding.variant === "BAZAR_BLOT"
+                          ? { code: "call-kaput", params: { trump: body.suit } }
+                          : action === "contract"
+                            ? { code: "call-bid", params: { value: String(body.value), trump: body.suit } }
+                            : { code: "call-trump", params: { trump: body.suit } };
       this.showCall(this.viewer, own);
       await pause(paced("ownCall"));
       const response = (await api.act(this.id, { type: action, ...body } as any)).bidding!;
@@ -1043,8 +1102,10 @@ export class TableGame {
       }));
     this.seats = seatsFor(secondDeal ? secondDeal.hand.length : undefined);
     this.setContract(contractFromBoard(board), true);
-    if (snapshot.bidding) this.bots.updateBidding("tbl", this.seats, snapshot.bidding, match);
-    this.bots.updateBoard("tbl", board, match);
+    if (!this.differenzler) {
+      if (snapshot.bidding) this.bots.updateBidding("tbl", this.seats, snapshot.bidding, match);
+      this.bots.updateBoard("tbl", board, match);
+    }
     this.fillHand(board, secondDeal);
     if (!board.roundResult) {
       this.round = null;
@@ -1180,7 +1241,7 @@ export class TableGame {
         this.pushToast(t("Roem: {0} for {1}.", board.trickRoem, t(board.seats[winnerIndex].team)), "declaration");
       }
       if (fresh && revealed) {
-        const ours = winnerIndex % 2 === this.viewer % 2;
+        const ours = this.allied(winnerIndex);
         sfx.play(ours ? "trickWin" : "trickLose");
         if (ours) buzz("trick");
       }
@@ -1285,32 +1346,36 @@ export class TableGame {
     const round = board.roundResult!;
     if (revealed) await pause(500);
     if (gen !== this.gen) return;
-    this.round = {
-      title: match.complete
-        ? t("{0} win the match!", t(match.winner ?? ""))
-        : board.variant === "COIFFEUR"
-          ? coiffeurRoundTitle(round, board)
-          : t(round.contractMade ? "Contract made" : "Contract failed"),
-      made: round.contractMade || board.variant === "COIFFEUR",
-      breakdown: roundScoreText(round, board),
-      next: !match.complete,
-      results: match.complete,
-      review: Boolean(round.review?.length),
-      northSouth: round.northSouthAwarded,
-      eastWest: round.eastWestAwarded
-    };
+    const rows = this.differenzler?.rows;
     const myTeam = board.currentPlayerIndex % 2;
-    if (revealed) {
-      const moments = momentsForRound({ round, board, match, myTeam });
-      if (moments) this.celebrate(moments.sticker, moments.chips);
-      else {
-        const ours = myTeam === 0 ? round.northSouthAwarded : round.eastWestAwarded;
-        const theirs = myTeam === 0 ? round.eastWestAwarded : round.northSouthAwarded;
-        sfx.play(match.complete || ours < theirs ? "roundLose" : "roundWin");
+    if (rows) this.presentDeal(rows, match, revealed);
+    else {
+      this.round = {
+        title: match.complete
+          ? t("{0} win the match!", t(match.winner ?? ""))
+          : board.variant === "COIFFEUR"
+            ? coiffeurRoundTitle(round, board)
+            : t(round.contractMade ? "Contract made" : "Contract failed"),
+        made: round.contractMade || board.variant === "COIFFEUR",
+        breakdown: roundScoreText(round, board),
+        next: !match.complete,
+        results: match.complete,
+        review: Boolean(round.review?.length),
+        northSouth: round.northSouthAwarded,
+        eastWest: round.eastWestAwarded
+      };
+      if (revealed) {
+        const moments = momentsForRound({ round, board, match, myTeam });
+        if (moments) this.celebrate(moments.sticker, moments.chips);
+        else {
+          const ours = myTeam === 0 ? round.northSouthAwarded : round.eastWestAwarded;
+          const theirs = myTeam === 0 ? round.eastWestAwarded : round.northSouthAwarded;
+          sfx.play(match.complete || ours < theirs ? "roundLose" : "roundWin");
+        }
       }
     }
     if (!match.complete) return;
-    const model = matchEndModel({ match, seats: board.seats, myTeam });
+    const model = rows ? individualMatchEnd(match, rows) : matchEndModel({ match, seats: board.seats, myTeam });
     if (!model) return;
     model.solo = !this.online;
     model.rematch = rematchView(match, board.seats, this.online ? (snapshot.you ?? board.currentPlayerIndex) : board.currentPlayerIndex);
@@ -1326,7 +1391,8 @@ export class TableGame {
     // from its snapshot would race the account's answer and sometimes show no goal at all.
     if (!account.loaded) await loadAccount();
     if (gen !== this.gen || this.matchEndShown || this.matchEndDismissed) return;
-    const signature = `bot:${this.id}:${match.northSouth}-${match.eastWest}`;
+    const scores = rows ? rows.map((row) => row.total).join("-") : `${match.northSouth}-${match.eastWest}`;
+    const signature = `bot:${this.id}:${scores}`;
     model.goal = goalOutcome(signature, model.iWon, revealed);
     // A guest who has just finished a match is offered an account now and then (US-115), never on coming back to it.
     if (revealed && !account.signedIn) {
@@ -1335,6 +1401,26 @@ export class TableGame {
       model.offer = shouldOffer(this.offer, account.signedIn);
     }
     this.openMatchEnd(model, revealed);
+  }
+
+  // Differenzler (US-222): the deal's table, or at the end the winner; a sound for the viewer, and no celebration.
+  private presentDeal(rows: DifferenzlerRow[], match: Match, revealed: boolean): void {
+    const { deal, deals } = this.differenzler!;
+    const winner = match.complete ? rankedRows(rows)[0] : null;
+    const least = Math.min(...rows.map((row) => row.penalty ?? Number.POSITIVE_INFINITY));
+    const best = winner ? winner.mine : rows.some((row) => row.mine && row.penalty === least);
+    this.round = {
+      title: winner ? winnerTitle(winner.name) : t("Deal {0} of {1}", deal, deals),
+      made: best,
+      breakdown: rows.map((row) => t("{0}: {1} predicted, {2} taken, {3} penalty.", playerName(row.name), row.prediction ?? 0, row.taken, row.penalty ?? 0)).join(" "),
+      next: !match.complete,
+      results: match.complete,
+      review: false,
+      northSouth: 0,
+      eastWest: 0,
+      rows
+    };
+    if (revealed) sfx.play(best ? "roundWin" : "roundLose");
   }
 
   private openMatchEnd(model: MatchEndModel, animate: boolean): void {
