@@ -863,3 +863,230 @@ mod scoring {
         assert!(!read.pushed);
     }
 }
+
+mod bots {
+    use beelot_game::bidding::{AuctionDecision, AuctionView, BiddingState};
+    use beelot_game::bot::BotStrategy;
+    use beelot_game::bot::rule_based::RuleBasedStrategy;
+    use beelot_game::bot::sampling::SamplingStrategy;
+    use beelot_game::bot::schieber;
+    use beelot_game::match_score::MatchScore;
+    use beelot_game::{SplitMix64, Trump, Variant};
+
+    use super::cards;
+
+    fn view(hand: &str, pushed: bool) -> AuctionView {
+        let state = BiddingState::new(Variant::Schieber, 0, Box::new(SplitMix64::new(1)));
+        let seat = state.forehand();
+        let mut view = state.auction_view(seat);
+        view.hand = cards(hand);
+        view.pushed = pushed;
+        view
+    }
+
+    #[test]
+    fn bots_push_a_weak_hand() {
+        let weak = view("8S 10S 8H 10H 8D 10D QD 8C 10C", false);
+        assert_eq!(schieber::decide_auction(&weak), AuctionDecision::Pass);
+        assert_eq!(
+            RuleBasedStrategy::default().decide_auction(&weak),
+            AuctionDecision::Pass
+        );
+    }
+
+    #[test]
+    fn bots_choose_their_strong_mode() {
+        let trumps = view("JH 9H AH KH 10H AS 6D 7C 8C", false);
+        assert_eq!(
+            schieber::decide_auction(&trumps),
+            AuctionDecision::Choose {
+                trump: Trump::Hearts
+            }
+        );
+        let tops = view("AS KS AH KH QH AD KD AC 10C", false);
+        assert_eq!(
+            schieber::decide_auction(&tops),
+            AuctionDecision::Choose {
+                trump: Trump::NoTrumps
+            }
+        );
+        let bottoms = view("6S 7S 6H 7H 8H 6D 7D 6C 8C", false);
+        assert_eq!(
+            schieber::decide_auction(&bottoms),
+            AuctionDecision::Choose {
+                trump: Trump::BottomUp
+            }
+        );
+    }
+
+    #[test]
+    fn a_bot_partner_always_chooses() {
+        let weak = view("8S 10S 8H 10H 8D 10D QD 8C 10C", true);
+        assert!(matches!(
+            schieber::decide_auction(&weak),
+            AuctionDecision::Choose { trump } if trump != Trump::AllTrumps
+        ));
+    }
+
+    fn play_match(strategy: &dyn BotStrategy, seed: i64) -> MatchScore {
+        let mut score = MatchScore::for_variant(Variant::Schieber);
+        let mut dealer = 3;
+        for deal in 0..60 {
+            let mut state = BiddingState::new(
+                Variant::Schieber,
+                dealer,
+                Box::new(SplitMix64::new(seed * 100 + deal)),
+            );
+            while state.completed_board().is_none() {
+                let seat = state.active_seat();
+                let decision = strategy.decide_auction(&state.auction_view(seat));
+                state.apply(seat, decision).expect("a legal call");
+            }
+            let mut board = state.into_board().unwrap();
+            while board.round_result().is_none() {
+                if board.reviewing_completed_trick() {
+                    board.continue_after_trick().unwrap();
+                    continue;
+                }
+                let seat = board.active_seat();
+                let view = board.play_view(seat);
+                let card = strategy.choose_card(&view);
+                assert!(view.legal_cards.contains(&card), "{card:?} in {view:?}");
+                board.play(seat, card, true).expect("a legal card");
+            }
+            let summary = board.round_summary().unwrap();
+            let total = summary.result.north_south_awarded + summary.result.east_west_awarded;
+            assert!(total >= 157, "{summary:?}");
+            if score.record_summary(summary) {
+                return score;
+            }
+            dealer = (dealer + 1) % 4;
+        }
+        panic!("the match never ended");
+    }
+
+    #[test]
+    fn bots_finish_a_schieber_match_with_legal_cards() {
+        let rules = RuleBasedStrategy::default();
+        for seed in 1..=20 {
+            assert!(play_match(&rules, seed).winner().is_some());
+        }
+        let sampling = SamplingStrategy::new(1);
+        for seed in 1..=3 {
+            assert!(play_match(&sampling, seed).winner().is_some());
+        }
+    }
+}
+
+mod fixture {
+    use std::fs;
+    use std::path::Path;
+
+    use beelot_game::bidding::BiddingState;
+    use beelot_game::bot::BotStrategy;
+    use beelot_game::bot::rule_based::RuleBasedStrategy;
+    use beelot_game::{Card, SchieberRules, SplitMix64, Variant};
+
+    const FILE: &str = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../fixtures/deals-schieber.jsonl"
+    );
+
+    fn deal(seed: i64, multipliers: bool) -> BiddingState {
+        BiddingState::new(Variant::Schieber, 3, Box::new(SplitMix64::new(seed)))
+            .with_schieber_rules(SchieberRules { multipliers })
+    }
+
+    /// Plays seeded deals with the rule-based bots and writes them in the fixtures' format.
+    /// Run with `cargo test -p beelot-game --test schieber -- --ignored record`.
+    #[test]
+    #[ignore = "records the fixture"]
+    fn record() {
+        let strategy = RuleBasedStrategy::default();
+        let mut lines = Vec::new();
+        for (seed, multipliers) in [(11_i64, true), (23, true), (37, false), (41, true)] {
+            let mut state = deal(seed, multipliers);
+            let mut steps = Vec::new();
+            while state.completed_board().is_none() {
+                let seat = state.active_seat();
+                let view = state.auction_view(seat);
+                let decision = strategy.decide_auction(&view);
+                steps.push(serde_json::json!({"auction": {"seat": seat, "view": view, "decision": decision}}));
+                state.apply(seat, decision).unwrap();
+            }
+            let mut board = state.into_board().unwrap();
+            while board.round_result().is_none() {
+                if board.reviewing_completed_trick() {
+                    board.continue_after_trick().unwrap();
+                    steps.push(serde_json::json!({"continue": {}}));
+                    continue;
+                }
+                let seat = board.active_seat();
+                let view = board.play_view(seat);
+                let card = strategy.choose_card(&view);
+                steps.push(serde_json::json!({"play": {"seat": seat, "view": view, "card": card}}));
+                board.play(seat, card, true).unwrap();
+            }
+            lines.push(
+                serde_json::json!({
+                    "seed": seed, "variant": "SCHIEBER", "schieberRules": {"multipliers": multipliers},
+                    "announcements": true, "allTrumps": false, "dealer": 3, "northSouth": "current",
+                    "eastWest": "current", "steps": steps, "result": board.round_result(),
+                    "summary": board.round_summary(),
+                })
+                .to_string(),
+            );
+        }
+        fs::write(FILE, lines.join("\n") + "\n").unwrap();
+    }
+
+    /// Every recorded decision is what the bots decide now, and legal; the deal replays to the recorded summary.
+    #[test]
+    fn schieber_fixtures_replay() {
+        let text = fs::read_to_string(Path::new(FILE)).expect("fixtures/deals-schieber.jsonl");
+        let strategy = RuleBasedStrategy::default();
+        let mut decisions = 0;
+        let mut pushed = 0;
+        for line in text.lines() {
+            let recorded: serde_json::Value = serde_json::from_str(line).unwrap();
+            assert_eq!(recorded["variant"], "SCHIEBER");
+            let mut state = deal(
+                recorded["seed"].as_i64().unwrap(),
+                recorded["schieberRules"]["multipliers"].as_bool().unwrap(),
+            );
+            let mut board = None;
+            for step in recorded["steps"].as_array().unwrap() {
+                if let Some(auction) = step.get("auction") {
+                    let view = serde_json::from_value(auction["view"].clone()).unwrap();
+                    let decision = serde_json::from_value(auction["decision"].clone()).unwrap();
+                    assert_eq!(strategy.decide_auction(&view), decision);
+                    let seat = auction["seat"].as_u64().unwrap() as usize;
+                    state.apply(seat, decision).unwrap();
+                    decisions += 1;
+                } else if let Some(play) = step.get("play") {
+                    let board = board.get_or_insert_with(|| {
+                        state
+                            .completed_board()
+                            .expect("the choosing is over")
+                            .clone()
+                    });
+                    let view: beelot_game::board::PlayView =
+                        serde_json::from_value(play["view"].clone()).unwrap();
+                    let card: Card = serde_json::from_value(play["card"].clone()).unwrap();
+                    assert!(view.legal_cards.contains(&card));
+                    assert_eq!(strategy.choose_card(&view), card);
+                    let seat = play["seat"].as_u64().unwrap() as usize;
+                    board.play(seat, card, true).unwrap();
+                    decisions += 1;
+                } else if let Some(board) = board.as_mut() {
+                    board.continue_after_trick().unwrap();
+                }
+            }
+            let summary = board.unwrap().round_summary().unwrap();
+            pushed += usize::from(summary.pushed);
+            assert_eq!(serde_json::to_value(summary).unwrap(), recorded["summary"]);
+        }
+        assert!(decisions > 100, "{decisions}");
+        assert!(pushed > 0, "a recorded deal pushes the choice");
+    }
+}

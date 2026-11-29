@@ -99,6 +99,9 @@ pub struct AuctionView {
     /// Schieber: forehand pushed the choice of the trump to this seat's team (US-220).
     #[serde(default)]
     pub pushed: bool,
+    /// Schieber: whether the contracts multiply the scores, which the bots weigh when choosing.
+    #[serde(default)]
+    pub schieber_rules: SchieberRules,
 }
 
 impl AuctionView {
@@ -741,6 +744,7 @@ impl BiddingState {
             announcements: self.announcements,
             all_trumps: self.all_trumps,
             pushed: self.pushed,
+            schieber_rules: self.schieber_rules,
         }
     }
 

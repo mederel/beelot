@@ -9,6 +9,7 @@ pub(crate) mod memory;
 pub mod review;
 pub mod rule_based;
 pub mod sampling;
+pub mod schieber;
 pub mod solver;
 pub mod strategies;
 pub mod turns;

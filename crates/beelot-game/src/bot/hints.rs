@@ -436,6 +436,7 @@ mod tests {
             announcements: false,
             all_trumps: true,
             pushed: false,
+            schieber_rules: Default::default(),
         }
     }
 
