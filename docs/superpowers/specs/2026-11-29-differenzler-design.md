@@ -75,15 +75,27 @@ The product owner picked A: Differenzler is the only individual game in scope.
 
 - **`Variant::Differenzler`** (`"DIFFERENZLER"` on the wire and in the database), a 36-card Jass variant with no hints
   and no announcements.
-- **Player count.** `Variant::seat_count()` is today fixed per variant. Differenzler's is a setting
-  (`differenzler_players`, 3 or 4, serde default 4), carried as the Schieber rule set is. Every use of the seat count
-  for a table, deal, board or turn order must read the table's count, and the `% 4` arithmetic on paths Differenzler
-  runs through must use it. Seats keep play order 0 to `n - 1`.
+- **Jass is split from choosing.** Today `deck_kind()`, and through it `ranking()`, follow `chooses_by_push()`. A new
+  `Variant::is_jass()` (Schieber, Coiffeur, Differenzler) gives the deck, ranking, faces and sort; `chooses_by_push()`
+  keeps the choosing and the 7-of-clubs first forehand, for Schieber and Coiffeur only. The frontend's `isJass` follows
+  the same split.
+- **Naming.** "Announcements" already means Weis and declarations in the code, so what a Differenzler player announces
+  is a **prediction** in types, fields and message codes. The texts players read say what each language calls it.
+- **Player count.** `Variant::seat_count()` is today fixed per variant. Differenzler's is a table setting
+  (`differenzler_players`, 3 or 4, serde default 4). `Lobby`, `BiddingState` and `GameBoard` each carry the seat count
+  explicitly, and every use for a table, deal, board or turn order reads it. `bidding.rs` has many `% 4`, and
+  `table.rs`, `registry.rs`, `published.rs`, `task.rs` and `snapshot.rs` have `0..4` and four-element arrays: each one
+  on a path Differenzler runs through must respect the count. In the frontend the count comes from the snapshot, not
+  from `seatCountOf(variant)` alone, and the placement and open-hands arithmetic follows it. Seats keep play order 0 to
+  `n - 1`. Guard: whole three-player matches of random legal moves, from deal to match end, asserting 12 cards each, 12
+  tricks, and that a fourth seat never exists or acts.
 - **Announcing.** A phase before play, in the place of the auction: the active seat `Predict`s 0 to 157; anything else,
   or out of turn, is refused with a `GameError`. After the last one the board starts.
+- **Gathering.** The saved `Deck` and `DealSummary` keep their fields. Individual piles are a new `Gathering` kind with
+  the two team pile sizes 0, so saved tables still read.
 - **Play.** A Jass board with the trump suit and the undertrumping rule above, as a trumping rule of its own. The board
   counts card points and tricks **per seat**.
-- **Scoring.** `RoundSummary` gains `differenzler: Option<DifferenzlerRound>` (serde default): announcements and card
+- **Scoring.** `RoundSummary` gains `differenzler: Option<DifferenzlerRound>` (serde default): predictions and card
   points per seat, and the dealer. Penalties are derived. The team fields of the result are 0 and mean nothing; code
   that reads them must check for the record first.
 - **Match.** Totals per seat are derived from the rounds. The match is complete after 12 deals, has no target (stored
@@ -106,15 +118,19 @@ The product owner picked A: Differenzler is the only individual game in scope.
 - **Actions.** `Action::Predict { points }` (tag `predict`), refusals with codes. Undo takes back a card only.
 - **Messages** (codes with texts): "{name} announces {points} points.", the trump card, each player's result of a deal,
   and the final places. No team wording in a Differenzler match.
-- **Public tables.** Offered, for four players only (a public table takes no settings today). Call. Never rated, and
-  not listed in the leaderboard.
+- **Public tables.** Offered, for four players only (a public table takes no settings today). Call. 
+- **Never rated.** `is_rated()` would accept an all-human public Differenzler match (public, no bots, full seats) and
+  rate it by team parity. It must exclude the variant explicitly, with a database test showing that no rating changes.
+  The leaderboard does not list the variant.
 - **Snapshot.** Per seat: announcement, points taken this round, penalty total; the trump card while it is exposed; the
   deal of 12; at the end, the places.
 - **History.** A migration adds each seat's score and place to `match_seat`, a table of each round's announcement and
   points per seat, and lets the team columns (`winning_team`, the two team scores' meaning, `match_seat.team`,
   `match_round.declaring_team`) be empty for individual matches. A signed-in player's history shows their place and
   the players' totals. Statistics count the match as played, and as won for first place; team contracts, coinches,
-  capots and belotes do not count it. The privacy export carries the same data. Tables saved through a restart replay.
+  capots and belotes do not count it. The privacy export carries the same data. Tables saved through a restart replay. Every reader of the columns that
+  become empty (`StoredMatch.winning_team` and its row mapping, `statistics.rs`, `export.rs`, `rated.rs`) gets the
+  individual case, and so does the seat's team name in the snapshot (`Team::of(seat).display_name()`).
 
 ### Frontend
 
@@ -123,7 +139,8 @@ The product owner picked A: Differenzler is the only individual game in scope.
 - **Table.** Three players sit at the bottom (the viewer), left and right. The Swiss faces and the Jass sort.
 - **Announcing panel.** The player's hand stays visible with the trump card; a number from 0 to 157 set with large
   step buttons (±1, ±10) and a field, then confirm. Earlier announcements show at their seats.
-- **During play.** Each seat shows taken / announced.
+- **During play.** Each seat shows taken / announced. The trick counter, today "Trick {0} / 8", gives the
+  round's number of tricks: 9 or 12.
 - **Score header and round result.** One row per player: the deal's announcement, points, penalty, and total; "Deal n of
   12". The match end ranks the players. The round review is not offered.
 - **Partners elsewhere.** The home screen's resume card (yours against theirs), the goals and streaks (a win is first
