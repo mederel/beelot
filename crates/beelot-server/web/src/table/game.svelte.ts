@@ -36,7 +36,7 @@ import { scoreBarAnnouncement, scoreBarModel, type ScoreBarModel } from "$lib/mo
 import { tableChips, type Chip } from "$lib/models/table-chips";
 import { passHelp, tableStatus, type StatusInput } from "$lib/models/table-status";
 import { makeToaster, type ToastKind } from "$lib/models/toast";
-import { account } from "$lib/stores/account.svelte";
+import { account, loadAccount } from "$lib/stores/account.svelte";
 import { goalOutcome } from "$lib/stores/goals.svelte";
 import { live } from "$lib/stores/live.svelte";
 import { notices } from "$lib/stores/notices.svelte";
@@ -1321,6 +1321,10 @@ export class TableGame {
     }
     if (this.matchEndDismissed) return;
     if (revealed) await pause(model.iWon ? 1900 : 500);
+    if (gen !== this.gen || this.matchEndShown || this.matchEndDismissed) return;
+    // The goal reads the goals' ledger, which the account's load fills in: wait for it, or a match end reached straight
+    // from its snapshot would race the account's answer and sometimes show no goal at all.
+    if (!account.loaded) await loadAccount();
     if (gen !== this.gen || this.matchEndShown || this.matchEndDismissed) return;
     const signature = `bot:${this.id}:${match.northSouth}-${match.eastWest}`;
     model.goal = goalOutcome(signature, model.iWon, revealed);
