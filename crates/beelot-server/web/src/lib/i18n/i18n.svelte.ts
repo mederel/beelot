@@ -9,7 +9,7 @@ import type { Coded, Dictionary, Language, MessageTable, Params } from "./types"
 
 export type { Coded, Language } from "./types";
 
-export const LANGUAGES: Language[] = ["en", "fr", "nl", "hr", "bg", "hy", "el"];
+export const LANGUAGES: Language[] = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el"];
 
 interface Locale {
   dictionary: Dictionary;
@@ -59,6 +59,8 @@ const dutchRankNames: Record<string, string> = { A: "aas", K: "heer", Q: "vrouw"
 const bulgarianRankNames: Record<string, string> = { A: "асо", K: "поп", Q: "дама", J: "вале" };
 const armenianRankNames: Record<string, string> = { A: "տուզ", K: "թագավոր", Q: "թագուհի", J: "վալետ" };
 const greekRankNames: Record<string, string> = { A: "άσος", K: "ρήγας", Q: "ντάμα", J: "βαλές" };
+const germanRankNames: Record<string, string> = { A: "Ass", K: "König", Q: "Dame", J: "Bube" };
+const italianRankNames: Record<string, string> = { A: "asso", K: "re", Q: "donna", J: "fante" };
 
 const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: Dictionary; messages: MessageTable }>> = {
   fr: () => import("./fr").then((module) => ({ dictionary: module.fr, messages: module.frMessages })),
@@ -66,7 +68,9 @@ const dictionaries: Record<Exclude<Language, "en">, () => Promise<{ dictionary: 
   hr: () => import("./hr").then((module) => ({ dictionary: module.hr, messages: module.hrMessages })),
   bg: () => import("./bg").then((module) => ({ dictionary: module.bg, messages: module.bgMessages })),
   hy: () => import("./hy").then((module) => ({ dictionary: module.hy, messages: module.hyMessages })),
-  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages }))
+  el: () => import("./el").then((module) => ({ dictionary: module.el, messages: module.elMessages })),
+  de: () => import("./de").then((module) => ({ dictionary: module.de, messages: module.deMessages })),
+  it: () => import("./it").then((module) => ({ dictionary: module.it, messages: module.itMessages }))
 };
 
 const locales: Record<Language, Locale | null> = {
@@ -154,6 +158,35 @@ const locales: Record<Language, Locale | null> = {
       SWISS_RANK_LABELS,
       { A: "άσος", K: "ρήγας", Q: "όμπερ", J: "ούντερ", "10": "σημαία" },
       (rank, suit) => `${rank} ${suit}`
+    )
+  },
+  // German (US-220), as in Switzerland: the nouns keep their capital, the card reads "Herz-Bube", "Herz-10"; the Swiss
+  // cards are those of the German Jass tables, "Schellen-Under", "Rosen-Banner".
+  de: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "Kreuz", diamonds: "Karo", hearts: "Herz", spades: "Pik", "all trumps": "Alles Trumpf", "no trumps": "Kein Trumpf" },
+    rankLabels: { A: "A", K: "K", Q: "D", J: "B" },
+    cardName: (rank, suit) => `${suit}-${germanRankNames[rank] ?? rank}`,
+    swiss: swissWords(
+      { hearts: "Schellen", diamonds: "Schilten", spades: "Eicheln", clubs: "Rosen" },
+      SWISS_RANK_LABELS,
+      { A: "Ass", K: "König", Q: "Ober", J: "Under", "10": "Banner" },
+      (rank, suit) => `${suit}-${rank}`
+    )
+  },
+  // Italian (US-220): "Re di cuori", "10 di fiori"; the Swiss cards as Ticino players say them, "Under di campanelli".
+  it: {
+    dictionary: {},
+    messages: {},
+    suits: { clubs: "fiori", diamonds: "quadri", hearts: "cuori", spades: "picche", "all trumps": "tutte briscole", "no trumps": "senza briscola" },
+    rankLabels: { A: "A", K: "R", Q: "D", J: "F" },
+    cardName: (rank, suit) => capitalise(`${italianRankNames[rank] ?? rank} di ${suit}`),
+    swiss: swissWords(
+      { hearts: "campanelli", diamonds: "scudi", spades: "ghiande", clubs: "rose" },
+      { ...SWISS_RANK_LABELS, K: "R" },
+      { A: "asso", K: "re", Q: "ober", J: "under", "10": "banner" },
+      (rank, suit) => `${rank} di ${suit}`
     )
   }
 };

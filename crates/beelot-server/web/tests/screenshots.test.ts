@@ -11,11 +11,12 @@ const WEB = join(__dirname, "..");
 const IMAGES_DIR = join(WEB, "e2e/screenshots");
 const SCRIPT = join(WEB, "../../../.github/scripts/screenshots.sh");
 
-test("the story's screens and sizes: eight screens on six sizes, and one screen in French, one in Dutch, one in Armenian and one in Greek", () => {
+test("the story's screens and sizes: eight screens on six sizes, and one screen in each of French, Dutch, Armenian, Greek, German and Italian", () => {
   assert.deepEqual([...SCREENS], ["home", "setup", "auction", "mid-trick", "round-result", "match-end", "lobby", "settings"]);
-  assert.equal(Object.keys(TRANSLATED).length, 4);
+  assert.equal(Object.keys(TRANSLATED).length, 6);
+  assert.equal(TRANSLATED.de, "schieber-trick", "the Swiss-faced hand of a Schieber trick, in German (US-220)");
   assert.equal(SCREENSHOT_SIZES.length, 6);
-  assert.equal(IMAGES.length, 12);
+  assert.equal(IMAGES.length, 14);
 });
 
 test("Playwright is pinned to an exact version, and the container's image is taken from it", () => {

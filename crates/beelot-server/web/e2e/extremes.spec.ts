@@ -10,8 +10,9 @@ import { serveApi, TABLE_ID } from "./mock";
 import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, MAX_NAME_LENGTH, worstCase } from "./extremes";
 
 // Bulgarian (US-215) is Cyrillic, wider than Latin in some places, Armenian (US-216) has the longest words and Greek (US-217)
-// long compound words in its own script: all three run through every worst case.
-const LANGUAGES = ["en", "fr", "nl", "hr", "bg", "hy", "el"] as const;
+// long compound words in its own script: all three run through every worst case. German (US-220) has the longest Latin
+// compounds, Italian the longest phrases.
+const LANGUAGES = ["en", "fr", "de", "it", "nl", "hr", "bg", "hy", "el"] as const;
 
 const EXEMPTIONS: Exemption[] = [
   {
@@ -118,6 +119,14 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Pilotta auction at the third vida in ${language}`, TABLE);
+      // Schieber (US-220): the six modes with their multipliers and Schieben.
+      const schieber = worstCase("classic_auction_round_2");
+      Object.assign(schieber.bidding, { variant: "SCHIEBER", round: 1, upturnedCard: null });
+      Object.assign(schieber.table, { variant: "SCHIEBER", schieberRules: { multipliers: true } });
+      await serveApi(page, { table: schieber });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("button.mode")).toHaveCount(6);
+      await expectFits(page, `the Schieber choice in ${language}`, TABLE);
     });
 
     test("mid-trick, with eight cards in hand", async ({ page }) => {
@@ -149,6 +158,14 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.result")).toBeVisible();
       await expectFits(page, `the Pilotta round result in ${language}`, TABLE);
+      // Schieber (US-220): a match under the Undenufe's four times.
+      const schieber = worstCase("round_over_with_announcements");
+      Object.assign(schieber.board, { variant: "SCHIEBER", multiplier: 4 });
+      Object.assign(schieber.board.roundResult, { capotTeam: "North–South", multiplier: 4 });
+      await serveApi(page, { table: schieber });
+      await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.result")).toBeVisible();
+      await expectFits(page, `the Schieber round result in ${language}`, TABLE);
       const end = worstCase("round_over_with_announcements");
       end.match = {
         complete: true,

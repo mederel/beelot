@@ -36,7 +36,7 @@
     if (account.name) displayName = account.name;
   });
 
-  const languageNames: Record<Language, string> = { en: "English", fr: "Français", nl: "Nederlands", hr: "Hrvatski", bg: "Български", hy: "Հայերեն", el: "Ελληνικά" };
+  const languageNames: Record<Language, string> = { en: "English", fr: "Français", nl: "Nederlands", hr: "Hrvatski", bg: "Български", hy: "Հայերեն", el: "Ελληνικά", de: "Deutsch", it: "Italiano" };
 
   async function saveName(event: SubmitEvent) {
     event.preventDefault();
