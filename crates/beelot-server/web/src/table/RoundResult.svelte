@@ -62,7 +62,7 @@
     position: relative;
     max-height: 30dvh;
     overflow-y: auto;
-    text-align: left;
+    text-align: start;
   }
   /* The slate makes the panel taller: centred, it stays clear of the status line above it. */
   .result.coiffeur {
@@ -129,7 +129,7 @@
     font-size: 0.82rem;
     line-height: 1.5;
     color: var(--color-muted);
-    text-align: left;
+    text-align: start;
   }
   .actions {
     display: grid;

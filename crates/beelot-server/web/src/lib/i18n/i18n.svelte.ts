@@ -277,14 +277,15 @@ export function formatNumberIn(lang: Language, value: number | string): string {
   return Number(value).toLocaleString(numberLocale(lang));
 }
 
-// `t("Win {0} of {1}", a, b)`: the text in the language, with its placeholders filled; a numeric placeholder is
-// formatted in the language (US-224), the other values are stringified.
+// `t("Win {0} of {1}", a, b)`: the text in the language, with its placeholders filled. A numeric placeholder is
+// formatted in the language's digits only for Arabic (US-224: the region's digits); the other languages stringify,
+// as they always have.
 export function t(text: string, ...args: unknown[]): string {
   const out = locale()?.dictionary[text] ?? text;
   return args.length
     ? out.replace(/\{(\d+)\}/g, (_, index) => {
         const arg = args[Number(index)];
-        return typeof arg === "number" ? formatNumber(arg) : String(arg);
+        return typeof arg === "number" && state.language === "ar" ? formatNumber(arg) : String(arg);
       })
     : out;
 }

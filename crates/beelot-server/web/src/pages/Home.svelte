@@ -349,7 +349,7 @@
   .flyer {
     position: absolute;
     top: 6%;
-    right: 12%;
+    inset-inline-end: 12%;
   }
   .flyer.flying {
     animation: fly-loop 9s ease-in-out infinite;
@@ -388,7 +388,7 @@
     transition: transform 0.45s var(--ease-spring), background 0.2s;
   }
   .status-row .status-card {
-    padding-right: 3.5rem;
+    padding-inline-end: 3.5rem;
   }
   .status-card:hover {
     background: linear-gradient(120deg, rgb(255 194 46 / 0.24), rgb(255 255 255 / 0.06));
@@ -431,7 +431,7 @@
   .forget {
     position: absolute;
     top: 50%;
-    right: 0.6rem;
+    inset-inline-end: 0.6rem;
     translate: 0 -50%;
     display: grid;
     place-items: center;
@@ -543,7 +543,7 @@
   .arrow {
     position: absolute;
     top: 1rem;
-    right: 1rem;
+    inset-inline-end: 1rem;
     color: var(--color-faint);
   }
   .honey {

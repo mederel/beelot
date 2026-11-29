@@ -129,7 +129,7 @@
     position: fixed;
     z-index: 100;
     top: 0.5rem;
-    left: 0.5rem;
+    inset-inline-start: 0.5rem;
     padding: 0.6rem 1rem;
     border-radius: 99px;
     background: var(--color-honey-400);
@@ -152,7 +152,7 @@
   }
   @media (min-width: 1024px) {
     .shell:not(.at-table) main {
-      padding-left: 15rem;
+      padding-inline-start: 15rem;
     }
   }
 </style>

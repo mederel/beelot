@@ -59,7 +59,7 @@
   .knob {
     position: absolute;
     top: 0.575rem;
-    left: 0.2rem;
+    inset-inline-start: 0.2rem;
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 50%;
@@ -69,5 +69,9 @@
   }
   .on .knob {
     translate: 1.25rem 0;
+  }
+  /* In a right-to-left language the knob slides the other way (US-224). */
+  :global([dir="rtl"]) .on .knob {
+    translate: -1.25rem 0;
   }
 </style>

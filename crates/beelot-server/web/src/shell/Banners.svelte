@@ -76,7 +76,7 @@
   .actions {
     display: inline-flex;
     gap: 0.4rem;
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .pill {
     min-height: 2.25rem;

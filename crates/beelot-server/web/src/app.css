@@ -314,6 +314,18 @@
   transition-duration: 0.01ms !important;
 }
 
+/* In a right-to-left language (US-224) the directional icons point the other way: "next" is to the left. */
+[dir="rtl"] .lucide-arrow-left,
+[dir="rtl"] .lucide-arrow-right,
+[dir="rtl"] .lucide-chevron-left,
+[dir="rtl"] .lucide-chevron-right,
+[dir="rtl"] .lucide-corner-up-left,
+[dir="rtl"] .lucide-corner-up-right,
+[dir="rtl"] .lucide-undo-2,
+[dir="rtl"] .lucide-redo-2 {
+  scale: -1 1;
+}
+
 /* ---------------------------------------------------------------- shared pieces */
 @layer components {
   .glass {
@@ -397,11 +409,13 @@
     width: 100%;
     max-width: 68rem;
     margin-inline: auto;
-    padding: max(1.25rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 7.5rem max(1rem, env(safe-area-inset-left));
+    padding-block: max(1.25rem, env(safe-area-inset-top)) 7.5rem;
+    padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
   }
   @media (min-width: 1024px) {
     .page {
-      padding: 2.5rem max(2.5rem, env(safe-area-inset-right)) 3rem max(2.5rem, env(safe-area-inset-left));
+      padding-block: 2.5rem 3rem;
+      padding-inline: max(2.5rem, env(safe-area-inset-left)) max(2.5rem, env(safe-area-inset-right));
     }
   }
   .page-title {
@@ -426,7 +440,7 @@
   }
   .data-table th, .data-table td {
     padding: 0.7rem 0.75rem;
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
   }
   /* A player's name is 30 characters without a space at most: the cell breaks it rather than widen the page (US-204). */

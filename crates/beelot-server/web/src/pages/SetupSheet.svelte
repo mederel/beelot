@@ -304,7 +304,7 @@
     margin-bottom: 0.3rem;
   }
   .faces :global(svg + svg) {
-    margin-left: -0.5rem;
+    margin-inline-start: -0.5rem;
   }
   .what {
     display: inline-flex;

@@ -185,8 +185,8 @@
   .lobby {
     position: absolute;
     z-index: 20;
-    left: max(0.5rem, env(safe-area-inset-left));
-    right: max(0.5rem, env(safe-area-inset-right));
+    inset-inline-start: max(0.5rem, env(safe-area-inset-left));
+    inset-inline-end: max(0.5rem, env(safe-area-inset-right));
     bottom: max(0.5rem, env(safe-area-inset-bottom));
     max-height: calc(100% - 7rem);
     overflow-y: auto;

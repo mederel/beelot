@@ -29,7 +29,7 @@
     position: fixed;
     z-index: 40;
     top: max(0.75rem, env(safe-area-inset-top));
-    right: max(0.75rem, env(safe-area-inset-right));
+    inset-inline-end: max(0.75rem, env(safe-area-inset-right));
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -70,7 +70,7 @@
   @media (min-width: 1024px) {
     .account {
       top: 1rem;
-      right: 1.25rem;
+      inset-inline-end: 1.25rem;
     }
   }
 </style>
