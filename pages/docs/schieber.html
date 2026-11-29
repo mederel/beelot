@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schieber - Beelot docs</title>
+<meta name="description" content="How Schieber, the Swiss Jass, is implemented, which rules it follows, and the German and Italian interfaces.">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="../"><img src="../images/logo.svg" alt="" width="40" height="40"><span>Beelot</span></a>
+    <nav aria-label="Site" class="top-links">
+      <a href="./">Docs</a>
+      <a href="https://github.com/mederel/beelot">Source</a>
+      <a class="pill" href="{{PLAY_URL}}/" data-play>Play now</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Documentation">
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Install</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="https.html">HTTPS</a></li>
+      <li><a href="opentelemetry.html">OpenTelemetry</a></li>
+      <li><a href="openobserve.html">OpenObserve</a></li>
+      <li><a href="backup.html">Back up and restore</a></li>
+      <li><a href="android.html">Android app</a></li>
+      <li><a href="music.html">Table music</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
+      <li><a href="bela.html">Bela</a></li>
+      <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
+      <li><a href="klaberjass.html">Klaberjass</a></li>
+      <li><a href="klaverjas.html">Klaverjas</a></li>
+      <li><a href="pilotta.html">Pilotta</a></li>
+      <li><a href="schieber.html" aria-current="page">Schieber</a></li>
+      <li><a href="develop.html">Develop and verify</a></li>
+      <li><a href="layout-tests.html">Layout tests</a></li>
+      <li><a href="release.html">Release build</a></li>
+      <li><a href="arena.html">Bot arena</a></li>
+      <li><a href="benchmark.html">Solver benchmark</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="doc-main">
+    <h1>Schieber</h1>
+    <p>Schieber (US-220) is the Swiss Jass, played by four in two teams with a 36-card deck. It is Beelot's first Jass game: the cards run from 6 to
+the ace, the 10 ranks below the queen, and there is no auction. German (<code>de</code>, as written in Switzerland) and Italian (<code>it</code>) are
+languages of the interface with it. The design, with the source of every rule, is in <code>docs/superpowers/specs/2026-11-29-schieber-design.md</code>.</p>
+    <h2>The rules</h2>
+    <ul>
+      <li>Nine cards are dealt to each player, three at a time. In the first deal the holder of the 7 of clubs (the 7 of roses) is forehand; later, the player
+after the dealer is. Forehand always leads the first trick.</li>
+      <li>Forehand chooses a trump suit, <em>Obenabe</em> (no trumps, ace high) or <em>Undenufe</em> (no trumps, six high), or says <em>Schieben</em>: the choice
+passes to their partner, who must choose. There is no pushing back.</li>
+      <li>In trumps the jack (Puur) and the nine (N&auml;ll) are highest: J, 9, A, K, Q, 10, 8, 7, 6. Plain suits and Obenabe run A, K, Q, J, 10, 9, 8, 7, 6;
+Undenufe the other way round. Trumps count J 20, 9 14, A 11, 10 10, K 4, Q 3; plain cards A 11, 10 10, K 4, Q 3, J 2; in Obenabe and Undenufe
+each 8 is worth 8 more. The cards make 152, and the last trick 5.</li>
+      <li>A player must follow suit or trump, and may always trump; they may not undertrump unless they hold only trumps. When trumps are led, the
+jack of trumps need not be played when it is the only trump.</li>
+      <li>The small Weis, declared with the first card: three in sequence 20, four 50, five or more 100; four 10s, queens, kings or aces 100, four jacks
+200. Only the team holding the best one scores, every Weis of both partners. The king and queen of trumps (<em>St&ouml;ck</em>) always score 20.</li>
+      <li>A team taking all nine tricks (a <em>match</em>) scores 100 more. With the multipliers (on by default), hearts and diamonds count twice, Obenabe three
+times and Undenufe four times, everything a team scores in the deal included.</li>
+      <li>The match is played to 2,500 by default, or 1,500 or 3,000; without the multipliers to 1,000 or 1,500. When both teams reach the target in a
+deal, St&ouml;ck counts first, then Weis, then the tricks.</li>
+    </ul>
+    <p>The rules follow Pagat's Schieber and Swiss Jass pages. Not delivered yet: claiming mid-deal, pushing back (<em>Zur&uuml;ckschieben</em>), the large
+Weis, four nines, the Undenufe ace and six swap and the anticlockwise play; the hints, the analysis of a round and a Challenging bot of its own
+(the solver counts 32 cards, so both bot levels play the same heuristic); Slalom, Gusti, Mis&egrave;re, Coiffeur and Differenzler.</p>
+    <h2>In the code</h2>
+    <p><code>Variant::Schieber</code> (<code>SCHIEBER</code> in JSON and in the database) is dealt from the 36-card deck (<code>DeckKind::Jass</code>, with
+<code>Rank::Six</code>) and played by <code>beelot_game::jass</code>, which holds the card order, the points and the play rules. <code>Trump::BottomUp</code> is
+Undenufe; Obenabe is <code>Trump::NoTrumps</code>. <code>SchieberRules</code> (<code>{ multipliers }</code>, a table setting like the Klaverjas rules) picks the
+targets (<code>match_score::targets_for</code>). The choice is <code>AuctionDecision::Choose</code>, the push the table's <code>Action::Schieben</code>;
+<code>scoring::score_schieber</code> scores the deal and <code>announcements::compare_jass_strength</code> ranks the Weis. The bots
+(<code>bot/schieber.rs</code>) estimate each of the six modes, weigh the margin by its multiplier and push when nothing is worth enough. Recorded deals are
+in <code>fixtures/deals-schieber.jsonl</code> and are replayed by <code>crates/beelot-game/tests/schieber.rs</code>; the arena plays it with
+<code>--variant schieber</code>.</p>
+    <h2>Swiss cards</h2>
+    <p>In Settings, &laquo;Cards in Jass&raquo; shows a Jass game with the French suits or the Swiss ones: bells for hearts, shields for diamonds, acorns for
+spades and roses for clubs, with the Under, Ober and Banner where the jack, queen and 10 stand. The choice is kept in the browser
+(<code>beelot.card-faces</code>) and never applies to a Belote game.</p>
+    <h2>The German and Italian interfaces</h2>
+    <p><code>web/src/lib/i18n/de.ts</code> and <code>it.ts</code> translate every text and server message. The German has no sharp s and uses the words of the
+Swiss tables (Trumpf, Stich, schieben, Weis, St&ouml;ck, Match); the Italian keeps the Swiss names of the Jass terms. <code>tests/i18n/german.test.ts</code>
+and <code>italian.test.ts</code> check that every text exists, the spelling and the card names. The worst-case layout checks run in both, and a
+Schieber trick with Swiss cards is photographed in German. Both translations still need a native speaker's review.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
+</footer>
+</body>
+</html>
