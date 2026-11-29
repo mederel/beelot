@@ -854,6 +854,14 @@ export const nl: Dictionary = {
     "Roem wordt in elke slag geteld, voor het team dat de slag haalt: drie opeenvolgende kaarten 20, vier 50, vier gelijke kaarten 100 (vier boeren 200), en heer en vrouw van troef (stuk) 20. Het spelende team moet meer dan de helft van alle punten halen, roem inbegrepen, anders is het nat: het scoort niets en de tegenstanders krijgen 162 en alle roem. Alle slagen halen is pit, 100 roem extra. Klaverjas wordt standaard tot 1.500 punten gespeeld.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Nederlandse regels, Amsterdams of Rotterdams, met roem en nat",
   "Klaverjas rules": "Klaverjasregels",
+  "Classic rules": "Klassieke regels",
+  "Classic": "Klassiek",
+  "Moroccan": "Marokkaans",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "In Marokko loopt het spel tegen de klok in, is de capot 252 punten waard en moet de eerste speler een omgedraaide boer nemen.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "Belote wordt met de Marokkaanse regels gespeeld: tegen de klok in, capot 252, een omgedraaide boer moet genomen worden.",
+  "Belote is played with the classic rules.": "Belote wordt met de klassieke regels gespeeld.",
   "Amsterdams": "Amsterdams",
   "Rotterdams": "Rotterdams",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -1029,6 +1037,9 @@ export const nlMessages: MessageTable = {
   "public-klaverjas-rules": "Openbare tafels klaverjassen altijd met de Amsterdamse regels.",
   "owner-sets-klaverjas-rules": "Alleen de eigenaar van de tafel kan de klaverjasregels wijzigen.",
   "klaverjas-rules-locked": "De klaverjasregels kunnen niet meer wijzigen nadat het spel is begonnen.",
+  "public-classic-rules": "Publieke tafels spelen altijd klassieke belote met de klassieke regels.",
+  "owner-sets-classic-rules": "Alleen de eigenaar van de tafel kan de klassieke regels wijzigen.",
+  "classic-rules-locked": "De klassieke regels kunnen niet wijzigen nadat het spel begonnen is.",
   "public-target": "Openbare tafels spelen altijd tot 1.000 punten.",
   "owner-sets-target": "Alleen de eigenaar van de tafel kan het doel van de partij wijzigen.",
   "target-locked": "Het doel van de partij kan niet meer wijzigen zodra het spel begonnen is.",

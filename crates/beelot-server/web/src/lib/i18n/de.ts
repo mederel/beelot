@@ -822,6 +822,14 @@ export const de: Dictionary = {
     "Roem wird in jedem Stich gezählt, für das Team, das ihn gewinnt: drei Karten in Folge 20, vier 50, vier gleiche 100 (vier Buben 200) und König und Dame im Trumpf (stuk) 20. Das spielende Team muss mehr als die Hälfte aller Punkte machen, Roem eingerechnet, sonst ist es nat: Es erhält nichts, und die Gegner erhalten 162 und den ganzen Roem. Alle Stiche zu machen ist pit, 100 Roem extra. Klaverjas wird standardmässig auf 1500 Punkte gespielt.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Niederländische Regeln, Amsterdams oder Rotterdams, mit Roem und Nat",
   "Klaverjas rules": "Klaverjas-Regeln",
+  "Classic rules": "Klassische Regeln",
+  "Classic": "Klassisch",
+  "Moroccan": "Marokkanisch",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "In Marokko läuft das Spiel gegen den Uhrzeigersinn, der Capot zählt 252 Punkte, und ein aufgedeckter Bube muss vom ersten Spieler genommen werden.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "Belote wird mit den marokkanischen Regeln gespielt: gegen den Uhrzeigersinn, Capot 252, der aufgedeckte Bube muss genommen werden.",
+  "Belote is played with the classic rules.": "Belote wird mit den klassischen Regeln gespielt.",
   "Amsterdams": "Amsterdams",
   "Rotterdams": "Rotterdams",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -994,6 +1002,9 @@ export const deMessages: MessageTable = {
   "public-klaverjas-rules": "Öffentliche Tische spielen Klaverjas immer nach den Amsterdamer Regeln.",
   "owner-sets-klaverjas-rules": "Nur der Tischbesitzer kann die Klaverjas-Regeln ändern.",
   "klaverjas-rules-locked": "Die Klaverjas-Regeln können nach dem Spielstart nicht mehr geändert werden.",
+  "public-classic-rules": "Öffentliche Tische spielen immer klassisches Belote mit den klassischen Regeln.",
+  "owner-sets-classic-rules": "Nur der Tischbesitzer kann die klassischen Regeln ändern.",
+  "classic-rules-locked": "Die klassischen Regeln können nach Spielbeginn nicht geändert werden.",
   "public-target": "Öffentliche Tische spielen immer auf 1000 Punkte.",
   "owner-sets-target": "Nur der Tischbesitzer kann das Ziel der Partie ändern.",
   "target-locked": "Das Ziel der Partie kann nach dem Spielstart nicht mehr geändert werden.",

@@ -859,6 +859,14 @@ export const fr: Dictionary = {
     "Le roem se compte dans chaque pli, pour l'équipe qui le remporte : trois cartes qui se suivent 20, quatre 50, quatre cartes de même rang 100 (quatre valets 200), et le roi et la dame d'atout (stuk) 20. L'équipe qui joue doit marquer plus de la moitié de tous les points, roem compris, sinon elle est nat : elle ne marque rien et les adversaires marquent 162 et tout le roem. Remporter tous les plis, c'est le pit : 100 de roem en plus. Le Klaverjas se joue par défaut en 1 500 points.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Règles néerlandaises, Amsterdams ou Rotterdams, avec roem et nat",
   "Klaverjas rules": "Règles du Klaverjas",
+  "Classic rules": "Règles classiques",
+  "Classic": "Classiques",
+  "Moroccan": "Marocaines",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "Au Maroc, le jeu tourne dans le sens inverse des aiguilles d'une montre, le capot vaut 252 points et un valet retourné doit être pris par le premier joueur.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "La belote se joue avec les règles marocaines : sens inverse des aiguilles d'une montre, capot à 252, prise forcée d'un valet retourné.",
+  "Belote is played with the classic rules.": "La belote se joue avec les règles classiques.",
   "Amsterdams": "Amsterdams",
   "Rotterdams": "Rotterdams",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -1035,6 +1043,9 @@ export const frMessages: MessageTable = {
   "public-klaverjas-rules": "Les tables publiques jouent toujours le Klaverjas avec les règles d'Amsterdam.",
   "owner-sets-klaverjas-rules": "Seul le propriétaire de la table peut modifier les règles du Klaverjas.",
   "klaverjas-rules-locked": "Les règles du Klaverjas ne peuvent pas changer après le début de la partie.",
+  "public-classic-rules": "Les tables publiques jouent toujours la belote classique avec les règles classiques.",
+  "owner-sets-classic-rules": "Seul le propriétaire de la table peut modifier les règles classiques.",
+  "classic-rules-locked": "Les règles classiques ne peuvent pas changer après le début de la partie.",
   "public-target": "Les tables publiques se jouent toujours en 1 000 points.",
   "owner-sets-target": "Seul le propriétaire de la table peut changer l'objectif de la partie.",
   "target-locked": "L'objectif de la partie ne peut plus changer une fois la partie commencée.",
