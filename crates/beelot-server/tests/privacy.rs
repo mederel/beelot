@@ -135,6 +135,8 @@ fn round() -> RoundSummary {
         recontra: false,
         doublings: 0,
         ends_match: false,
+        multiplier: None,
+        pushed: false,
         declaring_team: Team::NorthSouth,
         trump: Trump::Hearts,
         contract_value: Some(90),

@@ -346,6 +346,8 @@ fn a_defence_taking_every_trick_fails_the_bid_and_wins_the_match() {
         recontra: false,
         doublings: 0,
         ends_match: true,
+        multiplier: None,
+        pushed: false,
         result,
     });
     assert!(ends);

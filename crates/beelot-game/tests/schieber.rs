@@ -611,3 +611,255 @@ mod weis {
         assert_eq!((north_south, east_west), (0, 0));
     }
 }
+
+mod scoring {
+    use beelot_game::match_score::{self, MatchScore};
+    use beelot_game::scoring::{self, RoundResult, RoundSummary, Totals};
+    use beelot_game::{SchieberRules, Team, Trump, Variant};
+
+    const SINGLE: SchieberRules = SchieberRules { multipliers: false };
+
+    struct Parts {
+        cards: (i32, i32),
+        last_trick: (i32, i32),
+        stoeck: (i32, i32),
+        weis: (i32, i32),
+        north_south_tricks: i32,
+    }
+
+    fn totals(parts: &Parts) -> Totals {
+        Totals {
+            variant: Variant::Schieber,
+            north_south_declares: true,
+            contract_value: 0,
+            coinched: false,
+            recontra: false,
+            no_trumps: false,
+            doublings: 0,
+            north_south_jack_of_trumps: false,
+            north_south_card_points: parts.cards.0,
+            east_west_card_points: parts.cards.1,
+            north_south_dix_de_der: parts.last_trick.0,
+            east_west_dix_de_der: parts.last_trick.1,
+            north_south_belote: parts.stoeck.0,
+            east_west_belote: parts.stoeck.1,
+            north_south_tricks: parts.north_south_tricks,
+            north_south_announcements: parts.weis.0,
+            east_west_announcements: parts.weis.1,
+        }
+    }
+
+    fn plain(north_south_cards: i32) -> Parts {
+        Parts {
+            cards: (north_south_cards, 152 - north_south_cards),
+            last_trick: (5, 0),
+            stoeck: (0, 0),
+            weis: (0, 0),
+            north_south_tricks: 5,
+        }
+    }
+
+    fn scored(parts: &Parts, multiplier: i32) -> RoundResult {
+        scoring::score_schieber(&totals(parts), &[], multiplier)
+    }
+
+    #[test]
+    fn a_plain_deal_scores_cards_and_last_trick() {
+        let result = scored(&plain(100), 1);
+        assert_eq!(
+            (result.north_south_awarded, result.east_west_awarded),
+            (105, 52)
+        );
+        assert_eq!(result.north_south_awarded + result.east_west_awarded, 157);
+        assert_eq!(result.capot_team, None);
+    }
+
+    #[test]
+    fn match_scores_257() {
+        let parts = Parts {
+            north_south_tricks: 9,
+            ..plain(152)
+        };
+        let result = scored(&parts, 1);
+        assert_eq!(
+            (result.north_south_awarded, result.east_west_awarded),
+            (257, 0)
+        );
+        assert_eq!(result.capot_team, Some(Team::NorthSouth));
+        let parts = Parts {
+            cards: (0, 152),
+            last_trick: (0, 5),
+            north_south_tricks: 0,
+            ..plain(0)
+        };
+        assert_eq!(scored(&parts, 3).east_west_awarded, 771, "257 × 3");
+    }
+
+    #[test]
+    fn hearts_doubles_everything_with_multipliers() {
+        let multiplier = scoring::schieber_multiplier(Trump::Hearts, SchieberRules::default());
+        assert_eq!(multiplier, 2);
+        let parts = Parts {
+            stoeck: (20, 0),
+            weis: (50, 0),
+            ..plain(100)
+        };
+        let result = scored(&parts, multiplier);
+        assert_eq!(result.north_south_awarded, 2 * (100 + 5 + 20 + 50));
+        assert_eq!(result.east_west_awarded, 2 * 52);
+        assert_eq!(result.north_south_belote_bonus, 20, "the parts stay raw");
+        assert_eq!(result.north_south_announcements, 50);
+    }
+
+    #[test]
+    fn the_multipliers_by_mode() {
+        let rules = SchieberRules::default();
+        let expected = [
+            (Trump::Spades, 1),
+            (Trump::Clubs, 1),
+            (Trump::Hearts, 2),
+            (Trump::Diamonds, 2),
+            (Trump::NoTrumps, 3),
+            (Trump::BottomUp, 4),
+        ];
+        for (trump, multiplier) in expected {
+            assert_eq!(
+                scoring::schieber_multiplier(trump, rules),
+                multiplier,
+                "{trump:?}"
+            );
+            assert_eq!(scoring::schieber_multiplier(trump, SINGLE), 1, "{trump:?}");
+        }
+    }
+
+    #[test]
+    fn targets_follow_the_rule_set() {
+        let rules = SchieberRules::default();
+        assert_eq!(
+            match_score::targets_for(Variant::Schieber, rules),
+            [1_500, 2_500, 3_000]
+        );
+        assert_eq!(
+            match_score::default_target_for(Variant::Schieber, rules),
+            2_500
+        );
+        assert_eq!(
+            match_score::targets_for(Variant::Schieber, SINGLE),
+            [1_000, 1_500]
+        );
+        assert_eq!(
+            match_score::default_target_for(Variant::Schieber, SINGLE),
+            1_000
+        );
+        assert_eq!(
+            match_score::targets_for(Variant::Classic, rules),
+            match_score::targets(Variant::Classic)
+        );
+        for target in [1_000, 1_500, 2_500, 3_000] {
+            assert!(MatchScore::to(target).is_some(), "{target}");
+        }
+    }
+
+    fn summary(parts: &Parts, multiplier: i32) -> RoundSummary {
+        RoundSummary {
+            declaring_team: Team::NorthSouth,
+            trump: Trump::Spades,
+            contract_value: None,
+            coinched: false,
+            recontra: false,
+            doublings: 0,
+            ends_match: false,
+            multiplier: Some(multiplier),
+            pushed: false,
+            result: scored(parts, multiplier),
+        }
+    }
+
+    /// A match to 1000 where North–South have `north_south` and East–West `east_west`.
+    fn match_at(north_south: i32, east_west: i32) -> MatchScore {
+        let mut score = MatchScore::to(1_000).unwrap();
+        let parts = Parts {
+            cards: (north_south, east_west),
+            last_trick: (0, 0),
+            stoeck: (0, 0),
+            weis: (0, 0),
+            north_south_tricks: 4,
+        };
+        assert!(!score.record_summary(summary(&parts, 1)));
+        score
+    }
+
+    #[test]
+    fn stoeck_reaches_the_target_first() {
+        let mut score = match_at(900, 985);
+        let parts = Parts {
+            cards: (140, 12),
+            last_trick: (5, 0),
+            stoeck: (0, 20),
+            weis: (0, 0),
+            north_south_tricks: 6,
+        };
+        assert!(score.record_summary(summary(&parts, 1)));
+        assert!(score.north_south() > score.east_west());
+        assert_eq!(score.winner(), Some(Team::EastWest), "Stöck counts first");
+    }
+
+    #[test]
+    fn weis_before_tricks() {
+        let mut score = match_at(950, 960);
+        let parts = Parts {
+            cards: (52, 100),
+            last_trick: (0, 5),
+            stoeck: (0, 0),
+            weis: (50, 0),
+            north_south_tricks: 3,
+        };
+        assert!(score.record_summary(summary(&parts, 1)));
+        assert!(score.east_west() > score.north_south());
+        assert_eq!(
+            score.winner(),
+            Some(Team::NorthSouth),
+            "Weis count before tricks"
+        );
+    }
+
+    #[test]
+    fn tricks_only_higher_total_wins() {
+        let mut score = match_at(950, 940);
+        let parts = Parts {
+            cards: (60, 92),
+            last_trick: (0, 5),
+            stoeck: (0, 0),
+            weis: (0, 0),
+            north_south_tricks: 3,
+        };
+        assert!(score.record_summary(summary(&parts, 1)));
+        assert_eq!(score.winner(), Some(Team::EastWest));
+    }
+
+    #[test]
+    fn an_exact_tie_goes_to_the_last_trick() {
+        let mut score = match_at(950, 955);
+        let parts = Parts {
+            cards: (81, 71),
+            last_trick: (0, 5),
+            stoeck: (0, 0),
+            weis: (0, 0),
+            north_south_tricks: 5,
+        };
+        assert!(score.record_summary(summary(&parts, 1)));
+        assert_eq!(score.north_south(), score.east_west());
+        assert_eq!(score.winner(), Some(Team::EastWest));
+    }
+
+    #[test]
+    fn an_old_round_summary_reads_with_defaults() {
+        let mut json = serde_json::to_value(summary(&plain(100), 1)).unwrap();
+        let object = json.as_object_mut().unwrap();
+        object.remove("multiplier");
+        object.remove("pushed");
+        let read: RoundSummary = serde_json::from_value(json).unwrap();
+        assert_eq!(read.multiplier, None);
+        assert!(!read.pushed);
+    }
+}

@@ -7,7 +7,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::announcements::AnnouncementKind;
-use crate::card::{Team, Variant};
+use crate::card::{SchieberRules, Team, Variant};
 use crate::scoring::{RoundResult, RoundSummary};
 
 /// The points a Classic Belote match is played to when the players choose nothing else.
@@ -43,6 +43,23 @@ pub fn targets(variant: Variant) -> &'static [i32] {
     }
 }
 
+/// The match targets players may choose for `variant` under a Schieber rule set: Schieber's depend on whether the
+/// contracts multiply (US-220), the other variants' are [`targets`].
+pub fn targets_for(variant: Variant, schieber: SchieberRules) -> &'static [i32] {
+    match variant {
+        Variant::Schieber if !schieber.multipliers => &SCHIEBER_SINGLE_TARGETS,
+        _ => targets(variant),
+    }
+}
+
+/// [`default_target`] under a Schieber rule set: 2500 with multipliers, 1000 without.
+pub fn default_target_for(variant: Variant, schieber: SchieberRules) -> i32 {
+    match variant {
+        Variant::Schieber if !schieber.multipliers => SCHIEBER_SINGLE_DEFAULT_TARGET,
+        _ => default_target(variant),
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MatchScore {
@@ -54,6 +71,9 @@ pub struct MatchScore {
     /// Pilotta (US-217): the team whose reverse capot ended the match, whatever the score.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     won_by_capot: Option<Team>,
+    /// Schieber (US-220): the team the Stöck–Weis–Stich order gave the match to, whatever the totals.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    decided_winner: Option<Team>,
 }
 
 /// What a finished match looks back on: how many rounds it took, the biggest round, and the
@@ -140,7 +160,8 @@ impl MatchScore {
     pub fn to(target: i32) -> Option<Self> {
         let offered = TARGETS.contains(&target)
             || BAZAR_BLOT_TARGETS.contains(&target)
-            || PILOTTA_TARGETS.contains(&target);
+            || PILOTTA_TARGETS.contains(&target)
+            || SCHIEBER_TARGETS.contains(&target);
         offered.then(|| Self {
             won_by_capot: None,
             rounds: Vec::new(),
@@ -148,6 +169,7 @@ impl MatchScore {
             east_west: 0,
             complete: false,
             target,
+            decided_winner: None,
         })
     }
 
@@ -159,6 +181,9 @@ impl MatchScore {
         let result = round.result.clone();
         let ends_match = round.ends_match;
         let defence = round.declaring_team.other();
+        if let Some(multiplier) = round.multiplier {
+            self.decided_winner = self.stoeck_weis_stich(&result, multiplier);
+        }
         self.rounds.push(round);
         self.record(&result);
         if ends_match {
@@ -168,6 +193,46 @@ impl MatchScore {
         self.complete
     }
 
+    /// Schieber (US-220): when both teams reach the target in this round, the one that reaches it first in the order
+    /// Stöck, Weis, then tricks wins; on tricks alone, the higher total, and on an exact tie the team that took the last
+    /// trick. `None` when at most one team reaches it.
+    fn stoeck_weis_stich(&self, result: &RoundResult, multiplier: i32) -> Option<Team> {
+        let target = self.target;
+        let totals = (
+            self.north_south + result.north_south_awarded,
+            self.east_west + result.east_west_awarded,
+        );
+        if totals.0 < target || totals.1 < target {
+            return None;
+        }
+        let steps = [
+            (
+                result.north_south_belote_bonus,
+                result.east_west_belote_bonus,
+            ),
+            (
+                result.north_south_announcements,
+                result.east_west_announcements,
+            ),
+        ];
+        let mut running = (self.north_south, self.east_west);
+        for (north_south, east_west) in steps {
+            running.0 += north_south * multiplier;
+            running.1 += east_west * multiplier;
+            match (running.0 >= target, running.1 >= target) {
+                (true, false) => return Some(Team::NorthSouth),
+                (false, true) => return Some(Team::EastWest),
+                _ => {}
+            }
+        }
+        Some(match totals.0.cmp(&totals.1) {
+            std::cmp::Ordering::Greater => Team::NorthSouth,
+            std::cmp::Ordering::Less => Team::EastWest,
+            std::cmp::Ordering::Equal if result.north_south_dix_de_der > 0 => Team::NorthSouth,
+            std::cmp::Ordering::Equal => Team::EastWest,
+        })
+    }
+
     pub fn record(&mut self, result: &RoundResult) {
         if self.complete {
             return;
@@ -175,7 +240,7 @@ impl MatchScore {
         self.north_south = self.north_south.wrapping_add(result.north_south_awarded);
         self.east_west = self.east_west.wrapping_add(result.east_west_awarded);
         self.complete = self.north_south.max(self.east_west) >= self.target
-            && self.north_south != self.east_west;
+            && (self.north_south != self.east_west || self.decided_winner.is_some());
     }
 
     pub fn rounds(&self) -> &[RoundSummary] {
@@ -242,7 +307,7 @@ impl MatchScore {
         if !self.complete {
             return None;
         }
-        if let Some(team) = self.won_by_capot {
+        if let Some(team) = self.won_by_capot.or(self.decided_winner) {
             return Some(team);
         }
         Some(if self.north_south > self.east_west {
@@ -285,6 +350,8 @@ mod tests {
             recontra: false,
             doublings: 0,
             ends_match: false,
+            multiplier: None,
+            pushed: false,
             declaring_team: Team::NorthSouth,
             trump: Trump::Hearts,
             contract_value: Some(80),
@@ -342,7 +409,7 @@ mod tests {
 
     #[test]
     fn refuses_a_target_that_is_not_offered() {
-        for target in [0, 750, 1_001, 3_000, -500] {
+        for target in [0, 750, 1_001, 3_500, -500] {
             assert_eq!(MatchScore::to(target), None, "{target}");
         }
     }

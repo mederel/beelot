@@ -666,6 +666,9 @@ impl GameBoard {
             // Pilotta (US-217): a defence taking every trick wins the match.
             ends_match: self.variant == Variant::Pilotta
                 && result.capot_team == Some(Team::of(self.declarer).other()),
+            multiplier: (self.variant == Variant::Schieber)
+                .then(|| scoring::schieber_multiplier(self.trump, self.schieber_rules)),
+            pushed: self.pushed,
             result: result.clone(),
         })
     }
@@ -909,7 +912,12 @@ impl GameBoard {
             north_south_announcements: self.north_south_announcements,
             east_west_announcements: self.east_west_announcements,
         };
-        self.round_result = Some(scoring::score(&totals, &self.revealed));
+        self.round_result = Some(if self.variant == Variant::Schieber {
+            let multiplier = scoring::schieber_multiplier(self.trump, self.schieber_rules);
+            scoring::score_schieber(&totals, &self.revealed, multiplier)
+        } else {
+            scoring::score(&totals, &self.revealed)
+        });
     }
 
     /// Whether North–South won the Jack of trumps in their tricks: Pilotta's rounding favours its team (US-217).

@@ -66,6 +66,8 @@ fn round(
         recontra: false,
         doublings: 0,
         ends_match: false,
+        multiplier: None,
+        pushed: false,
         declaring_team: declaring,
         trump: Trump::Hearts,
         contract_value: Some(contract),
