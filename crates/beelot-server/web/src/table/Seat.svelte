@@ -65,7 +65,13 @@
   </div>
   <div class="details">
     <strong class="name">{shownName}</strong>
-    {#if game.stage !== "lobby"}<small class="meta">{row ? (progress ? `${progress} · ` : "") : `${t(seat.team)} · `}{count}</small>{/if}
+    {#if game.stage !== "lobby"}
+      {#if row}
+        <small class="meta" class:keep={progress}>{#if progress}<span class="progress">{progress}</span><span class="rest">&nbsp;· </span>{/if}<span class="rest">{count}</span></small>
+      {:else}
+        <small class="meta">{t(seat.team)} · {count}</small>
+      {/if}
+    {/if}
   </div>
   {#if mine}
     {#key game.contractBounce}
@@ -193,8 +199,10 @@
     white-space: nowrap;
   }
   @media (max-width: 420px) {
-    .left .meta,
-    .right .meta {
+    .left .meta:not(.keep),
+    .right .meta:not(.keep),
+    .left .meta .rest,
+    .right .meta .rest {
       display: none;
     }
     .left .details,

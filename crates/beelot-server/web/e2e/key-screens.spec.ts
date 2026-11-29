@@ -6,6 +6,7 @@ import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
 import { TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
+import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 const EXEMPTIONS: Exemption[] = [
@@ -120,6 +121,56 @@ test.describe("the table", () => {
     await expect(sheet).toBeVisible();
     await expect(sheet.locator("tbody tr")).toHaveCount(10);
     await expectLayout(page, "the Coiffeur slate", TABLE);
+  });
+
+  test("the Differenzler setup, the players to choose and no target", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/play/bot", { waitUntil: "networkidle" });
+    await page.locator("label.variant", { hasText: "Differenzler" }).click();
+    await page.getByRole("radio", { name: "3 players" }).click();
+    await expect(page.locator('input[name="setup-target"]')).toHaveCount(0);
+    await expectLayout(page, "the Differenzler setup");
+  });
+
+  test("the Differenzler prediction, three players and twelve cards", async ({ page }) => {
+    await openTable(page, differenzlerPrediction(fixture("classic_auction_round_2")), `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction input")).toBeVisible();
+    await expect(page.locator(".hand .hand-card")).toHaveCount(12);
+    await expect(page.locator("header [data-player]")).toHaveCount(3);
+    // The earlier predictions stand at their seats.
+    await expect(page.locator(".seat.left .call, .seat.right .call")).toHaveText(["157", "157"]);
+    await expectScoresClear(page);
+    // The empty field's hint is whole.
+    const field = page.locator("section.auction input");
+    const fits = await field.evaluate((input: HTMLInputElement) => {
+      const context = document.createElement("canvas").getContext("2d")!;
+      const style = getComputedStyle(input, "::placeholder");
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      return context.measureText(input.placeholder).width <= input.clientWidth - 4;
+    });
+    expect(fits, "the placeholder fits the field").toBe(true);
+    await expectLayout(page, "the Differenzler prediction", TABLE);
+  });
+
+  test("a Differenzler trick at a table of three: the trump, each seat's points and the nine or twelve tricks", async ({ page }) => {
+    await openTable(page, differenzlerTrick(fixture("trick_under_review")), `/online/private/table/${TABLE_ID}`);
+    await expect(page.locator(".hand .hand-card")).toHaveCount(12);
+    await expect(page.locator(".felt")).toHaveAttribute("aria-label", /three-player/i);
+    await expect(page.locator("header .deal")).toContainText(/hearts/i);
+    await expect(page.getByRole("group", { name: /your cards/i })).toBeVisible();
+    for (const side of [".seat.left", ".seat.right", ".seat.bottom"]) await expect(page.locator(`${side} .progress`)).toBeVisible();
+    await expectScoresClear(page);
+    await expectLayout(page, "a Differenzler trick of three", TABLE);
+  });
+
+  test("the Differenzler round result and match end, four players", async ({ page }) => {
+    await openTable(page, differenzlerResult(fixture("round_over_with_announcements")), `/play/bot/game/${TABLE_ID}`);
+    await expect(page.locator("section.result tbody tr")).toHaveCount(4);
+    await expectScoresClear(page);
+    await expectLayout(page, "the Differenzler round result", TABLE);
+    await openTable(page, differenzlerResult(fixture("round_over_with_announcements"), true), `/play/bot/game/${TABLE_ID}`);
+    await expect(page.getByRole("dialog").locator("tbody tr")).toHaveCount(4);
+    await expectLayout(page, "the Differenzler match end");
   });
 
   test("the Klaberjass auction, two seats with the opponent across the felt", async ({ page }) => {

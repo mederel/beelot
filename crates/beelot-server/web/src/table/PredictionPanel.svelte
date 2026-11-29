@@ -25,7 +25,7 @@
   <div class="row">
     {@render step(-10)}
     {@render step(-1)}
-    <input class="field tabular" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0–{MAX_PREDICTION}" aria-label={t("Your prediction, from 0 to 157")} aria-invalid={typed !== "" && points === null} bind:value={typed} {disabled} />
+    <input class="points tabular" type="text" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="0–{MAX_PREDICTION}" aria-label={t("Your prediction, from 0 to 157")} aria-invalid={typed !== "" && points === null} bind:value={typed} {disabled} />
     {@render step(1)}
     {@render step(10)}
   </div>
@@ -43,7 +43,8 @@
     gap: 0.35rem;
   }
   .step,
-  .field {
+  .points {
+    padding: 0;
     min-width: 0;
     min-height: clamp(2.75rem, 7dvh, 3.1rem);
     border-radius: 0.8rem;
@@ -60,21 +61,36 @@
   .step:active:not(:disabled) {
     transform: scale(0.94);
   }
-  .field {
+  .points {
+    padding: 0;
     width: 100%;
     font-size: 1.4rem;
     color: var(--color-ink);
     background: rgb(0 0 0 / 0.35);
   }
-  .field[aria-invalid="true"] {
+  .points::placeholder {
+    font-size: 0.85rem;
+  }
+  .points[aria-invalid="true"] {
     border-color: var(--color-coral-400);
   }
   .step:focus-visible,
-  .field:focus-visible {
+  .points:focus-visible {
     outline: 3px solid var(--color-honey-400);
     outline-offset: 2px;
   }
   :disabled {
     opacity: 0.45;
+  }
+  /* A short landscape screen: the button sits beside the field, so that it stays in view above the hand. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .prediction {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    .step,
+    .points {
+      min-height: 2.75rem;
+    }
   }
 </style>

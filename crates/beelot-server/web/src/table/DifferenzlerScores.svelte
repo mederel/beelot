@@ -1,14 +1,17 @@
 <script lang="ts">
   // Differenzler's scores in the table's header (US-222): the deal of the twelve, and for each player the points taken
-  // against the prediction and the penalty points so far.
-  import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
+  // against the prediction and the penalty points so far. The deal's line names the trump: nobody takes a contract here, so
+  // no badge at a seat shows it.
+  import { formatNumber, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
   import type { DifferenzlerRow } from "$lib/models/differenzler";
+  import SuitText from "$lib/ui/SuitText.svelte";
 
-  let { rows, deal, deals }: { rows: DifferenzlerRow[]; deal: number; deals: number } = $props();
+  let { rows, deal, deals, trump = null }: { rows: DifferenzlerRow[]; deal: number; deals: number; trump?: string | null } = $props();
+  const suit = $derived(trump?.toUpperCase() ?? "");
 </script>
 
 <div class="scores" role="group" aria-label={t("Score")}>
-  <p class="deal tabular">{t("Deal {0} of {1}", deal, deals)}</p>
+  <p class="deal tabular">{t("Deal {0} of {1}", deal, deals)}{#if suit}&nbsp;· <span class="trump"><SuitText text={suitName(suit)} /></span>{/if}</p>
   <ul>
     {#each rows as row (row.seat)}
       <li data-player class:mine={row.mine} aria-label={t("{0}: {1} taken, {2} predicted, {3} penalty points", playerName(row.name), row.taken, row.prediction ?? "—", row.total)}>
@@ -31,6 +34,9 @@
     font-weight: 700;
     text-align: center;
     color: var(--color-faint);
+  }
+  .trump {
+    color: var(--color-ink);
   }
   ul {
     display: grid;
@@ -76,5 +82,18 @@
     font-size: 1rem;
     font-weight: 800;
     line-height: 1.1;
+  }
+  /* Wide enough for the points and the total side by side: the header stays as low as the teams' scores, which the table's
+     height is shared out for. */
+  @media (min-width: 37.5rem) {
+    li {
+      grid-template-columns: minmax(0, auto) auto;
+      justify-content: center;
+      align-items: baseline;
+      column-gap: 0.45rem;
+    }
+    .name {
+      grid-column: 1 / -1;
+    }
   }
 </style>

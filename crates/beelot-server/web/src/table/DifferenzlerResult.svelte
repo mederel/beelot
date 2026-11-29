@@ -69,4 +69,11 @@
     color: var(--color-honey-300);
     background: rgb(255 194 46 / 0.1);
   }
+  /* A short landscape screen: four rows and the next deal's button fit under the title. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    th,
+    td {
+      padding-block: 0.05rem;
+    }
+  }
 </style>

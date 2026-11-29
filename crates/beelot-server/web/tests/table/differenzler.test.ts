@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { flushSync, mount, unmount } from "svelte";
 import { test } from "vitest";
 import { differenzlerRows } from "$lib/models/differenzler";
+import { suitName } from "$lib/i18n/i18n.svelte";
 import { playView } from "$lib/models/game-events";
 import DifferenzlerResult from "../../src/table/DifferenzlerResult.svelte";
 import DifferenzlerScores from "../../src/table/DifferenzlerScores.svelte";
@@ -65,6 +66,16 @@ test("the header gives each player's points against the prediction and the total
   assert.deepEqual(texts(target, "[data-player] [data-total]"), ["5", "9", "2"]);
   assert.equal(target.querySelector("[data-player].mine [data-name]")?.textContent?.trim(), "You");
   done();
+});
+
+test("the header names the trump once the cards are dealt, from the board's name or the card's suit", () => {
+  const rows = differenzlerRows(snapshot({}))!;
+  for (const trump of ["Hearts", "HEARTS"]) {
+    const { target, done } = render(DifferenzlerScores, { rows, deal: 3, deals: 12, trump });
+    assert.equal(texts(target, ".deal")[0], `Deal 3 of 12 · ${suitName("HEARTS")}`);
+    assert.ok(target.querySelector(".deal .suit"), "the suit is drawn");
+    done();
+  }
 });
 
 test("a deal's result lists each prediction, points, penalty and total", () => {

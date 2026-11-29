@@ -381,7 +381,7 @@ export class TableGame {
   statusFlash = $state(false);
   score = $state<ScoreBarModel | null>(null);
   // Differenzler (US-222): the players' rows and the deal, in place of the teams' score bar.
-  differenzler = $state<{ rows: DifferenzlerRow[]; deal: number; deals: number } | null>(null);
+  differenzler = $state<{ rows: DifferenzlerRow[]; deal: number; deals: number; trump: string | null } | null>(null);
   // Coiffeur (US-221): whether the slate's sheet is open.
   slateOpen = $state(false);
   toast = $state<{ text: string; kind: ToastKind; key: number } | null>(null);
@@ -603,7 +603,8 @@ export class TableGame {
     this.snapshot = snapshot;
     this.info = snapshot.table;
     const rows = differenzlerRows(snapshot);
-    this.differenzler = rows ? { rows, deal: snapshot.differenzler!.deal, deals: snapshot.differenzler!.deals } : null;
+    const trump = snapshot.board?.trump ?? snapshot.bidding?.upturnedCard?.suit ?? null;
+    this.differenzler = rows ? { rows, deal: snapshot.differenzler!.deal, deals: snapshot.differenzler!.deals, trump } : null;
     this.tutorial = snapshot.tutorial ?? null;
     this.coachTapped = null;
     this.openHands = snapshot.board?.allHands ?? null;

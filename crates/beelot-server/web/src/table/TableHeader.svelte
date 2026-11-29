@@ -42,7 +42,7 @@
 <svelte:window onclick={outside} onkeydown={(event) => event.key === "Escape" && menu && closeMenu(true)} />
 
 <div class="top">
-<header class="header">
+<header class="header" class:individual={game.differenzler && game.stage !== "lobby"}>
   <div class="menu-wrap">
     <button bind:this={menuButton} class="icon-button" type="button" aria-controls="table-menu" aria-expanded={menu} aria-label={t("Menu")} onclick={() => (menu = !menu)}>
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
@@ -63,7 +63,7 @@
   </div>
 
   {#if game.differenzler && game.stage !== "lobby"}
-    <DifferenzlerScores {...game.differenzler} />
+    <div class="individual-scores"><DifferenzlerScores {...game.differenzler} /></div>
   {:else if game.score}
     {@const [north, east] = game.score.teams}
     <div class="scores" role="group" aria-label={t("Score")}>
@@ -136,6 +136,26 @@
   }
   .menu-wrap {
     position: relative;
+  }
+  .individual-scores {
+    min-width: 0;
+  }
+  /* Differenzler (US-222): up to four players' scores do not fit beside the account button on a narrow screen, so they take
+     a row of their own under the menu. */
+  @media (max-width: 37.49rem) {
+    .header.individual .menu-wrap,
+    .header.individual > :global(.icon-button),
+    .header.individual > .icon-spacer {
+      grid-row: 1;
+    }
+    .header.individual > :global(.hint),
+    .header.individual > .icon-spacer {
+      grid-column: 3;
+    }
+    .header.individual .individual-scores {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
   }
   .icon-button,
   .icon-spacer {
