@@ -771,6 +771,7 @@ mod scoring {
             ends_match: false,
             multiplier: Some(multiplier),
             pushed: false,
+            coiffeur: None,
             result: scored(parts, multiplier),
         }
     }

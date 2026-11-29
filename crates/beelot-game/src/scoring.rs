@@ -6,6 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::announcements::Announcement;
 use crate::card::{Seat, Team, Trump, Variant};
+use crate::coiffeur::CoiffeurChoice;
 
 /// A player's declared announcements, and whether their team scores them. The team is
 /// `Team::of(seat)`.
@@ -83,6 +84,9 @@ pub struct RoundSummary {
     /// Schieber: forehand pushed the choice of the trump to their partner.
     #[serde(default)]
     pub pushed: bool,
+    /// Coiffeur (US-221): the cell played and what was played in it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coiffeur: Option<CoiffeurChoice>,
     pub result: RoundResult,
 }
 
@@ -317,6 +321,18 @@ pub fn score_schieber(t: &Totals, declarations: &[Declaration], multiplier: i32)
         east_west_announcements: t.east_west_announcements,
         announcements: declarations.to_vec(),
     }
+}
+
+/// Coiffeur (US-221): only the team that chose scores, its card points and the last trick (257 with every trick, 0
+/// with none) times the cell's multiplier.
+pub fn score_coiffeur(t: &Totals, multiplier: i32) -> RoundResult {
+    let mut result = score_schieber(t, &[], multiplier);
+    if t.north_south_declares {
+        result.east_west_awarded = 0;
+    } else {
+        result.north_south_awarded = 0;
+    }
+    result
 }
 
 /// The pit: 100 roem extra for a playing team that takes every trick of a Klaverjas round.

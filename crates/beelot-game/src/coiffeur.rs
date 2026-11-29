@@ -108,7 +108,7 @@ impl CoiffeurPlay {
             CoiffeurPlay::Suit { suit } => Trump::from(suit),
             CoiffeurPlay::Obenabe => Trump::NoTrumps,
             CoiffeurPlay::Undenufe => Trump::BottomUp,
-            CoiffeurPlay::Slalom { first } if trick % 2 == 0 => first.mode(),
+            CoiffeurPlay::Slalom { first } if trick.is_multiple_of(2) => first.mode(),
             CoiffeurPlay::Slalom { first } => first.other().mode(),
             CoiffeurPlay::Gustav { first } if trick < GUSTAV_FIRST_TRICKS => first.mode(),
             CoiffeurPlay::Gustav { first } => first.other().mode(),

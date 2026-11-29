@@ -1122,6 +1122,11 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-coiffeur",
+    "english": "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
+    "params": {}
+  },
+  {
     "code": "auction-deciding",
     "english": "You is deciding.",
     "params": {

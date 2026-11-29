@@ -804,6 +804,7 @@ mod tests {
             all_trumps: false,
             pushed: false,
             schieber_rules: Default::default(),
+            coiffeur_open: Vec::new(),
         }
     }
 
@@ -842,6 +843,7 @@ mod tests {
             all_trumps: false,
             pushed: false,
             schieber_rules: Default::default(),
+            coiffeur_open: Vec::new(),
         }
     }
 

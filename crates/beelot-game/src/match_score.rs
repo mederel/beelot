@@ -354,6 +354,7 @@ mod tests {
             ends_match: false,
             multiplier: None,
             pushed: false,
+            coiffeur: None,
             declaring_team: Team::NorthSouth,
             trump: Trump::Hearts,
             contract_value: Some(80),

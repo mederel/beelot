@@ -36,6 +36,14 @@ pub enum GameError {
     MustChoose,
     #[error("bidding-closed")]
     BiddingClosed,
+    /// Coiffeur (US-221): the team has already played this cell.
+    #[error("cell-filled")]
+    CellFilled,
+    /// Coiffeur: the play is not the cell's contract.
+    #[error("play-does-not-fit-cell")]
+    PlayDoesNotFitCell,
+    #[error("coiffeur-choice-only-in-coiffeur")]
+    CoiffeurChoiceOnlyInCoiffeur,
 }
 
 impl GameError {
@@ -59,6 +67,9 @@ impl GameError {
             GameError::RecontraNotAllowed => "recontra-not-allowed",
             GameError::MustChoose => "must-choose",
             GameError::BiddingClosed => "bidding-closed",
+            GameError::CellFilled => "cell-filled",
+            GameError::PlayDoesNotFitCell => "play-does-not-fit-cell",
+            GameError::CoiffeurChoiceOnlyInCoiffeur => "coiffeur-choice-only-in-coiffeur",
         }
     }
 }
@@ -69,7 +80,7 @@ mod tests {
 
     #[test]
     fn display_is_the_code_for_every_variant() {
-        let all: [GameError; 17] = [
+        let all: [GameError; 20] = [
             NotYourTurn,
             IllegalCard,
             RoundEnded,
@@ -87,6 +98,9 @@ mod tests {
             RecontraNotAllowed,
             MustChoose,
             BiddingClosed,
+            CellFilled,
+            PlayDoesNotFitCell,
+            CoiffeurChoiceOnlyInCoiffeur,
         ];
         for e in all {
             assert_eq!(e.to_string(), e.code());

@@ -390,8 +390,8 @@ impl HintInput {
                         BidHint::Contract { value, suit: trump }
                     }
                     AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
-                    AuctionDecision::Choose { .. } => {
-                        unreachable!("Schieber offers no hints (Variant::has_hints)")
+                    AuctionDecision::Choose { .. } | AuctionDecision::ChooseCoiffeur { .. } => {
+                        unreachable!("Schieber and Coiffeur offer no hints (Variant::has_hints)")
                     }
                 };
                 Hint::Bid {

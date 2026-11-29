@@ -716,6 +716,7 @@ pub fn catalogue() -> Vec<Message> {
     all.push(auction_dealt(Variant::Bela));
     all.push(auction_dealt(Variant::Klaverjas));
     all.push(auction_dealt(Variant::Schieber));
+    all.push(auction_dealt(Variant::Coiffeur));
     for name in ["You", "Chloe"] {
         all.push(auction_deciding(name));
         all.push(auction_coinche(name));
