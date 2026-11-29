@@ -127,6 +127,10 @@ pub struct AuctionView {
     /// Differenzler (US-222): the predictions made so far, by seat; empty in the other variants.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub predictions: Vec<Option<u16>>,
+    /// Moroccan Belote's "الفورص" (US-225): the upturned card is a jack and this seat, the first
+    /// bidder, must take it; false in fixtures recorded before.
+    #[serde(default)]
+    pub forced_take: bool,
 }
 
 impl AuctionView {
@@ -981,6 +985,13 @@ impl BiddingState {
             } else {
                 Vec::new()
             },
+            forced_take: self.variant == Variant::Classic
+                && self.classic_rules.forced_jack
+                && self.round == 1
+                && seat == self.first_bidder()
+                && self
+                    .upturned_card
+                    .is_some_and(|card| card.rank == Rank::Jack),
         }
     }
 

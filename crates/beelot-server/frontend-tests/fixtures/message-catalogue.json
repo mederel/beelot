@@ -115,6 +115,21 @@
     "params": {}
   },
   {
+    "code": "public-classic-rules",
+    "english": "Public tables always play Classic Belote with the classic rules.",
+    "params": {}
+  },
+  {
+    "code": "owner-sets-classic-rules",
+    "english": "Only the table owner can change the Classic rules.",
+    "params": {}
+  },
+  {
+    "code": "classic-rules-locked",
+    "english": "The Classic rules cannot change after the game starts.",
+    "params": {}
+  },
+  {
     "code": "public-pilotta-rules",
     "english": "Public tables always play Pilotta with the Cypriot rules.",
     "params": {}

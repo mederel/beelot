@@ -10,8 +10,8 @@ use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use beelot_game::match_score::MatchRecap;
 use beelot_game::scoring::{self, Declaration, RoundResult, RoundSummary};
 use beelot_game::{
-    Card, Difficulty, IllegalReason, KlaverjasRules, PilottaRules, SchieberRules, Suit, Team,
-    Trump, Variant, rules,
+    Card, ClassicRules, Difficulty, IllegalReason, KlaverjasRules, PilottaRules, SchieberRules,
+    Suit, Team, Trump, Variant, rules,
 };
 use serde::Serialize;
 use time::OffsetDateTime;
@@ -212,6 +212,9 @@ pub struct TableView {
     /// How many play a Differenzler table (US-222); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub differenzler_players: Option<usize>,
+    /// The rule options of a Classic table (US-225); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub classic_rules: Option<ClassicRules>,
     /// Both teams' Coiffeur slates (US-221); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coiffeur_slate: Option<CoiffeurSlateView>,
@@ -664,6 +667,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         schieber_rules: (lobby.variant() == Variant::Schieber).then(|| lobby.schieber_rules()),
         differenzler_players: (lobby.variant() == Variant::Differenzler)
             .then(|| lobby.differenzler_players()),
+        classic_rules: (lobby.variant() == Variant::Classic).then(|| lobby.classic_rules()),
         coiffeur_slate: (lobby.variant() == Variant::Coiffeur).then(|| {
             CoiffeurSlateView::of(
                 &table

@@ -356,6 +356,8 @@ pub struct ReviewInput {
     pub seat: usize,
     pub variant: beelot_game::Variant,
     pub declarer: usize,
+    /// The direction the round was played in (US-225).
+    pub direction: beelot_game::Direction,
 }
 
 impl ReviewInput {
@@ -851,6 +853,7 @@ impl Table {
             trump: summary.trump,
             seat,
             variant: board.variant(),
+            direction: board.direction(),
             declarer: board.declarer(),
         })
     }

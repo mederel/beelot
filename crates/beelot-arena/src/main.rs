@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use beelot_arena::{BotArena, Dealing};
-use beelot_game::Variant;
 use beelot_game::bot::arena::arena_bot;
+use beelot_game::{ClassicRules, Variant};
 use clap::{Parser, ValueEnum};
 
 /// Plays two arena bots against each other on seeded duplicate deals.
@@ -50,6 +50,8 @@ struct Options {
 #[derive(Clone, Copy, ValueEnum)]
 enum VariantChoice {
     Classic,
+    /// Classic Belote with the Moroccan rule options (US-225); not part of `both`.
+    Moroccan,
     Contree,
     /// Bela (US-218); not part of `both`, which stays the two Belote variants.
     Bela,
@@ -68,19 +70,32 @@ enum VariantChoice {
     Both,
 }
 
+const CLASSIC: (Variant, ClassicRules) = (Variant::Classic, ClassicRules::classic());
+const MOROCCAN: (Variant, ClassicRules) = (Variant::Classic, ClassicRules::moroccan());
+const CONTREE: (Variant, ClassicRules) = (Variant::Contree, ClassicRules::classic());
+const BELA: (Variant, ClassicRules) = (Variant::Bela, ClassicRules::classic());
+const KLAVERJAS: (Variant, ClassicRules) = (Variant::Klaverjas, ClassicRules::classic());
+const BAZAR_BLOT: (Variant, ClassicRules) = (Variant::BazarBlot, ClassicRules::classic());
+const PILOTTA: (Variant, ClassicRules) = (Variant::Pilotta, ClassicRules::classic());
+const SCHIEBER: (Variant, ClassicRules) = (Variant::Schieber, ClassicRules::classic());
+const COIFFEUR: (Variant, ClassicRules) = (Variant::Coiffeur, ClassicRules::classic());
+const DIFFERENZLER: (Variant, ClassicRules) = (Variant::Differenzler, ClassicRules::classic());
+
 impl VariantChoice {
-    fn variants(self) -> &'static [Variant] {
+    /// The runs: each with its variant and its Classic rule options (US-225).
+    fn runs(self) -> &'static [(Variant, ClassicRules)] {
         match self {
-            VariantChoice::Classic => &[Variant::Classic],
-            VariantChoice::Contree => &[Variant::Contree],
-            VariantChoice::Bela => &[Variant::Bela],
-            VariantChoice::Klaverjas => &[Variant::Klaverjas],
-            VariantChoice::BazarBlot => &[Variant::BazarBlot],
-            VariantChoice::Pilotta => &[Variant::Pilotta],
-            VariantChoice::Schieber => &[Variant::Schieber],
-            VariantChoice::Coiffeur => &[Variant::Coiffeur],
-            VariantChoice::Differenzler => &[Variant::Differenzler],
-            VariantChoice::Both => &[Variant::Classic, Variant::Contree],
+            VariantChoice::Classic => std::slice::from_ref(&CLASSIC),
+            VariantChoice::Moroccan => std::slice::from_ref(&MOROCCAN),
+            VariantChoice::Contree => std::slice::from_ref(&CONTREE),
+            VariantChoice::Bela => std::slice::from_ref(&BELA),
+            VariantChoice::Klaverjas => std::slice::from_ref(&KLAVERJAS),
+            VariantChoice::BazarBlot => std::slice::from_ref(&BAZAR_BLOT),
+            VariantChoice::Pilotta => std::slice::from_ref(&PILOTTA),
+            VariantChoice::Schieber => std::slice::from_ref(&SCHIEBER),
+            VariantChoice::Coiffeur => std::slice::from_ref(&COIFFEUR),
+            VariantChoice::Differenzler => std::slice::from_ref(&DIFFERENZLER),
+            VariantChoice::Both => &[CLASSIC, CONTREE],
         }
     }
 }
@@ -118,7 +133,7 @@ fn run(options: Options) -> Result<(), String> {
     let announcements = matches!(options.announcements, Switch::On);
     let all_trumps = matches!(options.all_trumps, Switch::On);
     let mut report = String::new();
-    for &variant in options.variant.variants() {
+    for &(variant, classic_rules) in options.variant.runs() {
         if variant == Variant::Differenzler {
             // Everyone for themselves: no teams to swap and no match to 1,000.
             let section = beelot_arena::differenzler::report(
@@ -139,6 +154,7 @@ fn run(options: Options) -> Result<(), String> {
                 options.seed,
                 announcements,
                 all_trumps,
+                classic_rules,
             )
             .format();
         let section = if dealing == Dealing::Table {

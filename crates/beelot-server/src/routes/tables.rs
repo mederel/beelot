@@ -10,7 +10,7 @@ use axum::{Json, Router};
 use beelot_game::bot::hints::CardReason;
 use beelot_game::bot::review::costly_cards;
 use beelot_game::match_score::default_target_for;
-use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
+use beelot_game::{ClassicRules, Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -63,6 +63,8 @@ struct CreateRequest {
     schieber_rules: Option<SchieberRules>,
     /// How many play a Differenzler table, three or four (US-222); four when absent.
     differenzler_players: Option<i64>,
+    /// The Classic rule options (US-225); the classic rules when absent.
+    classic_rules: Option<ClassicRules>,
     target: Option<i32>,
     seats: Option<Vec<Option<String>>>,
     #[serde(default)]
@@ -134,6 +136,7 @@ async fn create(
                 pilotta_rules: request.pilotta_rules.unwrap_or_default(),
                 schieber_rules,
                 differenzler_players,
+                classic_rules: request.classic_rules.unwrap_or_default(),
             },
             request.seats,
             account,
@@ -288,9 +291,16 @@ async fn analysis(
         return Ok(Json(known));
     }
     let _solving = state.solvers.enter()?;
-    let found =
-        blocking(move || costly_cards(&input.tricks, input.trump, input.seat, ANALYSIS_BUDGET))
-            .await?;
+    let found = blocking(move || {
+        costly_cards(
+            &input.tricks,
+            input.trump,
+            input.seat,
+            ANALYSIS_BUDGET,
+            input.direction,
+        )
+    })
+    .await?;
     let view = Arc::new(AnalysisView {
         complete: found.complete,
         costly: found

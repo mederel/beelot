@@ -62,6 +62,9 @@ pub struct PlayView {
     /// Differenzler (US-222): each seat's prediction; empty in the team games.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub predictions: Vec<u16>,
+    /// The direction the seats play in (US-225); clockwise in fixtures recorded before.
+    #[serde(default)]
+    pub direction: Direction,
 }
 
 impl PlayView {
@@ -592,7 +595,7 @@ impl GameBoard {
     }
 
     /// The direction the seats are played in: the Classic table's (US-225), clockwise elsewhere.
-    fn direction(&self) -> Direction {
+    pub fn direction(&self) -> Direction {
         if self.variant == Variant::Classic {
             self.classic_rules.direction
         } else {
@@ -803,6 +806,7 @@ impl GameBoard {
             revealed_announcements: self.revealed.clone(),
             players: self.seats(),
             predictions: self.predictions().to_vec(),
+            direction: self.direction(),
         }
     }
 

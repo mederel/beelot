@@ -377,6 +377,7 @@ fn a_private_table_of_four_humans() {
             pilotta_rules: None,
             schieber_rules: None,
             differenzler_players: None,
+            classic_rules: None,
             turn_timer: Some(30),
             target: Some(500),
         },

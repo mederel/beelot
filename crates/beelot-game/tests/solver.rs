@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use beelot_game::board::{GameBoard, SeatCard};
 use beelot_game::bot::solver::{DoubleDummySolver, Position, Solution};
-use beelot_game::card::{Card, Seat, Suit, Trump};
+use beelot_game::card::{Card, Direction, Seat, Suit, Trump};
 use beelot_game::rng::{RandomSource, SplitMix64, shuffle};
 use beelot_game::rules;
 
@@ -92,6 +92,7 @@ fn counts_the_belote_of_the_player_dealt_the_king_and_queen_of_trumps() {
         tricks,
         current_trick: Vec::new(),
         first_leader: 0,
+        direction: Direction::Clockwise,
     };
 
     let solution = DoubleDummySolver::new().solve(&position);
@@ -117,6 +118,7 @@ fn solves_from_the_middle_of_a_trick() {
         tricks: Vec::new(),
         current_trick: vec![seat_card(0, "AS")],
         first_leader: 0,
+        direction: Direction::Clockwise,
     };
 
     let solution = DoubleDummySolver::new().solve(&position);
@@ -139,6 +141,7 @@ fn reports_the_score_of_a_finished_round() {
         tricks: Vec::new(),
         current_trick: Vec::new(),
         first_leader: 0,
+        direction: Direction::Clockwise,
     };
 
     let solution = DoubleDummySolver::new().solve(&position);
@@ -300,6 +303,7 @@ fn matches_an_exhaustive_search_on_random_endgames() {
             tricks: Vec::new(),
             current_trick: current.clone(),
             first_leader: leader,
+            direction: Direction::Clockwise,
         };
 
         let solution = solver.solve(&position);
@@ -345,6 +349,7 @@ fn stays_exact_when_the_search_window_falls_outside_the_remaining_points() {
         tricks: Vec::new(),
         current_trick: current.clone(),
         first_leader: 0,
+        direction: Direction::Clockwise,
     };
 
     let solution = DoubleDummySolver::new().solve(&position);
@@ -417,6 +422,7 @@ fn playing_the_solvers_cards_in_a_real_round_gives_the_predicted_result() {
                 tricks: view.tricks.clone(),
                 current_trick: view.current_trick.clone(),
                 first_leader: (dealer + 1) % 4,
+                direction: Direction::Clockwise,
             };
             let solution = solver.solve(&position);
             assert_eq!(

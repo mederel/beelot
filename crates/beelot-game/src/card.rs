@@ -571,6 +571,13 @@ pub struct ClassicRules {
 
 impl Default for ClassicRules {
     fn default() -> Self {
+        Self::classic()
+    }
+}
+
+impl ClassicRules {
+    /// The classic rules: clockwise, capot 250, belote 20, no forced take.
+    pub const fn classic() -> Self {
         ClassicRules {
             direction: Direction::Clockwise,
             capot_points: 250,
@@ -578,11 +585,9 @@ impl Default for ClassicRules {
             forced_jack: false,
         }
     }
-}
 
-impl ClassicRules {
     /// The Moroccan rules (US-225).
-    pub fn moroccan() -> Self {
+    pub const fn moroccan() -> Self {
         ClassicRules {
             direction: Direction::CounterClockwise,
             capot_points: 252,

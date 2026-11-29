@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicU64;
 use std::time::Duration;
 
 use beelot_game::match_score::DEFAULT_TARGET;
-use beelot_game::{Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
+use beelot_game::{ClassicRules, Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
 use dashmap::DashMap;
 use time::OffsetDateTime;
 use tokio_util::sync::CancellationToken;
@@ -41,6 +41,8 @@ pub struct LocalOptions {
     pub schieber_rules: SchieberRules,
     /// How many play Differenzler, three or four (US-222).
     pub differenzler_players: usize,
+    /// The rule options of a Classic table (US-225); the classic rules when absent.
+    pub classic_rules: ClassicRules,
 }
 
 impl Default for LocalOptions {
@@ -53,6 +55,7 @@ impl Default for LocalOptions {
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
             differenzler_players: 4,
+            classic_rules: ClassicRules::default(),
         }
     }
 }
@@ -426,7 +429,8 @@ impl TableRegistry {
             .with_klaverjas_rules(options.klaverjas_rules)
             .with_pilotta_rules(options.pilotta_rules)
             .with_schieber_rules(options.schieber_rules)
-            .with_differenzler_players(options.differenzler_players),
+            .with_differenzler_players(options.differenzler_players)
+            .with_classic_rules(options.classic_rules),
             self.table_setup(),
             self.now(),
         );
