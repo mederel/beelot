@@ -289,6 +289,9 @@ test.describe("the sheets", () => {
     await expectLayout(page, "the setup sheet, Klaverjas rules", { exemptions: EXEMPTIONS });
     await page.locator("label.variant", { hasText: "Bazar Blot" }).click();
     await expectLayout(page, "the setup sheet, Bazar Blot", { exemptions: EXEMPTIONS });
+    // Pilotta (US-217): its seven targets and its rules, Cyprus or Vida.
+    await page.locator("label.variant", { hasText: "Pilotta" }).click();
+    await expectLayout(page, "the setup sheet, Pilotta", { exemptions: EXEMPTIONS });
   });
 
   test("the setup sheet of a private table and of pass and play", async ({ page }) => {

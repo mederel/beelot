@@ -1118,5 +1118,140 @@
     "en": "Chloe bids kaput in No trumps.",
     "fr": "Chloe annonce kaput à sans atout.",
     "nl": "Chloe biedt kaput in geen troef."
+  },
+  "Public tables always play Pilotta with the Cypriot rules.": {
+    "en": "Public tables always play Pilotta with the Cypriot rules.",
+    "fr": "Les tables publiques jouent toujours la Pilotta avec les règles chypriotes.",
+    "nl": "Openbare tafels spelen Pilotta altijd met de Cypriotische regels."
+  },
+  "Only the table owner can change the Pilotta rules.": {
+    "en": "Only the table owner can change the Pilotta rules.",
+    "fr": "Seul le propriétaire de la table peut changer les règles de la Pilotta.",
+    "nl": "Alleen de eigenaar van de tafel kan de Pilotta-regels wijzigen."
+  },
+  "The Pilotta rules cannot change after the game starts.": {
+    "en": "The Pilotta rules cannot change after the game starts.",
+    "fr": "Les règles de la Pilotta ne peuvent plus changer une fois la partie commencée.",
+    "nl": "De Pilotta-regels kunnen niet meer veranderen nadat het spel is begonnen."
+  },
+  "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.": {
+    "en": "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.",
+    "fr": "L'objectif de la partie doit être 101, 151, 201, 251, 301, 351 ou 401 points.",
+    "nl": "Het doel van de partij moet 101, 151, 201, 251, 301, 351 of 401 punten zijn."
+  },
+  "Double!": {
+    "en": "Double!",
+    "fr": "Contre !",
+    "nl": "Doublet!"
+  },
+  "You doubles: the bidding is closed.": {
+    "en": "You doubles: the bidding is closed.",
+    "fr": "Vous contrez : les enchères sont closes.",
+    "nl": "Jij doubleert: het bieden is gesloten."
+  },
+  "Chloe doubles: the bidding is closed.": {
+    "en": "Chloe doubles: the bidding is closed.",
+    "fr": "Chloe contre : les enchères sont closes.",
+    "nl": "Chloe doubleert: het bieden is gesloten."
+  },
+  "Redouble!": {
+    "en": "Redouble!",
+    "fr": "Surcontre !",
+    "nl": "Redoublet!"
+  },
+  "You redoubles.": {
+    "en": "You redoubles.",
+    "fr": "Vous surcontrez.",
+    "nl": "Jij redoubleert."
+  },
+  "Chloe redoubles.": {
+    "en": "Chloe redoubles.",
+    "fr": "Chloe surcontre.",
+    "nl": "Chloe redoubleert."
+  },
+  "Vida!": {
+    "en": "Vida!",
+    "fr": "Vida !",
+    "nl": "Vida!"
+  },
+  "You says vida: the bidding is closed.": {
+    "en": "You says vida: the bidding is closed.",
+    "fr": "Vous dites vida : les enchères sont closes.",
+    "nl": "Jij zegt vida: het bieden is gesloten."
+  },
+  "Chloe says vida: the bidding is closed.": {
+    "en": "Chloe says vida: the bidding is closed.",
+    "fr": "Chloe dit vida : les enchères sont closes.",
+    "nl": "Chloe zegt vida: het bieden is gesloten."
+  },
+  "Kontra vida!": {
+    "en": "Kontra vida!",
+    "fr": "Kontra vida !",
+    "nl": "Kontra vida!"
+  },
+  "You says kontra vida.": {
+    "en": "You says kontra vida.",
+    "fr": "Vous dites kontra vida.",
+    "nl": "Jij zegt kontra vida."
+  },
+  "Chloe says kontra vida.": {
+    "en": "Chloe says kontra vida.",
+    "fr": "Chloe dit kontra vida.",
+    "nl": "Chloe zegt kontra vida."
+  },
+  "Third vida!": {
+    "en": "Third vida!",
+    "fr": "Troisième vida !",
+    "nl": "Derde vida!"
+  },
+  "You says third vida.": {
+    "en": "You says third vida.",
+    "fr": "Vous dites la troisième vida.",
+    "nl": "Jij zegt derde vida."
+  },
+  "Chloe says third vida.": {
+    "en": "Chloe says third vida.",
+    "fr": "Chloe dit la troisième vida.",
+    "nl": "Chloe zegt derde vida."
+  },
+  "Fourth vida!": {
+    "en": "Fourth vida!",
+    "fr": "Quatrième vida !",
+    "nl": "Vierde vida!"
+  },
+  "You says fourth vida.": {
+    "en": "You says fourth vida.",
+    "fr": "Vous dites la quatrième vida.",
+    "nl": "Jij zegt vierde vida."
+  },
+  "Chloe says fourth vida.": {
+    "en": "Chloe says fourth vida.",
+    "fr": "Chloe dit la quatrième vida.",
+    "nl": "Chloe zegt vierde vida."
+  },
+  "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.": {
+    "en": "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
+    "fr": "Huit cartes ont été distribuées. Annoncez de 8 à 25 dizaines dans une couleur, ou passez.",
+    "nl": "Er zijn acht kaarten gegeven. Bied 8 tot 25 tientallen in een kleur, of pas."
+  },
+  "You declares Pilotta.": {
+    "en": "You declares Pilotta.",
+    "fr": "Vous annoncez Pilotta.",
+    "nl": "Jij meldt Pilotta."
+  },
+  "You declares Re-Pilotta: 20 bonus points.": {
+    "en": "You declares Re-Pilotta: 20 bonus points.",
+    "fr": "Vous annoncez Re-Pilotta : 20 points de bonus.",
+    "nl": "Jij meldt Re-Pilotta: 20 bonuspunten."
+  },
+  "Chloe declares Pilotta.": {
+    "en": "Chloe declares Pilotta.",
+    "fr": "Chloe annonce Pilotta.",
+    "nl": "Chloe meldt Pilotta."
+  },
+  "Chloe declares Re-Pilotta: 20 bonus points.": {
+    "en": "Chloe declares Re-Pilotta: 20 bonus points.",
+    "fr": "Chloe annonce Re-Pilotta : 20 points de bonus.",
+    "nl": "Chloe meldt Re-Pilotta: 20 bonuspunten."
   }
 }

@@ -9,7 +9,8 @@ use beelot_game::bot::hints::{CardReason, WhyNot};
 use beelot_game::match_score::MatchRecap;
 use beelot_game::scoring::{Declaration, RoundResult};
 use beelot_game::{
-    Card, Difficulty, IllegalReason, KlaverjasRules, Suit, Team, Trump, Variant, rules,
+    Card, Difficulty, IllegalReason, KlaverjasRules, PilottaRules, Suit, Team, Trump, Variant,
+    rules,
 };
 use serde::Serialize;
 use time::OffsetDateTime;
@@ -142,6 +143,9 @@ pub struct TableView {
     /// The rule set of a Klaverjas table (US-214); absent at any other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub klaverjas_rules: Option<KlaverjasRules>,
+    /// The rule set of a Pilotta table (US-217); absent at any other table.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pilotta_rules: Option<PilottaRules>,
     pub kind: TableKind,
     pub difficulty: Option<Difficulty>,
     pub difficulty_label: Option<&'static str>,
@@ -247,8 +251,11 @@ pub struct BiddingView {
     pub coinche_allowed: bool,
     /// Bazar Blot (US-216): the viewer may answer the contra with recontra.
     pub recontra_allowed: bool,
-    /// Bazar Blot: an opponent said contra, so nobody may bid.
+    /// Bazar Blot: an opponent said contra, so nobody may bid; Pilotta: an opponent doubled (US-217).
     pub contra: bool,
+    /// Pilotta: how far the double has climbed, 1 to 4; absent before a double and in the other variants.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub doublings: u8,
     pub complete: bool,
     pub dealer_index: usize,
     /// Each player's latest call of the deal, in table order.
@@ -375,6 +382,9 @@ pub struct BoardView {
     pub coinched: bool,
     /// Bazar Blot (US-216): a recontra answered the contra.
     pub recontra: bool,
+    /// Pilotta (US-217): how far the double climbed, 1 to 4; absent when it was not doubled.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub doublings: u8,
     pub current_player: String,
     pub current_player_index: usize,
     pub active_player_index: usize,
@@ -538,6 +548,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
         all_trumps: lobby.all_trumps(),
         target: lobby.target(),
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
+        pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
         kind: table.kind,
         difficulty: table.difficulty,
         difficulty_label: table.difficulty.map(difficulty_label),
@@ -568,6 +579,7 @@ fn bidding_view(
     let active = bidding.active_seat();
     let auction = bidding.auction();
     let variant = table.lobby().variant();
+    let pilotta_rules = table.lobby().pilotta_rules();
     let auction_message = messages::auction_message(bidding, variant, name);
     BiddingView {
         hand: you.map_or_else(Vec::new, |you| sorted(bidding.hand(you), None)),
@@ -584,7 +596,8 @@ fn bidding_view(
         highest_bidder: bidding.highest_bidder().map(name).unwrap_or_default(),
         coinche_allowed: you.is_some_and(|you| bidding.can_coinche(you)),
         recontra_allowed: you.is_some_and(|you| bidding.can_recontra(you)),
-        contra: table.lobby().variant() == Variant::BazarBlot && bidding.coinched(),
+        contra: matches!(variant, Variant::BazarBlot | Variant::Pilotta) && bidding.coinched(),
+        doublings: bidding.doublings(),
         complete: bidding.completed_board().is_some(),
         dealer_index: bidding.dealer(),
         calls: (0..table.lobby().seat_count())
@@ -593,7 +606,7 @@ fn bidding_view(
                     .iter()
                     .rev()
                     .find(|call| call.seat == seat)
-                    .map(|call| messages::call_label(call, variant));
+                    .map(|call| messages::call_label(call, variant, pilotta_rules));
                 PlayerCallView {
                     player_name: name(seat),
                     call: call
@@ -610,7 +623,7 @@ fn bidding_view(
         auction: auction
             .iter()
             .map(|call| {
-                let label = messages::call_label(call, variant);
+                let label = messages::call_label(call, variant, pilotta_rules);
                 AuctionCallView {
                     player_name: name(call.seat),
                     call: label.english().to_owned(),
@@ -738,6 +751,7 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
         contract_value: board.contract_value(),
         coinched: board.coinched(),
         recontra: board.recontra(),
+        doublings: board.doublings(),
         current_player: name(you.unwrap_or(0)),
         current_player_index: you.unwrap_or(0),
         active_player_index: active,
@@ -767,6 +781,11 @@ fn board_view(board: &GameBoard, you: Option<usize>, name: &impl Fn(usize) -> St
             .map(|declaration| declaration_view(declaration, name))
             .collect(),
     }
+}
+
+/// Leaves out a step count of zero, so the snapshots of every variant but Pilotta are unchanged (US-217).
+fn is_zero(count: &u8) -> bool {
+    *count == 0
 }
 
 #[cfg(test)]

@@ -78,11 +78,13 @@ fn round_of(variant: Variant, seed: i64) -> Vec<(Value, Value)> {
                     suit: Some(Trump::Spades),
                 },
                 Variant::Bulgarian => Action::Pass,
-                Variant::BazarBlot if bidding.highest_bid() == 0 => Action::Contract {
-                    value: 8,
-                    suit: Some(Trump::Spades),
-                },
-                Variant::BazarBlot => Action::Pass,
+                Variant::BazarBlot | Variant::Pilotta if bidding.highest_bid() == 0 => {
+                    Action::Contract {
+                        value: 8,
+                        suit: Some(Trump::Spades),
+                    }
+                }
+                Variant::BazarBlot | Variant::Pilotta => Action::Pass,
                 Variant::Classic | Variant::Klaberjass => Action::Trump {
                     suit: bidding.upturned_card().unwrap().suit,
                 },
@@ -150,13 +152,14 @@ fn a_spectator_is_given_no_seats_cards() {
     }
 }
 
-const ROUNDS: [(Variant, i64); 6] = [
+const ROUNDS: [(Variant, i64); 7] = [
     (Variant::Classic, 1),
     (Variant::Classic, 7),
     (Variant::Contree, 2),
     (Variant::Contree, 5),
     (Variant::Klaverjas, 3),
     (Variant::BazarBlot, 4),
+    (Variant::Pilotta, 6),
 ];
 
 #[test]
@@ -227,6 +230,7 @@ fn a_spectator_view_carries_only_the_keys_decided_for_it() {
         "allTrumps",
         "target",
         "klaverjasRules",
+        "pilottaRules",
         "kind",
         "difficulty",
         "difficultyLabel",
@@ -261,6 +265,7 @@ fn a_spectator_view_carries_only_the_keys_decided_for_it() {
         "coincheAllowed",
         "recontraAllowed",
         "contra",
+        "doublings",
         "complete",
         "dealerIndex",
         "calls",
@@ -293,6 +298,7 @@ fn a_spectator_view_carries_only_the_keys_decided_for_it() {
         "contractValue",
         "coinched",
         "recontra",
+        "doublings",
         "currentPlayer",
         "currentPlayerIndex",
         "activePlayerIndex",

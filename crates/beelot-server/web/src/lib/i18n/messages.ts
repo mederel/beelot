@@ -135,7 +135,27 @@ export const englishMessages: MessageTable = {
   "auction-recontra": (p: Params) => `${p.name} says recontra.`,
   "recontra-not-allowed": "Only the bidding team may answer a contra with recontra.",
   "bidding-closed": "After a contra nobody may bid: pass or say recontra.",
-  "bazar-blot-target-choices": "The match target must be 101, 151, 201 or 301 points.",
+  "bazar-blot-target-choices": "The match target must be 101, 151, 201 or 301 points.", // Pilotta and Vida (US-217)
+  "call-double": "Double!",
+  "call-redouble": "Redouble!",
+  "call-vida": "Vida!",
+  "call-kontra-vida": "Kontra vida!",
+  "call-third-vida": "Third vida!",
+  "call-fourth-vida": "Fourth vida!",
+  "auction-dealt-pilotta": "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
+  "auction-redealt-pilotta": "Everyone passed. The cards have been redealt.",
+  "auction-double": (p: Params) => `${p.name} doubles: the bidding is closed.`,
+  "auction-redouble": (p: Params) => `${p.name} redoubles.`,
+  "auction-vida": (p: Params) => `${p.name} says vida: the bidding is closed.`,
+  "auction-kontra-vida": (p: Params) => `${p.name} says kontra vida.`,
+  "auction-third-vida": (p: Params) => `${p.name} says third vida.`,
+  "auction-fourth-vida": (p: Params) => `${p.name} says fourth vida.`,
+  "declared-pilotta": (p: Params) => `${p.name} declares Pilotta.`,
+  "declared-repilotta": (p: Params) => `${p.name} declares Re-Pilotta: 20 bonus points.`,
+  "pilotta-target-choices": "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.",
+  "public-pilotta-rules": "Public tables always play Pilotta with the Cypriot rules.",
+  "owner-sets-pilotta-rules": "Only the table owner can change the Pilotta rules.",
+  "pilotta-rules-locked": "The Pilotta rules cannot change after the game starts.",
   // Written by the page, not sent by the server.
   "cards-count": (p: Params) => `${p.count} cards`
 };

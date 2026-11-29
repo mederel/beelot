@@ -149,6 +149,8 @@ pub fn find_for(variant: Variant, hand: &[Card], trump: Trump) -> Vec<Announceme
 fn compare_for(variant: Variant, a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
     if variant == Variant::BazarBlot {
         compare_bazar_strength(a, b, trump)
+    } else if variant == Variant::Pilotta {
+        compare_pilotta_strength(a, b, trump)
     } else {
         compare_strength(a, b, Some(trump))
     }
@@ -158,10 +160,42 @@ fn compare_for(variant: Variant, a: &Announcement, b: &Announcement, trump: Trum
 /// a kind in their own order: J, 9, A, 10, K, Q in a suit contract, A, 10, K, Q, J under no trumps); then a sequence in
 /// trumps.
 pub fn compare_bazar_strength(a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
+    compare_value_kind_height(Variant::BazarBlot, a, b, trump)
+        .then(in_trump(a, trump).cmp(&in_trump(b, trump)))
+}
+
+/// Pilotta (US-217), weakest first: as Bazar Blot, but a longer sequence beats a shorter one of the same value (six in
+/// a row beat five), before the top card. A tie that the trump suit does not break is left equal: [`best_seat_for`]
+/// then gives no seat.
+pub fn compare_pilotta_strength(a: &Announcement, b: &Announcement, trump: Trump) -> Ordering {
+    compare_value_kind_height(Variant::Pilotta, a, b, trump)
+        .then(in_trump(a, trump).cmp(&in_trump(b, trump)))
+}
+
+fn in_trump(announcement: &Announcement, trump: Trump) -> bool {
+    let trump_suit = trump.suit();
+    trump_suit.is_some() && announcement.suit == trump_suit
+}
+
+/// The value; at an equal value, four of a kind beats a sequence; in Pilotta, the longer sequence; then the top card
+/// (four of a kind in the order of `variant`'s values).
+fn compare_value_kind_height(
+    variant: Variant,
+    a: &Announcement,
+    b: &Announcement,
+    trump: Trump,
+) -> Ordering {
     let carre = |announcement: &Announcement| announcement.kind == AnnouncementKind::Carre;
+    let length = |announcement: &Announcement| {
+        if variant == Variant::Pilotta && !carre(announcement) {
+            announcement.cards.len()
+        } else {
+            0
+        }
+    };
     let height = |announcement: &Announcement| {
         if carre(announcement) {
-            let order = carre_values(Variant::BazarBlot, trump);
+            let order = carre_values(variant, trump);
             let rank = announcement.cards[0].rank;
             order
                 .iter()
@@ -171,14 +205,11 @@ pub fn compare_bazar_strength(a: &Announcement, b: &Announcement, trump: Trump) 
             rank_height(announcement.top_card().rank)
         }
     };
-    let trump_suit = trump.suit();
-    let in_trump =
-        |announcement: &Announcement| trump_suit.is_some() && announcement.suit == trump_suit;
     a.value
         .cmp(&b.value)
         .then(carre(a).cmp(&carre(b)))
+        .then(length(a).cmp(&length(b)))
         .then(height(a).cmp(&height(b)))
-        .then(in_trump(a).cmp(&in_trump(b)))
 }
 
 /// Weakest first: the value, then the length of the run (a carré counts 4), then the top card,
@@ -200,7 +231,8 @@ pub fn best_seat(in_declaration_order: &[Declared], trump: Trump) -> Option<Seat
     best_seat_for(Variant::Contree, in_declaration_order, trump)
 }
 
-/// [`best_seat`] with the order of `variant`'s announcements.
+/// [`best_seat`] with the order of `variant`'s announcements. In Pilotta (US-217), when the strongest announcements of
+/// the two teams are equal, no seat is best: neither team scores.
 pub fn best_seat_for(
     variant: Variant,
     in_declaration_order: &[Declared],
@@ -217,7 +249,15 @@ pub fn best_seat_for(
             }
         }
     }
-    best.map(|(seat, _)| seat)
+    let (seat, strongest) = best?;
+    let tied_by_the_other_team = variant == Variant::Pilotta
+        && in_declaration_order.iter().any(|declared| {
+            declared.seat % 2 != seat % 2
+                && declared.announcements.iter().any(|announcement| {
+                    compare_for(variant, announcement, strongest, trump) == Ordering::Equal
+                })
+        });
+    (!tied_by_the_other_team).then_some(seat)
 }
 
 pub fn rank_height(rank: Rank) -> i32 {

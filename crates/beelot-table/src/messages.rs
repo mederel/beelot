@@ -7,10 +7,10 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use beelot_game::Trump;
-use beelot_game::Variant;
 use beelot_game::bidding::{BiddingState, CallType, SeatCall};
 use beelot_game::board::{BeloteDeclaration, GameBoard};
 use beelot_game::scoring::KAPUT_BID;
+use beelot_game::{PilottaRules, Variant};
 use serde::Serialize;
 
 /// What the wire carries beside an English sentence: the code and its parameters (names, values, suits).
@@ -104,10 +104,14 @@ fixed_messages! {
     PUBLIC_KLAVERJAS_RULES = "public-klaverjas-rules", "Public tables always play Klaverjas with the Amsterdam rules.";
     OWNER_SETS_KLAVERJAS_RULES = "owner-sets-klaverjas-rules", "Only the table owner can change the Klaverjas rules.";
     KLAVERJAS_RULES_LOCKED = "klaverjas-rules-locked", "The Klaverjas rules cannot change after the game starts.";
+    PUBLIC_PILOTTA_RULES = "public-pilotta-rules", "Public tables always play Pilotta with the Cypriot rules.";
+    OWNER_SETS_PILOTTA_RULES = "owner-sets-pilotta-rules", "Only the table owner can change the Pilotta rules.";
+    PILOTTA_RULES_LOCKED = "pilotta-rules-locked", "The Pilotta rules cannot change after the game starts.";
     PUBLIC_TARGET = "public-target", "Public tables always play to 1,000 points.";
     OWNER_SETS_TARGET = "owner-sets-target", "Only the table owner can change the match target.";
     TARGET_LOCKED = "target-locked", "The match target cannot change after the game starts.";
     TARGET_CHOICES = "target-choices", "The match target must be 500, 1,000, 1,500 or 2,000 points.";
+    PILOTTA_TARGET_CHOICES = "pilotta-target-choices", "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.";
     BAZAR_BLOT_TARGET_CHOICES = "bazar-blot-target-choices", "The match target must be 101, 151, 201 or 301 points.";
     BOT_TOOK_OVER = "bot-took-over", "A bot has taken over this seat for the rest of the match.";
 
@@ -214,12 +218,29 @@ pub fn call_recontra() -> Message {
     Message::fixed("call-recontra", "Recontra!")
 }
 
+/// Pilotta's double (US-217), by step: 1 the double, 2 the redouble, and in Vida 3 and 4 the third and fourth.
+fn call_double(step: i32, rules: PilottaRules) -> Message {
+    match (rules, step) {
+        (PilottaRules::Pilotta, 1) => Message::fixed("call-double", "Double!"),
+        (PilottaRules::Pilotta, _) => Message::fixed("call-redouble", "Redouble!"),
+        (PilottaRules::Vida, 1) => Message::fixed("call-vida", "Vida!"),
+        (PilottaRules::Vida, 2) => Message::fixed("call-kontra-vida", "Kontra vida!"),
+        (PilottaRules::Vida, 3) => Message::fixed("call-third-vida", "Third vida!"),
+        (PilottaRules::Vida, _) => Message::fixed("call-fourth-vida", "Fourth vida!"),
+    }
+}
+
+/// Whether the bid is Bazar Blot's kaput (US-216): Pilotta's 25 is a bid of 250 points.
+fn is_kaput(variant: Variant, value: i32) -> bool {
+    variant == Variant::BazarBlot && value == KAPUT_BID
+}
+
 /// `90 Hearts`; `Kaput Hearts` for Bazar Blot's bid of every trick.
-pub fn call_bid(value: i32, trump: Option<Trump>) -> Message {
+pub fn call_bid(variant: Variant, value: i32, trump: Option<Trump>) -> Message {
     if value < BULGARIAN_BID_LIMIT {
         return call_trump(trump);
     }
-    if value == KAPUT_BID {
+    if is_kaput(variant, value) {
         return Message::with(
             "call-kaput",
             format!("Kaput {}", trump_display(trump)),
@@ -242,13 +263,16 @@ pub fn call_trump(trump: Option<Trump>) -> Message {
     )
 }
 
-/// A call as players read it: `Pass`, `90 Hearts`, `Hearts` for a chosen trump, `Coinche!`, or in Bazar Blot `Contra!`
-/// and `Recontra!`.
-pub fn call_label(call: &SeatCall, variant: Variant) -> Message {
+/// A call as players read it: `Pass`, `90 Hearts`, `Hearts` for a chosen trump, `Coinche!`, in Bazar Blot `Contra!`
+/// and `Recontra!`, and in Pilotta the step of the double its call's value holds, named by the rule set (US-217).
+pub fn call_label(call: &SeatCall, variant: Variant, rules: PilottaRules) -> Message {
     match call.r#type {
         CallType::Pass => call_pass(),
-        CallType::Bid => call_bid(call.value, call.trump),
+        CallType::Bid => call_bid(variant, call.value, call.trump),
         CallType::Trump => call_trump(call.trump),
+        CallType::Coinche | CallType::Recontra if variant == Variant::Pilotta => {
+            call_double(call.value.max(1), rules)
+        }
         CallType::Coinche if variant == Variant::BazarBlot => call_contra(),
         CallType::Coinche => call_coinche(),
         CallType::Recontra => call_recontra(),
@@ -286,6 +310,10 @@ pub fn auction_dealt(variant: Variant) -> Message {
             "auction-dealt-bazar-blot",
             "Eight cards have been dealt. Bid from 8 to 24 or kaput, or pass.",
         ),
+        Variant::Pilotta => Message::fixed(
+            "auction-dealt-pilotta",
+            "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
+        ),
     }
 }
 
@@ -302,6 +330,10 @@ pub fn auction_redealt(variant: Variant) -> Message {
         ),
         Variant::BazarBlot => Message::fixed(
             "auction-redealt-bazar-blot",
+            "Everyone passed. The cards have been redealt.",
+        ),
+        Variant::Pilotta => Message::fixed(
+            "auction-redealt-pilotta",
             "Everyone passed. The cards have been redealt.",
         ),
         // A Bela or Klaverjas dealer cannot pass, so their auctions are never redealt; the text is the Classic one.
@@ -324,8 +356,8 @@ pub fn auction_deciding(name: &str) -> Message {
     )
 }
 
-pub fn auction_bid(name: &str, value: i32, trump: Option<Trump>) -> Message {
-    if value == KAPUT_BID {
+pub fn auction_bid(variant: Variant, name: &str, value: i32, trump: Option<Trump>) -> Message {
+    if is_kaput(variant, value) {
         return Message::with(
             "auction-kaput",
             format!("{name} bids kaput in {}.", trump_display(trump)),
@@ -376,6 +408,25 @@ pub fn auction_recontra(name: &str) -> Message {
     )
 }
 
+/// Pilotta (US-217): a step of the double, named by the rule set.
+fn auction_double(name: &str, step: i32, rules: PilottaRules) -> Message {
+    let (code, text) = match (rules, step) {
+        (PilottaRules::Pilotta, 1) => (
+            "auction-double",
+            format!("{name} doubles: the bidding is closed."),
+        ),
+        (PilottaRules::Pilotta, _) => ("auction-redouble", format!("{name} redoubles.")),
+        (PilottaRules::Vida, 1) => (
+            "auction-vida",
+            format!("{name} says vida: the bidding is closed."),
+        ),
+        (PilottaRules::Vida, 2) => ("auction-kontra-vida", format!("{name} says kontra vida.")),
+        (PilottaRules::Vida, 3) => ("auction-third-vida", format!("{name} says third vida.")),
+        (PilottaRules::Vida, _) => ("auction-fourth-vida", format!("{name} says fourth vida.")),
+    };
+    Message::with(code, text, [("name", name.to_owned())])
+}
+
 /// Classic Belote, after four passes: any trump but the upturned suit.
 pub fn auction_choose_trump(upturned: beelot_game::Suit) -> Message {
     Message::with(
@@ -388,8 +439,8 @@ pub fn auction_choose_trump(upturned: beelot_game::Suit) -> Message {
     )
 }
 
-pub fn auction_accepted(value: i32, trump: Option<Trump>) -> Message {
-    if value == KAPUT_BID {
+pub fn auction_accepted(variant: Variant, value: i32, trump: Option<Trump>) -> Message {
+    if is_kaput(variant, value) {
         return Message::with(
             "auction-kaput-accepted",
             format!("The kaput in {} is accepted.", trump_display(trump)),
@@ -426,6 +477,24 @@ pub fn declared_rebelote(name: &str) -> Message {
     )
 }
 
+/// Pilotta's Belote (US-217): the first of the King and Queen of trumps.
+pub fn declared_pilotta(name: &str) -> Message {
+    Message::with(
+        "declared-pilotta",
+        format!("{name} declares Pilotta."),
+        [("name", name.to_owned())],
+    )
+}
+
+/// Pilotta: the second of the King and Queen of trumps.
+pub fn declared_repilotta(name: &str) -> Message {
+    Message::with(
+        "declared-repilotta",
+        format!("{name} declares Re-Pilotta: 20 bonus points."),
+        [("name", name.to_owned())],
+    )
+}
+
 /// What the auction says now, after each call. Choosing a trump leaves the message
 /// as it was.
 pub fn auction_message(
@@ -447,16 +516,20 @@ pub fn auction_message(
     let call = &auction[index];
     let deciding = || auction_deciding(&name((call.seat + 1) % variant.seat_count()));
     match call.r#type {
-        CallType::Bid => auction_bid(&name(call.seat), call.value, call.trump),
+        CallType::Bid => auction_bid(variant, &name(call.seat), call.value, call.trump),
+        CallType::Coinche | CallType::Recontra if variant == Variant::Pilotta => {
+            auction_double(&name(call.seat), call.value.max(1), bidding.pilotta_rules())
+        }
         CallType::Coinche if variant == Variant::BazarBlot => auction_contra(&name(call.seat)),
         CallType::Coinche => auction_coinche(&name(call.seat)),
         CallType::Recontra => auction_recontra(&name(call.seat)),
+        // After a contra or a double, the answering team's players speak in turn, the opponent between them skipped.
         CallType::Pass
-            if variant == Variant::BazarBlot
+            if matches!(variant, Variant::BazarBlot | Variant::Pilotta)
                 && bidding.coinched()
                 && bidding.completed_board().is_none() =>
         {
-            deciding()
+            auction_deciding(&name(bidding.active_seat()))
         }
         CallType::Pass
             if matches!(variant, Variant::Classic | Variant::Klaberjass)
@@ -471,10 +544,10 @@ pub fn auction_message(
         CallType::Pass
             if matches!(
                 variant,
-                Variant::Contree | Variant::Bulgarian | Variant::BazarBlot
+                Variant::Contree | Variant::Bulgarian | Variant::BazarBlot | Variant::Pilotta
             ) && bidding.completed_board().is_some() =>
         {
-            auction_accepted(bidding.highest_bid(), bidding.highest_bid_suit())
+            auction_accepted(variant, bidding.highest_bid(), bidding.highest_bid_suit())
         }
         CallType::Pass | CallType::Trump => deciding(),
     }
@@ -503,9 +576,13 @@ pub fn trump_name(trump: Trump) -> &'static str {
 pub fn declaration(board: &GameBoard, name: impl Fn(usize) -> String) -> Option<Message> {
     board
         .last_belote()
-        .map(|BeloteDeclaration { seat, rebelote }| match rebelote {
-            false => declared_belote(&name(seat)),
-            true => declared_rebelote(&name(seat)),
+        .map(|BeloteDeclaration { seat, rebelote }| {
+            match (board.variant() == Variant::Pilotta, rebelote) {
+                (false, false) => declared_belote(&name(seat)),
+                (false, true) => declared_rebelote(&name(seat)),
+                (true, false) => declared_pilotta(&name(seat)),
+                (true, true) => declared_repilotta(&name(seat)),
+            }
         })
 }
 
@@ -525,17 +602,25 @@ pub fn catalogue() -> Vec<Message> {
     all.push(call_coinche());
     all.push(call_contra());
     all.push(call_recontra());
+    for rules in [PilottaRules::Pilotta, PilottaRules::Vida] {
+        for step in 1..=i32::from(rules.max_doublings()) {
+            all.push(call_double(step, rules));
+            for name in ["You", "Chloe"] {
+                all.push(auction_double(name, step, rules));
+            }
+        }
+    }
     for trump in TRUMPS {
-        all.push(call_bid(KAPUT_BID, Some(trump)));
-        all.push(auction_accepted(KAPUT_BID, Some(trump)));
+        all.push(call_bid(Variant::BazarBlot, KAPUT_BID, Some(trump)));
+        all.push(auction_accepted(Variant::BazarBlot, KAPUT_BID, Some(trump)));
         for value in [1, 90, 160] {
             // A Bulgarian bid on a suit reads as the trump call listed below: list it once.
             if value < BULGARIAN_BID_LIMIT && trump.suit().is_some() {
-                all.push(auction_accepted(value, Some(trump)));
+                all.push(auction_accepted(Variant::Contree, value, Some(trump)));
                 continue;
             }
-            all.push(call_bid(value, Some(trump)));
-            all.push(auction_accepted(value, Some(trump)));
+            all.push(call_bid(Variant::Contree, value, Some(trump)));
+            all.push(auction_accepted(Variant::Contree, value, Some(trump)));
         }
     }
     for trump in &TRUMPS[..4] {
@@ -548,6 +633,7 @@ pub fn catalogue() -> Vec<Message> {
         Variant::Bulgarian,
         Variant::Klaberjass,
         Variant::BazarBlot,
+        Variant::Pilotta,
     ] {
         all.push(auction_dealt(variant));
         all.push(auction_redealt(variant));
@@ -562,10 +648,18 @@ pub fn catalogue() -> Vec<Message> {
         all.push(auction_recontra(name));
         all.push(declared_belote(name));
         all.push(declared_rebelote(name));
+        all.push(declared_pilotta(name));
+        all.push(declared_repilotta(name));
         for trump in TRUMPS {
-            for value in [1, 90, 160, KAPUT_BID] {
-                all.push(auction_bid(name, value, Some(trump)));
+            for value in [1, 90, 160] {
+                all.push(auction_bid(Variant::Contree, name, value, Some(trump)));
             }
+            all.push(auction_bid(
+                Variant::BazarBlot,
+                name,
+                KAPUT_BID,
+                Some(trump),
+            ));
         }
     }
     all

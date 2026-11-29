@@ -3,9 +3,11 @@ import type { Coded } from "$lib/i18n/types";
 
 export type Suit = "CLUBS" | "DIAMONDS" | "HEARTS" | "SPADES";
 export type Contract = Suit | "NO_TRUMPS" | "ALL_TRUMPS";
-export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT";
+export type Variant = "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA";
 /** How a Klaverjas player who cannot follow must trump (US-214). */
 export type KlaverjasRules = "AMSTERDAMS" | "ROTTERDAMS";
+/** How far a Pilotta double may climb: Cyprus's double and redouble, or the Greek Vida ladder (US-217). */
+export type PilottaRules = "PILOTTA" | "VIDA";
 export type Difficulty = "RELAXED" | "CHALLENGING";
 export type TeamName = "North–South" | "East–West";
 
@@ -39,6 +41,8 @@ export interface Bidding {
   // Bazar Blot (US-216): the viewer may answer the contra with recontra; `contra` says an opponent said contra.
   recontraAllowed?: boolean;
   contra?: boolean;
+  // Pilotta (US-217): how far the double has climbed, 1 to 4; absent before a double.
+  doublings?: number;
   complete: boolean;
   dealerIndex: number;
   calls: Call[];
@@ -129,6 +133,8 @@ export interface Board {
   coinched: boolean;
   // Bazar Blot (US-216): a recontra answered the contra.
   recontra?: boolean;
+  // Pilotta (US-217): how far the double climbed, 1 to 4; absent when the contract was not doubled.
+  doublings?: number;
   currentPlayer: string;
   currentPlayerIndex: number;
   activePlayerIndex: number;
@@ -182,6 +188,8 @@ export interface TableInfo {
   target: number;
   /** The rule set of a Klaverjas table (US-214); absent at any other table. */
   klaverjasRules?: KlaverjasRules;
+  /** The rule set of a Pilotta table (US-217); absent at any other table. */
+  pilottaRules?: PilottaRules;
   kind: "LOCAL" | "PRIVATE" | "PUBLIC" | string;
   difficulty: Difficulty | null;
   difficultyLabel: string | null;
@@ -237,7 +245,7 @@ export type Action =
   | { type: "ready"; ready: boolean }
   | { type: "seat"; position: number }
   | { type: "start"; fillWithBots: boolean }
-  | { type: "settings"; announcements?: boolean; allTrumps?: boolean; klaverjasRules?: KlaverjasRules; turnTimer?: number; target?: number }
+  | { type: "settings"; announcements?: boolean; allTrumps?: boolean; klaverjasRules?: KlaverjasRules; pilottaRules?: PilottaRules; turnTimer?: number; target?: number }
   | { type: "spectators"; allowed: boolean }
   | { type: "pass" }
   | { type: "trump"; suit: string }

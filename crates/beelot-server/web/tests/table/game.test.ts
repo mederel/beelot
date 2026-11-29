@@ -130,6 +130,36 @@ test("a Bazar Blot round's score text says what the bid did and the score in ten
   assert.match(kaput, /^Kaput! East–West take every trick: the deal is worth 25\. Recontra multiplies the bid\. /);
 });
 
+test("a Pilotta round's score text says what the bid did, the double and the score in tens (US-217)", () => {
+  const { roundResult, ...board } = read("round_over_with_announcements").board;
+  const pilotta = { ...board, variant: "PILOTTA", declaringTeam: "North–South", coinched: false, recontra: false, doublings: 0 };
+  const round = {
+    ...roundResult,
+    contractMade: true,
+    capotTeam: null,
+    northSouthCardPoints: 97,
+    northSouthDixDeDer: 10,
+    northSouthAnnouncements: 20,
+    northSouthBeloteBonus: 20,
+    northSouthAwarded: 25,
+    northSouthBid: 11,
+    eastWestCardPoints: 55,
+    eastWestDixDeDer: 0,
+    eastWestAnnouncements: 0,
+    eastWestBeloteBonus: 0,
+    eastWestAwarded: 6,
+    eastWestBid: 0
+  };
+  assert.equal(
+    module.roundScoreText(round, pilotta),
+    "North–South make their bid. North–South: 97 card points + 10 last trick + 20 declarations + 20 Pilotta. East–West: 55 card points + 0 last trick + 0 declarations + 0 Pilotta. In tens: North–South 25, East–West 6; the bid counts 11."
+  );
+  const doubled = module.roundScoreText({ ...round, contractMade: false }, { ...pilotta, coinched: true, doublings: 3 });
+  assert.match(doubled, /^The bid fails: East–West score the bid, the cards and every declaration\. Doubled: the bid counts 6 times and the winner takes everything\. /);
+  assert.match(module.roundScoreText({ ...round, capotTeam: "North–South" }, pilotta), /^Capot! North–South take every trick: the cards are worth 25\. /);
+  assert.match(module.roundScoreText({ ...round, contractMade: false, capotTeam: "East–West" }, pilotta), /^Reverse capot! East–West take every trick and win the match\. /);
+});
+
 test("a private table that is waiting for players shows the lobby with its seats", async () => {
   const snapshot = read("lobby_waiting");
   client.currentSnapshot.mockResolvedValue(snapshot);

@@ -13,7 +13,7 @@
   import Segmented from "$lib/ui/Segmented.svelte";
   import Avatar from "$lib/avatars/Avatar.svelte";
   import type { TableGame } from "./game.svelte";
-  import type { KlaverjasRules } from "$lib/api/types";
+  import type { KlaverjasRules, PilottaRules } from "$lib/api/types";
 
   let { game }: { game: TableGame } = $props();
   const lobby = $derived(game.lobby!);
@@ -65,6 +65,7 @@
     parts.push(model.summary.timer ? t("Turn timer: {0} seconds. A warning appears with 10 seconds remaining; an expired turn is played by a bot.", model.summary.timer) : t("Turn timer is disabled."));
     if (model.summary.announcementsShown) parts.push(t(model.summary.announcements ? "Announcements are on." : "Announcements are off."));
     if (model.summary.allTrumps !== null) parts.push(t(model.summary.allTrumps ? "Tout-atout and sans-atout are played." : "Only the four suits are played."));
+    if (model.summary.pilottaRules !== null) parts.push(t(model.summary.pilottaRules === "VIDA" ? "Pilotta is played with the Vida rules of Greece." : "Pilotta is played with the rules of Cyprus."));
     if (model.summary.klaverjasRules !== null) parts.push(t(model.summary.klaverjasRules === "ROTTERDAMS" ? "Klaverjas is played with the Rotterdam rules." : "Klaverjas is played with the Amsterdam rules."));
     if (model.summary.spectators) parts.push(t("Spectators are allowed."));
     parts.push(t("The match is played to {0} points.", formatNumber(model.summary.target)));
@@ -147,6 +148,9 @@
         {/if}
         {#if model.rules.klaverjasRules !== null}
           <Segmented name="lobby-klaverjas-rules" label={t("Klaverjas rules")} size="sm" value={model.rules.klaverjasRules} onchange={(value) => game.onlineAction({ type: "settings", klaverjasRules: value as KlaverjasRules })} options={[{ value: "AMSTERDAMS", label: t("Amsterdams") }, { value: "ROTTERDAMS", label: t("Rotterdams") }]} />
+        {/if}
+        {#if model.rules.pilottaRules !== null}
+          <Segmented name="lobby-pilotta-rules" label={t("Pilotta rules")} size="sm" value={model.rules.pilottaRules} onchange={(value) => game.onlineAction({ type: "settings", pilottaRules: value as PilottaRules })} options={[{ value: "PILOTTA", label: t("Cyprus") }, { value: "VIDA", label: t("Vida (Greece)") }]} />
         {/if}
         <Segmented name="lobby-target" label={t("Match target")} size="sm" value={String(model.rules.target)} onchange={(value) => game.onlineAction({ type: "settings", target: Number(value) })} options={targetsOf(model.summary.variant).map((target) => ({ value: String(target), label: t("{0} points", formatNumber(target)) }))} />
       </div>

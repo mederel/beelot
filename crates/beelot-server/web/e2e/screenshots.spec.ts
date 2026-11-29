@@ -31,7 +31,8 @@ test.describe("the key screens in English", () => {
 const LANGUAGE_NAMES: Record<string, { name: string; locale: string }> = {
   fr: { name: "French", locale: "fr-FR" },
   nl: { name: "Dutch", locale: "nl-NL" },
-  hy: { name: "Armenian", locale: "hy-AM" }
+  hy: { name: "Armenian", locale: "hy-AM" },
+  el: { name: "Greek", locale: "el-GR" }
 };
 
 for (const [language, screen] of Object.entries(TRANSLATED)) {

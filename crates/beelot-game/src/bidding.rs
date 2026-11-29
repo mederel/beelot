@@ -2,8 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::board::{BazarContract, GameBoard};
-use crate::card::{Card, KlaverjasRules, Seat, Suit, Trump, Variant};
+use crate::board::{BazarContract, GameBoard, PilottaContract};
+use crate::card::{Card, KlaverjasRules, PilottaRules, Seat, Suit, Trump, Variant};
 use crate::deck::{Deck, Gathering};
 use crate::error::GameError;
 use crate::rng::RandomSource;
@@ -86,6 +86,9 @@ pub struct AuctionView {
     /// Bazar Blot: this seat may answer the contra with a recontra (US-216).
     #[serde(default)]
     pub recontra_allowed: bool,
+    /// Pilotta: how far the double has climbed, 0 to 4 (US-217).
+    #[serde(default)]
+    pub doublings: u8,
     pub announcements: bool,
     /// Whether bids may name all trumps or no trumps (US-063); off in fixtures recorded before.
     #[serde(default)]
@@ -165,8 +168,11 @@ pub struct BiddingState {
     coinched: bool,
     /// Bazar Blot: a recontra answered the contra.
     recontra: bool,
-    /// Bazar Blot: how many of the bidding team passed after the contra.
+    /// Bazar Blot and Pilotta: how many of the answering team passed after the contra or the latest step of the double.
     passes_after_contra: usize,
+    /// Pilotta: how far the double climbed, 0 to 4 (US-217).
+    doublings: u8,
+    pilotta_rules: PilottaRules,
     completed_board: Option<GameBoard>,
     auction: Vec<SeatCall>,
     announcements: bool,
@@ -194,6 +200,8 @@ impl std::fmt::Debug for BiddingState {
             .field("coinched", &self.coinched)
             .field("recontra", &self.recontra)
             .field("passes_after_contra", &self.passes_after_contra)
+            .field("doublings", &self.doublings)
+            .field("pilotta_rules", &self.pilotta_rules)
             .field("completed_board", &self.completed_board)
             .field("auction", &self.auction)
             .field("announcements", &self.announcements)
@@ -237,6 +245,8 @@ impl BiddingState {
             coinched: false,
             recontra: false,
             passes_after_contra: 0,
+            doublings: 0,
+            pilotta_rules: PilottaRules::default(),
             completed_board: None,
             auction: Vec::new(),
             announcements: false,
@@ -285,6 +295,8 @@ impl BiddingState {
             coinched: false,
             recontra: false,
             passes_after_contra: 0,
+            doublings: 0,
+            pilotta_rules: PilottaRules::default(),
             completed_board: Some(board),
             auction: Vec::new(),
             announcements: false,
@@ -323,12 +335,32 @@ impl BiddingState {
         self.klaverjas_rules
     }
 
+    /// The rule set a Pilotta deal is played by (US-217): how far the double may climb; Pilotta unless set.
+    pub fn with_pilotta_rules(mut self, rules: PilottaRules) -> Self {
+        self.pilotta_rules = rules;
+        self
+    }
+
+    pub fn pilotta_rules(&self) -> PilottaRules {
+        self.pilotta_rules
+    }
+
+    /// Pilotta: how far the double has climbed, 0 to 4.
+    pub fn doublings(&self) -> u8 {
+        self.doublings
+    }
+
+    /// Whether the variant's auction lets the defence double and the teams answer in turn: Bazar Blot and Pilotta.
+    fn answers_contra(&self) -> bool {
+        matches!(self.variant, Variant::BazarBlot | Variant::Pilotta)
+    }
+
     pub fn pass(&mut self, seat: Seat) -> Result<(), GameError> {
         self.require_active(seat)?;
         if self.names_trump() && seat == self.dealer {
             return Err(GameError::DealerMustChooseTrump);
         }
-        if self.variant == Variant::BazarBlot && self.coinched {
+        if self.answers_contra() && self.coinched {
             self.record_call(seat, CallType::Pass, 0, None);
             self.pass_after_contra();
             return Ok(());
@@ -455,6 +487,9 @@ impl BiddingState {
         if self.variant == Variant::BazarBlot {
             return self.bid_bazar(seat, value, trump);
         }
+        if self.variant == Variant::Pilotta {
+            return self.bid_pilotta(seat, value, trump);
+        }
         self.require_contree()?;
         self.require_active(seat)?;
         if !self.all_trumps && !trump.suit_contract() {
@@ -516,9 +551,30 @@ impl BiddingState {
         Ok(())
     }
 
+    /// A Pilotta bid (US-217): 8 to 25 tens in a suit, with a higher number than the last; nothing is bid after a double.
+    fn bid_pilotta(&mut self, seat: Seat, value: i32, trump: Trump) -> Result<(), GameError> {
+        self.require_active(seat)?;
+        if self.coinched {
+            return Err(GameError::BiddingClosed);
+        }
+        if !trump.suit_contract() || !(8..=crate::scoring::PILOTTA_MAX_BID).contains(&value) {
+            return Err(GameError::InvalidBid);
+        }
+        if value <= self.highest_bid {
+            return Err(GameError::BidTooLow);
+        }
+        self.highest_bid = value;
+        self.highest_bid_suit = Some(trump);
+        self.highest_bidder = Some(self.active);
+        self.record_call(seat, CallType::Bid, value, Some(trump));
+        self.consecutive_passes = 0;
+        self.active = (self.active + 1) % 4;
+        Ok(())
+    }
+
     /// Contrée's coinche, which ends the auction; Bazar Blot's contra, after which the bidding team may answer recontra.
     pub fn coinche(&mut self, seat: Seat) -> Result<(), GameError> {
-        if self.variant != Variant::BazarBlot {
+        if !self.answers_contra() {
             self.require_contree()?;
         }
         self.require_active(seat)?;
@@ -526,8 +582,12 @@ impl BiddingState {
             return Err(GameError::CoincheNotAllowed);
         }
         self.coinched = true;
-        self.record_call(seat, CallType::Coinche, 0, None);
-        if self.variant == Variant::BazarBlot {
+        // Pilotta's calls of the double hold their step (US-217).
+        if self.variant == Variant::Pilotta {
+            self.doublings = 1;
+        }
+        self.record_call(seat, CallType::Coinche, i32::from(self.doublings), None);
+        if self.answers_contra() {
             self.passes_after_contra = 0;
             self.active = (self.active + 1) % 4;
         } else {
@@ -536,19 +596,29 @@ impl BiddingState {
         Ok(())
     }
 
-    /// Bazar Blot: a player of the bidding team answers the contra; the auction ends.
+    /// Bazar Blot: a player of the bidding team answers the contra; the auction ends. Pilotta (US-217): the next step
+    /// of the double, by the team whose turn it is to answer; the step that reaches the rule set's last ends the
+    /// auction, and the other team answers any other.
     pub fn recontra(&mut self, seat: Seat) -> Result<(), GameError> {
         self.require_active(seat)?;
         if !self.can_recontra(seat) {
             return Err(GameError::RecontraNotAllowed);
         }
         self.recontra = true;
-        self.record_call(seat, CallType::Recontra, 0, None);
+        if self.variant == Variant::Pilotta {
+            self.doublings += 1;
+        }
+        self.record_call(seat, CallType::Recontra, i32::from(self.doublings), None);
+        if self.variant == Variant::Pilotta && self.doublings < self.pilotta_rules.max_doublings() {
+            self.passes_after_contra = 0;
+            self.active = (self.active + 1) % 4;
+            return Ok(());
+        }
         self.complete_contree_auction();
         Ok(())
     }
 
-    /// Bazar Blot: the bidding team's players answer the contra in turn, the defender between them being skipped; two
+    /// Bazar Blot and Pilotta: the answering team's players answer the contra in turn, the defender between them being skipped; two
     /// passes end the auction.
     fn pass_after_contra(&mut self) {
         self.passes_after_contra += 1;
@@ -585,6 +655,7 @@ impl BiddingState {
             highest_bidder_seat: self.highest_bidder,
             coinche_allowed: self.can_coinche(seat),
             recontra_allowed: self.can_recontra(seat),
+            doublings: self.doublings,
             announcements: self.announcements,
             all_trumps: self.all_trumps,
         }
@@ -641,7 +712,7 @@ impl BiddingState {
     pub fn can_coinche(&self, seat: Seat) -> bool {
         let open = match self.variant {
             Variant::Contree => true,
-            Variant::BazarBlot => !self.coinched,
+            Variant::BazarBlot | Variant::Pilotta => !self.coinched,
             _ => false,
         };
         open && self.completed_board.is_none()
@@ -651,8 +722,19 @@ impl BiddingState {
                 .is_some_and(|bidder| seat % 2 != bidder % 2)
     }
 
-    /// Bazar Blot: whether the seat, on the bidding team, may answer the contra now.
+    /// Bazar Blot: whether the seat, on the bidding team, may answer the contra now. Pilotta (US-217): whether the seat
+    /// may say the next step of the double: the bidding team answers the double and the third step, the defence the
+    /// redouble, up to the rule set's last step.
     pub fn can_recontra(&self, seat: Seat) -> bool {
+        if self.variant == Variant::Pilotta {
+            return self.coinched
+                && self.doublings < self.pilotta_rules.max_doublings()
+                && self.completed_board.is_none()
+                && self.active == seat
+                && self
+                    .highest_bidder
+                    .is_some_and(|bidder| (seat % 2 == bidder % 2) == (self.doublings % 2 == 1));
+        }
         self.variant == Variant::BazarBlot
             && self.coinched
             && !self.recontra
@@ -718,9 +800,11 @@ impl BiddingState {
         self.deals += 1;
         self.hands = Default::default();
         let sizes: &[usize] = match self.variant {
-            Variant::Contree | Variant::Bulgarian | Variant::Klaverjas | Variant::BazarBlot => {
-                &[3, 2, 3]
-            }
+            Variant::Contree
+            | Variant::Bulgarian
+            | Variant::Klaverjas
+            | Variant::BazarBlot
+            | Variant::Pilotta => &[3, 2, 3],
             Variant::Bela | Variant::Klaberjass => &[3, 3],
             Variant::Classic => &[3, 2],
         };
@@ -757,6 +841,7 @@ impl BiddingState {
         self.coinched = false;
         self.recontra = false;
         self.passes_after_contra = 0;
+        self.doublings = 0;
         self.completed_board = None;
         self.auction.clear();
     }
@@ -786,6 +871,21 @@ impl BiddingState {
                     bid: self.highest_bid,
                     coinched: self.coinched,
                     recontra: self.recontra,
+                },
+                self.dealer,
+                self.announcements,
+            ));
+            return;
+        }
+        if self.variant == Variant::Pilotta {
+            let suit = trump.suit().expect("a Pilotta contract names a suit");
+            self.completed_board = Some(GameBoard::from_pilotta(
+                self.hands.clone(),
+                PilottaContract {
+                    trump: suit,
+                    declarer,
+                    bid: self.highest_bid,
+                    doublings: self.doublings,
                 },
                 self.dealer,
                 self.announcements,

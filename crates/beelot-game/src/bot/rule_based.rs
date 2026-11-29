@@ -11,7 +11,7 @@ use crate::bidding::{AuctionDecision, AuctionView, bulgarian_rank};
 use crate::board::{PlayView, SeatCard};
 use crate::card::{Card, Rank, Seat, Suit, Trump, Variant};
 use crate::rules;
-use crate::scoring::KAPUT_BID;
+use crate::scoring::{KAPUT_BID, PILOTTA_MAX_BID};
 
 const MAX_BID: i32 = 160;
 /// The highest Bazar Blot bid below kaput, which bots never bid (US-216).
@@ -126,14 +126,35 @@ impl RuleBasedStrategy {
     /// partner's suit as in Contrée, opens or overcalls at a tenth of its estimate (8 to 24, never kaput), says contra
     /// when Contrée's coinche test holds against bid × 10, and answers a contra with recontra when its own estimate in
     /// the contract beats bid × 10 by [`RECONTRA_MARGIN`].
+    ///
+    /// Pilotta (US-217) is bid the same way over the four suits only, up to [`PILOTTA_MAX_BID`]; each further step of the
+    /// double is said by the bidding team on the recontra test and by the defence on the contra test.
     fn bazar_decision(&self, view: &AuctionView) -> AuctionDecision {
+        let pilotta = view.variant == Variant::Pilotta;
+        let max_bid = if pilotta {
+            PILOTTA_MAX_BID
+        } else {
+            BAZAR_MAX_BID
+        };
         let bid_points = view.highest_bid * 10;
+        let scaled = AuctionView {
+            highest_bid: bid_points.min(162),
+            ..view.clone()
+        };
         if view.recontra_allowed {
             let trump = view
                 .highest_bid_suit
                 .expect("a contract under contra has a trump");
-            let own = contract_estimate(&view.hand, trump) + announcement_bonus(view, trump);
-            return if view.highest_bid < KAPUT_BID && own >= bid_points + RECONTRA_MARGIN {
+            let takers = view
+                .highest_bidder_seat
+                .is_some_and(|bidder| bidder % 2 == view.seat % 2);
+            let step = if takers {
+                let own = contract_estimate(&view.hand, trump) + announcement_bonus(view, trump);
+                (pilotta || view.highest_bid < KAPUT_BID) && own >= bid_points + RECONTRA_MARGIN
+            } else {
+                expects_to_defeat(&scaled)
+            };
+            return if step {
                 AuctionDecision::Recontra
             } else {
                 AuctionDecision::Pass
@@ -147,9 +168,9 @@ impl RuleBasedStrategy {
                 Some(suit) if !view.has_bid() => support_raise(&view.hand, suit) / 10,
                 _ => 0,
             };
-            if raise > 0 && view.highest_bid < BAZAR_MAX_BID {
+            if raise > 0 && view.highest_bid < max_bid {
                 return AuctionDecision::Bid {
-                    value: (view.highest_bid + raise).min(BAZAR_MAX_BID),
+                    value: (view.highest_bid + raise).min(max_bid),
                     trump: supported,
                 };
             }
@@ -158,7 +179,7 @@ impl RuleBasedStrategy {
         let mut best = Trump::Clubs;
         let mut best_value = i32::MIN;
         for contract in Trump::ALL {
-            if contract == Trump::AllTrumps {
+            if contract == Trump::AllTrumps || (pilotta && !contract.suit_contract()) {
                 continue;
             }
             let margin = if contract.suit_contract() {
@@ -174,17 +195,13 @@ impl RuleBasedStrategy {
                 best_value = value;
             }
         }
-        let level = BAZAR_MAX_BID.min(best_value.div_euclid(10));
+        let level = max_bid.min(best_value.div_euclid(10));
         if level >= 8 && level > view.highest_bid {
             return AuctionDecision::Bid {
                 value: level,
                 trump: best,
             };
         }
-        let scaled = AuctionView {
-            highest_bid: bid_points.min(162),
-            ..view.clone()
-        };
         if view.coinche_allowed && expects_to_defeat(&scaled) {
             AuctionDecision::Coinche
         } else {
@@ -409,7 +426,7 @@ impl BotStrategy for RuleBasedStrategy {
         }
         if view.variant == Variant::Contree {
             self.contree_decision(view)
-        } else if view.variant == Variant::BazarBlot {
+        } else if matches!(view.variant, Variant::BazarBlot | Variant::Pilotta) {
             self.bazar_decision(view)
         } else if view.variant == Variant::Bela {
             name_trump_decision(view, BELA_CALL_THRESHOLD)
@@ -776,6 +793,7 @@ mod tests {
             highest_bidder_seat: bidder,
             coinche_allowed: false,
             recontra_allowed: false,
+            doublings: 0,
             announcements,
             all_trumps: false,
         }
@@ -786,6 +804,7 @@ mod tests {
         AuctionView {
             coinche_allowed: true,
             recontra_allowed: false,
+            doublings: 0,
             ..contree_view(
                 highest_bid,
                 Some(BID_SUIT.into()),
@@ -810,6 +829,7 @@ mod tests {
             highest_bidder_seat: None,
             coinche_allowed: false,
             recontra_allowed: false,
+            doublings: 0,
             announcements,
             all_trumps: false,
         }
@@ -1190,6 +1210,7 @@ mod tests {
         AuctionView {
             coinche_allowed: true,
             recontra_allowed: false,
+            doublings: 0,
             all_trumps: true,
             ..contree_view(highest_bid, Some(trump), Some(0), false, hand)
         }

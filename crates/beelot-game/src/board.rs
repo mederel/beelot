@@ -80,6 +80,17 @@ pub struct BazarContract {
     pub recontra: bool,
 }
 
+/// The contract a Pilotta auction ended on (US-217).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PilottaContract {
+    pub trump: Suit,
+    pub declarer: Seat,
+    /// 8 to 25 tens of points.
+    pub bid: i32,
+    /// How far the double climbed: 0 none, 1 double, 2 redouble, 3 and 4 Vida's third and fourth.
+    pub doublings: u8,
+}
+
 #[derive(Debug, Clone)]
 pub struct GameBoard {
     hands: [Vec<Card>; 4],
@@ -90,6 +101,8 @@ pub struct GameBoard {
     coinched: bool,
     /// Bazar Blot: the contra was answered with a recontra (US-216).
     recontra: bool,
+    /// Pilotta: how far the double climbed (US-217); 0 elsewhere.
+    doublings: u8,
     dealer: Seat,
     announcements: bool,
     current_trick: Vec<SeatCard>,
@@ -298,6 +311,42 @@ impl GameBoard {
         board
     }
 
+    /// A Pilotta round (US-217): a bid of 8 to 25 tens in a suit, maybe doubled; a player who cannot follow trumps,
+    /// even over their partner.
+    pub fn from_pilotta(
+        hands: [Vec<Card>; 4],
+        contract: PilottaContract,
+        dealer: Seat,
+        announcements: bool,
+    ) -> Self {
+        assert!(
+            (8..=crate::scoring::PILOTTA_MAX_BID).contains(&contract.bid),
+            "Invalid Pilotta bid."
+        );
+        assert!(
+            contract.doublings <= 4,
+            "The double climbs four steps at most."
+        );
+        assert!(
+            hands.iter().all(|hand| hand.len() == 8),
+            "A Pilotta table needs four hands of eight cards."
+        );
+        let mut board = Self::new(
+            hands,
+            contract.trump.into(),
+            contract.declarer,
+            Variant::Pilotta,
+            contract.bid,
+            contract.doublings > 0,
+            dealer,
+            announcements,
+        );
+        board.recontra = contract.doublings > 1;
+        board.doublings = contract.doublings;
+        board.trumping = Trumping::Pilotta;
+        board
+    }
+
     /// A Klaberjass round (US-219): two seats with nine cards each; the non-dealer leads and nine
     /// tricks are played. Scored as Classic Belote, without announcements.
     pub fn from_klaberjass(
@@ -357,6 +406,7 @@ impl GameBoard {
             contract_value,
             coinched,
             recontra: false,
+            doublings: 0,
             dealer,
             announcements,
             current_trick: Vec::new(),
@@ -546,10 +596,17 @@ impl GameBoard {
         self.round_result.as_ref().map(|result| RoundSummary {
             declaring_team: Team::of(self.declarer),
             trump: self.trump,
-            contract_value: matches!(self.variant, Variant::Contree | Variant::BazarBlot)
-                .then_some(self.contract_value),
+            contract_value: matches!(
+                self.variant,
+                Variant::Contree | Variant::BazarBlot | Variant::Pilotta
+            )
+            .then_some(self.contract_value),
             coinched: self.coinched,
             recontra: self.recontra,
+            doublings: self.doublings,
+            // Pilotta (US-217): a defence taking every trick wins the match.
+            ends_match: self.variant == Variant::Pilotta
+                && result.capot_team == Some(Team::of(self.declarer).other()),
             result: result.clone(),
         })
     }
@@ -620,6 +677,11 @@ impl GameBoard {
 
     pub fn coinched(&self) -> bool {
         self.coinched
+    }
+
+    /// Pilotta: how far the double climbed (US-217).
+    pub fn doublings(&self) -> u8 {
+        self.doublings
     }
 
     /// Bazar Blot: whether the contra was answered with a recontra.
@@ -759,6 +821,8 @@ impl GameBoard {
             coinched: self.coinched,
             recontra: self.recontra,
             no_trumps: self.trump == Trump::NoTrumps,
+            doublings: self.doublings,
+            north_south_jack_of_trumps: self.north_south_won_jack_of_trumps(),
             north_south_card_points: self.north_south_card_points,
             east_west_card_points: self.east_west_card_points,
             north_south_dix_de_der: self.north_south_dix_de_der,
@@ -772,17 +836,30 @@ impl GameBoard {
         self.round_result = Some(scoring::score(&totals, &self.revealed));
     }
 
+    /// Whether North–South won the Jack of trumps in their tricks: Pilotta's rounding favours its team (US-217).
+    fn north_south_won_jack_of_trumps(&self) -> bool {
+        self.tricks
+            .iter()
+            .zip(&self.trick_winners)
+            .any(|(trick, &winner)| {
+                winner.is_multiple_of(2)
+                    && trick.iter().any(|played| {
+                        played.card.rank == Rank::Jack && self.trump.is_trump(played.card.suit)
+                    })
+            })
+    }
+
     /// Only the team with the best announcement scores, all of its own; its points join the live
-    /// score at once.
+    /// score at once. In Pilotta, a tie no trump breaks scores nothing, and every declaration is shown (US-217).
     fn reveal_announcements(&mut self) {
-        let Some(best) = announcements::best_seat_for(self.variant, &self.declared, self.trump)
-        else {
+        let best = announcements::best_seat_for(self.variant, &self.declared, self.trump);
+        if best.is_none() && (self.variant != Variant::Pilotta || self.declared.is_empty()) {
             return;
-        };
-        let scoring_parity = best % 2;
+        }
+        let scoring_parity = best.map(|seat| seat % 2);
         let mut declarations = Vec::new();
         for entry in &self.declared {
-            let scored = entry.seat % 2 == scoring_parity;
+            let scored = Some(entry.seat % 2) == scoring_parity;
             declarations.push(Declaration {
                 seat: entry.seat,
                 announcements: entry.announcements.clone(),
@@ -792,7 +869,7 @@ impl GameBoard {
                 continue;
             }
             let points: i32 = entry.announcements.iter().map(|a| a.value).sum();
-            if scoring_parity == 0 {
+            if scoring_parity == Some(0) {
                 self.north_south_announcements =
                     self.north_south_announcements.wrapping_add(points);
             } else {

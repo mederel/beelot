@@ -162,6 +162,8 @@ fn totals(bid: i32, trump: Trump, ns_cards: i32, ns_tricks: i32) -> Totals {
         coinched: false,
         recontra: false,
         no_trumps: trump == Trump::NoTrumps,
+        doublings: 0,
+        north_south_jack_of_trumps: false,
         north_south_card_points: ns_cards,
         east_west_card_points: 152 - ns_cards,
         north_south_dix_de_der: ns_dix,

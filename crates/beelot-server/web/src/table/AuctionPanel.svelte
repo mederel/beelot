@@ -43,6 +43,8 @@
   const valueName = (bid: number | null) => model.values?.find((item) => item.value === bid)?.label ? t("Kaput") : String(bid);
   const isRed = (key: string) => key === "HEARTS" || key === "DIAMONDS";
   // Bazar Blot's eighteen values sit in three rows of six, its four suits and no trumps in one row (US-216).
+  // Pilotta's eighteen values sit the same way, its four suits in the usual row (US-217).
+  const sixValues = $derived(auction.bidding.variant === "BAZAR_BLOT" || auction.bidding.variant === "PILOTTA");
   const bazar = $derived(auction.bidding.variant === "BAZAR_BLOT");
   const title = $derived(model.titleSuit ? t(model.title, suitName(model.titleSuit)) : t(model.title));
 </script>
@@ -67,7 +69,7 @@
     {/if}
 
     {#if model.values && !model.closed}
-      <div class="values" class:six={bazar} role="radiogroup" aria-label={t("Contract value")}>
+      <div class="values" class:six={sixValues} role="radiogroup" aria-label={t("Contract value")}>
         {#each model.values as item (item.value)}
           <label class="value" class:checked={value === item.value}>
             <input type="radio" name="auction-value" value={item.value} checked={value === item.value} disabled={item.disabled || disabled} onchange={() => (value = item.value)} />
@@ -117,7 +119,7 @@
         <Button variant="danger" class={hintOn("coinche") ? "hinted" : ""} disabled={model.coinche.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("coinche")}>{t(model.coinche.label)}</Button>
       {/if}
       {#if model.recontra.shown}
-        <Button variant="danger" disabled={model.recontra.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("recontra")}>{t("Recontra")}</Button>
+        <Button variant="danger" disabled={model.recontra.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("recontra")}>{t(model.recontra.label)}</Button>
       {/if}
     </div>
   </section>

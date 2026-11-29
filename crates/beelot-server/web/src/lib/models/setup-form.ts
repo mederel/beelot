@@ -1,6 +1,6 @@
 // The setup sheet's logic (US-118): what each mode asks, what the device remembers per mode (US-102) and the request that
 // starts the game.
-import type { KlaverjasRules } from "$lib/api/types";
+import type { KlaverjasRules, PilottaRules } from "$lib/api/types";
 import { KEYS, readJson, setupKey, writeJson, type Store } from "$lib/storage";
 import { seatCountOf } from "./seat-count";
 import type { SetupMode } from "./routes";
@@ -8,12 +8,13 @@ import type { SetupMode } from "./routes";
 export const SETUP_MODES: SetupMode[] = ["solo", "pass", "crew"];
 
 export interface Setup {
-  variant: "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT";
+  variant: "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA";
   difficulty: "RELAXED" | "CHALLENGING";
   announcements: boolean;
   allTrumps: boolean;
   target: number;
   klaverjasRules: KlaverjasRules;
+  pilottaRules: PilottaRules;
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -22,22 +23,29 @@ export const DEFAULT_SETUP: Setup = {
   announcements: true,
   allTrumps: true,
   target: 1000,
-  klaverjasRules: "AMSTERDAMS"
+  klaverjasRules: "AMSTERDAMS",
+  pilottaRules: "PILOTTA"
 };
 export const KLAVERJAS_RULES: KlaverjasRules[] = ["AMSTERDAMS", "ROTTERDAMS"];
-export const VARIANTS = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT"];
+export const PILOTTA_RULES: PilottaRules[] = ["PILOTTA", "VIDA"];
+export const VARIANTS = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT", "PILOTTA"];
 export const TARGETS = [500, 1000, 1500, 2000];
 // Bazar Blot is scored in tens ("sai"), so its targets are smaller (US-216).
 export const BAZAR_BLOT_TARGETS = [101, 151, 201, 301];
 
+// Pilotta is scored in tens too, from 101 to 401 (US-217).
+export const PILOTTA_TARGETS = [101, 151, 201, 251, 301, 351, 401];
+
 // The match targets players may choose for the variant.
 export function targetsOf(variant: string): number[] {
-  return variant === "BAZAR_BLOT" ? BAZAR_BLOT_TARGETS : TARGETS;
+  if (variant === "BAZAR_BLOT") return BAZAR_BLOT_TARGETS;
+  return variant === "PILOTTA" ? PILOTTA_TARGETS : TARGETS;
 }
 
 // The points a match is played to when the players choose nothing else: 2,000 in Contrée, 1,000 in Classic (US-130), 500 in
-// Klaberjass (US-219), 1,500 in Klaverjas (US-213), 301 in Bazar Blot (US-216).
+// Klaberjass (US-219), 1,500 in Klaverjas (US-213), 301 in Bazar Blot (US-216), 351 in Pilotta (US-217).
 export function defaultTarget(variant: string): number {
+  if (variant === "PILOTTA") return 351;
   if (variant === "BAZAR_BLOT") return 301;
   if (variant === "KLABERJASS") return 500;
   if (variant === "KLAVERJAS") return 1500;
@@ -72,7 +80,9 @@ export function loadSetup(storage: Store, mode: SetupMode): Setup {
   const { variant, difficulty, announcements, allTrumps, target } = saved;
   // A setup saved before the Klaverjas rule sets (US-214) plays the Amsterdam rules.
   const klaverjasRules = KLAVERJAS_RULES.includes(saved.klaverjasRules) ? saved.klaverjasRules : DEFAULT_SETUP.klaverjasRules;
-  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules };
+  // And one saved before the Pilotta rule sets (US-217), the Cypriot rules.
+  const pilottaRules = PILOTTA_RULES.includes(saved.pilottaRules) ? saved.pilottaRules : DEFAULT_SETUP.pilottaRules;
+  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules };
 }
 
 // Storage may be blocked: the next setup then starts from the defaults.
@@ -92,7 +102,8 @@ export function setupBlocks(mode: SetupMode, variant: string) {
     rules: played,
     announcements: played && variant !== "BELA" && variant !== "KLABERJASS" && variant !== "KLAVERJAS",
     allTrumps: played && variant === "CONTREE",
-    klaverjasRules: played && variant === "KLAVERJAS"
+    klaverjasRules: played && variant === "KLAVERJAS",
+    pilottaRules: played && variant === "PILOTTA"
   };
 }
 
@@ -112,7 +123,8 @@ export function createRequest(mode: SetupMode, values: SetupValues): Record<stri
     announcements: values.announcements,
     allTrumps: values.allTrumps,
     target: values.target,
-    ...(values.variant === "KLAVERJAS" ? { klaverjasRules: values.klaverjasRules } : {})
+    ...(values.variant === "KLAVERJAS" ? { klaverjasRules: values.klaverjasRules } : {}),
+    ...(values.variant === "PILOTTA" ? { pilottaRules: values.pilottaRules } : {})
   };
   const names = values.seats.slice(0, seatCountOf(values.variant)).map(trimmedOrNull);
   return mode === "pass" ? { ...request, seats: names } : request;

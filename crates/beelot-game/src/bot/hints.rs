@@ -432,6 +432,7 @@ mod tests {
             highest_bidder_seat: partner_holds.map(|_| 3),
             coinche_allowed: false,
             recontra_allowed: false,
+            doublings: 0,
             announcements: false,
             all_trumps: true,
         }

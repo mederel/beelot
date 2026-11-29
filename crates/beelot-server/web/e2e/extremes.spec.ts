@@ -9,9 +9,9 @@ import { TABLE } from "./table-layout";
 import { serveApi, TABLE_ID } from "./mock";
 import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, MAX_NAME_LENGTH, worstCase } from "./extremes";
 
-// Bulgarian (US-215) is Cyrillic, wider than Latin in some places, and Armenian (US-216) has the longest words: both run
-// through every worst case.
-const LANGUAGES = ["en", "fr", "nl", "hr", "bg", "hy"] as const;
+// Bulgarian (US-215) is Cyrillic, wider than Latin in some places, Armenian (US-216) has the longest words and Greek (US-217)
+// long compound words in its own script: all three run through every worst case.
+const LANGUAGES = ["en", "fr", "nl", "hr", "bg", "hy", "el"] as const;
 
 const EXEMPTIONS: Exemption[] = [
   {
@@ -94,6 +94,30 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Bazar Blot auction after a contra in ${language}`, TABLE);
+      // Pilotta (US-217): eighteen values and the four suits, and the double; then, at the Greek ladder's third step, pass
+      // and the fourth vida, the longest name of a step.
+      const pilotta = worstCase("contree_bidding");
+      Object.assign(pilotta.bidding, { variant: "PILOTTA", coincheAllowed: true, highestBidder: LONG_NAMES[1], highestBid: 9, highestBidSuit: "HEARTS" });
+      await serveApi(page, { table: pilotta });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.auction")).toBeVisible();
+      await expectFits(page, `the Pilotta auction in ${language}`, TABLE);
+      const vida = worstCase("contree_bidding");
+      Object.assign(vida.bidding, {
+        variant: "PILOTTA",
+        coincheAllowed: false,
+        recontraAllowed: true,
+        contra: true,
+        doublings: 3,
+        highestBidder: LONG_NAMES[1],
+        highestBid: 25,
+        highestBidSuit: "SPADES"
+      });
+      Object.assign(vida.table, { variant: "PILOTTA", pilottaRules: "VIDA" });
+      await serveApi(page, { table: vida });
+      await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.auction")).toBeVisible();
+      await expectFits(page, `the Pilotta auction at the third vida in ${language}`, TABLE);
     });
 
     test("mid-trick, with eight cards in hand", async ({ page }) => {
@@ -117,6 +141,14 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.result")).toBeVisible();
       await expectFits(page, `the Bazar Blot round result in ${language}`, TABLE);
+      // Pilotta (US-217): a failed bid under the fourth vida, written in tens.
+      const pilotta = worstCase("round_over_with_announcements");
+      Object.assign(pilotta.board, { variant: "PILOTTA", coinched: true, recontra: true, doublings: 4 });
+      Object.assign(pilotta.board.roundResult, { contractMade: false, capotTeam: null, northSouthBid: 25, eastWestBid: 0 });
+      await serveApi(page, { table: pilotta });
+      await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await expect(page.locator("section.result")).toBeVisible();
+      await expectFits(page, `the Pilotta round result in ${language}`, TABLE);
       const end = worstCase("round_over_with_announcements");
       end.match = {
         complete: true,

@@ -969,6 +969,7 @@ impl Table {
                 announcements,
                 all_trumps,
                 klaverjas_rules,
+                pilotta_rules,
                 turn_timer,
                 target,
             } => {
@@ -982,6 +983,9 @@ impl Table {
                 }
                 if let Some(rules) = klaverjas_rules {
                     lobby.set_klaverjas_rules(*seat, *rules)?;
+                }
+                if let Some(rules) = pilotta_rules {
+                    lobby.set_pilotta_rules(*seat, *rules)?;
                 }
                 if let Some(seconds) = turn_timer {
                     lobby.set_turn_timer(*seat, *seconds)?;
@@ -1161,7 +1165,8 @@ impl Table {
         )
         .with_announcements(self.lobby.announcements())
         .with_all_trumps(self.lobby.all_trumps())
-        .with_klaverjas_rules(self.lobby.klaverjas_rules());
+        .with_klaverjas_rules(self.lobby.klaverjas_rules())
+        .with_pilotta_rules(self.lobby.pilotta_rules());
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
         self.auction_id = deal_id(seed, self.auction_deals);
@@ -1250,6 +1255,7 @@ impl Table {
                 announcements,
                 all_trumps,
                 klaverjas_rules,
+                pilotta_rules,
                 turn_timer,
                 target,
             } => {
@@ -1257,6 +1263,7 @@ impl Table {
                 if announcements.is_none()
                     && all_trumps.is_none()
                     && klaverjas_rules.is_none()
+                    && pilotta_rules.is_none()
                     && turn_timer.is_none()
                     && target.is_none()
                 {
@@ -1269,6 +1276,7 @@ impl Table {
                         announcements,
                         all_trumps,
                         klaverjas_rules,
+                        pilotta_rules,
                         turn_timer,
                         target,
                     },

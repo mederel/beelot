@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotta - Beelot docs</title>
+<meta name="description" content="How Pilotta, the Cypriot Belote, and its Greek cousin Vida are implemented and which rules they follow.">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="../"><img src="../images/logo.svg" alt="" width="40" height="40"><span>Beelot</span></a>
+    <nav aria-label="Site" class="top-links">
+      <a href="./">Docs</a>
+      <a href="https://github.com/mederel/beelot">Source</a>
+      <a class="pill" href="{{PLAY_URL}}/" data-play>Play now</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Documentation">
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Install</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="https.html">HTTPS</a></li>
+      <li><a href="opentelemetry.html">OpenTelemetry</a></li>
+      <li><a href="openobserve.html">OpenObserve</a></li>
+      <li><a href="backup.html">Back up and restore</a></li>
+      <li><a href="android.html">Android app</a></li>
+      <li><a href="music.html">Table music</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
+      <li><a href="bela.html">Bela</a></li>
+      <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
+      <li><a href="klaberjass.html">Klaberjass</a></li>
+      <li><a href="klaverjas.html">Klaverjas</a></li>
+      <li><a href="pilotta.html" aria-current="page">Pilotta</a></li>
+      <li><a href="develop.html">Develop and verify</a></li>
+      <li><a href="layout-tests.html">Layout tests</a></li>
+      <li><a href="release.html">Release build</a></li>
+      <li><a href="arena.html">Bot arena</a></li>
+      <li><a href="benchmark.html">Solver benchmark</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="doc-main">
+    <h1>Pilotta</h1>
+    <p>Pilotta (&laquo;&Pi;&iota;&lambda;&#972;&tau;&tau;&alpha;&raquo;, US-217) is the Belote of Cyprus, played by four in two teams; Vida (&laquo;&Beta;&#943;&delta;&alpha;&raquo;) is
+its Greek cousin, offered as the table's <em>Vida rules</em>. Greek (<code>el</code>) is a language of the interface with them. The design, with the
+sources of every rule, is in <code>docs/superpowers/specs/2026-11-28-pilotta-design.md</code>.</p>
+    <h2>The rules</h2>
+    <ul>
+      <li>Eight cards are dealt to each player (3, 2, 3) before the auction; there is no upturned card. The cards and their points are Belote's.</li>
+      <li>The auction starts after the dealer. Each player passes or bids a number of tens, 8 to 25, in a suit (no no-trumps, no all-trumps); each bid needs
+a higher number, and a player may raise their partner. Three passes after a bid end the auction; four passes without a bid redeal.</li>
+      <li>An opponent of the highest bidder may say <em>double</em> (&laquo;&Kappa;&lambda;&epsilon;&iota;&sigma;&tau;&#972;&raquo;), which stops the bidding; the bidding team
+may answer <em>redouble</em> (&laquo;&Alpha;&nu;&omicron;&iota;&chi;&tau;&#972;&raquo;) or pass. Under the Vida rules the ladder goes on: <em>vida</em>, <em>kontra vida</em>,
+then a third and a fourth vida, each answered by the other team, two passes ending it.</li>
+      <li>A player who cannot follow must trump and overtrump, even over their partner; when trumps are led, a player must go higher if they can.</li>
+      <li>Declarations (three in sequence 20, four 50, five 100; four jacks 200, four nines 150, four aces, tens, kings or queens 100) score only for the team
+holding the strongest one; when the two strongest tie outside trumps, none scores. The king and queen of trumps (<em>Pilotta</em>, then
+<em>Re-Pilotta</em>) always score 20 for their team, except under a double, where the winner of the deal takes everything.</li>
+      <li>The takers make their bid when their points reach ten times the bid <strong>and</strong> beat the defence's. Scores are kept in tens: a last digit 1 to 5
+rounds down, 7 to 9 up, and at 6 the team holding the jack of trumps in its tricks rounds up; the deal is worth 16, or 25 for a capot.</li>
+      <li>A made bid scores the bid and the takers' tens, the defence keeping its own; a failed bid gives the bid, the 16 and every declaration to the
+defence. A doubled deal goes to its winner alone: the bid times 2 (double), 4 (redouble), 6 or 8 (the third and fourth vida), plus 16 and every
+declaration. When the defence takes every trick (reverse capot) it wins the match at once.</li>
+      <li>The match is played to 351 by default, or to 101, 151, 201, 251, 301 or 401.</li>
+    </ul>
+    <p>The rules follow pilotta.com.cy, the English and Greek Wikipedia and a Thessaloniki rule set, and must be checked with a Cypriot or Greek player
+before release. Not delivered yet: Vida's clockwise play, its &laquo;bid only&raquo; house rule, &laquo;open vida&raquo; and its match of two wins to
+3550 points; the hints and the analysis of a round; the Greek privacy policy and invitation page (they stay in English).</p>
+    <h2>In the code</h2>
+    <p><code>Variant::Pilotta</code> (<code>PILOTTA</code> in JSON and in the database) and <code>PilottaRules</code> (<code>PILOTTA</code> or <code>VIDA</code>, a table
+setting like the Klaverjas rules) reuse the Contr&eacute;e auction with bids in tens: the double is the coinche call and <code>CallType::Recontra</code> climbs
+the ladder, counted by <code>doublings</code> in the auction and the round summary. <code>board::PilottaContract</code> holds the contract, played with the
+Rotterdam trumping rule; <code>scoring::pilotta_tens</code> rounds and <code>scoring::score_pilotta</code> scores the deal; <code>match_score::PILOTTA_TARGETS</code>
+lists the targets. The bots bid their Bazar Blot estimate over the four suits, double when the Contr&eacute;e coinche test holds and climb the ladder when
+their estimate is well above the bid. Recorded deals are in <code>fixtures/deals-pilotta.jsonl</code> and are replayed by
+<code>crates/beelot-game/tests/pilotta.rs</code>; the arena plays it with <code>--variant pilotta</code>.</p>
+    <h2>The Greek interface</h2>
+    <p><code>web/src/lib/i18n/el.ts</code> translates every text in monotonic Greek; the language is chosen in Settings (<code>&Rho;&upsilon;&theta;&mu;&#943;&sigma;&epsilon;&iota;&sigmaf;</code>).
+Geist and Bricolage have no Greek letters, so both font stacks fall back to the Greek subset of Noto Sans (SIL OFL, <code>@fontsource-variable/noto-sans</code>),
+served by the site and downloaded only for Greek characters (its <code>unicode-range</code>). <code>tests/i18n/greek.test.ts</code> fails when a
+character of <code>el.ts</code> is in no declared font range. The worst-case layout checks run in Greek, with a Pilotta auction at the Vida ladder's
+third step, the setup sheet with Pilotta chosen joins the key screens, and the home is photographed in Greek.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
+</footer>
+</body>
+</html>

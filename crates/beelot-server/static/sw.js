@@ -8,23 +8,25 @@
 // that name never changes, so the copy kept here is used first and the server is asked only for a name not kept yet. A new
 // version is seen on the next load all the same: the page is revalidated, and it names the new files. The cache's name changes
 // with the content of the files, so a new build throws the old copies away.
-const CACHE = "beelot-shell-ea4783c7328a";
+const CACHE = "beelot-shell-d0083ac475e7";
 const FILES = [
   "/",
   "/apple-touch-icon.png",
-  "/assets/app-DGJ2zEJb.js",
-  "/assets/bg-D8p-eqwb.js",
+  "/assets/app-k9Cc9DnV.js",
+  "/assets/bg-B6IqWbDg.js",
   "/assets/bricolage-grotesque-latin-ext-wght-normal-CcLUaPy7.woff2",
   "/assets/bricolage-grotesque-latin-wght-normal-DLoelf7F.woff2",
   "/assets/csrf-y4ALwcC3.js",
-  "/assets/fr-DaViBk2z.js",
+  "/assets/el-tNJMVfBV.js",
+  "/assets/fr-Cexoi7VR.js",
   "/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2",
   "/assets/geist-latin-wght-normal-BgDaEnEv.woff2",
   "/assets/hr-BuAjGOaO.js",
-  "/assets/hy-Bm-FGnK_.js",
-  "/assets/nl-CTt8mjRJ.js",
+  "/assets/hy-BCttyKPT.js",
+  "/assets/nl-DPDaY1Pz.js",
   "/assets/noto-sans-armenian-armenian-wght-normal-BU0Cf2gc.woff2",
-  "/assets/style-rIrsWVlO.css",
+  "/assets/noto-sans-greek-wght-normal-Ymb6dZNd.woff2",
+  "/assets/style-CQN_aTOm.css",
   "/assets/telemetry-B5Pjjv2u.js",
   "/favicon.svg",
   "/icon-192.png",

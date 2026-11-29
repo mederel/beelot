@@ -27,6 +27,7 @@
     KLABERJASS: "Klaberjass",
     KLAVERJAS: "Klaverjas",
     BAZAR_BLOT: "Bazar Blot",
+    PILOTTA: "Pilotta",
     RELAXED: "Relaxed",
     CHALLENGING: "Challenging",
     SOLO: "Against bots",

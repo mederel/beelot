@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use beelot_game::card::{KlaverjasRules, Variant};
+use beelot_game::card::{KlaverjasRules, PilottaRules, Variant};
 use beelot_game::match_score::{default_target, targets};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -99,6 +99,9 @@ pub struct Lobby {
     /// The rule set of a Klaverjas table (US-214); a table stored before it plays the Amsterdam rules.
     #[serde(default)]
     klaverjas_rules: KlaverjasRules,
+    /// The rule set of a Pilotta table (US-217); a table stored before it plays the Cypriot rules.
+    #[serde(default)]
+    pilotta_rules: PilottaRules,
     target: i32,
     turn_timer_seconds: u32,
     /// Whether people may watch the game (US-071); the owner of a private table allows it before the start.
@@ -118,6 +121,7 @@ impl Lobby {
             announcements: true,
             all_trumps: true,
             klaverjas_rules: KlaverjasRules::default(),
+            pilotta_rules: PilottaRules::default(),
             target: default_target(variant),
             turn_timer_seconds: 0,
             spectators: false,
@@ -166,6 +170,7 @@ impl Lobby {
             announcements,
             all_trumps,
             klaverjas_rules: KlaverjasRules::default(),
+            pilotta_rules: PilottaRules::default(),
             target,
             turn_timer_seconds: 0,
             spectators: false,
@@ -239,6 +244,21 @@ impl Lobby {
         } else {
             KlaverjasRules::default()
         }
+    }
+
+    /// The rule set a Pilotta table plays by (US-217); Pilotta at any other table, where it changes nothing.
+    pub fn pilotta_rules(&self) -> PilottaRules {
+        if self.variant == Variant::Pilotta {
+            self.pilotta_rules
+        } else {
+            PilottaRules::default()
+        }
+    }
+
+    /// A local table with the given Pilotta rule set, chosen in the setup sheet (US-217).
+    pub fn with_pilotta_rules(mut self, rules: PilottaRules) -> Self {
+        self.pilotta_rules = rules;
+        self
     }
 
     /// A local table with the given Klaverjas rule set, chosen in the setup sheet (US-214).
@@ -504,6 +524,23 @@ impl Lobby {
         Ok(())
     }
 
+    /// Before the game starts, the owner of a private table may choose the Pilotta rule set (US-217).
+    pub fn set_pilotta_rules(
+        &mut self,
+        position: usize,
+        rules: PilottaRules,
+    ) -> Result<(), Refusal> {
+        if self.is_public() {
+            return Err(conflict("public-pilotta-rules", msg::PUBLIC_PILOTTA_RULES));
+        }
+        self.owned_by(position, msg::OWNER_SETS_PILOTTA_RULES)?;
+        if self.status != Status::WaitingForPlayers {
+            return Err(conflict("settings-locked", msg::PILOTTA_RULES_LOCKED));
+        }
+        self.pilotta_rules = rules;
+        Ok(())
+    }
+
     /// Before the game starts, the owner of a private table may choose the Klaverjas rule set (US-214).
     pub fn set_klaverjas_rules(
         &mut self,
@@ -545,6 +582,8 @@ pub fn valid_target(variant: Variant, target: i32) -> Result<i32, Refusal> {
         Ok(target)
     } else if variant == Variant::BazarBlot {
         Err(conflict("invalid-target", msg::BAZAR_BLOT_TARGET_CHOICES))
+    } else if variant == Variant::Pilotta {
+        Err(conflict("invalid-target", msg::PILOTTA_TARGET_CHOICES))
     } else {
         Err(conflict("invalid-target", msg::TARGET_CHOICES))
     }

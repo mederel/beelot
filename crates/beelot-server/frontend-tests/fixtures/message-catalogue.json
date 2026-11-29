@@ -115,6 +115,21 @@
     "params": {}
   },
   {
+    "code": "public-pilotta-rules",
+    "english": "Public tables always play Pilotta with the Cypriot rules.",
+    "params": {}
+  },
+  {
+    "code": "owner-sets-pilotta-rules",
+    "english": "Only the table owner can change the Pilotta rules.",
+    "params": {}
+  },
+  {
+    "code": "pilotta-rules-locked",
+    "english": "The Pilotta rules cannot change after the game starts.",
+    "params": {}
+  },
+  {
     "code": "public-target",
     "english": "Public tables always play to 1,000 points.",
     "params": {}
@@ -132,6 +147,11 @@
   {
     "code": "target-choices",
     "english": "The match target must be 500, 1,000, 1,500 or 2,000 points.",
+    "params": {}
+  },
+  {
+    "code": "pilotta-target-choices",
+    "english": "The match target must be 101, 151, 201, 251, 301, 351 or 401 points.",
     "params": {}
   },
   {
@@ -483,6 +503,120 @@
     "code": "call-recontra",
     "english": "Recontra!",
     "params": {}
+  },
+  {
+    "code": "call-double",
+    "english": "Double!",
+    "params": {}
+  },
+  {
+    "code": "auction-double",
+    "english": "You doubles: the bidding is closed.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-double",
+    "english": "Chloe doubles: the bidding is closed.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "call-redouble",
+    "english": "Redouble!",
+    "params": {}
+  },
+  {
+    "code": "auction-redouble",
+    "english": "You redoubles.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-redouble",
+    "english": "Chloe redoubles.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "call-vida",
+    "english": "Vida!",
+    "params": {}
+  },
+  {
+    "code": "auction-vida",
+    "english": "You says vida: the bidding is closed.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-vida",
+    "english": "Chloe says vida: the bidding is closed.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "call-kontra-vida",
+    "english": "Kontra vida!",
+    "params": {}
+  },
+  {
+    "code": "auction-kontra-vida",
+    "english": "You says kontra vida.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-kontra-vida",
+    "english": "Chloe says kontra vida.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "call-third-vida",
+    "english": "Third vida!",
+    "params": {}
+  },
+  {
+    "code": "auction-third-vida",
+    "english": "You says third vida.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-third-vida",
+    "english": "Chloe says third vida.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "call-fourth-vida",
+    "english": "Fourth vida!",
+    "params": {}
+  },
+  {
+    "code": "auction-fourth-vida",
+    "english": "You says fourth vida.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "auction-fourth-vida",
+    "english": "Chloe says fourth vida.",
+    "params": {
+      "name": "Chloe"
+    }
   },
   {
     "code": "call-kaput",
@@ -923,6 +1057,16 @@
     "params": {}
   },
   {
+    "code": "auction-dealt-pilotta",
+    "english": "Eight cards have been dealt. Bid from 8 to 25 tens of points in a suit, or pass.",
+    "params": {}
+  },
+  {
+    "code": "auction-redealt-pilotta",
+    "english": "Everyone passed. The cards have been redealt.",
+    "params": {}
+  },
+  {
     "code": "auction-dealt-bela",
     "english": "Six cards have been dealt. Name the trump suit or say dalje (pass).",
     "params": {}
@@ -970,6 +1114,20 @@
   {
     "code": "declared-rebelote",
     "english": "You declares Rebelote: 20 bonus points.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "declared-pilotta",
+    "english": "You declares Pilotta.",
+    "params": {
+      "name": "You"
+    }
+  },
+  {
+    "code": "declared-repilotta",
+    "english": "You declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "You"
     }
@@ -1216,6 +1374,20 @@
   {
     "code": "declared-rebelote",
     "english": "Chloe declares Rebelote: 20 bonus points.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "declared-pilotta",
+    "english": "Chloe declares Pilotta.",
+    "params": {
+      "name": "Chloe"
+    }
+  },
+  {
+    "code": "declared-repilotta",
+    "english": "Chloe declares Re-Pilotta: 20 bonus points.",
     "params": {
       "name": "Chloe"
     }

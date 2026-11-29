@@ -54,6 +54,8 @@ enum VariantChoice {
     Klaverjas,
     /// Bazar Blot (US-216); not part of `both` either.
     BazarBlot,
+    /// Pilotta (US-217); not part of `both` either.
+    Pilotta,
     Both,
 }
 
@@ -65,6 +67,7 @@ impl VariantChoice {
             VariantChoice::Bela => &[Variant::Bela],
             VariantChoice::Klaverjas => &[Variant::Klaverjas],
             VariantChoice::BazarBlot => &[Variant::BazarBlot],
+            VariantChoice::Pilotta => &[Variant::Pilotta],
             VariantChoice::Both => &[Variant::Classic, Variant::Contree],
         }
     }
