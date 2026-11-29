@@ -12,7 +12,8 @@ pub mod rules;
 pub mod scoring;
 
 pub use card::{
-    Card, Difficulty, KlaverjasRules, PilottaRules, Rank, Seat, Suit, Team, Trump, Variant,
+    Card, DeckKind, Difficulty, KlaverjasRules, PilottaRules, Rank, Seat, Suit, Team, Trump,
+    Variant,
 };
 pub use error::GameError;
 pub use rng::{RandomSource, SplitMix64, shuffle};

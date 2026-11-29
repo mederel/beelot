@@ -1,10 +1,10 @@
-//! The 32 cards between two deals, as a face-down pile listed from its top card, and how they were
+//! The 32 (or, in the Jass games, 36) cards between two deals, as a face-down pile listed from its top card, and how they were
 //! put together (US-085): shuffled for the first deal of a match, then gathered from the previous
 //! deal without a shuffle.
 
 use serde::{Deserialize, Serialize};
 
-use crate::card::Card;
+use crate::card::{Card, DeckKind};
 use crate::rng::{RandomSource, shuffle};
 
 /// How a deck was put together.
@@ -66,23 +66,34 @@ pub struct Cut {
     pub cards: Vec<Card>,
 }
 
+/// The size of the 32-card Belote deck.
 pub const SIZE: usize = 32;
 /// Each part of a cut keeps at least this many cards.
 pub const MIN_CUT: usize = 3;
 
-const NOT_A_DECK: &str = "A deck holds the 32 cards once each.";
+const NOT_A_DECK: &str = "A deck holds the 32 or the 36 cards once each.";
 
+/// Whether the cards are the 32 cards, or the 36 of the Jass deck, once each.
 fn holds_every_card_once(cards: &[Card]) -> bool {
     let mut sorted = cards.to_vec();
     sorted.sort_by_key(|card| (card.suit.ordinal(), card.rank as usize));
     sorted.dedup();
-    cards.len() == SIZE && sorted.len() == SIZE
+    [DeckKind::Piquet32, DeckKind::Jass36]
+        .into_iter()
+        .any(|kind| sorted == sorted_cards(kind))
+        && cards.len() == sorted.len()
+}
+
+fn sorted_cards(kind: DeckKind) -> Vec<Card> {
+    let mut cards = kind.cards();
+    cards.sort_by_key(|card| (card.suit.ordinal(), card.rank as usize));
+    cards
 }
 
 impl Deck {
     /// # Panics
     ///
-    /// When the cards are not the 32 cards once each.
+    /// When the cards are not the 32 or the 36 cards once each.
     fn new(
         cards: Vec<Card>,
         gathering: Gathering,
@@ -103,7 +114,12 @@ impl Deck {
     /// A shuffled deck, for the first deal of a match: the same seeded generator gives the same
     /// deck.
     pub fn shuffled(rng: &mut dyn RandomSource) -> Self {
-        let mut cards = Card::deck();
+        Self::shuffled_kind(DeckKind::Piquet32, rng)
+    }
+
+    /// A shuffled deck of the given kind (US-220).
+    pub fn shuffled_kind(kind: DeckKind, rng: &mut dyn RandomSource) -> Self {
+        let mut cards = kind.cards();
         shuffle(&mut cards, rng);
         Deck::new(cards, Gathering::Shuffled, 0, 0, false)
     }
@@ -112,7 +128,7 @@ impl Deck {
     ///
     /// # Panics
     ///
-    /// When the cards are not the 32 cards once each.
+    /// When the cards are not the 32 or the 36 cards once each.
     pub fn gathered_hands(cards: Vec<Card>) -> Self {
         Deck::new(cards, Gathering::Hands, 0, 0, false)
     }
@@ -122,7 +138,7 @@ impl Deck {
     ///
     /// # Panics
     ///
-    /// When the piles do not hold the 32 cards once each.
+    /// When the piles do not hold the 32 or the 36 cards once each.
     pub fn gathered_piles(
         north_south_pile: &[Card],
         east_west_pile: &[Card],
@@ -166,7 +182,8 @@ impl Deck {
 
     /// Cuts at a random point, keeping at least three cards in each part.
     pub fn cut(&self, rng: &mut dyn RandomSource) -> Cut {
-        let lifted = MIN_CUT + rng.next_int((SIZE - 2 * MIN_CUT + 1) as i32) as usize;
+        let size = self.cards.len();
+        let lifted = MIN_CUT + rng.next_int((size - 2 * MIN_CUT + 1) as i32) as usize;
         self.cut_at(lifted)
     }
 
@@ -177,7 +194,7 @@ impl Deck {
     /// When either part would keep fewer than three cards.
     pub fn cut_at(&self, lifted: usize) -> Cut {
         assert!(
-            (MIN_CUT..=SIZE - MIN_CUT).contains(&lifted),
+            (MIN_CUT..=self.cards.len() - MIN_CUT).contains(&lifted),
             "Each part of a cut keeps at least {MIN_CUT} cards."
         );
         let mut cards = self.cards[lifted..].to_vec();
@@ -197,4 +214,56 @@ pub fn pile_trick(pile: &[Card], trick: &[Card]) -> Vec<Card> {
 /// Counting turns the cards over one by one onto a new pile, so the pile ends up in reverse order.
 pub fn count(pile: &[Card]) -> Vec<Card> {
     pile.iter().rev().copied().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::card::DeckKind;
+    use crate::rng::SplitMix64;
+
+    #[test]
+    fn a_jass_deck_shuffles_cuts_and_gathers() {
+        let deck = Deck::shuffled_kind(DeckKind::Jass36, &mut SplitMix64::new(7));
+        assert_eq!(deck.cards().len(), 36);
+        assert_eq!(deck.cut_at(3).cards.len(), 36);
+        assert_eq!(deck.cut_at(33).lifted, 33);
+        let cut = deck.cut(&mut SplitMix64::new(9));
+        assert!((MIN_CUT..=36 - MIN_CUT).contains(&cut.lifted));
+        let (north_south, east_west) = deck.cards().split_at(18);
+        let gathered = Deck::gathered_piles(north_south, east_west, true);
+        assert_eq!(gathered.cards().len(), 36);
+    }
+
+    #[test]
+    #[should_panic(expected = "Each part of a cut keeps at least")]
+    fn a_jass_cut_keeps_three_cards_below() {
+        Deck::shuffled_kind(DeckKind::Jass36, &mut SplitMix64::new(7)).cut_at(34);
+    }
+
+    #[test]
+    fn a_belote_deck_shuffles_as_before() {
+        let deck = Deck::shuffled(&mut SplitMix64::new(7));
+        let same = Deck::shuffled_kind(DeckKind::Piquet32, &mut SplitMix64::new(7));
+        assert_eq!(deck, same);
+    }
+
+    #[test]
+    fn a_deck_of_32_cards_with_a_six_is_refused() {
+        let mut cards = Card::deck();
+        cards[0] = "6S".parse().unwrap();
+        let json = serde_json::json!({
+            "cards": cards,
+            "gathering": "SHUFFLED",
+            "northSouthPile": 0,
+            "eastWestPile": 0,
+            "northSouthOnTop": false,
+        });
+        let refused = serde_json::from_value::<Deck>(json).unwrap_err();
+        assert!(
+            refused
+                .to_string()
+                .contains("A deck holds the 32 or the 36 cards once each.")
+        );
+    }
 }

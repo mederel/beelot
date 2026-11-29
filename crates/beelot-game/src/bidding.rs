@@ -253,7 +253,8 @@ impl BiddingState {
             all_trumps: false,
             klaverjas_rules: KlaverjasRules::default(),
         };
-        let deck = deck.unwrap_or_else(|| Deck::shuffled(&mut *state.rng));
+        let deck =
+            deck.unwrap_or_else(|| Deck::shuffled_kind(variant.deck_kind(), &mut *state.rng));
         state.deal(deck);
         state
     }
@@ -780,7 +781,7 @@ impl BiddingState {
     /// them in play order, each hand in the order it was dealt, then the upturned card and the rest
     /// of the deck. The deal passes to the next player.
     fn redeal(&mut self) {
-        let mut gathered = Vec::with_capacity(crate::deck::SIZE);
+        let mut gathered = Vec::with_capacity(self.variant.deck_kind().size());
         for offset in 1..=self.seats() {
             gathered.extend_from_slice(&self.hands[(self.dealer + offset) % self.seats()]);
         }
