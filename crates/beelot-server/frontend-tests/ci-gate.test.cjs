@@ -205,3 +205,8 @@ test("every job has a time limit", () => {
     }
   }
 });
+
+test("Renovate reads the database tests' MariaDB tag, which its default ignorePaths would skip (tests/)", () => {
+  const config = JSON.parse(read(".github/renovate.json"));
+  assert.ok(!(config.ignorePaths ?? ["**/tests/**"]).includes("**/tests/**"), "ignorePaths leaves crates/beelot-server/tests/common/db.rs to the regex manager");
+});
