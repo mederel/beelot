@@ -280,7 +280,7 @@ async fn the_build_s_files_keep_fixed_names_and_are_revalidated_with_an_etag() {
 
 #[tokio::test]
 async fn a_missing_file_under_assets_is_never_kept() {
-    for path in ["/assets/app-AAAAAAAA.js", "/assets/nothing.css", "/assets/"] {
+    for path in ["/assets/app-missing.js", "/assets/nothing.css", "/assets/"] {
         let response = get(path).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
         assert_eq!(response.headers()["cache-control"], "no-cache", "{path}");
