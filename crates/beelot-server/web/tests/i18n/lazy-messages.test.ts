@@ -21,7 +21,7 @@ describe("lazy message texts", () => {
 
   test("the built page's main script holds none of the French or Dutch texts of the codes", () => {
     const index = staticFile("index.html");
-    const main = /src="\/(assets\/app-[\w-]+\.js)"/.exec(index)?.[1];
+    const main = /src="\/(assets\/app\.js)"/.exec(index)?.[1];
     assert.ok(main, "index.html names the main script");
     const script = staticFile(main);
     assert.ok(script.includes("This table does not exist."), "the main script holds the English texts");

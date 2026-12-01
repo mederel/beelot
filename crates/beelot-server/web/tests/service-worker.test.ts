@@ -1,5 +1,5 @@
-// US-191: the built files are named after their content, the service worker keeps them first, and everything else is still
-// asked from the server again, so that a new version is seen on the next load and never a new page with old scripts. The
+// The built files keep fixed names, and the service worker asks the server for every one of them again (the server answers a
+// 304 for an unchanged file), so that a new version is seen on the next load and never a new page with old scripts. The
 // built `sw.js` runs here against a fake cache and a fake network.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -11,10 +11,10 @@ const staticDir = "../static";
 const worker = readFileSync(join(staticDir, "sw.js"), "utf8");
 const built = readdirSync(join(staticDir, "assets")).map((name) => `/assets/${name}`);
 
-test("every file the build writes under assets/ carries a hash of its content", () => {
+test("the build's files keep fixed names, with no hash in them", () => {
   assert.ok(built.length >= 8);
-  for (const path of built) assert.match(path, /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/, path);
-  // The page and the files copied as they are keep their names.
+  for (const path of built) assert.doesNotMatch(path, /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/, path);
+  assert.ok(built.includes("/assets/app.js"));
   assert.deepEqual(
     readdirSync(staticDir).filter((name) => /\.(js|css)$/.test(name)),
     ["sw.js"]
@@ -73,40 +73,21 @@ function run(kept: string[]) {
   return { fire, network };
 }
 
-test("a built file that the worker holds is served from the cache, without asking the server", async () => {
-  const script = built.find((path) => /\/app-/.test(path)) as string;
-  const { fire, network } = run([script]);
-  const answer = await fire(script);
-  assert.equal(answer.from, "cache");
-  assert.deepEqual(network, []);
-});
-
-test("a built file the worker does not hold yet is fetched once and kept", async () => {
-  const stylesheet = built.find((path) => path.endsWith(".css")) as string;
-  const { fire, network } = run([]);
-  await fire(stylesheet);
-  await fire(stylesheet);
-  assert.deepEqual(
-    network.map((request) => request.path),
-    [stylesheet],
-    "the second request did not reach the network"
-  );
-});
-
-test("the page, the manifest and the icons are asked from the server every time", async () => {
+test("every file, built or copied, is asked from the server every time", async () => {
   const { fire, network } = run(["/", "/manifest.webmanifest", "/icon-192.png"]);
   for (const [path, mode] of [
     ["/rules", "navigate"],
     ["/manifest.webmanifest", "cors"],
     ["/icon-192.png", "cors"],
-    ["/privacy-policy.json", "cors"]
+    ["/privacy-policy.json", "cors"],
+    ["/assets/app.js", "cors"]
   ] as const) {
     const answer = await fire(path, mode);
     assert.equal(answer.from, "network", path);
     // Compared as text: the worker runs in a context of its own, whose objects have other prototypes.
     assert.equal(JSON.stringify(answer.init), '{"cache":"no-cache"}', path);
   }
-  assert.equal(network.length, 4);
+  assert.equal(network.length, 5);
 });
 
 test("the API and the music are left to the browser", async () => {

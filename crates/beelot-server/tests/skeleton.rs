@@ -25,7 +25,7 @@ const SPA_PATHS: [&str; 16] = [
     "/privacy",
 ];
 
-/// The files the build wrote under `/assets`, as paths: their names carry a hash of their content (US-191).
+/// The files the build wrote under `/assets`, as paths.
 fn built_assets() -> Vec<String> {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/static/assets");
     let mut paths: Vec<String> = std::fs::read_dir(dir)
@@ -46,7 +46,7 @@ fn named_in_index(marker: &str, prefix: &str) -> String {
 
 /// The page's script.
 fn app_script() -> String {
-    named_in_index("src=\"", "/assets/app-")
+    named_in_index("src=\"", "/assets/app.js")
 }
 
 async fn get(path: &str) -> axum::http::Response<Body> {
@@ -234,29 +234,45 @@ async fn pages_and_files_that_keep_their_name_are_revalidated_on_every_load() {
     }
 }
 
-const IMMUTABLE: &str = "public, max-age=31536000, immutable";
-
 #[tokio::test]
-async fn the_build_s_files_are_named_after_their_content_and_kept_for_a_year() {
+async fn the_build_s_files_keep_fixed_names_and_are_revalidated_with_an_etag() {
     let assets = built_assets();
     assert!(assets.len() >= 8, "the build wrote its files: {assets:?}");
     for path in &assets {
-        // `name-HASH.ext`: the hash is eight characters of letters, digits, `_` and `-`.
-        let (stem, _) = path.rsplit_once('.').unwrap();
-        let hash = &stem[stem.len() - 8..];
-        assert!(
-            stem.as_bytes()[stem.len() - 9] == b'-'
-                && hash
-                    .chars()
-                    .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-'),
-            "{path} carries a hash"
-        );
         let response = get(path).await;
         assert_eq!(response.status(), StatusCode::OK, "{path}");
-        assert_eq!(response.headers()["cache-control"], IMMUTABLE, "{path}");
+        assert_eq!(response.headers()["cache-control"], "no-cache", "{path}");
+        let tag = response.headers()["etag"].clone();
+        // A browser that holds the current content is told so, without the file.
+        let again = router(test_state())
+            .oneshot(
+                Request::get(path)
+                    .header("if-none-match", tag.clone())
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(again.status(), StatusCode::NOT_MODIFIED, "{path}");
+        assert_eq!(again.headers()["etag"], tag, "{path}");
+        assert_eq!(again.headers()["cache-control"], "no-cache", "{path}");
     }
+    // A tag that is not the file's current one gets the file.
+    let stale = router(test_state())
+        .oneshot(
+            Request::get("/assets/app.js")
+                .header("if-none-match", "W/\"0000\"")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(stale.status(), StatusCode::OK);
     // The page names its script and its stylesheet by those names.
-    for (marker, prefix) in [("src=\"", "/assets/app-"), ("href=\"", "/assets/style-")] {
+    for (marker, prefix) in [
+        ("src=\"", "/assets/app.js"),
+        ("href=\"", "/assets/style.css"),
+    ] {
         let path = named_in_index(marker, prefix);
         assert!(assets.contains(&path), "{path} is built");
     }
@@ -339,7 +355,7 @@ async fn the_asset_links_file_names_the_android_app_once_its_certificate_is_know
 fn the_gradient_text_has_no_text_stroke() {
     // A text stroke is painted over a `background-clip: text` gradient on Android Chrome (paint-order is ignored),
     // which eats the glyphs of the home headline. The gradient text must have no stroke.
-    let stylesheet = named_in_index("href=\"", "/assets/style-");
+    let stylesheet = named_in_index("href=\"", "/assets/style.css");
     let css = std::fs::read_to_string(format!("{}/static{stylesheet}", env!("CARGO_MANIFEST_DIR")))
         .unwrap();
     let rule = css
