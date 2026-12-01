@@ -24,11 +24,11 @@ export default defineConfig({
     reportCompressedSize: false,
     rolldownOptions: {
       output: {
-        // Every file the build writes is named after its content (US-191): the server keeps them forever, and a new build
-        // is a new name. Only `index.html`, the service worker and what is copied from public/ keep their names.
-        entryFileNames: "assets/app-[hash].js",
-        chunkFileNames: "assets/[name]-[hash].js",
-        assetFileNames: "assets/[name]-[hash][extname]"
+        // Every file keeps a fixed name: nothing in the repository or in CI depends on a hash. The server tags each file
+        // with a hash of its content (an ETag) and has it revalidated on every load, so an unchanged file costs a 304.
+        entryFileNames: "assets/app.js",
+        chunkFileNames: "assets/[name].js",
+        assetFileNames: "assets/[name][extname]"
       }
     }
   },

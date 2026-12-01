@@ -22,6 +22,7 @@ use crate::auth::passkeys::Passkeys;
 use crate::clock::Clock;
 use crate::config::Config;
 use crate::error::AppError;
+use crate::etags;
 use crate::limits::{self, RateLimits};
 use crate::logs::ErrorLog;
 use crate::privacy::events::SecurityEvents;
@@ -202,6 +203,7 @@ pub fn router(state: AppState) -> Router {
     }
     let files = compression
         .layer(ServeDir::new(static_dir).not_found_service(axum::routing::any(not_found)));
+    let etags = etags::compute(static_dir, &SPA_PATHS);
     let max_header_bytes = state.config.limits.max_header_bytes;
     let max_request_bytes = state.config.limits.max_request_bytes;
     let rate_limits = state.rate_limits.clone();
@@ -229,10 +231,11 @@ pub fn router(state: AppState) -> Router {
                 header::CACHE_CONTROL,
                 HeaderValue::from_static("no-cache"),
             ))
-            // The scripts, styles and fonts of the build are named after their content, so a name never changes what it
-            // holds (US-191): browsers keep them for a year without asking again. Inside the layer above, which then
-            // leaves the header alone.
-            .layer(middleware::from_fn(immutable_assets))
+            // A file the browser already holds in its current content costs a 304: each one is tagged with a hash of its
+            // content (the build's files keep fixed names).
+            .layer(middleware::from_fn(move |request, next| {
+                etags::revalidate(etags.clone(), request, next)
+            }))
             .layer(SetResponseHeaderLayer::overriding(
                 header::REFERRER_POLICY,
                 HeaderValue::from_static("no-referrer"),
@@ -271,22 +274,6 @@ pub fn router(state: AppState) -> Router {
                 limits::size::limit(max_request_bytes, request, next)
             })),
     )
-}
-
-/// What the build's files are served with: only a file that exists is kept (a 404 for a name not built yet must not stay in
-/// a cache).
-const IMMUTABLE_ASSET: &str = "public, max-age=31536000, immutable";
-
-async fn immutable_assets(request: Request<Body>, next: Next) -> Response {
-    let hashed = request.uri().path().starts_with("/assets/");
-    let mut response = next.run(request).await;
-    if hashed && matches!(response.status(), StatusCode::OK | StatusCode::NOT_MODIFIED) {
-        response.headers_mut().insert(
-            header::CACHE_CONTROL,
-            HeaderValue::from_static(IMMUTABLE_ASSET),
-        );
-    }
-    response
 }
 
 async fn not_found() -> AppError {

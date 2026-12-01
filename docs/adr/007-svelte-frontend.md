@@ -34,10 +34,12 @@ Constraints that any choice must keep:
    first. Files that are copied as they are (the privacy policy, the music, the icons, the manifest) live in `web/public/`.
 3. **The build output is committed.** Nothing else in the repository changes: the server serves `static/`, the packages copy
    it, the Rust tests read it. The output first had fixed names (`app.js`, `app.css`, `chunks/*.js`, `assets/*`), with
-   every file revalidated on each load (`Cache-Control: no-cache`). **Amended by US-191:** the scripts, styles and fonts are
-   written to `assets/name-HASH.ext`, named after their content; the server sends them with `Cache-Control: public,
-   max-age=31536000, immutable`, and the service worker serves them from its cache first. `index.html`, `sw.js` and the files
-   copied from `web/public/` keep their names and are still revalidated.
+   every file revalidated on each load (`Cache-Control: no-cache`). **US-191 briefly named the scripts, styles and
+   fonts after their content (`assets/name-HASH.ext`, kept for a year); that was dropped because every build rewrote the
+   committed files' names, and tests and CI scripts had to know them.** The names are fixed again, and the server tags each
+   file with an `ETag`, a hash of its content computed at startup (the music excepted), and answers `304` to a request that
+   holds the current one. A hash in the name stays out of the repository, and an unchanged file still costs no download. The
+   service worker asks the server for every file and falls back to its copy only offline.
 4. **CI checks that the output matches the sources**: the `check` job runs `npm ci`, the type check, the tests and the build,
    then fails if `git status --porcelain crates/beelot-server/static` is not empty, printing the difference. Whoever changes
    `web/` commits the rebuilt `static/` with it, like `Cargo.lock`.
