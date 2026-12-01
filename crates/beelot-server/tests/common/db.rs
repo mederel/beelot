@@ -4,7 +4,7 @@
 //! exited, however it exits: even a start that hangs or is interrupted leaves nothing behind.
 //!
 //! With `BEELOT_TEST_MARIADB_PORT` set, the tests use the MariaDB already listening on that port of 127.0.0.1 (as root,
-//! without a password: `docker run -d -p 3307:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 mariadb:13.0`) and start no
+//! without a password: `docker run -d -p 3307:3306 -e MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=1 mariadb:13.1`) and start no
 //! container. CI does so: one server for every test, which cargo-nextest's process per test needs. The databases the tests
 //! create are not dropped: give it a server you throw away.
 
@@ -27,7 +27,7 @@ static SERVER: OnceLock<(String, u16)> = OnceLock::new();
 /// otherwise leave an anonymous volume behind each run), labelled with the pid of this process.
 pub fn mariadb() -> ContainerRequest<Mariadb> {
     Mariadb::default()
-        .with_tag("13.0")
+        .with_tag("13.1")
         .with_mount(Mount::tmpfs_mount("/var/lib/mysql"))
         .with_label(OWNER_LABEL, std::process::id().to_string())
 }
