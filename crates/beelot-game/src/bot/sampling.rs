@@ -251,6 +251,7 @@ fn score(
         tricks,
         current_trick: trick,
         first_leader: view.seat,
+        direction: view.direction,
     });
     outcome(
         view,
@@ -305,6 +306,7 @@ pub(crate) fn outcome(
             north_south_tricks: 4,
             north_south_announcements: announcements[0],
             east_west_announcements: announcements[1],
+            capot_points: crate::scoring::default_capot_points(),
         },
         &[] as &[Declaration],
     );
@@ -381,7 +383,7 @@ mod tests {
     use crate::bidding::BiddingState;
     use crate::board::GameBoard;
     use crate::bot::turns::{play_turn, take_auction_turn};
-    use crate::card::{Suit, Trump, Variant};
+    use crate::card::{Direction, Suit, Trump, Variant};
     use crate::rng::SplitMix64;
 
     fn card(code: &str) -> Card {
@@ -527,6 +529,7 @@ mod tests {
             revealed_announcements: revealed,
             players: 4,
             predictions: Vec::new(),
+            direction: Direction::Clockwise,
         }
     }
 

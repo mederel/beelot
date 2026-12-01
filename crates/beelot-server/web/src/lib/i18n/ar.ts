@@ -848,6 +848,14 @@ export const ar: Dictionary = {
     "يُحتسب الروم في كل أكلة للفريق الرابح: ثلاث بطاقات متتالية 20، أربع 50، أربع من نفس الرتبة 100 (أربعة جاكات 200)، وملك وسيدة الأتو (stuk) 20. يجب أن يسجل الفريق اللاعب أكثر من نصف مجموع النقاط، الروم ضمنها، وإلا فهو نات: لا يسجل شيئًا ويسجل الخصوم 162 وكل الروم. ربح كل الأكات هو بيت، 100 روم إضافية. يُلعب Klaverjas حتى 1,500 نقطة افتراضيًا.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "قواعد هولندية، أمستردام أو روتردام، مع الروم والنات",
   "Klaverjas rules": "قواعد Klaverjas",
+  "Classic rules": "القواعد الكلاسيكية",
+  "Classic": "كلاسيكية",
+  "Moroccan": "مغربية",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "في المغرب، يسير اللعب عكس اتجاه عقارب الساعة، وقيمة الكابوت 252 نقطة، وعلى اللاعب الأول أن يأخذ الولد المكشوف.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "تُلعب البلوت بالقواعد المغربية: عكس اتجاه عقارب الساعة، والكابوت 252 نقطة، وأخذ الولد المكشوف إجباري.",
+  "Belote is played with the classic rules.": "تُلعب البلوت بالقواعد الكلاسيكية.",
   "Amsterdams": "Amsterdams",
   "Rotterdams": "Rotterdams",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -1024,6 +1032,9 @@ export const arMessages: MessageTable = {
   "public-klaverjas-rules": "الطاولات العامة تُلعب دائمًا Klaverjas بقواعد أمستردام.",
   "owner-sets-klaverjas-rules": "صاحب الطاولة وحده هو من يغير قواعد Klaverjas.",
   "klaverjas-rules-locked": "لا يمكن تغيير قواعد Klaverjas بعد بدء المباراة.",
+  "public-classic-rules": "تلعب الطاولات العامة دائمًا البلوت الكلاسيكية بالقواعد الكلاسيكية.",
+  "owner-sets-classic-rules": "فقط صاحب الطاولة يمكنه تغيير القواعد الكلاسيكية.",
+  "classic-rules-locked": "لا يمكن تغيير القواعد الكلاسيكية بعد بدء اللعبة.",
   "public-target": "الطاولات العامة تُلعب دائمًا حتى 1,000 نقطة.",
   "owner-sets-target": "صاحب الطاولة وحده هو من يغير هدف المباراة.",
   "target-locked": "لا يمكن تغيير هدف المباراة بعد بدء المباراة.",

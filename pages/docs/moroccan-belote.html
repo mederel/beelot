@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moroccan Belote - Beelot docs</title>
+<meta name="description" content="The rules of Belote as played in Morocco, as rule options of Classic Belote in Beelot: counter-clockwise play, the 252 capot and the forced take on an upturned jack.">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="../"><img src="../images/logo.svg" alt="" width="40" height="40"><span>Beelot</span></a>
+    <nav aria-label="Site" class="top-links">
+      <a href="./">Docs</a>
+      <a href="https://github.com/mederel/beelot">Source</a>
+      <a class="pill" href="{{PLAY_URL}}/" data-play>Play now</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Documentation">
+    <ul>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="install.html">Install</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="https.html">HTTPS</a></li>
+      <li><a href="opentelemetry.html">OpenTelemetry</a></li>
+      <li><a href="openobserve.html">OpenObserve</a></li>
+      <li><a href="backup.html">Back up and restore</a></li>
+      <li><a href="android.html">Android app</a></li>
+      <li><a href="music.html">Table music</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
+      <li><a href="bela.html">Bela</a></li>
+      <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
+      <li><a href="klaberjass.html">Klaberjass</a></li>
+      <li><a href="klaverjas.html">Klaverjas</a></li>
+      <li><a href="pilotta.html">Pilotta</a></li>
+      <li><a href="schieber.html">Schieber</a></li>
+      <li><a href="coiffeur.html">Coiffeur</a></li>
+      <li><a href="differenzler.html">Differenzler</a></li>
+      <li><a href="moroccan-belote.html" aria-current="page">Moroccan Belote</a></li>
+      <li><a href="develop.html">Develop and verify</a></li>
+      <li><a href="layout-tests.html">Layout tests</a></li>
+      <li><a href="release.html">Release build</a></li>
+      <li><a href="arena.html">Bot arena</a></li>
+      <li><a href="benchmark.html">Solver benchmark</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="doc">
+    <h1 id="moroccan-belote">Moroccan Belote</h1>
+<p>Moroccan Belote — «البلوت المغربي» — is the Belote of Morocco's cafés. Beelot plays it as rule options of Classic Belote, not as a variant of its own: the deal, the two bidding rounds, the trump's jack and nine, the 162 points of a deal, the failed contract, the belote's 20, the announcements and the 1,000-point match are Classic's. Three options differ, and they are chosen in the setup sheet of a solo or pass-and-play table, or by the owner of a private table in its lobby, before the start; public tables play the classic rules.</p>
+<h2 id="rules">The Moroccan options</h2>
+<ul>
+<li><strong>Counter-clockwise play.</strong> The play runs counter-clockwise («عكس عقارب الساعة»): the dealer's right speaks first in the auction and leads the first trick, the deal passes to the dealer's right, and the player on the other side cuts.</li>
+<li><strong>The capot scores 252.</strong> Taking all eight tricks («الكابو») scores 252 instead of the classic 250, without the last trick's 10.</li>
+<li><strong>The forced take («الفورص»).</strong> When the upturned card is a jack («ولد»), the first player must take it: they may not pass in the first round.</li>
+</ul>
+<h2 id="shared">What is shared with Classic Belote</h2>
+<ul>
+<li><strong>Cards and deal.</strong> 32 cards, 7 to ace — in Morocco the Spanish-suited pack, whose cavalier takes the queen's place. Five cards to each player, then the next card turned up.</li>
+<li><strong>Bidding.</strong> From the dealer's right, each player takes the upturned card («تاخذ») — its suit becomes trump — or passes («تجوز»). If all four pass, a second round names any other suit; if all pass again, the next dealer re-deals. The taker takes the upturned card plus two more; the others take three more. There is no coinche.</li>
+<li><strong>Trump and points.</strong> Trump: jack 20, nine 14, ace 11, ten 10, king 4, cavalier 3. Other suits: ace 11, ten 10, king 4, cavalier 3, jack 2. 152 points in the tricks plus 10 for the last trick («ديكس دي دير»): 162 a deal.</li>
+<li><strong>Play.</strong> Follow the suit led. If you cannot: when your partner is winning the trick, play anything; when an opponent is, you must trump, overtrumping when you can, and a lower trump is allowed when you cannot overtrump. A trump lead must be beaten when you can. Exactly Classic Belote's trumping rule.</li>
+<li><strong>Belote-rebelote.</strong> The king and cavalier of trump («بلوت» then «ريبلوت»): +20, always counted, even when the taker fails the contract.</li>
+<li><strong>Announcements.</strong> Sequences of three or more in one suit and fours of a kind: tierce 20, quarte 50, quint and more 100; carré of jacks 200, of nines 150, of aces, tens, kings and cavaliers 100; none of eights or sevens. Declared on the second trick, before playing your card; only the best announcement of the two teams scores. The same table as Classic Belote's.</li>
+<li><strong>Failed contract («دخل»).</strong> If the taker's team does not beat the defence (cards, announcements and belote together), the defence scores 162 plus every announcement that scored, and the taker keeps only its belote.</li>
+<li><strong>Match.</strong> First team to 1,000 points by default (500, 1,500 and 2,000 are the other targets); if both reach the target in the same deal, the higher score wins.</li>
+</ul>
+<p>The sources, read in full, and the choices Beelot made where they leave one to the players are written in <code>docs/superpowers/specs/2026-11-26-moroccan-belote-design.md</code>. Not implemented: the mid-match «ليتيج» (an exact tie leaves the taker's points pending for the winner of the next decided deal) and the optional entry penalty of some tables (50 or 100, never on a forced taker).</p>
+<h2 id="engine">In the engine</h2>
+<p>The options are <code>ClassicRules</code> on <code>Variant::Classic</code>: <code>direction</code> (<code>CLOCKWISE</code> or <code>COUNTER_CLOCKWISE</code>), <code>capot_points</code> (250 or 252), <code>belote_points</code> (20) and <code>forced_jack</code>; <code>ClassicRules::moroccan()</code> is the Moroccan preset. The lobby keeps them (a table stored without them plays the classic rules), the create request and the <code>settings</code> action take them as <code>classicRules</code>, and the snapshot's table sends them at a Classic table only. The auction and the board walk the seats in the table's <code>Direction</code>, the upturned jack forces the first bidder when <code>forced_jack</code> is on (the refusal code is <code>forced-take</code>), and the round's capot scores <code>capot_points</code>. The bots take a forced jack, and the double-dummy solver and the round analysis search in the table's direction. The arena takes <code>--variant moroccan</code>.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
+</footer>
+</body>
+</html>

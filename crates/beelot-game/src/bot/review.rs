@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use crate::board::{PlayView, SeatCard};
 use crate::bot::hints::{CardReason, card_reason};
 use crate::bot::solver::{DoubleDummySolver, Position, Solution};
-use crate::card::{Card, Seat, Trump, Variant};
+use crate::card::{Card, Direction, Seat, Trump, Variant};
 use crate::rules;
 
 /// A card is costly when the team could have scored at least this many more points with the best card.
@@ -46,6 +46,7 @@ fn position_after(
     played: usize,
     trump: Trump,
     first_leader: Seat,
+    direction: Direction,
 ) -> Position {
     let (completed, current) = if played == tricks[trick].len() {
         (&tricks[..=trick], Vec::new())
@@ -65,6 +66,7 @@ fn position_after(
         tricks: completed.to_vec(),
         current_trick: current,
         first_leader,
+        direction,
     }
 }
 
@@ -75,6 +77,7 @@ pub fn costly_cards(
     trump: Trump,
     seat: Seat,
     budget: Duration,
+    direction: Direction,
 ) -> Analysis {
     let started = Instant::now();
     let Some(first_leader) = tricks
@@ -100,8 +103,8 @@ pub fn costly_cards(
                 complete = false;
                 break 'search;
             }
-            let before = position_after(tricks, trick, position, trump, first_leader);
-            let after = position_after(tricks, trick, position + 1, trump, first_leader);
+            let before = position_after(tricks, trick, position, trump, first_leader, direction);
+            let after = position_after(tricks, trick, position + 1, trump, first_leader, direction);
             let best = solver.solve(&before);
             let lost = team_points(&best, seat) - team_points(&solver.solve(&after), seat);
             if let (true, Some(best_card)) = (lost >= COSTLY_POINTS, best.best_card) {
@@ -170,6 +173,7 @@ pub fn play_reasons(
                 // Reviews are of four-seat team rounds (`Variant::has_hints`).
                 players: 4,
                 predictions: Vec::new(),
+                direction: Direction::Clockwise,
             };
             let reason = card_reason(&view, played.card);
             if reason != CardReason::BestForRound {

@@ -356,6 +356,8 @@ pub struct ReviewInput {
     pub seat: usize,
     pub variant: beelot_game::Variant,
     pub declarer: usize,
+    /// The direction the round was played in (US-225).
+    pub direction: beelot_game::Direction,
 }
 
 impl ReviewInput {
@@ -851,6 +853,7 @@ impl Table {
             trump: summary.trump,
             seat,
             variant: board.variant(),
+            direction: board.direction(),
             declarer: board.declarer(),
         })
     }
@@ -985,6 +988,7 @@ impl Table {
                 pilotta_rules,
                 schieber_rules,
                 differenzler_players,
+                classic_rules,
                 turn_timer,
                 target,
             } => {
@@ -1007,6 +1011,9 @@ impl Table {
                 }
                 if let Some(players) = differenzler_players {
                     lobby.set_differenzler_players(*seat, *players)?;
+                }
+                if let Some(rules) = classic_rules {
+                    lobby.set_classic_rules(*seat, *rules)?;
                 }
                 if let Some(seconds) = turn_timer {
                     lobby.set_turn_timer(*seat, *seconds)?;
@@ -1182,18 +1189,24 @@ impl Table {
         let bidding = if self.lobby.variant() == Variant::Differenzler {
             BiddingState::differenzler(dealer, rng, deck, self.lobby.differenzler_players())
         } else {
-            BiddingState::dealt_from(self.lobby.variant(), dealer, rng, deck)
-                .with_announcements(self.lobby.announcements())
-                .with_all_trumps(self.lobby.all_trumps())
-                .with_klaverjas_rules(self.lobby.klaverjas_rules())
-                .with_pilotta_rules(self.lobby.pilotta_rules())
-                .with_schieber_rules(self.lobby.schieber_rules())
-                .with_coiffeur_slate(
-                    self.game
-                        .as_ref()
-                        .and_then(|game| game.score.coiffeur_slate())
-                        .unwrap_or_default(),
-                )
+            BiddingState::dealt_from_with_rules(
+                self.lobby.variant(),
+                dealer,
+                rng,
+                deck,
+                self.lobby.classic_rules(),
+            )
+            .with_announcements(self.lobby.announcements())
+            .with_all_trumps(self.lobby.all_trumps())
+            .with_klaverjas_rules(self.lobby.klaverjas_rules())
+            .with_pilotta_rules(self.lobby.pilotta_rules())
+            .with_schieber_rules(self.lobby.schieber_rules())
+            .with_coiffeur_slate(
+                self.game
+                    .as_ref()
+                    .and_then(|game| game.score.coiffeur_slate())
+                    .unwrap_or_default(),
+            )
         };
         self.auction_deals = bidding.deals();
         self.deal_seed = seed;
@@ -1286,6 +1299,7 @@ impl Table {
                 pilotta_rules,
                 schieber_rules,
                 differenzler_players,
+                classic_rules,
                 turn_timer,
                 target,
             } => {
@@ -1296,6 +1310,7 @@ impl Table {
                     && pilotta_rules.is_none()
                     && schieber_rules.is_none()
                     && differenzler_players.is_none()
+                    && classic_rules.is_none()
                     && turn_timer.is_none()
                     && target.is_none()
                 {
@@ -1311,6 +1326,7 @@ impl Table {
                         pilotta_rules,
                         schieber_rules,
                         differenzler_players,
+                        classic_rules,
                         turn_timer,
                         target,
                     },
@@ -1515,10 +1531,11 @@ impl Table {
         )?;
         // Anyone can open a match: the first dealer is drawn, the seat to their left speaks first (US-139).
         let seats = self.lobby.seat_count();
+        let direction = self.lobby.classic_rules().direction;
         let dealer = self
             .first_dealer
             .as_ref()
-            .map_or(first_dealer_without_draw(seats), |draw| {
+            .map_or(direction.prev(0, seats), |draw| {
                 let seats_drawn = i32::try_from(seats).unwrap_or(4);
                 usize::try_from(SplitMix64::new(draw()).next_int(seats_drawn))
                     .unwrap_or(first_dealer_without_draw(seats))
@@ -1547,11 +1564,12 @@ impl Table {
             return Err(conflict("round-not-finished", msg::ROUND_NOT_FINISHED));
         }
         let seats = self.lobby.seat_count();
-        let dealer = (self
+        let previous = self
             .bidding()
-            .map_or(first_dealer_without_draw(seats), BiddingState::dealer)
-            + 1)
-            % seats;
+            .map_or(first_dealer_without_draw(seats), BiddingState::dealer);
+        // The deal passes to the next player in play order (US-225: the dealer's right when the
+        // table plays counter-clockwise).
+        let dealer = self.lobby.classic_rules().direction.next(previous, seats);
         let seed = (self.seeds)();
         self.emit(
             now,

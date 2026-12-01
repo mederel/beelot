@@ -50,6 +50,9 @@ pub enum GameError {
     /// Differenzler: more than the 157 points of a deal.
     #[error("prediction-too-high")]
     PredictionTooHigh,
+    /// Moroccan Belote's "الفورص" (US-225): the upturned card is a jack and the first player must take it.
+    #[error("forced-take")]
+    ForcedTake,
 }
 
 impl GameError {
@@ -78,6 +81,7 @@ impl GameError {
             GameError::CoiffeurChoiceOnlyInCoiffeur => "coiffeur-choice-only-in-coiffeur",
             GameError::PredictionOnlyInDifferenzler => "prediction-only-in-differenzler",
             GameError::PredictionTooHigh => "prediction-too-high",
+            GameError::ForcedTake => "forced-take",
         }
     }
 }
@@ -88,7 +92,7 @@ mod tests {
 
     #[test]
     fn display_is_the_code_for_every_variant() {
-        let all: [GameError; 22] = [
+        let all: [GameError; 23] = [
             NotYourTurn,
             IllegalCard,
             RoundEnded,
@@ -111,6 +115,7 @@ mod tests {
             CoiffeurChoiceOnlyInCoiffeur,
             PredictionOnlyInDifferenzler,
             PredictionTooHigh,
+            ForcedTake,
         ];
         for e in all {
             assert_eq!(e.to_string(), e.code());

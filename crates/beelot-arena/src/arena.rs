@@ -15,7 +15,7 @@ use beelot_game::bot::arena::ArenaBot;
 use beelot_game::deck::Deck;
 use beelot_game::match_score::MatchScore;
 use beelot_game::scoring::RoundResult;
-use beelot_game::{Seat, SplitMix64, Team, Variant};
+use beelot_game::{ClassicRules, Seat, SplitMix64, Team, Variant};
 
 use crate::report::{ArenaReport, Rate, Timing};
 use crate::report_format::compensated_sum;
@@ -68,6 +68,7 @@ impl BotArena {
         seed: i64,
         announcements: bool,
         all_trumps: bool,
+        classic_rules: ClassicRules,
     ) -> ArenaReport {
         assert!(deal_pairs >= 2, "The arena needs at least two deal pairs.");
         let mut tally = Tally::new(deal_pairs);
@@ -83,6 +84,7 @@ impl BotArena {
                 variant,
                 announcements,
                 all_trumps,
+                classic_rules,
                 seed: deal_seed,
                 dealer,
             };
@@ -101,6 +103,7 @@ impl BotArena {
             variant,
             announcements,
             all_trumps,
+            classic_rules,
             deal_pairs,
             seed,
         };
@@ -114,11 +117,12 @@ impl BotArena {
         first_is_north_south: bool,
         tally: &mut Tally,
     ) -> Deal {
-        let mut bidding = BiddingState::dealt_from(
+        let mut bidding = BiddingState::dealt_from_with_rules(
             options.variant,
             options.dealer,
             Box::new(SplitMix64::new(options.seed)),
             deck,
+            options.classic_rules,
         )
         .with_announcements(options.announcements)
         .with_all_trumps(options.all_trumps);
@@ -178,6 +182,7 @@ struct RunSetup {
     variant: Variant,
     announcements: bool,
     all_trumps: bool,
+    classic_rules: ClassicRules,
     deal_pairs: usize,
     seed: i64,
 }
@@ -188,6 +193,7 @@ struct DealOptions {
     variant: Variant,
     announcements: bool,
     all_trumps: bool,
+    classic_rules: ClassicRules,
     seed: i64,
     dealer: Seat,
 }
@@ -331,6 +337,7 @@ impl Tally {
             variant,
             announcements,
             all_trumps,
+            classic_rules,
             deal_pairs,
             seed,
         } = setup;
@@ -346,6 +353,7 @@ impl Tally {
             variant,
             announcements,
             all_trumps,
+            classic_rules,
             first: first.to_string(),
             second: second.to_string(),
             deal_pairs,

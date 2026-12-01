@@ -105,6 +105,9 @@ fixed_messages! {
     PUBLIC_KLAVERJAS_RULES = "public-klaverjas-rules", "Public tables always play Klaverjas with the Amsterdam rules.";
     OWNER_SETS_KLAVERJAS_RULES = "owner-sets-klaverjas-rules", "Only the table owner can change the Klaverjas rules.";
     KLAVERJAS_RULES_LOCKED = "klaverjas-rules-locked", "The Klaverjas rules cannot change after the game starts.";
+    PUBLIC_CLASSIC_RULES = "public-classic-rules", "Public tables always play Classic Belote with the classic rules.";
+    OWNER_SETS_CLASSIC_RULES = "owner-sets-classic-rules", "Only the table owner can change the Classic rules.";
+    CLASSIC_RULES_LOCKED = "classic-rules-locked", "The Classic rules cannot change after the game starts.";
     PUBLIC_PILOTTA_RULES = "public-pilotta-rules", "Public tables always play Pilotta with the Cypriot rules.";
     OWNER_SETS_PILOTTA_RULES = "owner-sets-pilotta-rules", "Only the table owner can change the Pilotta rules.";
     PILOTTA_RULES_LOCKED = "pilotta-rules-locked", "The Pilotta rules cannot change after the game starts.";
@@ -730,7 +733,13 @@ pub fn auction_message(
         };
     };
     let call = &auction[index];
-    let deciding = || auction_deciding(&name((call.seat + 1) % variant.seat_count()));
+    let deciding = || {
+        let next = bidding
+            .classic_rules()
+            .direction
+            .next(call.seat, variant.seat_count());
+        auction_deciding(&name(next))
+    };
     match call.r#type {
         CallType::Bid => auction_bid(variant, &name(call.seat), call.value, call.trump),
         CallType::Coinche | CallType::Recontra if variant == Variant::Pilotta => {

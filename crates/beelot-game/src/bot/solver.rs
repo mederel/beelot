@@ -6,7 +6,7 @@
 //! same best card.
 
 use crate::board::SeatCard;
-use crate::card::{Card, Rank, Seat, Suit, Trump};
+use crate::card::{Card, Direction, Rank, Seat, Suit, Trump};
 use crate::rules;
 
 const TABLE_BITS: u32 = 20;
@@ -24,6 +24,8 @@ pub struct Position {
     pub tricks: Vec<Vec<SeatCard>>,
     pub current_trick: Vec<SeatCard>,
     pub first_leader: Seat,
+    /// The direction the seats play in (US-225): clockwise unless the position says otherwise.
+    pub direction: Direction,
 }
 
 impl Position {
@@ -35,6 +37,7 @@ impl Position {
             tricks: Vec::new(),
             current_trick: Vec::new(),
             first_leader: leader,
+            direction: Direction::Clockwise,
         }
     }
 }
@@ -66,6 +69,8 @@ pub struct DoubleDummySolver {
     /// Table entries carry the number of the solve that wrote them, so the table never needs
     /// clearing.
     generation: i64,
+    /// The direction of the position being solved (US-225).
+    direction: Direction,
 }
 
 impl Default for DoubleDummySolver {
@@ -88,6 +93,7 @@ impl DoubleDummySolver {
             trump_suit: None,
             nodes: 0,
             generation: 0,
+            direction: Direction::Clockwise,
         }
     }
 
@@ -114,6 +120,7 @@ impl DoubleDummySolver {
             },
             "hand sizes must match the trick state"
         );
+        self.direction = position.direction;
         self.prepare(position.trump);
         for seat in 0..4 {
             self.hands[seat] = self.mask(&position.hands[seat]);
@@ -190,7 +197,7 @@ impl DoubleDummySolver {
         mut best_index: Option<&mut Option<u32>>,
     ) -> i32 {
         self.nodes += 1;
-        let seat = (leader + position) & 3;
+        let seat = seat_at(self.direction, leader, position);
         let mut moves = self.legal(seat, position);
         let north_south = seat & 1 == 0;
         let mut best = if north_south { i32::MIN } else { i32::MAX };
@@ -202,7 +209,7 @@ impl DoubleDummySolver {
             let value = if position < 3 {
                 self.play(position + 1, leader, alpha, beta, None)
             } else {
-                let winner = (leader + self.winning_position(4)) & 3;
+                let winner = seat_at(self.direction, leader, self.winning_position(4));
                 let remaining = self.remaining();
                 let trick_points = self
                     .trick
@@ -425,4 +432,12 @@ fn belote_points(position: &Position) -> [i32; 2] {
         }
     }
     points
+}
+
+/// The seat that plays `offset` cards after `leader` in the given direction (US-225).
+fn seat_at(direction: Direction, leader: Seat, offset: usize) -> Seat {
+    match direction {
+        Direction::Clockwise => (leader + offset) & 3,
+        Direction::CounterClockwise => (leader + 4 - offset) & 3,
+    }
 }

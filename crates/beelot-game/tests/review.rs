@@ -5,7 +5,7 @@ use std::time::Duration;
 use beelot_game::board::SeatCard;
 use beelot_game::bot::review::{COSTLY_POINTS, costly_cards};
 use beelot_game::bot::solver::{DoubleDummySolver, Position};
-use beelot_game::card::{Card, Seat, Trump};
+use beelot_game::card::{Card, Direction, Seat, Trump};
 use beelot_game::rng::{RandomSource, SplitMix64, shuffle};
 use beelot_game::rules;
 
@@ -39,6 +39,7 @@ fn play_round(
                 tricks: tricks.clone(),
                 current_trick: current.clone(),
                 first_leader,
+                direction: Direction::Clockwise,
             };
             let card = choose(&position, &legal);
             hands[seat].retain(|&held| held != card);
@@ -57,7 +58,7 @@ fn a_round_played_with_the_best_card_every_time_has_no_costly_card() {
         solver.solve(position).best_card.unwrap()
     });
     for seat in 0..4 {
-        let analysis = costly_cards(&tricks, Trump::Hearts, seat, BUDGET);
+        let analysis = costly_cards(&tricks, Trump::Hearts, seat, BUDGET, Direction::Clockwise);
         assert!(analysis.complete);
         assert!(
             analysis.costly.is_empty(),
@@ -75,7 +76,7 @@ fn costly_cards_are_ten_points_or_more_and_never_the_best_card() {
             legal[random.next_int(legal.len() as i32) as usize]
         });
         for seat in 0..4 {
-            let analysis = costly_cards(&tricks, Trump::Spades, seat, BUDGET);
+            let analysis = costly_cards(&tricks, Trump::Spades, seat, BUDGET, Direction::Clockwise);
             assert!(analysis.complete);
             let order: Vec<(usize, usize)> = analysis
                 .costly
@@ -99,6 +100,12 @@ fn an_exhausted_budget_reports_an_incomplete_analysis() {
     let tricks = play_round(2, Trump::Clubs, &mut |_, legal| {
         legal[random.next_int(legal.len() as i32) as usize]
     });
-    let analysis = costly_cards(&tricks, Trump::Clubs, 0, Duration::ZERO);
+    let analysis = costly_cards(
+        &tricks,
+        Trump::Clubs,
+        0,
+        Duration::ZERO,
+        Direction::Clockwise,
+    );
     assert!(!analysis.complete);
 }

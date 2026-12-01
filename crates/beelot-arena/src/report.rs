@@ -1,6 +1,6 @@
 //! Results of an arena run, seen from the first bot.
 
-use beelot_game::Variant;
+use beelot_game::{ClassicRules, Variant};
 
 use crate::report_format::fixed;
 
@@ -11,6 +11,8 @@ const Z_95: f64 = 1.96;
 #[derive(Clone, Debug, PartialEq)]
 pub struct ArenaReport {
     pub variant: Variant,
+    /// The Classic rule options the run played with (US-225).
+    pub classic_rules: ClassicRules,
     pub announcements: bool,
     /// Whether Contrée deals played all trumps and no trumps (US-064).
     pub all_trumps: bool,
@@ -55,7 +57,11 @@ impl ArenaReport {
              Redeal rate: {redeals}\n\
              Rounds with announcements: {announced}\n\
              Decision time per card: {first} {first_timing}; {second} {second_timing}\n",
-            variant = self.variant.display_name(),
+            variant = if self.classic_rules == ClassicRules::moroccan() {
+                "Classic Belote (Moroccan rules)"
+            } else {
+                self.variant.display_name()
+            },
             pairs = self.deal_pairs,
             seed = self.seed,
             announcements = if self.announcements { "on" } else { "off" },

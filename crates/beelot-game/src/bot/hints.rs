@@ -313,7 +313,7 @@ mod tests {
     use crate::bidding::BiddingState;
     use crate::board::{GameBoard, SeatCard};
     use crate::bot::turns::{play_turn, take_auction_turn};
-    use crate::card::{Seat, Suit, Trump, Variant};
+    use crate::card::{Direction, Seat, Suit, Trump, Variant};
     use crate::rng::SplitMix64;
 
     fn card(code: &str) -> Card {
@@ -350,6 +350,7 @@ mod tests {
             revealed_announcements: Vec::new(),
             players: 4,
             predictions: Vec::new(),
+            direction: Direction::Clockwise,
         }
     }
 
@@ -446,6 +447,7 @@ mod tests {
             coiffeur_open: Vec::new(),
             players: 4,
             predictions: Vec::new(),
+            forced_take: false,
         }
     }
 

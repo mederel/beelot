@@ -7,13 +7,13 @@
   import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
   import { friends, inviteFriend } from "$lib/stores/friends.svelte";
   import { inviteLinkUrl } from "$lib/models/small";
-  import { targetsOf } from "$lib/models/setup-form";
+  import { CLASSIC_RULES, isMoroccanRules, MOROCCAN_RULES, targetsOf } from "$lib/models/setup-form";
   import { settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
   import Avatar from "$lib/avatars/Avatar.svelte";
   import type { TableGame } from "./game.svelte";
-  import type { KlaverjasRules, PilottaRules } from "$lib/api/types";
+  import type { ClassicRules, KlaverjasRules, PilottaRules } from "$lib/api/types";
 
   let { game }: { game: TableGame } = $props();
   const lobby = $derived(game.lobby!);
@@ -67,6 +67,7 @@
     if (model.summary.allTrumps !== null) parts.push(t(model.summary.allTrumps ? "Tout-atout and sans-atout are played." : "Only the four suits are played."));
     if (model.summary.pilottaRules !== null) parts.push(t(model.summary.pilottaRules === "VIDA" ? "Pilotta is played with the Vida rules of Greece." : "Pilotta is played with the rules of Cyprus."));
     if (model.summary.klaverjasRules !== null) parts.push(t(model.summary.klaverjasRules === "ROTTERDAMS" ? "Klaverjas is played with the Rotterdam rules." : "Klaverjas is played with the Amsterdam rules."));
+    if (model.summary.classicRules !== null) parts.push(t(isMoroccanRules(model.summary.classicRules) ? "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack." : "Belote is played with the classic rules."));
     if (model.summary.spectators) parts.push(t("Spectators are allowed."));
     if (model.summary.players !== null) parts.push(t("A match is 12 deals: the lowest total of penalty points wins."));
     else parts.push(model.summary.target === null ? t("A match is twenty deals: each team plays every contract of its slate once.") : t("The match is played to {0} points.", formatNumber(model.summary.target)));
@@ -153,6 +154,9 @@
         {/if}
         {#if model.rules.pilottaRules !== null}
           <Segmented name="lobby-pilotta-rules" label={t("Pilotta rules")} size="sm" value={model.rules.pilottaRules} onchange={(value) => game.onlineAction({ type: "settings", pilottaRules: value as PilottaRules })} options={[{ value: "PILOTTA", label: t("Cyprus") }, { value: "VIDA", label: t("Vida (Greece)") }]} />
+        {/if}
+        {#if model.rules.classicRules !== null}
+          <Segmented name="lobby-classic-rules" label={t("Classic rules")} size="sm" value={isMoroccanRules(model.rules.classicRules) ? "MOROCCAN" : "CLASSIC"} onchange={(value) => game.onlineAction({ type: "settings", classicRules: (value === "MOROCCAN" ? MOROCCAN_RULES : CLASSIC_RULES) as ClassicRules })} options={[{ value: "CLASSIC", label: t("Classic") }, { value: "MOROCCAN", label: t("Moroccan") }]} />
         {/if}
         {#if model.rules.multipliers !== null}
           <Segmented name="lobby-multipliers" label={t("Multipliers")} size="sm" value={model.rules.multipliers ? "on" : "off"} onchange={(value) => game.onlineAction({ type: "settings", schieberRules: { multipliers: value === "on" } })} options={onOff} />

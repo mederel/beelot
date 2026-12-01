@@ -6,6 +6,12 @@
     "allTrumps": false,
     "announcements": true,
     "botFillAt": null,
+    "classicRules": {
+      "belotePoints": 20,
+      "capotPoints": 250,
+      "direction": "CLOCKWISE",
+      "forcedJack": false
+    },
     "difficulty": null,
     "difficultyLabel": null,
     "hints": false,

@@ -1608,5 +1608,20 @@
     "en": "Chloe announces 40 points.",
     "fr": "Chloe annonce 40 points.",
     "nl": "Chloe kondigt 40 punten aan."
+  },
+  "Public tables always play Classic Belote with the classic rules.": {
+    "en": "Public tables always play Classic Belote with the classic rules.",
+    "fr": "Les tables publiques jouent toujours la belote classique avec les règles classiques.",
+    "nl": "Publieke tafels spelen altijd klassieke belote met de klassieke regels."
+  },
+  "Only the table owner can change the Classic rules.": {
+    "en": "Only the table owner can change the Classic rules.",
+    "fr": "Seul le propriétaire de la table peut modifier les règles classiques.",
+    "nl": "Alleen de eigenaar van de tafel kan de klassieke regels wijzigen."
+  },
+  "The Classic rules cannot change after the game starts.": {
+    "en": "The Classic rules cannot change after the game starts.",
+    "fr": "Les règles classiques ne peuvent pas changer après le début de la partie.",
+    "nl": "De klassieke regels kunnen niet wijzigen nadat het spel begonnen is."
   }
 }

@@ -235,7 +235,7 @@ mod tests {
         assert!(!set.contains("7S".parse().unwrap()));
     }
     use crate::board::{PlayView, SeatCard};
-    use crate::card::{Card, Rank, Seat, Suit, Variant};
+    use crate::card::{Card, Direction, Rank, Seat, Suit, Variant};
     use crate::scoring::Declaration;
 
     fn card(code: &str) -> Card {
@@ -292,6 +292,7 @@ mod tests {
             revealed_announcements: revealed,
             players: 4,
             predictions: Vec::new(),
+            direction: Direction::Clockwise,
         })
     }
 

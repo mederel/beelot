@@ -1,5 +1,6 @@
 // The model of the online lobby (US-121): what the lobby sheet shows, from a table snapshot. Texts are English keys.
-import type { TableInfo } from "$lib/api/types";
+import type { ClassicRules, TableInfo } from "$lib/api/types";
+import { CLASSIC_RULES } from "./setup-form";
 import { seatCountOf } from "./seat-count";
 
 const TEAMS = ["North–South", "East–West"] as const;
@@ -41,6 +42,7 @@ export function lobbyModel(
     | "pilottaRules"
     | "schieberRules"
     | "differenzlerPlayers"
+    | "classicRules"
   >
 ) {
   const waiting = table.status === "WAITING_FOR_PLAYERS";
@@ -77,6 +79,8 @@ export function lobbyModel(
     pilottaRules: table.variant === "PILOTTA" ? (table.pilottaRules ?? "PILOTTA") : null,
     // Whether a Schieber table plays the multipliers (US-220); null at any other table.
     multipliers: table.variant === "SCHIEBER" ? (table.schieberRules?.multipliers ?? true) : null,
+    // The rule options of a Classic table (US-225); null at any other table.
+    classicRules: (table.variant === "CLASSIC" ? (table.classicRules ?? CLASSIC_RULES) : null) as ClassicRules | null,
     // Coiffeur (US-221) has no target: a match is twenty deals; nor has Differenzler (US-222).
     target: table.variant === "COIFFEUR" || individual ? null : table.target,
     // How many play a Differenzler table (US-222); null at any other table.

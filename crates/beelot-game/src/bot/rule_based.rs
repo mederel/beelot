@@ -278,6 +278,10 @@ impl RuleBasedStrategy {
             0
         };
         if view.round == 1 {
+            // Moroccan Belote's "الفورص" (US-225): an upturned jack forces the first player to take.
+            if view.forced_take {
+                return AuctionDecision::Trump { suit: upturned };
+            }
             return if hand_score(&hand, upturned) + bonus >= self.taking_threshold {
                 AuctionDecision::Trump { suit: upturned }
             } else {
@@ -816,6 +820,7 @@ mod tests {
             coiffeur_open: Vec::new(),
             players: 4,
             predictions: Vec::new(),
+            forced_take: false,
         }
     }
 
@@ -857,6 +862,7 @@ mod tests {
             coiffeur_open: Vec::new(),
             players: 4,
             predictions: Vec::new(),
+            forced_take: false,
         }
     }
 

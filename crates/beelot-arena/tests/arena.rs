@@ -2,8 +2,8 @@
 //! use the `beelot-arena` command.
 
 use beelot_arena::{ArenaReport, BotArena, Dealing, Rate};
-use beelot_game::Variant;
 use beelot_game::bot::arena::arena_bot;
+use beelot_game::{ClassicRules, Variant};
 
 const DEAL_PAIRS: usize = 200;
 
@@ -12,7 +12,17 @@ fn arena(first: &str, second: &str) -> BotArena {
 }
 
 fn run(first: &str, second: &str, variant: Variant, seed: i64) -> ArenaReport {
-    arena(first, second).run(variant, DEAL_PAIRS, seed, true, true)
+    run_with(first, second, variant, seed, ClassicRules::default())
+}
+
+fn run_with(
+    first: &str,
+    second: &str,
+    variant: Variant,
+    seed: i64,
+    classic_rules: ClassicRules,
+) -> ArenaReport {
+    arena(first, second).run(variant, DEAL_PAIRS, seed, true, true, classic_rules)
 }
 
 #[test]
@@ -27,8 +37,22 @@ fn a_bot_playing_itself_scores_even_on_every_deal_pair() {
 fn the_same_seed_gives_the_same_results() {
     let arena = arena("current", "random");
 
-    let first_run = arena.run(Variant::Contree, DEAL_PAIRS, 42, true, true);
-    let second_run = arena.run(Variant::Contree, DEAL_PAIRS, 42, true, true);
+    let first_run = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        42,
+        true,
+        true,
+        ClassicRules::default(),
+    );
+    let second_run = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        42,
+        true,
+        true,
+        ClassicRules::default(),
+    );
 
     assert_eq!(first_run.point_difference, second_run.point_difference);
     assert_eq!(first_run.first_match_wins, second_run.first_match_wins);
@@ -44,10 +68,31 @@ fn table_dealing_is_an_explicit_option_that_stays_fair_and_repeatable() {
             Dealing::Table,
         )
     };
-    let even = table("random", "random").run(Variant::Classic, DEAL_PAIRS, 7, true, true);
+    let even = table("random", "random").run(
+        Variant::Classic,
+        DEAL_PAIRS,
+        7,
+        true,
+        true,
+        ClassicRules::default(),
+    );
     let arena = table("current", "random");
-    let first_run = arena.run(Variant::Contree, DEAL_PAIRS, 42, true, true);
-    let second_run = arena.run(Variant::Contree, DEAL_PAIRS, 42, true, true);
+    let first_run = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        42,
+        true,
+        true,
+        ClassicRules::default(),
+    );
+    let second_run = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        42,
+        true,
+        true,
+        ClassicRules::default(),
+    );
     let shuffled = run("current", "random", Variant::Contree, 42);
 
     assert_eq!(
@@ -118,8 +163,8 @@ fn current_card_play_beats_the_previous_card_play() {
 fn the_report_says_whether_announcements_were_on() {
     let arena = arena("current", "current");
 
-    let on = arena.run(Variant::Contree, 2, 1, true, true);
-    let off = arena.run(Variant::Contree, 2, 1, false, true);
+    let on = arena.run(Variant::Contree, 2, 1, true, true, ClassicRules::default());
+    let off = arena.run(Variant::Contree, 2, 1, false, true, ClassicRules::default());
 
     assert!(on.announcements);
     assert!(on.format().contains("announcements on"), "{}", on.format());
@@ -135,8 +180,22 @@ fn the_report_says_whether_announcements_were_on() {
 fn bots_declare_their_announcements_in_the_arena() {
     let arena = arena("current", "current");
 
-    let on = arena.run(Variant::Contree, DEAL_PAIRS, 1, true, true);
-    let off = arena.run(Variant::Contree, DEAL_PAIRS, 1, false, true);
+    let on = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        1,
+        true,
+        true,
+        ClassicRules::default(),
+    );
+    let off = arena.run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        1,
+        false,
+        true,
+        ClassicRules::default(),
+    );
 
     assert!(on.announced_rounds.successes > 0, "{}", on.format());
     assert!(
@@ -151,8 +210,22 @@ fn bots_declare_their_announcements_in_the_arena() {
 fn classic_ignores_the_all_trumps_option() {
     let arena = arena("current", "random");
 
-    let on = arena.run(Variant::Classic, DEAL_PAIRS, 1, true, true);
-    let off = arena.run(Variant::Classic, DEAL_PAIRS, 1, true, false);
+    let on = arena.run(
+        Variant::Classic,
+        DEAL_PAIRS,
+        1,
+        true,
+        true,
+        ClassicRules::default(),
+    );
+    let off = arena.run(
+        Variant::Classic,
+        DEAL_PAIRS,
+        1,
+        true,
+        false,
+        ClassicRules::default(),
+    );
 
     assert_eq!(off.point_difference, on.point_difference);
     assert_eq!(off.first_contracts, on.first_contracts);
@@ -162,8 +235,8 @@ fn classic_ignores_the_all_trumps_option() {
 fn the_report_says_whether_all_trumps_were_on() {
     let arena = arena("current", "current");
 
-    let on = arena.run(Variant::Contree, 2, 1, true, true);
-    let off = arena.run(Variant::Contree, 2, 1, true, false);
+    let on = arena.run(Variant::Contree, 2, 1, true, true, ClassicRules::default());
+    let off = arena.run(Variant::Contree, 2, 1, true, false, ClassicRules::default());
 
     assert!(on.all_trumps);
     assert!(
@@ -187,8 +260,14 @@ fn the_report_says_whether_all_trumps_were_on() {
 
 #[test]
 fn with_the_option_off_no_bot_declares_all_trumps() {
-    let off =
-        arena("current", "no-all-trumps-bidding").run(Variant::Contree, DEAL_PAIRS, 1, true, false);
+    let off = arena("current", "no-all-trumps-bidding").run(
+        Variant::Contree,
+        DEAL_PAIRS,
+        1,
+        true,
+        false,
+        ClassicRules::default(),
+    );
 
     assert_eq!(off.first_all_trumps_contracts.attempts, 0);
     assert_eq!(off.second_all_trumps_contracts.attempts, 0);
@@ -214,7 +293,7 @@ fn bots_bid_all_trumps_and_no_trumps_in_the_arena() {
 #[test]
 #[should_panic(expected = "at least two deal pairs")]
 fn the_arena_needs_two_deal_pairs() {
-    arena("current", "random").run(Variant::Contree, 1, 1, true, true);
+    arena("current", "random").run(Variant::Contree, 1, 1, true, true, ClassicRules::default());
 }
 
 #[test]
@@ -231,4 +310,23 @@ fn wilson_interval_surrounds_the_observed_rate() {
 
     assert!((lower - 0.502).abs() < 0.001, "{lower}");
     assert!((upper - 0.691).abs() < 0.001, "{upper}");
+}
+
+#[test]
+fn a_moroccan_run_plays_the_moroccan_rules_and_stays_fair() {
+    // US-225: the arena can benchmark the Moroccan options of Classic Belote.
+    let report = run_with(
+        "random",
+        "random",
+        Variant::Classic,
+        7,
+        ClassicRules::moroccan(),
+    );
+    assert_eq!(report.point_difference, 0.0, "{}", report.format());
+    assert_eq!(report.classic_rules, ClassicRules::moroccan());
+    assert!(
+        report.format().contains("Classic Belote (Moroccan rules)"),
+        "{}",
+        report.format()
+    );
 }

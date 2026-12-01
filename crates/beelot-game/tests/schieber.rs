@@ -646,6 +646,7 @@ mod scoring {
             north_south_tricks: parts.north_south_tricks,
             north_south_announcements: parts.weis.0,
             east_west_announcements: parts.weis.1,
+            capot_points: beelot_game::scoring::default_capot_points(),
         }
     }
 

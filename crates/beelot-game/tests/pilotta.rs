@@ -249,6 +249,7 @@ fn totals(bid: i32, ns_cards: i32, ns_tricks: i32) -> Totals {
         north_south_tricks: ns_tricks,
         north_south_announcements: 0,
         east_west_announcements: 0,
+        capot_points: beelot_game::scoring::default_capot_points(),
     }
 }
 

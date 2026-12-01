@@ -12,6 +12,13 @@ export type PilottaRules = "PILOTTA" | "VIDA";
 export interface SchieberRules {
   multipliers: boolean;
 }
+/** The rule options of a Classic table (US-225): Moroccan Belote is the counter-clockwise direction, the 252 capot and the forced take on an upturned jack. */
+export interface ClassicRules {
+  direction: "CLOCKWISE" | "COUNTER_CLOCKWISE";
+  capotPoints: number;
+  belotePoints: number;
+  forcedJack: boolean;
+}
 /** Coiffeur (US-221): the ten cells of a team's slate, in slate order (×1 to ×10). */
 export type CoiffeurCell = "SPADES" | "CLUBS" | "DIAMONDS" | "HEARTS" | "OBENABE" | "UNDENUFE" | "SLALOM" | "GUSTAV" | "JOKER1" | "JOKER2";
 /** Which order a Slalom or Gustav plays first: Obenabe's (top down) or Undenufe's (bottom up). */
@@ -239,6 +246,8 @@ export interface TableInfo {
   pilottaRules?: PilottaRules;
   /** The rule set of a Schieber table (US-220); absent at any other table. */
   schieberRules?: SchieberRules;
+  /** The rule options of a Classic table (US-225); absent at any other table. */
+  classicRules?: ClassicRules;
   /** Both teams' Coiffeur slates (US-221); absent at any other table. */
   coiffeurSlate?: CoiffeurSlate;
   /** How many play a Differenzler table (US-222). */
@@ -308,6 +317,7 @@ export type Action =
       klaverjasRules?: KlaverjasRules;
       pilottaRules?: PilottaRules;
       schieberRules?: SchieberRules;
+      classicRules?: ClassicRules;
       turnTimer?: number;
       target?: number;
     }

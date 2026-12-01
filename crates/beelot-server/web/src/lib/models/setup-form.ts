@@ -1,6 +1,6 @@
 // The setup sheet's logic (US-118): what each mode asks, what the device remembers per mode (US-102) and the request that
 // starts the game.
-import type { KlaverjasRules, PilottaRules } from "$lib/api/types";
+import type { ClassicRules, KlaverjasRules, PilottaRules } from "$lib/api/types";
 import { KEYS, readJson, setupKey, writeJson, type Store } from "$lib/storage";
 import { seatCountOf } from "./seat-count";
 import type { SetupMode } from "./routes";
@@ -19,6 +19,29 @@ export interface Setup {
   multipliers: boolean;
   /** Differenzler (US-222): how many play. */
   players: 3 | 4;
+  /** The rule options of a Classic table (US-225): the Moroccan rules when chosen. */
+  classicRules: ClassicRules;
+}
+
+/** The classic rules of a Classic Belote table (US-225). */
+export const CLASSIC_RULES: ClassicRules = { direction: "CLOCKWISE", capotPoints: 250, belotePoints: 20, forcedJack: false };
+/** The Moroccan rules (US-225): counter-clockwise, capot 252, forced take on an upturned jack. */
+export const MOROCCAN_RULES: ClassicRules = { direction: "COUNTER_CLOCKWISE", capotPoints: 252, belotePoints: 20, forcedJack: true };
+
+/** Whether the value is one of the two Classic rule presets (US-225). */
+export function isClassicRules(value: unknown): value is ClassicRules {
+  return (
+    Boolean(value) &&
+    ["CLOCKWISE", "COUNTER_CLOCKWISE"].includes((value as ClassicRules).direction) &&
+    typeof (value as ClassicRules).capotPoints === "number" &&
+    typeof (value as ClassicRules).belotePoints === "number" &&
+    typeof (value as ClassicRules).forcedJack === "boolean"
+  );
+}
+
+/** Whether the rules are the Moroccan ones (US-225). */
+export function isMoroccanRules(rules: ClassicRules): boolean {
+  return rules.direction === "COUNTER_CLOCKWISE" && rules.capotPoints === 252 && rules.forcedJack;
 }
 
 export const DEFAULT_SETUP: Setup = {
@@ -30,7 +53,8 @@ export const DEFAULT_SETUP: Setup = {
   klaverjasRules: "AMSTERDAMS",
   pilottaRules: "PILOTTA",
   multipliers: true,
-  players: 4
+  players: 4,
+  classicRules: CLASSIC_RULES
 };
 export const KLAVERJAS_RULES: KlaverjasRules[] = ["AMSTERDAMS", "ROTTERDAMS"];
 export const PILOTTA_RULES: PilottaRules[] = ["PILOTTA", "VIDA"];
@@ -103,7 +127,9 @@ export function loadSetup(storage: Store, mode: SetupMode): Setup {
   // And one saved before Schieber (US-220), with the multipliers.
   const multipliers = saved.multipliers !== false;
   const players = saved.players === 3 ? 3 : 4;
-  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players };
+  // A setup saved before the Classic rule options (US-225) plays the classic rules.
+  const classicRules = isClassicRules(saved.classicRules) ? saved.classicRules : DEFAULT_SETUP.classicRules;
+  return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules };
 }
 
 // Storage may be blocked: the next setup then starts from the defaults.
@@ -128,7 +154,8 @@ export function setupBlocks(mode: SetupMode, variant: string) {
     allTrumps: played && variant === "CONTREE",
     klaverjasRules: played && variant === "KLAVERJAS",
     pilottaRules: played && variant === "PILOTTA",
-    schieberRules: played && variant === "SCHIEBER"
+    schieberRules: played && variant === "SCHIEBER",
+    classicRules: played && variant === "CLASSIC"
   };
 }
 
@@ -151,7 +178,8 @@ export function createRequest(mode: SetupMode, values: SetupValues): Record<stri
     ...(values.variant === "DIFFERENZLER" ? { differenzlerPlayers: values.players } : {}),
     ...(values.variant === "KLAVERJAS" ? { klaverjasRules: values.klaverjasRules } : {}),
     ...(values.variant === "PILOTTA" ? { pilottaRules: values.pilottaRules } : {}),
-    ...(values.variant === "SCHIEBER" ? { schieberRules: { multipliers: values.multipliers } } : {})
+    ...(values.variant === "SCHIEBER" ? { schieberRules: { multipliers: values.multipliers } } : {}),
+    ...(values.variant === "CLASSIC" ? { classicRules: values.classicRules } : {})
   };
   const names = values.seats.slice(0, seatCountOf(values.variant, values.players)).map(trimmedOrNull);
   return mode === "pass" ? { ...request, seats: names } : request;

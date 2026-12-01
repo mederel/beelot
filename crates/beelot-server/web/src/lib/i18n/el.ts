@@ -825,6 +825,14 @@ export const el: Dictionary = {
     "Το roem μετριέται σε κάθε μπάζα, για την ομάδα που την κερδίζει: τρία φύλλα στη σειρά 20, τέσσερα 50, τέσσερα ίδια 100 (τέσσερις βαλέδες 200), και ο ρήγας με την ντάμα του ατού (stuk) 20. Η ομάδα που παίζει πρέπει να κάνει πάνω από τους μισούς πόντους, μαζί με το roem, αλλιώς είναι nat: δεν γράφει τίποτα και οι αντίπαλοι γράφουν 162 και όλο το roem. Όλες οι μπάζες είναι pit, 100 roem επιπλέον. Το Klaverjas παίζεται στους 1.500 πόντους από προεπιλογή.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Ολλανδικοί κανόνες, Amsterdams ή Rotterdams, με roem και nat",
   "Klaverjas rules": "Κανόνες Klaverjas",
+  "Classic rules": "Κλασικοί κανόνες",
+  "Classic": "Κλασικοί",
+  "Moroccan": "Μαροκινοί",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "Στο Μαρόκο το παιχνίδι κυλάει αντίθετα από τους δείκτες του ρολογιού, το καπό αξίζει 252 πόντους και ο γυρισμένος βαλές πρέπει να παρθεί από τον πρώτο παίκτη.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "Η μπελότ παίζεται με τους μαροκινούς κανόνες: αντίθετα από το ρολόι, καπό 252, υποχρεωτική λήψη του γυρισμένου βαλέ.",
+  "Belote is played with the classic rules.": "Η μπελότ παίζεται με τους κλασικούς κανόνες.",
   "Amsterdams": "Amsterdams",
   "Rotterdams": "Rotterdams",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -999,6 +1007,9 @@ export const elMessages: MessageTable = {
   "public-klaverjas-rules": "Τα δημόσια τραπέζια παίζουν πάντα Klaverjas με τους κανόνες του Άμστερνταμ.",
   "owner-sets-klaverjas-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κανόνες του Klaverjas.",
   "klaverjas-rules-locked": "Οι κανόνες του Klaverjas δεν αλλάζουν αφού ξεκινήσει το παιχνίδι.",
+  "public-classic-rules": "Τα δημόσια τραπέζια παίζουν πάντα κλασική μπελότ με τους κλασικούς κανόνες.",
+  "owner-sets-classic-rules": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τους κλασικούς κανόνες.",
+  "classic-rules-locked": "Οι κλασικοί κανόνες δεν μπορούν να αλλάξουν μετά την έναρξη του παιχνιδιού.",
   "public-target": "Τα δημόσια τραπέζια παίζουν πάντα στους 1.000 πόντους.",
   "owner-sets-target": "Μόνο ο ιδιοκτήτης του τραπεζιού μπορεί να αλλάξει τον στόχο της παρτίδας.",
   "target-locked": "Ο στόχος της παρτίδας δεν αλλάζει αφού ξεκινήσει το παιχνίδι.",

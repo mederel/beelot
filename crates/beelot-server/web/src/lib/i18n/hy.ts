@@ -800,6 +800,14 @@ export const hy: Dictionary = {
   "Klaverjas": "Կլավերյաս",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Հոլանդական կանոններ՝ Ամստերդամի կամ Ռոտերդամի, ռումով և նատով",
   "Klaverjas rules": "Կլավերյասի կանոններ",
+  "Classic rules": "Classic rules",
+  "Classic": "Classic",
+  "Moroccan": "Moroccan",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.",
+  "Belote is played with the classic rules.": "Belote is played with the classic rules.",
   "Amsterdams": "Ամստերդամի",
   "Rotterdams": "Ռոտերդամի",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -1089,6 +1097,9 @@ export const hyMessages: MessageTable = {
   "public-klaverjas-rules": "Հանրային սեղանները միշտ խաղում են Կլավերյաս Ամստերդամի կանոններով։",
   "owner-sets-klaverjas-rules": "Միայն սեղանի տերը կարող է փոխել Կլավերյասի կանոնները։",
   "klaverjas-rules-locked": "Կլավերյասի կանոնները չեն կարող փոխվել խաղը սկսվելուց հետո։",
+  "public-classic-rules": "Public tables always play Classic Belote with the classic rules.",
+  "owner-sets-classic-rules": "Only the table owner can change the Classic rules.",
+  "classic-rules-locked": "The Classic rules cannot change after the game starts.",
   "bazar-blot-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201 կամ 301 միավոր։",
   "cards-count": (p: Params) => `${p.count} քարտ`, // Pilotta and Vida (US-217)
   "call-double": "Կոնտրա՛",

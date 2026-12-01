@@ -152,6 +152,12 @@ impl ArenaBot for BaselineBot {
     }
 
     fn decide_auction(&self, view: &AuctionView, _: &mut dyn RandomSource) -> AuctionDecision {
+        // Moroccan Belote's "الفورص" (US-225): the take may be forced even in Classic.
+        if view.forced_take {
+            return AuctionDecision::Trump {
+                suit: view.upturned_card.expect("an upturned card").suit,
+            };
+        }
         if view.variant != Variant::Contree {
             return AuctionDecision::Pass;
         }

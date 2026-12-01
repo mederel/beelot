@@ -522,6 +522,81 @@ impl PilottaRules {
     }
 }
 
+/// The direction the seats are played in around the table (US-225): seats 0..3 are numbered clockwise, so
+/// clockwise play runs seat+1 and counter-clockwise play (Moroccan Belote) runs seat-1.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum Direction {
+    /// Clockwise, the default of every variant but Moroccan Belote.
+    #[default]
+    Clockwise,
+    /// Moroccan Belote (US-225): play runs counter-clockwise; forehand is the dealer's right.
+    CounterClockwise,
+}
+
+impl Direction {
+    /// The seat that plays after `seat` among `seats` seats.
+    pub fn next(self, seat: Seat, seats: usize) -> Seat {
+        match self {
+            Direction::Clockwise => (seat + 1) % seats,
+            Direction::CounterClockwise => (seat + seats - 1) % seats,
+        }
+    }
+
+    /// The seat that plays before `seat`: the cutter, and the previous dealer.
+    pub fn prev(self, seat: Seat, seats: usize) -> Seat {
+        match self {
+            Direction::Clockwise => (seat + seats - 1) % seats,
+            Direction::CounterClockwise => (seat + 1) % seats,
+        }
+    }
+}
+
+/// The rule options of a Classic Belote table (US-225). Moroccan Belote (rasderb.com, read in full
+/// 2026-11-29) is the counter-clockwise direction, the 252 capot and the forced take on an upturned
+/// jack; everything else (deal, two bidding rounds, trump jack 20 and nine 14, 162 per deal, the
+/// failed contract giving the opponents 162, the belote's 20, the announcements table, the target
+/// 1000) is Classic's and stays the default.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct ClassicRules {
+    pub direction: Direction,
+    /// What taking every trick scores instead of the deal's 162: 250 in classic Belote, 252 in Morocco.
+    pub capot_points: i32,
+    /// The belote-rebelote bonus: 20, always counted, even on a failed contract.
+    pub belote_points: i32,
+    /// "الفورص": when the upturned card is a jack, the first player must take it.
+    pub forced_jack: bool,
+}
+
+impl Default for ClassicRules {
+    fn default() -> Self {
+        Self::classic()
+    }
+}
+
+impl ClassicRules {
+    /// The classic rules: clockwise, capot 250, belote 20, no forced take.
+    pub const fn classic() -> Self {
+        ClassicRules {
+            direction: Direction::Clockwise,
+            capot_points: 250,
+            belote_points: 20,
+            forced_jack: false,
+        }
+    }
+
+    /// The Moroccan rules (US-225).
+    pub const fn moroccan() -> Self {
+        ClassicRules {
+            direction: Direction::CounterClockwise,
+            capot_points: 252,
+            belote_points: 20,
+            forced_jack: true,
+        }
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Difficulty {
@@ -628,5 +703,56 @@ mod tests {
             [Seven, Eight, Queen, King, Ten, Ace, Nine, Jack, Ace]
         );
         assert_eq!(sorted.last().unwrap().suit, Suit::Clubs);
+    }
+
+    #[test]
+    fn direction_walks_the_seats_the_two_ways() {
+        // Seats 0..3 are numbered clockwise: clockwise play runs 0,1,2,3; counter-clockwise (Moroccan
+        // Belote, US-225) runs 0,3,2,1, so forehand is the dealer's right.
+        assert_eq!(Direction::Clockwise.next(0, 4), 1);
+        assert_eq!(Direction::Clockwise.prev(0, 4), 3);
+        assert_eq!(Direction::CounterClockwise.next(0, 4), 3);
+        assert_eq!(Direction::CounterClockwise.prev(0, 4), 1);
+        assert_eq!(Direction::CounterClockwise.next(3, 4), 2);
+        // A two-seat game runs 0,1 clockwise and 0,1 counter-clockwise as well (mod 2).
+        assert_eq!(Direction::CounterClockwise.next(0, 2), 1);
+    }
+
+    #[test]
+    fn classic_rules_default_to_classic_belote_and_moroccan_sets_the_options() {
+        let classic = ClassicRules::default();
+        assert_eq!(classic.direction, Direction::Clockwise);
+        assert_eq!(classic.capot_points, 250);
+        assert_eq!(classic.belote_points, 20);
+        assert!(!classic.forced_jack);
+
+        let moroccan = ClassicRules::moroccan();
+        assert_eq!(moroccan.direction, Direction::CounterClockwise);
+        assert_eq!(moroccan.capot_points, 252);
+        assert_eq!(moroccan.belote_points, 20);
+        assert!(moroccan.forced_jack);
+    }
+
+    #[test]
+    fn classic_rules_round_trip_and_default_when_absent() {
+        let json = serde_json::to_string(&ClassicRules::moroccan()).unwrap();
+        assert_eq!(
+            serde_json::from_str::<ClassicRules>(&json).unwrap(),
+            ClassicRules::moroccan()
+        );
+        // A table stored before US-225 has no classicRules field: it reads the default.
+        assert_eq!(
+            serde_json::from_str::<ClassicRules>("{}").unwrap(),
+            ClassicRules::default()
+        );
+        assert_eq!(
+            serde_json::to_value(ClassicRules::default()).unwrap(),
+            serde_json::json!({
+                "direction": "CLOCKWISE",
+                "capotPoints": 250,
+                "belotePoints": 20,
+                "forcedJack": false,
+            })
+        );
     }
 }

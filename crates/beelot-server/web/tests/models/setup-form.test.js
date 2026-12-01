@@ -13,7 +13,9 @@ import {
   setupPath,
   setupHome,
   submitLabel,
-  targetsOf
+  targetsOf,
+  CLASSIC_RULES,
+  MOROCCAN_RULES
 } from "$lib/models/setup-form";
 import { seatCountOf } from "$lib/models/seat-count";
 
@@ -46,7 +48,8 @@ test("the modes are solo, pass and crew and the defaults are a relaxed 1,000-poi
     klaverjasRules: "AMSTERDAMS",
     pilottaRules: "PILOTTA",
     multipliers: true,
-    players: 4
+    players: 4,
+    classicRules: CLASSIC_RULES
   });
 });
 
@@ -65,7 +68,8 @@ test("choices are remembered per mode and do not leak into another mode", () => 
     klaverjasRules: "ROTTERDAMS",
     pilottaRules: "PILOTTA",
     multipliers: true,
-    players: 3
+    players: 3,
+    classicRules: MOROCCAN_RULES
   };
   saveSetup(storage, "solo", solo);
   assert.deepEqual(loadSetup(storage, "solo"), solo);
@@ -189,6 +193,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: true,
     target: true
   });
   assert.deepEqual(setupBlocks("solo", "CONTREE"), {
@@ -202,6 +207,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: false,
     target: true
   });
   assert.deepEqual(setupBlocks("pass", "CLASSIC"), {
@@ -215,6 +221,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: true,
     target: true
   });
   assert.deepEqual(setupBlocks("pass", "CONTREE"), {
@@ -228,6 +235,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: false,
     target: true
   });
   assert.deepEqual(setupBlocks("crew", "CLASSIC"), {
@@ -241,6 +249,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: false,
     target: false
   });
   assert.deepEqual(setupBlocks("crew", "CONTREE"), {
@@ -254,6 +263,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: false,
     target: false
   });
   // Bela always plays its declarations, so it has no switch for them (US-218).
@@ -268,6 +278,7 @@ test("each mode shows its own blocks, and tout-atout only for Contrée", () => {
     pilottaRules: false,
     schieberRules: false,
     players: false,
+    classicRules: false,
     target: true
   });
 });
@@ -347,4 +358,23 @@ test("a Coiffeur setup asks no target and no announcements, and sends no target"
   const setup = loadSetup(storage, "solo");
   assert.equal(setup.variant, "COIFFEUR");
   assert.equal(setup.difficulty, "CHALLENGING");
+});
+
+test("Classic is played by the classic or the Moroccan rules, chosen in the sheet (US-225)", () => {
+  assert.equal(setupBlocks("solo", "CLASSIC").classicRules, true);
+  assert.equal(setupBlocks("pass", "CLASSIC").classicRules, true);
+  // A crew table's owner chooses them in the lobby.
+  assert.equal(setupBlocks("crew", "CLASSIC").classicRules, false);
+  assert.equal(setupBlocks("solo", "CONTREE").classicRules, false);
+  const values = { ...DEFAULT_SETUP, variant: "CLASSIC", classicRules: MOROCCAN_RULES, seats: [], playerName: "" };
+  assert.deepEqual(createRequest("solo", values).classicRules, MOROCCAN_RULES);
+  assert.equal("classicRules" in createRequest("solo", { ...values, variant: "CONTREE" }), false);
+  const storage = memoryStorage();
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "CLASSIC", classicRules: MOROCCAN_RULES });
+  assert.deepEqual(loadSetup(storage, "solo").classicRules, MOROCCAN_RULES);
+  // A setup saved before the Classic rule options, or with an unknown one, plays the classic rules.
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "CLASSIC" });
+  assert.deepEqual(loadSetup(storage, "solo").classicRules, CLASSIC_RULES);
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "CLASSIC", classicRules: { direction: "SIDEWAYS" } });
+  assert.deepEqual(loadSetup(storage, "solo").classicRules, CLASSIC_RULES);
 });

@@ -9,7 +9,7 @@
   import { t } from "$lib/i18n/i18n.svelte";
   import { seatCountOf } from "$lib/models/seat-count";
   import type { SetupMode } from "$lib/models/routes";
-  import { createRequest, defaultTarget, loadSetup, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, type Setup } from "$lib/models/setup-form";
+  import { CLASSIC_RULES, createRequest, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, type Setup } from "$lib/models/setup-form";
   import { account, defaultPlayerName } from "$lib/stores/account.svelte";
   import { navigate, route } from "$lib/stores/router.svelte";
   import { openHelp } from "$lib/stores/sheets.svelte";
@@ -88,8 +88,8 @@
     busy = true;
     const values = { ...setup, seats: [...seats], playerName: owner };
     try {
-      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players } = setup;
-      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players });
+      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules } = setup;
+      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules });
       const access = await api.createTable(createRequest(mode, values));
       if (mode === "crew") {
         setPrivateSession(access);
@@ -123,6 +123,11 @@
     { value: "PILOTTA", label: t("Cyprus") },
     { value: "VIDA", label: t("Vida (Greece)") }
   ]);
+  const classicRuleChoices = $derived([
+    { value: "CLASSIC", label: t("Classic") },
+    { value: "MOROCCAN", label: t("Moroccan") }
+  ]);
+  const classicRulesChoice = $derived(isMoroccanRules(setup.classicRules) ? "MOROCCAN" : "CLASSIC");
 </script>
 
 <Sheet bind:open labelledby="setup-title" onclose={closed}>
@@ -234,6 +239,12 @@
           <div>
             <Segmented name="setup-pilotta-rules" label={t("Pilotta rules")} size="sm" bind:value={setup.pilottaRules} options={pilottaRuleChoices} />
             <p class="note">{t("In Greece, the double (vida) climbs on: kontra vida, third and fourth vida, up to eight times the bid.")}</p>
+          </div>
+          {/if}
+          {#if blocks.classicRules}
+          <div>
+            <Segmented name="setup-classic-rules" label={t("Classic rules")} size="sm" value={classicRulesChoice} onchange={(value) => (setup.classicRules = value === "MOROCCAN" ? MOROCCAN_RULES : CLASSIC_RULES)} options={classicRuleChoices} />
+            <p class="note">{t("In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.")}</p>
           </div>
           {/if}
         </div>

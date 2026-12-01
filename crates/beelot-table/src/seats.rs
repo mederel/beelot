@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use beelot_game::card::{KlaverjasRules, PilottaRules, SchieberRules, Variant};
+use beelot_game::card::{ClassicRules, KlaverjasRules, PilottaRules, SchieberRules, Variant};
 use beelot_game::match_score::{default_target, default_target_for, targets_for};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -115,6 +115,9 @@ pub struct Lobby {
     /// How many play a Differenzler table, three or four (US-222); other variants ignore it.
     #[serde(default = "four_players")]
     differenzler_players: usize,
+    /// The rule options of a Classic table (US-225); the classic rules at a table stored before them.
+    #[serde(default)]
+    classic_rules: ClassicRules,
     target: i32,
     turn_timer_seconds: u32,
     /// Whether people may watch the game (US-071); the owner of a private table allows it before the start.
@@ -137,6 +140,7 @@ impl Lobby {
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
             differenzler_players: four_players(),
+            classic_rules: ClassicRules::default(),
             target: default_target(variant),
             turn_timer_seconds: 0,
             spectators: false,
@@ -188,6 +192,7 @@ impl Lobby {
             pilotta_rules: PilottaRules::default(),
             schieber_rules: SchieberRules::default(),
             differenzler_players: four_players(),
+            classic_rules: ClassicRules::default(),
             target,
             turn_timer_seconds: 0,
             spectators: false,
@@ -351,6 +356,21 @@ impl Lobby {
     /// A local table with the given Klaverjas rule set, chosen in the setup sheet (US-214).
     pub fn with_klaverjas_rules(mut self, rules: KlaverjasRules) -> Self {
         self.klaverjas_rules = rules;
+        self
+    }
+
+    /// The rule options a Classic table plays by (US-225); the classic rules at any other table, where they change nothing.
+    pub fn classic_rules(&self) -> ClassicRules {
+        if self.variant == Variant::Classic {
+            self.classic_rules
+        } else {
+            ClassicRules::default()
+        }
+    }
+
+    /// A local table with the given Classic rule options, chosen in the setup sheet (US-225).
+    pub fn with_classic_rules(mut self, rules: ClassicRules) -> Self {
+        self.classic_rules = rules;
         self
     }
 
@@ -669,6 +689,23 @@ impl Lobby {
             return Err(conflict("settings-locked", msg::KLAVERJAS_RULES_LOCKED));
         }
         self.klaverjas_rules = rules;
+        Ok(())
+    }
+
+    /// Before the game starts, the owner of a private table may choose the Classic rule options (US-225).
+    pub fn set_classic_rules(
+        &mut self,
+        position: usize,
+        rules: ClassicRules,
+    ) -> Result<(), Refusal> {
+        if self.is_public() {
+            return Err(conflict("public-classic-rules", msg::PUBLIC_CLASSIC_RULES));
+        }
+        self.owned_by(position, msg::OWNER_SETS_CLASSIC_RULES)?;
+        if self.status != Status::WaitingForPlayers {
+            return Err(conflict("settings-locked", msg::CLASSIC_RULES_LOCKED));
+        }
+        self.classic_rules = rules;
         Ok(())
     }
 

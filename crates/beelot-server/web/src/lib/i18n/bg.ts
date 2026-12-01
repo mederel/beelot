@@ -849,6 +849,14 @@ export const bg: Dictionary = {
     "Роемът се брои във всяка ръка, за отбора, който я взема: три поредни карти 20, четири 50, четири еднакви карти 100 (четири валета 200), и поп и дама коз (стук) 20. Играещият отбор трябва да събере повече от половината от всички точки, с роема, иначе е нат: не записва нищо, а противниците записват 162 и целия роем. Вземането на всички ръце е пит, 100 роем отгоре. Клаверяс се играе до 1500 точки по подразбиране.",
   "Dutch rules, Amsterdams or Rotterdams, with roem and nat": "Нидерландски правила, Амстердам или Ротердам, с роем и нат",
   "Klaverjas rules": "Правила на клаверяс",
+  "Classic rules": "Класически правила",
+  "Classic": "Класически",
+  "Moroccan": "Марокански",
+  "In Morocco, play runs counter-clockwise, the capot scores 252, and an upturned jack must be taken by the first player.":
+    "В Мароко играта тече обратно на часовниковата стрелка, капото струва 252 точки, а обърнатият валет трябва да бъде взет от първия играч.",
+  "Belote is played with the Moroccan rules: counter-clockwise, capot 252, forced take on an upturned jack.":
+    "Белот се играе с мароканските правила: обратно на часовниковата стрелка, капот 252, задължително вземане на обърнатия валет.",
+  "Belote is played with the classic rules.": "Белот се играе с класическите правила.",
   "Amsterdams": "Амстердам",
   "Rotterdams": "Ротердам",
   "In Rotterdam, a player who cannot follow must trump, and overtrump, even when their partner is winning the trick.":
@@ -1025,6 +1033,9 @@ export const bgMessages: MessageTable = {
   "public-klaverjas-rules": "Обществените маси винаги играят клаверяс по правилата на Амстердам.",
   "owner-sets-klaverjas-rules": "Само собственикът на масата може да променя правилата на клаверяс.",
   "klaverjas-rules-locked": "Правилата на клаверяс не могат да се променят, след като играта е започнала.",
+  "public-classic-rules": "Публичните маси винаги играят класически белот с класическите правила.",
+  "owner-sets-classic-rules": "Само собственикът на масата може да променя класическите правила.",
+  "classic-rules-locked": "Класическите правила не могат да се променят след началото на играта.",
   "public-target": "Обществените маси винаги се играят до 1000 точки.",
   "owner-sets-target": "Само собственикът на масата може да променя целта на партията.",
   "target-locked": "Целта на партията не може да се променя, след като играта е започнала.",
