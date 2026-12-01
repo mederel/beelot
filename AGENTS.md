@@ -54,6 +54,7 @@ the `check` job's step "Check that Cargo.lock is up to date" fails, the lock's c
   committed with it: the design in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and the
   plan in `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`. Write them before the code; a story
   without both is not ready to open as a pull request.
+- Write every GitHub issue (user stories, bug reports, any ticket) in English, whatever the language of the request.
 - Prefer clear, idiomatic code and small, reviewable commits.
 - Every commit is GPG-signed: set `commit.gpgsign=true` (the signing key is `user.signingkey`, `31AF284B`) or commit with
   `-S`. To sign commits already on a branch, rebase them with
