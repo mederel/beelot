@@ -12,8 +12,9 @@
 
 **Four seats. One deck. Your table is ready.**
 
-Belote and Contrée in your browser or on Android. Press one button and three bots sit down to play. Or send a code to
-your friends. No account. No tracking. No cost. Open source, AGPL-3.0.
+Belote, Contrée and the card games of its family from across Europe, in your browser or on Android: Bela, Klaverjas,
+Bazar Blot, Pilotta, the Swiss Jass and more. Press one button and three bots sit down to play. Or send a code to your
+friends. No account. No tracking. No cost. Open source, AGPL-3.0.
 
 **[Meet the game and get it: mederel.github.io/beelot](https://mederel.github.io/beelot/)** ·
 **[Read the docs](https://mederel.github.io/beelot/docs/)**
@@ -31,14 +32,17 @@ your friends. No account. No tracking. No cost. Open source, AGPL-3.0.
 
 ## Why you will like it
 
-- **Two games, one table.** Classic Belote with a bid on the turned-up card, and Contrée with an 80 to 160 auction and
-  the coinche. A "Play now" button deals a bot game in one tap; "Customise" opens everything else, including
-  pass-and-play around one device and match targets from 500 to 2,000 points.
+- **One table, many games.** Classic Belote with a bid on the turned-up card, and Contrée with an 80 to 160 auction and
+  the coinche, plus the cousins that other cultures play: Moroccan Belote (as rule options of Classic Belote), Bela
+  (Croatia, Bosnia and Serbia), Bulgarian Belot, Bazar Blot (Armenia), Pilotta (Cyprus) and Vida (Greece), Klaverjas
+  (the Netherlands, with the Amsterdam or Rotterdam rules), Klaberjass for two players, and the Swiss Jass in three
+  forms: Schieber, Coiffeur and Differenzler. A "Play now" button deals a bot game in one tap; "Customise" opens
+  everything else, including the game, pass-and-play around one device and match targets from 500 to 2,000 points.
 - **Bots with faces.** Camille, Luc, Manon and Hugo have five expressions and comment on the game. Relaxed bots play by
   the rules of thumb. Challenging bots sample the hands they cannot see and solve them double-dummy before every card.
 - **Friends and strangers.** Private tables with a six-character invite or a link that previews well in messengers, public tables where bots fill the empty seats
   after a minute, spectators when the owner allows them, rematches. A bot takes your seat if you leave.
-- **Learn, then find out what it cost you.** A tutorial of about three minutes, a rules page, hints, undo, and a
+- **Learn, then find out what it cost you.** A tutorial of about three minutes, a rules page, undo, and, in the Belote and Contrée family, hints and a
   review of each round that names the cards that cost your team points and why the bots played theirs. A daily deal,
   the same for everyone, with a leaderboard.
 - **Your data stays yours.** Guests play every mode. A passkey, with no password and no email address, keeps your
