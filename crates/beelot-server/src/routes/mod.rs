@@ -8,6 +8,7 @@ pub mod events;
 pub mod friends;
 pub mod health;
 pub mod invite;
+pub mod landing;
 pub mod leaderboard;
 pub mod passkeys;
 pub mod privacy;
@@ -40,6 +41,7 @@ pub fn api() -> Router<AppState> {
         .merge(health::routes())
         .merge(assetlinks::routes())
         .merge(invite::routes())
+        .merge(landing::routes())
 }
 
 /// A JSON body; one that cannot be read is a bad request with the usual error body.

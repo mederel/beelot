@@ -25,7 +25,7 @@ Beelot is free, has no account and no tracking. Growth is mostly about discovery
   - Publish the Android app on Google Play, and ship an installable PWA for iOS. *Done: US-128, US-073.*
   - Present the game in Belote and Contrée communities (forums, social groups, Discord).
   - A landing page per language with the terms people search for ("belote en ligne",
-    "contrée gratuite", "belote online gratis"). *US-227.*
+    "contrée gratuite", "belote online gratis"). *Done: US-227.*
 - **Retention.** Opt-in goals and streaks, a light friends list, and opt-in notifications ("your table is
   waiting"). Keep the no-tracking stance: everything here is opt-in. *Done: goals and streaks (US-113), friends (US-070). Notifications: US-228.*
 - **Social proof in the lobby.** Show how many players and tables are active. Consider scheduled
