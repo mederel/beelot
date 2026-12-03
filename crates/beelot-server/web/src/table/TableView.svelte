@@ -87,8 +87,8 @@
         <span class="trick-count" aria-hidden="true">{t("Trick {0} / {1}", game.completedTricks, game.tricks)}</span>
       {/if}
       <Trick {game} />
-      {#if game.stage === "auction" && game.auction?.bidding.upturnedCard}
-        <!-- Classic Belote: the card to take is face up in the middle of the table from the start of the bidding, even while the deal plays out, until a player takes it. -->
+      {#if game.stage === "auction" && game.auction?.bidding.upturnedCard && !game.upturnedHidden}
+        <!-- Classic Belote: the card to take is turned face up in the middle of the table once the first packets are dealt, and stays until a player takes it. -->
         <div class="upturned-card" aria-hidden="true" in:fly={{ y: settings.effects === "full" ? -90 : 0, duration: 420, opacity: 0 }}>
           <PlayingCard card={game.auction.bidding.upturnedCard} />
         </div>
