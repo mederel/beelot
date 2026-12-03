@@ -1,0 +1,125 @@
+<!doctype html>
+<!-- The Google Play feature graphic, 1024×500. Render it to feature-graphic.png with render-feature-graphic.mjs. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "Bricolage";
+    src: url("../../crates/beelot-server/static/assets/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+    font-weight: 200 800;
+  }
+  @font-face {
+    font-family: "Geist";
+    src: url("../../crates/beelot-server/static/assets/geist-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 900;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(ellipse 60% 90% at 30% 40%, #2a2160 0%, transparent 70%),
+      radial-gradient(ellipse 50% 80% at 78% 55%, #3a2a10 0%, transparent 70%),
+      #0b0a14;
+    font-family: "Geist", sans-serif;
+    color: #f6f3ff;
+  }
+  .hex { position: absolute; inset: 0; opacity: .5; }
+  .glow {
+    position: absolute; left: 640px; top: 120px; width: 380px; height: 300px;
+    background: radial-gradient(closest-side, rgba(255, 194, 46, .28), transparent);
+    filter: blur(10px);
+  }
+  .brand { position: absolute; left: 60px; top: 0; height: 500px; display: flex; align-items: center; gap: 28px; }
+  .brand svg { width: 190px; height: 190px; filter: drop-shadow(0 12px 28px rgba(255, 159, 28, .35)); }
+  h1 {
+    font-family: "Bricolage", sans-serif; font-weight: 800; font-size: 104px; line-height: .95; letter-spacing: -.02em;
+    background: linear-gradient(#ffe08a, #ffc22e 55%, #ff9f1c);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .tag { margin-top: 14px; font-size: 30px; font-weight: 600; color: #c7b8ff; letter-spacing: .01em; }
+  .tag b { color: #ffc22e; font-weight: 700; padding: 0 .25em; }
+  .cards { position: absolute; left: 806px; top: 322px; transform: scale(.92); }
+  .card {
+    position: absolute; left: -62px; top: -180px; width: 124px; height: 176px;
+    transform-origin: 50% 260%;
+    border-radius: 12px; background: linear-gradient(#fffdf6, #f3ecdc);
+    border: 3px solid #e2b33c;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .55), inset 0 0 0 3px #fffdf6, inset 0 0 0 4px rgba(226, 179, 60, .5);
+    font-family: "Geist", sans-serif; font-weight: 700;
+  }
+  .card .corner { position: absolute; left: 10px; top: 8px; text-align: center; line-height: 1; font-size: 26px; }
+  .card .corner span { display: block; font-size: 22px; margin-top: 2px; }
+  .card .pip { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+  .card .face { flex-direction: column; gap: 0; font-size: 50px; }
+  .card .face svg { width: 42px; height: 26px; margin-bottom: 4px; }
+  .black { color: #15132a; }
+  .red { color: #d4202c; }
+</style>
+</head>
+<body>
+  <svg class="hex" viewBox="0 0 1024 500" aria-hidden="true">
+    <defs>
+      <pattern id="comb" width="48" height="83.14" patternUnits="userSpaceOnUse">
+        <path d="M24 0l24 13.86v27.71L24 55.43 0 41.57V13.86zM0 55.43v27.71M48 55.43v27.71"
+              fill="none" stroke="#6a5fb0" stroke-opacity=".22" stroke-width="1.5"/>
+      </pattern>
+      <radialGradient id="fade" cx="62%" cy="50%" r="60%">
+        <stop offset="0" stop-color="#fff"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <mask id="m"><rect width="1024" height="500" fill="url(#fade)"/></mask>
+    </defs>
+    <rect width="1024" height="500" fill="url(#comb)" mask="url(#m)"/>
+  </svg>
+  <div class="glow"></div>
+
+  <div class="brand">
+    <svg viewBox="-170 -190 340 380" aria-hidden="true">
+      <defs>
+        <linearGradient id="honey" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe08a"/><stop offset=".55" stop-color="#ffc22e"/><stop offset="1" stop-color="#ff9f1c"/>
+        </linearGradient>
+        <linearGradient id="wing" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7b8ff"/>
+        </linearGradient>
+      </defs>
+      <path d="M0-178 154-89v178L0 178-154 89v-178z" fill="url(#honey)" stroke="#fff3c4" stroke-width="10" stroke-linejoin="round"/>
+      <ellipse cx="-50" cy="-62" rx="42" ry="60" transform="rotate(-28 -50 -62)" fill="url(#wing)" stroke="#241a05" stroke-width="9"/>
+      <ellipse cx="50" cy="-62" rx="42" ry="60" transform="rotate(28 50 -62)" fill="url(#wing)" stroke="#241a05" stroke-width="9"/>
+      <path d="M-26-86c-4-22-16-36-34-42M26-86c4-22 16-36 34-42" fill="none" stroke="#241a05" stroke-width="10" stroke-linecap="round"/>
+      <circle cx="-62" cy="-130" r="12" fill="#241a05"/>
+      <circle cx="62" cy="-130" r="12" fill="#241a05"/>
+      <ellipse cx="0" cy="22" rx="70" ry="82" fill="#ffd04d" stroke="#241a05" stroke-width="10"/>
+      <path d="M-66 0H66M-62 46H62" stroke="#241a05" stroke-width="22" stroke-linecap="round"/>
+      <circle cx="-24" cy="-36" r="10" fill="#241a05"/>
+      <circle cx="24" cy="-36" r="10" fill="#241a05"/>
+    </svg>
+    <div>
+      <h1>Beelot</h1>
+      <p class="tag">Belote<b>·</b>Contrée</p>
+    </div>
+  </div>
+
+  <!-- The belote: the king and queen of trumps, with the jack and nine. -->
+  <div class="cards">
+    <div class="card black" style="transform: rotate(-16deg)">
+      <div class="corner">J<span>♣</span></div>
+      <div class="pip face"><svg viewBox="0 0 42 26"><path d="M3 24h36L35 8 27 14 21 2 15 14 7 8z" fill="#e2b33c" stroke="#a8781a" stroke-width="2" stroke-linejoin="round"/></svg>♣</div>
+    </div>
+    <div class="card black" style="transform: rotate(-5.5deg)">
+      <div class="corner">9<span>♣</span></div>
+      <div class="pip">♣</div>
+    </div>
+    <div class="card black" style="transform: rotate(5.5deg)">
+      <div class="corner">K<span>♣</span></div>
+      <div class="pip face"><svg viewBox="0 0 42 26"><path d="M3 24h36L35 8 27 14 21 2 15 14 7 8z" fill="#e2b33c" stroke="#a8781a" stroke-width="2" stroke-linejoin="round"/></svg>♣</div>
+    </div>
+    <div class="card black" style="transform: rotate(16deg)">
+      <div class="corner">Q<span>♣</span></div>
+      <div class="pip face"><svg viewBox="0 0 42 26"><path d="M3 24h36L35 8 27 14 21 2 15 14 7 8z" fill="#e2b33c" stroke="#a8781a" stroke-width="2" stroke-linejoin="round"/></svg>♣</div>
+    </div>
+  </div>
+</body>
+</html>
