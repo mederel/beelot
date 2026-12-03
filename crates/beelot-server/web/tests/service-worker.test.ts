@@ -17,7 +17,8 @@ test("the build's files keep fixed names, with no hash in them", () => {
   assert.ok(built.includes("/assets/app.js"));
   assert.deepEqual(
     readdirSync(staticDir).filter((name) => /\.(js|css)$/.test(name)),
-    ["sw.js"]
+    // The landing pages' stylesheet (US-227) comes from public/ under its own fixed name.
+    ["landing.css", "sw.js"]
   );
 });
 

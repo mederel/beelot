@@ -220,7 +220,23 @@ function suitWordsOf(lang: Language): Record<string, string> | undefined {
   return activeFaces() === "swiss" ? { ...french, ...swissOf(lang).suits } : french;
 }
 
+// A landing page's "Play now" (US-227) names its language: `?lang=nl`. A known one is kept as the player's choice (they
+// just picked that page); the parameter leaves the address either way, so a shared or bookmarked link carries no choice.
+function languageOfLink(): Language | null {
+  if (typeof location === "undefined" || typeof history === "undefined") return null;
+  const url = new URL(location.href);
+  const asked = url.searchParams.get("lang");
+  if (asked === null) return null;
+  url.searchParams.delete("lang");
+  history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  if (!LANGUAGES.includes(asked as Language)) return null;
+  local.setItem(KEYS.language, asked);
+  return asked as Language;
+}
+
 function detectLanguage(): Language {
+  const linked = languageOfLink();
+  if (linked) return linked;
   const stored = local.getItem(KEYS.language);
   return LANGUAGES.includes(stored as Language) ? (stored as Language) : "fr";
 }
