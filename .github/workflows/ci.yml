@@ -304,7 +304,8 @@ jobs:
           - { engine: firefox, shard: 1, of: 1 }
     name: browser (${{ matrix.engine }} ${{ matrix.shard }}/${{ matrix.of }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The tests of a shard take up to some 15 minutes; the install has its own limit below.
+    timeout-minutes: 30
     permissions:
       contents: read
     env:
@@ -327,7 +328,10 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ matrix.engine }}-${{ hashFiles('crates/beelot-server/web/package-lock.json') }}
+      # About a minute, but the runner's Ubuntu mirror is sometimes slow (WebKit's system packages took 10 to 20 minutes on
+      # 2026-12-03): this limit keeps a stalled install from taking the tests' time unnoticed.
       - name: Install the browser
+        timeout-minutes: 12
         working-directory: crates/beelot-server/web
         env:
           ENGINE: ${{ matrix.engine }}
