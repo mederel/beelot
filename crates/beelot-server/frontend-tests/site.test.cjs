@@ -37,7 +37,7 @@ test("the install guide gives the same apt commands too", () => {
 
 test("no page loads anything from another site, and every link is one we expect", () => {
   const allowed = [
-    /^https:\/\/github\.com\/mederel\/beelot(?:\/releases\/latest)?$/,
+    /^https:\/\/github\.com\/mederel\/beelot(?:\/releases(?:\/latest)?)?$/,
     /^https:\/\/github\.com\/mederel\/beelot\/blob\/main\/[A-Za-z0-9_./-]+$/,
     /^\{\{PLAY_URL\}\}(?:\/|\/rules|\/privacy)$/,
     /^#[a-z-]+$/,
