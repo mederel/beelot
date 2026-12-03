@@ -84,6 +84,10 @@ jobs:
         run: .github/scripts/check-no-build-leftovers.sh
       - name: Test the automatic update script
         run: .github/scripts/test-auto-update.sh
+      - name: Test the pull request title check
+        run: .github/scripts/test-pr-title.sh
+      - name: Validate the Renovate configuration
+        run: npx --yes --package renovate@43 -- renovate-config-validator --strict .github/renovate.json
       # The packages are built with --locked, so a Cargo.toml changed without its lock must fail here, first, with the fix:
       # between the two markers is the lock's change, to apply with `git apply` (the log lines' time prefixes removed).
       - name: Check that Cargo.lock is up to date

@@ -67,9 +67,27 @@ and the Debian packages and RPMs of both architectures (see
 The first release is <code>v1.0.0</code>. After that, the version goes up by a minor when
 a commit since the previous tag is a feature (its subject starts with <code>feat:</code> or
 <code>feat(scope):</code>), by a major when one is breaking (a <code>!</code> before the colon, as in
-<code>feat!:</code> or <code>fix(deps)!:</code>), and by a patch otherwise. Renovate follows it: a major
-update of a dependency is a breaking commit, a minor update a <code>feat</code>, a patch update a <code>fix</code>.
-<code>.github/scripts/next-version.sh</code> computes it.</p>
+<code>feat!:</code> or <code>fix(deps)!:</code>), and by a patch otherwise.
+<code>.github/scripts/next-version.sh</code> reads the subjects and computes it.</p>
+<h3 id="what-a-major-is">What a major is</h3>
+<p>A major version means a break for the people who run or play Beelot: a required MariaDB version, a configuration or
+database migration step, an API or save-data break, or a removed feature. A dependency major is not a break by itself: a
+new CI image, GitHub Action, TypeScript or frontend package changes nothing for them.</p>
+<p>Renovate follows it, and opens its major updates on a fortnightly window, the 1st and the 15th of the month, in two pull
+requests that a person merges:</p>
+<ul>
+<li><strong>Build and tooling majors</strong> (GitHub Actions, CI images, the frontend's npm packages, the Rust crates), titled
+<code>chore(deps): …</code>: they release as a patch.</li>
+<li><strong>Runtime majors</strong> that operators must act on (the MariaDB and OpenObserve images, Node), titled
+<code>feat(deps)!: …</code>: the only dependency-driven major, at most one every two weeks.</li>
+</ul>
+<p>A minor update of a dependency is a <code>feat</code> and a patch update a <code>fix</code>, merged once the checks pass.</p>
+<p>The <code>pr-title</code> check rejects a title with a <code>!</code> unless the pull request carries the label
+<code>breaking</code>, which a person sets, so a stray <code>!</code> cannot release a major
+(<code>.github/scripts/check-pr-title.sh</code>, tried by <code>test-pr-title.sh</code>). A breaking change written by hand,
+such as the event-sourced tables of ADR-006, waits for the next window unless it is urgent. A long-lived <code>next</code>
+branch was considered and rejected: with squash merges and a linear history it must be reset to <code>main</code> after each
+merge, feature pull requests risk conflicts, and CI and Renovate need a second base branch.</p>
 <p>The release compiles nothing: <code>.github/workflows/ci.yml</code> computes the version when the run starts, builds the
 server with it once per architecture, and tests and packages that binary; once every check has passed it calls
 <code>.github/workflows/release.yml</code>, which publishes the packages the checks made. Runs on <code>main</code> go one at a

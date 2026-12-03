@@ -18,9 +18,7 @@
     "**/.mise/locks/**",
     "**/.config/mise/locks/**"
   ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "packageRules": [
     {
       "description": "The runner images stay as they are: the package's glibc requirement follows the image it is built on, and the binary must keep running on Debian stable. Moving to a newer image is a decision for a person (see check-glibc.sh).",
@@ -50,13 +48,50 @@
       "automerge": true
     },
     {
-      "description": "A major update is a breaking commit (the ! before the colon): the next release is a major. One pull request per dependency, merged by a person.",
+      "description": "The frontend's packages (crates/beelot-server/web, ADR-007) change the built files committed in crates/beelot-server/static, which CI checks: an update needs `npm run build` and the rebuilt files committed by a person, so these are grouped and never merged on their own. Its major updates go with the build and tooling majors (the rules below).",
+      "matchManagers": [
+        "npm"
+      ],
+      "groupName": "frontend packages",
+      "automerge": false,
+      "schedule": [
+        "before 6am on the first day of the month"
+      ]
+    },
+    {
+      "description": "A major update of a build or tooling dependency (GitHub Actions, CI images, the frontend's packages, the Rust crates) changes nothing for the people who run or play Beelot: the next release is a patch. All of them in one pull request, opened on the fortnightly window (the 1st and the 15th) and merged by a person (US-226).",
       "matchUpdateTypes": [
         "major"
       ],
+      "groupName": "build and tooling majors",
+      "groupSlug": "tooling-majors",
+      "semanticCommits": "enabled",
+      "semanticCommitType": "chore",
+      "semanticCommitScope": "deps",
+      "commitMessagePrefix": "",
       "automerge": false,
+      "schedule": [
+        "* 0-5 1,15 * *"
+      ]
+    },
+    {
+      "description": "A major update of a runtime dependency that operators must act on (the MariaDB and OpenObserve images, Node) is a breaking commit (the ! before the colon): the next release is a major. All of them in one pull request, on the same fortnightly window, merged by a person who sets the `breaking` label (the pr-title check asks for it). It is the only dependency-driven major, at most one every two weeks (US-226). Listed after the rule above, which would otherwise win.",
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "matchDepNames": [
+        "mariadb",
+        "openobserve/openobserve",
+        "node"
+      ],
+      "groupName": "runtime majors",
+      "groupSlug": "runtime-majors",
       "semanticCommits": "disabled",
-      "commitMessagePrefix": "feat(deps)!:"
+      "commitMessagePrefix": "feat(deps)!:",
+      "automerge": false,
+      "schedule": [
+        "* 0-5 1,15 * *"
+      ]
     },
     {
       "description": "TypeScript 7 is already used: the `@typescript/native` alias runs svelte-check --tsgo on it (#250). The `typescript` package itself stays on 6 for the tools that load its JavaScript API, so its major update is not proposed. Listed after the major rule, which would otherwise win.",
@@ -84,17 +119,6 @@
       ],
       "groupName": "opentelemetry",
       "groupSlug": "opentelemetry"
-    },
-    {
-      "description": "The frontend's packages (crates/beelot-server/web, ADR-007) change the built files committed in crates/beelot-server/static, which CI checks: an update needs `npm run build` and the rebuilt files committed by a person, so these are grouped and never merged on their own.",
-      "matchManagers": [
-        "npm"
-      ],
-      "groupName": "frontend packages",
-      "automerge": false,
-      "schedule": [
-        "before 6am on the first day of the month"
-      ]
     }
   ],
   "automergeStrategy": "squash",
