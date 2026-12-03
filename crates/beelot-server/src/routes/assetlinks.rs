@@ -86,10 +86,10 @@ mod tests {
 
     #[test]
     fn the_document_names_the_package_and_its_fingerprints() {
-        let document = document("fr.beelot.app", &[FINGERPRINT.to_string()]);
+        let document = document("fr.beelot", &[FINGERPRINT.to_string()]);
         let statement = &document[0];
         assert_eq!(statement["target"]["namespace"], "android_app");
-        assert_eq!(statement["target"]["package_name"], "fr.beelot.app");
+        assert_eq!(statement["target"]["package_name"], "fr.beelot");
         assert_eq!(
             statement["target"]["sha256_cert_fingerprints"][0],
             FINGERPRINT
@@ -106,6 +106,6 @@ mod tests {
 
     #[test]
     fn without_a_fingerprint_no_app_is_verified() {
-        assert_eq!(document("fr.beelot.app", &[]), json!([]));
+        assert_eq!(document("fr.beelot", &[]), json!([]));
     }
 }

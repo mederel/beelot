@@ -344,7 +344,7 @@ async fn the_asset_links_file_names_the_android_app_once_its_certificate_is_know
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
     let body = body_json(response).await;
-    assert_eq!(body[0]["target"]["package_name"], "fr.beelot.app");
+    assert_eq!(body[0]["target"]["package_name"], "fr.beelot");
     assert_eq!(
         body[0]["target"]["sha256_cert_fingerprints"][0],
         fingerprint

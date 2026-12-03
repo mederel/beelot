@@ -118,7 +118,7 @@ impl Default for Config {
             database_password: "beelot".into(),
             public_url: "http://localhost:8080".into(),
             repository_url: "https://github.com/mederel/beelot".into(),
-            android_package: "fr.beelot.app".into(),
+            android_package: "fr.beelot".into(),
             android_cert_sha256: Vec::new(),
             ip_token_secret: String::new(),
             daily_deal_secret: String::new(),
@@ -237,6 +237,19 @@ mod tests {
     #[test]
     fn unset_variables_give_the_defaults() {
         assert_eq!(from(&[]).unwrap(), Config::default());
+    }
+
+    /// Google Play registered the app as `fr.beelot` and refuses a bundle with any other package; the app's
+    /// application id and the package the links file names by default must both be that one.
+    #[test]
+    fn the_default_android_package_is_the_apps_application_id_on_play() {
+        let properties = include_str!("../../../android/gradle.properties");
+        let application_id = properties
+            .lines()
+            .find_map(|line| line.strip_prefix("beeloApplicationId="))
+            .expect("android/gradle.properties sets beeloApplicationId");
+        assert_eq!(application_id, "fr.beelot");
+        assert_eq!(Config::default().android_package, application_id);
     }
 
     #[test]
