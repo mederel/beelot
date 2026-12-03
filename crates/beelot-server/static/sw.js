@@ -43,6 +43,12 @@ function cacheable(url, method, origin) {
   return method === "GET" && url.origin === origin && !url.pathname.startsWith("/api/") && !url.pathname.startsWith("/music/");
 }
 
+// The landing pages (US-227: /fr, /nl, ...) are the server's, not the app's: a navigation is kept as the app ("/"), so one of
+// them would take the app's place offline. No page of the app is a single two-letter segment.
+function landingPage(url) {
+  return /^\/[a-z]{2}$/.test(url.pathname);
+}
+
 async function precache() {
   const cache = await caches.open(CACHE);
   await Promise.all(
@@ -82,6 +88,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (!cacheable(url, request.method, self.location.origin)) return;
+  if (request.mode === "navigate" && landingPage(url)) return;
   if (request.mode === "navigate") event.respondWith(networkFirst(request, "/"));
   else event.respondWith(networkFirst(request));
 });

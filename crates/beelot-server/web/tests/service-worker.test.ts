@@ -97,3 +97,11 @@ test("the API and the music are left to the browser", async () => {
   assert.equal(await fire("/music/comic.ogg"), "left to the browser");
   assert.deepEqual(network, []);
 });
+
+test("a landing page (US-227) is left to the browser and never replaces the kept app", async () => {
+  const { fire, network } = run(["/"]);
+  for (const path of ["/fr", "/nl", "/ar"]) assert.equal(await fire(path, "navigate"), "left to the browser", path);
+  assert.deepEqual(network, []);
+  const app = await fire("/rules", "navigate");
+  assert.equal(app.from, "network", "the app's own pages still go through the worker");
+});
