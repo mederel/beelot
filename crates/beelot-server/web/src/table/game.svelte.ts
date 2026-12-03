@@ -415,6 +415,8 @@ export class TableGame {
   title = $state("");
   menuGame = $state("");
   dealing = $state(false);
+  // Classic Belote: the card to take is drawn once the first packets are dealt, so it stays off the table until then.
+  upturnedHidden = $state(false);
   shake = $state(0);
 
   // Elements the flights start from and land on, registered by the components.
@@ -828,6 +830,7 @@ export class TableGame {
     this.legal = [];
     this.illegal = {};
     this.dealing = animateDeal;
+    this.upturnedHidden = animateDeal;
     const seatNames = table.seats.map((seat) => ({ name: seat.name }));
     this.seats = this.seatsFrom(seatNames, (index) => ({
       cardCount: animateDeal ? 0 : bidding.hand.length,
@@ -854,6 +857,7 @@ export class TableGame {
       await this.openingDeal(bidding, table, gen);
       if (gen !== this.gen) return;
       this.dealing = false;
+      this.upturnedHidden = false;
       if (this.auction) {
         this.auction.busy = false;
         this.auction.open = bidding.playerTurn && !bidding.complete;
@@ -935,6 +939,7 @@ export class TableGame {
     const steps = packets.map((size) => ({ sizes: table.seats.map(() => size), fromCentre: false }));
     await this.deal(steps, bidding.dealerIndex, 0, gen);
     if (gen !== this.gen) return;
+    this.upturnedHidden = false;
     this.hand = orderHandForDisplay(bidding.hand, null, isJass(bidding.variant)).map((card) => ({ card, key: cardKey(card), dealt: true }));
     await pause(380);
     // Then the bids made by the players who speak before the human.
