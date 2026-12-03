@@ -86,7 +86,7 @@ test("a traced call carries the traceparent and its span is sent in a batch", as
 });
 
 test("the platform is the app only when the page was opened by it", () => {
-  assert.equal(telemetry.platformOf("android-app://fr.beelot.app/"), "android-app");
+  assert.equal(telemetry.platformOf("android-app://fr.beelot/"), "android-app");
   assert.equal(telemetry.platformOf("android-app://org.example.app"), "android-app");
   for (const referrer of ["https://www.google.com/", "", undefined, null, "android-app:/x", "ANDROID-APP://x"]) {
     assert.equal(telemetry.platformOf(referrer), "web", String(referrer));
@@ -119,7 +119,7 @@ async function platformSent(referrer) {
 }
 
 test("the spans of a page opened by the app say android-app, the others web", async () => {
-  assert.equal(await platformSent("android-app://fr.beelot.app/"), "android-app");
+  assert.equal(await platformSent("android-app://fr.beelot/"), "android-app");
   assert.equal(await platformSent(""), "web");
   assert.equal(await platformSent(undefined), "web");
 });
