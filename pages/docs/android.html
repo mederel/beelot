@@ -66,15 +66,54 @@ the GitHub release as <code>beelot-&lt;version&gt;.aab</code>. Its <code>version
 <code>major × 1,000,000 + minor × 1,000 + patch</code> (<code>.github/scripts/android-version.sh</code>), so it only grows. The store texts
 (English, French, Dutch) are in <code>android/store/&lt;locale&gt;/</code>, in the layout fastlane and Play Console both read.</p>
 <p>One-time setup (the details and the Play Console answers are in <code>docs/android/play-release.md</code>):</p>
-<ol>
-<li>Create the upload key outside the repository, with <code>keytool -genkeypair -v -keystore upload.keystore -alias upload
-    -keyalg RSA -keysize 2048 -validity 10000</code>, and keep it with its passwords in a password manager.</li>
-<li>Add it as the repository secrets <code>ANDROID_UPLOAD_KEYSTORE_BASE64</code> (<code>base64 -w0 upload.keystore</code>),
-    <code>ANDROID_UPLOAD_KEYSTORE_PASSWORD</code>, <code>ANDROID_UPLOAD_KEY_ALIAS</code> and <code>ANDROID_UPLOAD_KEY_PASSWORD</code>. Without them the
-    bundle is built unsigned (<code>beelot-&lt;version&gt;-unsigned.aab</code>) and Play will refuse it.</li>
-<li>In Play Console, create the app, accept Play App Signing, and copy the <strong>App signing</strong> SHA-256 fingerprint into
-    <code>BEELOT_ANDROID_CERT_SHA256</code> on the server.</li>
-</ol>
+<h4 id="create-the-upload-key">1. Create the upload key</h4>
+<p>Run this once, in a folder outside the repository (Java 17 or later provides <code>keytool</code>). It asks for a password, then for
+your name and organisation, which only fill the certificate:</p>
+<pre tabindex="0"><code>keytool -genkeypair -v -storetype PKCS12 -keystore upload.keystore -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000</code></pre>
+<p>Check it, and note the alias and the fingerprint:</p>
+<pre tabindex="0"><code>keytool -list -v -keystore upload.keystore</code></pre>
+<p>Keep <code>upload.keystore</code> and its password in a password manager, and back them up. Never commit them.</p>
+<h4 id="add-the-github-secrets">2. Add the four GitHub secrets</h4>
+<p>With the <a href="https://cli.github.com/">GitHub CLI</a>, from the folder that holds the keystore (or in the repository's
+<em>Settings → Secrets and variables → Actions → New repository secret</em>):</p>
+<pre tabindex="0"><code>base64 -w0 upload.keystore | gh secret set ANDROID_UPLOAD_KEYSTORE_BASE64 --repo mederel/beelot
+gh secret set ANDROID_UPLOAD_KEYSTORE_PASSWORD --repo mederel/beelot   # prompts for the value
+gh secret set ANDROID_UPLOAD_KEY_ALIAS --repo mederel/beelot --body upload
+gh secret set ANDROID_UPLOAD_KEY_PASSWORD --repo mederel/beelot        # prompts for the value</code></pre>
+<p>On macOS, <code>base64 -w0</code> does not exist: use <code>base64 -i upload.keystore | tr -d '\n'</code>.</p>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Secret</th>
+<th>Where the value comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANDROID_UPLOAD_KEYSTORE_BASE64</code></td>
+<td>The file <code>upload.keystore</code>, encoded on one line by <code>base64 -w0 upload.keystore</code>.</td>
+</tr>
+<tr>
+<td><code>ANDROID_UPLOAD_KEYSTORE_PASSWORD</code></td>
+<td>The password you typed at the first prompt of <code>keytool -genkeypair</code> (<code>-storepass</code>). It opens the keystore file.</td>
+</tr>
+<tr>
+<td><code>ANDROID_UPLOAD_KEY_ALIAS</code></td>
+<td>The <code>-alias</code> you gave (<code>upload</code> above). To read it back: <code>keytool -list -keystore upload.keystore</code>, the name before the date. It is a label, not a secret.</td>
+</tr>
+<tr>
+<td><code>ANDROID_UPLOAD_KEY_PASSWORD</code></td>
+<td>The password of that key (<code>-keypass</code>). In a PKCS12 keystore, which the command above creates, it is the same as the keystore password: enter the same value twice. Only an old JKS keystore, or a key whose <code>keytool</code> asked for a separate password, has a different one.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without them the bundle is built unsigned (<code>beelot-&lt;version&gt;-unsigned.aab</code>) and Play will refuse it.</p>
+<h4 id="play-console-and-the-server">3. Play Console and the server</h4>
+<p>In Play Console, create the app and accept Play App Signing. After the first upload, open <em>Test and release → Setup → App
+signing</em> and copy the SHA-256 fingerprint of the <strong>App signing key certificate</strong> (not the upload key certificate) into
+<code>BEELOT_ANDROID_CERT_SHA256</code> on the server. The fingerprint you printed with <code>keytool -list -v</code> is the upload key's: it is
+the one Play shows under <em>Upload key certificate</em>, and it is not the one the website must vouch for.</p>
 <p>For each release: download the <code>.aab</code> from the GitHub release, upload it to the <strong>Internal testing</strong> track, install it
 from the testers' link on a real device, check that it opens full screen and that a passkey sign-in works, then promote
 it to Production. A personal developer account must first run a closed test with enough testers for the period Google
