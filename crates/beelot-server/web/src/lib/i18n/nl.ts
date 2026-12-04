@@ -1013,7 +1013,8 @@ export const nl: Dictionary = {
   "{0}, your turn to predict": "{0}, jij moet aankondigen",
   ", {0} taken of {1} predicted": ", {0} gehaald van {1} aangekondigd",
   "Notifications": "Meldingen",
-  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.": "Krijg een melding van de browser wanneer jij aan de beurt bent of een vriend je uitnodigt, zolang dit tabblad op de achtergrond staat.",
+  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
+    "Krijg een melding van de browser wanneer jij aan de beurt bent of een vriend je uitnodigt, zolang dit tabblad op de achtergrond staat.",
   "Your table is waiting: it is your turn to play.": "Je tafel wacht op je: het is jouw beurt om te spelen.",
   "{0} invited you to a table": "{0} heeft je eingeladen voor een tafel."
 };

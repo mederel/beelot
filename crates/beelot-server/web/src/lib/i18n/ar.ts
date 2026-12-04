@@ -1008,7 +1008,8 @@ export const ar: Dictionary = {
   "{0}, your turn to predict": "{0}، دورك في إعلان النقاط",
   ", {0} taken of {1} predicted": "، المحصَّل {0} من {1} معلنة",
   "Notifications": "الإشعارات",
-  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.": "تلقَّ إشعارًا من المتصفح عندما يحين دورك أو دعاك صديق، أثناء وجود هذه التبويبة في الخلفية.",
+  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
+    "تلقَّ إشعارًا من المتصفح عندما يحين دورك أو دعاك صديق، أثناء وجود هذه التبويبة في الخلفية.",
   "Your table is waiting: it is your turn to play.": "طاولتك في انتظارك: حان دورك للعب.",
   "{0} invited you to a table": "دعاك {0} إلى طاولة."
 };
