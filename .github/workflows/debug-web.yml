@@ -7,7 +7,6 @@ on:
 permissions:
   actions: write
   contents: read
-  pull-requests: write
 jobs:
   debug:
     runs-on: ubuntu-latest
@@ -15,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-web
-      - name: Run every frontend command and save its full log
+      - name: Run every frontend command, annotate failures
         working-directory: crates/beelot-server/web
         run: |
           mkdir -p "$GITHUB_WORKSPACE/debug-logs"
@@ -27,22 +26,13 @@ jobs:
               echo "FAILED npm run $cmd" >> "$GITHUB_WORKSPACE/debug-logs/summary.txt"
             fi
           done
-      - name: Comment the logs on the pull request
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          BODY="$GITHUB_WORKSPACE/debug-logs/comment.md"
-          echo "## debug-web logs (run $GITHUB_RUN_ID)" > "$BODY"
-          echo "```" >> "$BODY"
-          cat "$GITHUB_WORKSPACE/debug-logs/summary.txt" >> "$BODY"
-          echo "```" >> "$BODY"
+          FAILED=0
           for cmd in check lint test build; do
             if grep -q "^FAILED npm run $cmd$" "$GITHUB_WORKSPACE/debug-logs/summary.txt"; then
-              echo "### npm run $cmd (tail)" >> "$BODY"
-              echo "```" >> "$BODY"
-              tail -150 "$GITHUB_WORKSPACE/debug-logs/$cmd.log" >> "$BODY"
-              echo "```" >> "$BODY"
+              FAILED=1
+              echo "::error ::FAILED npm run $cmd"
+              grep -E "Error|error:|FAIL|AssertionError|Expected|Received" "$GITHUB_WORKSPACE/debug-logs/$cmd.log" | head -30 | sed "s/^/::error ::/"
+              tail -8 "$GITHUB_WORKSPACE/debug-logs/$cmd.log" | sed "s/^/::error ::/"
             fi
           done
-          gh pr comment 599 --body-file "$BODY"
+          exit $FAILED
