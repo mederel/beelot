@@ -1,7 +1,7 @@
 // The settings store: what the player chose is read from the same `beelot.*` keys as before the redesign, written back
 // when it changes, mirrored on <html> for the stylesheet, and a blocked storage never breaks a choice.
 import assert from "node:assert/strict";
-import { beforeEach, test, vi } from "vitest";
+import { afterEach, beforeEach, test, vi } from "vitest";
 
 async function load(stored: Record<string, string> = {}) {
   localStorage.clear();
@@ -9,6 +9,10 @@ async function load(stored: Record<string, string> = {}) {
   vi.resetModules();
   return import("$lib/stores/settings.svelte");
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 beforeEach(() => {
   localStorage.clear();

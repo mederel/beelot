@@ -970,9 +970,9 @@ export const hy: Dictionary = {
   "Your turn to predict": "Քո հերթն է հայտարարելու",
   "{0}, your turn to predict": "{0}, քո հերթն է հայտարարելու",
   ", {0} taken of {1} predicted": ", վերցրած՝ {0}, հայտարարած՝ {1}",
-  "Notifications": "Ծանуцումներ",
+  "Notifications": "Ծանուցումներ",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
-    "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.",
+    "Ստացիր դիտարկչի ծանուցում, երբ քո հերթն է կամ ընկերը հրավիրում է քեզ, մինչ այս ներդիրը ֆոնում է։",
   "Your table is waiting: it is your turn to play.": "Your table is waiting: it is your turn to play.",
   "{0} invited you to a table": "{0} invited you to a table"
 };
