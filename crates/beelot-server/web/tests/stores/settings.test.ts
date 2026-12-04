@@ -26,6 +26,7 @@ test("nothing stored gives the defaults: full effects, normal pace, the Hive the
   assert.equal(settings.sound, true);
   assert.equal(settings.reactions, true);
   assert.equal(settings.botComments, true);
+  assert.equal(settings.notifications, false, "notifications are opt-in");
   assert.equal(settings.vibration, true);
 });
 
@@ -117,4 +118,17 @@ test("a storage that refuses writes keeps the choice for the page", async () => 
   s.setReactions(false);
   assert.equal(s.settings.pace, "relaxed");
   assert.equal(s.settings.reactions, false);
+});
+
+test("notifications are opt-in: off by default, and the choice is kept under beelot.notifications", async () => {
+  const s = await load();
+  assert.equal(s.settings.notifications, false);
+  s.setNotifications(true);
+  assert.equal(s.settings.notifications, true);
+  assert.equal(localStorage.getItem("beelot.notifications"), "true");
+  const reloaded = await load({ "beelot.notifications": "true" });
+  assert.equal(reloaded.settings.notifications, true);
+  reloaded.setNotifications(false);
+  assert.equal(reloaded.settings.notifications, false);
+  assert.equal(localStorage.getItem("beelot.notifications"), "false");
 });

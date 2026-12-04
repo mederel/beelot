@@ -4481,6 +4481,10 @@ Acceptance criteria:
   set through `BEELOT_PRIVACY_CONTROLLER` and `BEELOT_PRIVACY_CONTACT` where
   Beelot runs (see the README).
 
+**US-228 — Get an opt-in notification when my table is waiting**
+
+- Delivered: design in `docs/superpowers/specs/2026-12-04-notifications-design.md`, plan in `docs/superpowers/plans/2026-12-04-notifications.md`. Opt-in switch in Settings (off by default, kept as `beelot.notifications`); the browser's own `Notification` is shown only while the tab is hidden, for the player's turn and for a friend's invitation; no third-party service, texts in every language.
+
 ## Decisions required before implementation
 
 - Confirm the initial platform: web, mobile, or both.
