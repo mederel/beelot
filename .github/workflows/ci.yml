@@ -751,6 +751,8 @@ jobs:
         run: android/build.sh assembleDebug
       - name: Build the release bundle (unsigned, no secret needed)
         run: android/build.sh bundleRelease -PbeeloVersionName=0.0.0-ci -PbeeloVersionCode=1
+      - name: Check that the bundle carries its deobfuscation file
+        run: android/check-bundle.sh
       - if: failure() && github.event_name != 'push'
         uses: ./.github/actions/stop-run
 
