@@ -43,6 +43,7 @@ test("every key is a unique beelot.* name, and the names players already have ar
       "beelot.language",
       "beelot.music-enabled",
       "beelot.music-volume",
+      "beelot.notifications",
       "beelot.pace",
       "beelot.card-faces",
       "beelot.reactions-enabled",

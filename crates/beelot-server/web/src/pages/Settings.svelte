@@ -8,10 +8,11 @@
   import { vibrationSupported } from "$lib/fx/haptics";
   import { LANGUAGES, language, setLanguage, t, type Language } from "$lib/i18n/i18n.svelte";
   import { checkDisplayName } from "$lib/models/small";
+  import { requestNotifications } from "$lib/notifications";
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setPace, setReactions, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
@@ -211,6 +212,7 @@
     <h2>{t("At the table")}</h2>
     <Switch label={t("Reactions")} hint={t("Send and see quick reactions at online tables.")} checked={settings.reactions} onchange={setReactions} />
     <Switch label={t("Bot comments")} hint={t("Bots comment on the game.")} checked={settings.botComments} onchange={setBotComments} />
+    <Switch label={t("Notifications")} hint={t("Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.")} checked={settings.notifications} onchange={(on) => { setNotifications(on); if (on) void requestNotifications(); }} />
     {#if account.signedIn && account.boardVisible !== null}
       <Switch label={t("Show me on the leaderboard")} hint={t("Other players can see your name, rating and rank.")} checked={account.boardVisible} onchange={setBoardVisible} />
     {/if}

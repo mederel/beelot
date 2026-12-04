@@ -969,7 +969,12 @@ export const hy: Dictionary = {
   "Predict your points": "Հայտարարիր միավորներդ",
   "Your turn to predict": "Քո հերթն է հայտարարելու",
   "{0}, your turn to predict": "{0}, քո հերթն է հայտարարելու",
-  ", {0} taken of {1} predicted": ", վերցրած՝ {0}, հայտարարած՝ {1}"
+  ", {0} taken of {1} predicted": ", վերցրած՝ {0}, հայտարարած՝ {1}",
+  "Notifications": "Ծանուցումներ",
+  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
+    "Ստացիր դիտարկչի ծանուցում, երբ քո հերթն է կամ ընկերը հրավիրում է քեզ, մինչ այս ներդիրը ֆոնում է։",
+  "Your table is waiting: it is your turn to play.": "Սեղանդ սպասում է․ քո խաղալու հերթն է։",
+  "{0} invited you to a table": "{0}-ը քեզ հրավիրեց սեղանի"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
