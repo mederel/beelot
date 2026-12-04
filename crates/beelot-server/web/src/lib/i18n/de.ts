@@ -1012,7 +1012,8 @@ export const deMessages: MessageTable = {
   "target-locked": "Das Ziel der Partie kann nach dem Spielstart nicht mehr geändert werden.",
   "target-choices": "Das Ziel der Partie muss 500, 1000, 1500 oder 2000 Punkte sein.",
   "bot-took-over": "Ein Bot hat diesen Platz für den Rest der Partie übernommen.",
-  "leaver-wait": (p: Params, h: Helpers) => `Du hast kürzlich öffentliche Partien verlassen: Warte etwa ${h.num(p.minutes)} Min., bevor du einem weiteren öffentlichen Tisch beitrittst.`,
+  "leaver-wait": (p: Params, h: Helpers) =>
+    `Du hast kürzlich öffentliche Partien verlassen: Warte etwa ${h.num(p.minutes)} Min., bevor du einem weiteren öffentlichen Tisch beitrittst.`,
   "name-required": "Gib einen Spielernamen ein.",
   "name-too-long": "Spielernamen sind auf 30 Zeichen beschränkt.",
   "four-seats": "Besetz die vier Plätze.",
