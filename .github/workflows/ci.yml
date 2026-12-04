@@ -749,6 +749,8 @@ jobs:
           cache-dependency-path: android/**/*.gradle.kts
       - name: Build the debug app
         run: android/build.sh assembleDebug
+      - name: Check that the app targets the API level Google Play requires
+        run: android/check-target-sdk.sh
       - name: Build the release bundle (unsigned, no secret needed)
         run: android/build.sh bundleRelease -PbeeloVersionName=0.0.0-ci -PbeeloVersionCode=1
       - if: failure() && github.event_name != 'push'
