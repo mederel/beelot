@@ -30,19 +30,26 @@ jobs:
           test -f /tmp/fail.log || exit 0
           mkdir -p "$GITHUB_WORKSPACE/debug-logs"
           cp /tmp/fail.log "$GITHUB_WORKSPACE/debug-logs/web-failure-${GITHUB_RUN_ID}.log"
-      - name: Push the failing log to the branch once
+      - name: Push debug log and rebuilt static frontend
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          LOG=$(ls "$GITHUB_WORKSPACE"/debug-logs/web-failure-*.log 2>/dev/null | head -1)
-          if [ -z "$LOG" ]; then echo "all commands passed; nothing to push"; exit 0; fi
-          if gh api "repos/$GITHUB_REPOSITORY/contents/debug-logs" --jq '.[].name' 2>/dev/null | grep -q .; then
-            echo "a debug log is already on the branch; not pushing again"
-            exit 0
-          fi
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          git add debug-logs/
-          git commit -m "debug: capture the failing web command log"
+          CHANGED=0
+          if ls "$GITHUB_WORKSPACE"/debug-logs/web-failure-*.log >/dev/null 2>&1; then
+            if ! gh api "repos/$GITHUB_REPOSITORY/contents/debug-logs" --jq '.[].name' 2>/dev/null | grep -q .; then
+              git add debug-logs/
+              CHANGED=1
+            fi
+          fi
+          git add crates/beelot-server/static
+          if ! git diff --cached --quiet -- crates/beelot-server/static; then
+            CHANGED=1
+          else
+            git reset -q -- crates/beelot-server/static
+          fi
+          if [ "$CHANGED" = "0" ]; then echo "nothing to push"; exit 0; fi
+          git commit -m "build: commit the rebuilt static frontend and any debug log"
           git push
