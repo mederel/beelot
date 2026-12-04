@@ -1010,6 +1010,7 @@ export const bg: Dictionary = {
   ", {0} taken of {1} predicted": ", {0} взети от {1} обявени",
   "Notifications": "Известия",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
+    
     "Получавайте известие от браузъра, когато сте на ход или приятел ви покани, докато този раздел е на заден план.",
   "Your table is waiting: it is your turn to play.": "Вашата маса ви очаква: сега вие сте на ход.",
   "{0} invited you to a table": "{0} ви покани на маса."
