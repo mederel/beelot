@@ -281,10 +281,11 @@ pub async fn save_season(
 ) -> sqlx::Result<()> {
     crate::traces::db("ratings.save_season", async move {
         sqlx::query(
-            "INSERT INTO season_rating (account_id, season, variant, rating, deviation, volatility, \
-             matches, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
+            "INSERT INTO season_rating (account_id, season, variant, rating, deviation, \
+             volatility, matches, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
              ON DUPLICATE KEY UPDATE rating = VALUES(rating), deviation = VALUES(deviation), \
-             volatility = VALUES(volatility), matches = VALUES(matches), updated_at = VALUES(updated_at)",
+             volatility = VALUES(volatility), matches = VALUES(matches), \
+             updated_at = VALUES(updated_at)",
         )
         .bind(id(account))
         .bind(season)
