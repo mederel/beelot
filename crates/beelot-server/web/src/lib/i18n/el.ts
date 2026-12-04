@@ -984,6 +984,7 @@ export const el: Dictionary = {
   ", {0} taken of {1} predicted": ", πήρε {0}, δήλωσε {1}",
   "Notifications": "Ειδοποιήσεις",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
+    
     "Λάβετε μια ειδοποίηση από τον browser όταν είναι η σειρά σας ή ένας φίλος σάς προσκαλεί, όσο η καρτέλα είναι στο παρασκήνιο.",
   "Your table is waiting: it is your turn to play.": "Το τραπέζι σας περιμένει: είναι η σειρά σας να παίξετε.",
   "{0} invited you to a table": "Ο {0} σάς προσκάλεσε σε ένα τραπέζι."
