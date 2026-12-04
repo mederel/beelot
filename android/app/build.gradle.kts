@@ -45,7 +45,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 shrinks the release, and the Android Gradle plugin puts its mapping file in the bundle
+            // (BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map), where Google Play reads it to deobfuscate
+            // crashes and ANRs. android/check-bundle.sh checks it in CI.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfigs.findByName("upload")?.let { signingConfig = it }
         }
     }
