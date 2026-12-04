@@ -980,7 +980,6 @@ export const de: Dictionary = {
   ", {0} taken of {1} predicted": ", {0} gemacht von {1} angesagt",
   "Notifications": "Benachrichtigungen",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
-    
     "Erhalte eine Browser-Benachrichtigung, wenn du an der Reihe bist oder ein Freund dich einlädt, während dieser Tab im Hintergrund ist.",
   "Your table is waiting: it is your turn to play.": "Dein Tisch wartet auf dich: Du bist an der Reihe.",
   "{0} invited you to a table": "{0} hat dich an einen Tisch eingeladen."
