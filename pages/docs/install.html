@@ -108,7 +108,9 @@ change). It needs a cron daemon, such as <code>cron</code>.</p>
 <p>After a failure the script remembers the version it could not install and does not try it again each hour; cron mails the
 output to <code>MAILTO</code> (root by default). Read the log (<code>journalctl -t beelot-auto-update</code>), fix the cause, then
 <code>sudo rm /var/lib/beelot-auto-update/failed</code>. The message names the previous version, to go back with
-<code>sudo apt install beelot=&lt;version&gt;</code>. A database migration that a new version has already applied is not undone by going back.</p>
+<code>sudo apt install beelot=&lt;version&gt;</code>. A database migration that a new version has already applied is not undone by going back.
+The apt and dnf repositories hold the last ten releases (GitHub Pages serves at most 1 GB); an older version is on its
+<a href="https://github.com/mederel/beelot/releases">GitHub release</a>, to install from the file.</p>
 <h2 id="install-the-rpm-fedora-rocky-linux-almalinux">Install the RPM (Fedora, Rocky Linux, AlmaLinux)</h2>
 <p>Releases also build <code>beelot-&lt;version&gt;-1.x86_64.rpm</code> (amd64) and <code>beelot-&lt;version&gt;-1.aarch64.rpm</code> (arm64), served from a signed dnf repository on GitHub Pages, so
 <code>dnf upgrade</code> follows the releases. Add the repository, then install:</p>
