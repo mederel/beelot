@@ -52,6 +52,7 @@ export const englishMessages: MessageTable = {
   "target-locked": "The match target cannot change after the game starts.",
   "target-choices": "The match target must be 500, 1,000, 1,500 or 2,000 points.",
   "bot-took-over": "A bot has taken over this seat for the rest of the match.",
+  "leaver-wait": (p: Params, h: Helpers) => `You left public matches recently: wait about ${h.num(p.minutes)} min before joining another public table.`,
   "name-required": "Enter a player name.",
   "name-too-long": "Player names are limited to 30 characters.",
   "four-seats": "Fill in the four seats.",

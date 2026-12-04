@@ -4,6 +4,7 @@ pub mod accounts;
 pub mod daily;
 pub mod events;
 pub mod friends;
+pub mod leaves;
 pub mod matches;
 pub mod passkeys;
 pub mod ratings;

@@ -550,22 +550,31 @@ impl Lobby {
         Ok(())
     }
 
-    /// Hands to a bot every seat disconnected for at least `timeout`; returns whether any seat changed.
+    /// Hands to a bot every seat disconnected for at least `timeout`; returns the positions that changed.
     pub fn replace_expired_disconnections(
         &mut self,
         now: OffsetDateTime,
         timeout: Duration,
-    ) -> bool {
-        let mut changed = false;
-        for seat in self.seats.iter_mut().flatten() {
-            if let Connection::Disconnected { since } = seat.connection
+    ) -> Vec<usize> {
+        let mut changed = Vec::new();
+        for (position, seat) in self.seats.iter_mut().enumerate() {
+            if let Some(seat) = seat
+                && let Connection::Disconnected { since } = seat.connection
                 && since + timeout <= now
             {
                 seat.connection = Connection::BotTakeover;
-                changed = true;
+                changed.push(position);
             }
         }
         changed
+    }
+
+    /// Whether every seat of the table was taken by a human, so that a match played here is between humans only.
+    pub fn humans_only(&self) -> bool {
+        self.seated_count() == self.seat_count()
+            && self
+                .occupied()
+                .all(|(_, seat)| seat.kind == SeatKind::Human)
     }
 
     /// A bot plays the seat, under the given name, for the rest of the match: the player is gone for good.

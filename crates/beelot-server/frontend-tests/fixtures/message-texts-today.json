@@ -1623,5 +1623,10 @@
     "en": "The Classic rules cannot change after the game starts.",
     "fr": "Les règles classiques ne peuvent pas changer après le début de la partie.",
     "nl": "De klassieke regels kunnen niet wijzigen nadat het spel begonnen is."
+  },
+  "You left public matches recently: wait about 5 min before joining another public table.": {
+    "en": "You left public matches recently: wait about 5 min before joining another public table.",
+    "fr": "Vous avez quitté des parties publiques récemment : patientez environ 5 min avant de rejoindre une autre table publique.",
+    "nl": "Je hebt onlangs openbare partijen verlaten: wacht ongeveer 5 min voordat je aan een andere openbare tafel kunt deelnemen."
   }
 }

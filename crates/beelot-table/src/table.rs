@@ -136,11 +136,22 @@ pub enum Actor {
     Spectator,
 }
 
+/// A signed-in player who walked out of a public match between humans: a bot took their seat after a disconnection
+/// that outlasted the reconnection delay (US-231).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Leaver {
+    pub account: Uuid,
+    pub match_id: Uuid,
+    pub at: OffsetDateTime,
+}
+
 /// What an accepted change leaves for the caller: a match to hand to the history, a daily round to score, or a table
 /// to remove.
 #[derive(Debug, Default)]
 pub struct Outcome {
     pub finished: Option<FinishedMatch>,
+    /// Signed-in players whose seat a bot took over during a public match between humans (US-231).
+    pub leavers: Vec<Leaver>,
     pub daily: Option<DailyResult>,
     pub removed: bool,
 }
@@ -1823,19 +1834,47 @@ impl Table {
         now: OffsetDateTime,
         timeout: Duration,
     ) -> Option<Outcome> {
-        if !self
+        let taken = self
             .lobby
             .clone()
-            .replace_expired_disconnections(now, timeout)
-        {
+            .replace_expired_disconnections(now, timeout);
+        if taken.is_empty() {
             return None;
         }
+        // A public match between humans that is still being played: whoever's seat goes to a bot left it (US-231).
+        let match_id = self
+            .game
+            .as_ref()
+            .filter(|game| {
+                !game.score.complete()
+                    && self.kind == TableKind::Public
+                    && self.lobby.variant() != Variant::Differenzler
+                    && self.lobby.status() == Status::InProgress
+                    && self.lobby.humans_only()
+            })
+            .map(|game| game.id);
+        let lobby = &self.lobby;
+        let leavers: Vec<Leaver> = match_id.map_or_else(Vec::new, |match_id| {
+            taken
+                .iter()
+                .filter_map(|&position| {
+                    let account = lobby.seat(position)?.account?;
+                    Some(Leaver {
+                        account,
+                        match_id,
+                        at: now,
+                    })
+                })
+                .collect()
+        });
         let timeout_ms = u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX);
         self.emit(now, Event::BotsTookOver { timeout_ms }).ok()?;
         if let Err(error) = self.drive_bots(now) {
             tracing::warn!(table = %self.id, %error, "the bots could not take over");
         }
-        Some(self.changed())
+        let mut outcome = self.changed();
+        outcome.leavers = leavers;
+        Some(outcome)
     }
 
     /// The earliest moment something at this online table is due: the bots of a waiting public table, a disconnected
