@@ -35,7 +35,8 @@ pub async fn since(
 ) -> sqlx::Result<Vec<OffsetDateTime>> {
     crate::traces::db("leaves.since", async move {
         let rows: Vec<(PrimitiveDateTime,)> = sqlx::query_as(
-            "SELECT left_at FROM public_leave WHERE account_id = ? AND left_at > ? ORDER BY left_at",
+            "SELECT left_at FROM public_leave \
+             WHERE account_id = ? AND left_at > ? ORDER BY left_at",
         )
         .bind(id(account))
         .bind(utc(since))
