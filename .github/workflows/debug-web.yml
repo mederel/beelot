@@ -31,7 +31,7 @@ jobs:
             if grep -q "^FAILED npm run $cmd$" "$GITHUB_WORKSPACE/debug-logs/summary.txt"; then
               FAILED=1
               echo "::error ::FAILED npm run $cmd"
-              grep -E "Error|error:|FAIL|AssertionError|Expected|Received" "$GITHUB_WORKSPACE/debug-logs/$cmd.log" | head -30 | sed "s/^/::error ::/"
+              grep -E "Error|error:|FAIL|AssertionError|Expected|Received|lint/|format|Found [0-9]|::error" "$GITHUB_WORKSPACE/debug-logs/$cmd.log" | head -40 | sed "s/^/::error ::/"
               tail -8 "$GITHUB_WORKSPACE/debug-logs/$cmd.log" | sed "s/^/::error ::/"
             fi
           done

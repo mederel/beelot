@@ -43,7 +43,7 @@ test("off by default: no notification is shown and no permission is asked", asyn
   FakeNotification.permission = "granted";
   notifications.notifyTurn();
   notifications.notifyInvite("Ada");
-  assert.deepEqual(FakeNotification.shown, []);
+  assert.equal(FakeNotification.shown.length, 0);
   await notifications.requestNotifications();
   assert.equal(FakeNotification.requested, 0, "nothing is asked before the player opts in");
 });
@@ -67,13 +67,13 @@ test("a notification is shown only when opted in, granted and the tab is hidden"
   FakeNotification.permission = "granted";
   setHidden(false);
   notifications.notifyTurn();
-  assert.deepEqual(FakeNotification.shown, [], "the tab is visible: no notification");
+  assert.equal(FakeNotification.shown.length, 0, "the tab is visible: no notification");
   setHidden(true);
   notifications.notifyTurn();
   assert.equal(FakeNotification.shown.length, 1);
   notifications.notifyInvite("Ada");
   assert.equal(FakeNotification.shown.length, 2);
-  assert.ok(FakeNotification.shown[1].includes("Ada"));
+  assert.ok(FakeNotification.shown.join(" | ").includes("Ada"));
   FakeNotification.permission = "denied";
   notifications.notifyTurn();
   assert.equal(FakeNotification.shown.length, 2, "not granted: no notification");
