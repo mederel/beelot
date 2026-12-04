@@ -10,7 +10,43 @@ use super::registry::{Access, TableRegistry};
 use super::{Status, TableKind, required_name};
 use crate::error::AppError;
 
+/// How busy the public lobby is (US-229).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LobbyActivity {
+    /// The humans seated at public tables that wait for players.
+    pub waiting: usize,
+    /// The public tables in play with at least one human.
+    pub tables: usize,
+}
+
 impl TableRegistry {
+    /// The players waiting and the tables in play among the public tables, from the summaries the tables publish: no lock
+    /// is taken, but every public table is read, so callers keep the answer for a while.
+    pub fn lobby_activity(&self) -> LobbyActivity {
+        let mut activity = LobbyActivity {
+            waiting: 0,
+            tables: 0,
+        };
+        for id in self.public_ids() {
+            let Some(handle) = self.handle(id) else {
+                continue;
+            };
+            let published = handle.published();
+            let humans = published
+                .summary
+                .humans
+                .iter()
+                .filter(|human| **human)
+                .count();
+            match published.summary.status {
+                Status::WaitingForPlayers => activity.waiting += humans,
+                Status::InProgress if humans > 0 => activity.tables += 1,
+                Status::InProgress => {}
+            }
+        }
+        activity
+    }
+
     /// The public tables of the variant still waiting for players, fullest first, then those whose bots come first.
     pub fn open_public_tables(&self, variant: Variant) -> Vec<Uuid> {
         let mut open: Vec<(usize, OffsetDateTime, Uuid)> = Vec::new();

@@ -29,7 +29,7 @@ Beelot is free, has no account and no tracking. Growth is mostly about discovery
 - **Retention.** Opt-in goals and streaks, a light friends list, and opt-in notifications ("your table is
   waiting"). Keep the no-tracking stance: everything here is opt-in. *Done: goals and streaks (US-113), friends (US-070). Notifications: US-228.*
 - **Social proof in the lobby.** Show how many players and tables are active. Consider scheduled
-  "play hours" so humans meet at the same time, since bots fill the empty seats after a minute. *US-229.*
+  "play hours" so humans meet at the same time, since bots fill the empty seats after a minute. *Done: the counts (US-229); play hours are still open.*
 - **Regional variants.** Belote has many rule sets (Belote coinchée, Belote moderne, Klaverjassen,
   North African variants). Each opens a new audience. Klaverjassen fits the Dutch translation. *Done: US-213 to US-225.*
 

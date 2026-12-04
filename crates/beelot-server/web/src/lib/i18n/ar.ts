@@ -784,6 +784,8 @@ export const ar: Dictionary = {
   "{0} points": "{0} نقطة",
   "Details": "التفاصيل",
   "Strangers welcome": "الغرباء مرحب بهم",
+  "Players waiting": "لاعبون في الانتظار",
+  "Tables in play": "طاولات قيد اللعب",
   "New game": "لعبة جديدة",
   "Simple bid on the turned-up card": "مزايدة بسيطة على البطاقة المكشوفة",
   "Auction from 80 to 160, with coinche": "مزايدة من 80 إلى 160، مع كونش",

@@ -758,6 +758,8 @@ export const it: Dictionary = {
   "{0} points": "{0} punti",
   "Details": "Dettagli",
   "Strangers welcome": "Sconosciuti benvenuti",
+  "Players waiting": "Giocatori in attesa",
+  "Tables in play": "Tavoli in gioco",
   "New game": "Nuova partita",
   "Simple bid on the turned-up card": "Licitazione semplice sulla carta scoperta",
   "Auction from 80 to 160, with coinche": "Asta da 80 a 160, con coinche",

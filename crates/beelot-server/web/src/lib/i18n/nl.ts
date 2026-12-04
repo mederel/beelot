@@ -789,6 +789,8 @@ export const nl: Dictionary = {
   "{0} points": "{0} punten",
   "Details": "Details",
   "Strangers welcome": "Onbekenden welkom",
+  "Players waiting": "Spelers die wachten",
+  "Tables in play": "Tafels in spel",
   "New game": "Nieuw spel",
   "Simple bid on the turned-up card": "Een eenvoudig bod op de omgedraaide kaart",
   "Auction from 80 to 160, with coinche": "Veiling van 80 tot 160, met coinche",
