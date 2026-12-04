@@ -18,7 +18,8 @@ android {
         applicationId = beeloApplicationId
         // Android 8.0 (API 26) or later, as the Android page of the docs says.
         minSdk = 26
-        targetSdk = 35
+        // Google Play requires API 36 of new releases; android/check-target-sdk.sh checks it in CI.
+        targetSdk = 36
         // Release builds take both from the release tag (US-128); this is the debug build's.
         versionCode = providers.gradleProperty("beeloVersionCode").map(String::toInt).getOrElse(1)
         versionName = providers.gradleProperty("beeloVersionName").getOrElse("0.0.0-dev")
