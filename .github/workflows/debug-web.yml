@@ -6,7 +6,8 @@ on:
       - ".github/workflows/debug-web.yml"
 permissions:
   actions: write
-  contents: write
+  contents: read
+  pull-requests: write
 jobs:
   debug:
     runs-on: ubuntu-latest
@@ -23,20 +24,25 @@ jobs:
             if npm run "$cmd" > "$GITHUB_WORKSPACE/debug-logs/$cmd.log" 2>&1; then
               echo "PASSED npm run $cmd" >> "$GITHUB_WORKSPACE/debug-logs/summary.txt"
             else
-              echo "FAILED npm run $cmd (exit $?)" >> "$GITHUB_WORKSPACE/debug-logs/summary.txt"
+              echo "FAILED npm run $cmd" >> "$GITHUB_WORKSPACE/debug-logs/summary.txt"
             fi
           done
-          git -C "$GITHUB_WORKSPACE" add crates/beelot-server/static 2>/dev/null || true
-          git -C "$GITHUB_WORKSPACE" diff --cached --stat -- crates/beelot-server/static >> "$GITHUB_WORKSPACE/debug-logs/summary.txt" 2>&1 || true
-      - name: Push all logs to the debug-web-logs branch
+      - name: Comment the logs on the pull request
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if git ls-remote --heads origin debug-web-logs | grep -q .; then
-            echo "debug-web-logs already exists; not pushing again"
-            exit 0
-          fi
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "github-actions[bot]"
-          git add debug-logs/
-          git commit -m "debug: full logs of the web commands" || { echo "nothing to commit"; exit 0; }
-          git push origin HEAD:debug-web-logs
+          BODY="$GITHUB_WORKSPACE/debug-logs/comment.md"
+          echo "## debug-web logs (run $GITHUB_RUN_ID)" > "$BODY"
+          echo "```" >> "$BODY"
+          cat "$GITHUB_WORKSPACE/debug-logs/summary.txt" >> "$BODY"
+          echo "```" >> "$BODY"
+          for cmd in check lint test build; do
+            if grep -q "^FAILED npm run $cmd$" "$GITHUB_WORKSPACE/debug-logs/summary.txt"; then
+              echo "### npm run $cmd (tail)" >> "$BODY"
+              echo "```" >> "$BODY"
+              tail -150 "$GITHUB_WORKSPACE/debug-logs/$cmd.log" >> "$BODY"
+              echo "```" >> "$BODY"
+            fi
+          done
+          gh pr comment 599 --body-file "$BODY"
