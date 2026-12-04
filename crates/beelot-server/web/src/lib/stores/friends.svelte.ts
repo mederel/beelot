@@ -3,6 +3,7 @@
 import { apiJson, tableRequest } from "$lib/api/client";
 import { sfx } from "$lib/audio/sfx";
 import { newInvites, type Friend } from "$lib/models/small";
+import { notifyInvite } from "$lib/notifications";
 
 const FRIENDS_POLL_MS = 20000;
 
@@ -33,6 +34,7 @@ export async function loadFriends(): Promise<void> {
   if (fresh.length) {
     friends.invite = fresh[0];
     sfx.play("invite");
+    notifyInvite(fresh[0].from);
   }
 }
 

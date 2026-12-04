@@ -47,6 +47,7 @@ import { scoreBarAnnouncement, scoreBarModel, type ScoreBarModel } from "$lib/mo
 import { tableChips, type Chip } from "$lib/models/table-chips";
 import { passHelp, tableStatus, type StatusInput } from "$lib/models/table-status";
 import { makeToaster, type ToastKind } from "$lib/models/toast";
+import { notifyTurn } from "$lib/notifications";
 import { account, loadAccount } from "$lib/stores/account.svelte";
 import { goalOutcome } from "$lib/stores/goals.svelte";
 import { live } from "$lib/stores/live.svelte";
@@ -428,6 +429,8 @@ export class TableGame {
   private announced: GameView | null = null;
   private scoreSentence = "";
   private turnText = "";
+  // Whether the current turn already sent its opt-in notification (US-228).
+  private turnNotified = false;
   private flashTimer = 0;
   private toastKey = 0;
   private toastedDeclaration = "";
@@ -749,6 +752,18 @@ export class TableGame {
     this.turnText = t(text, ...args.map(playerName));
     window.clearTimeout(this.flashTimer);
     this.setStatus(this.turnText);
+    this.noteTurn(state.myTurn);
+  }
+
+  // An opt-in browser notification when the turn arrives while the tab is hidden (US-228): once per turn.
+  private noteTurn(myTurn: boolean): void {
+    if (!myTurn) {
+      this.turnNotified = false;
+      return;
+    }
+    if (this.turnNotified) return;
+    this.turnNotified = true;
+    notifyTurn();
   }
 
   // A short message in the status line (US-107): the turn text comes back after `ms`.

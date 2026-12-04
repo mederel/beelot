@@ -21,6 +21,8 @@ export const KEYS = {
   cardFaces: "beelot.card-faces",
   reactionsEnabled: "beelot.reactions-enabled",
   botComments: "beelot.bot-comments",
+  // Opt-in browser notifications (US-228): off until the player turns them on in Settings.
+  notifications: "beelot.notifications",
   unlockedThemes: "beelot.unlocked-themes",
   tutorialSeen: "beelot.tutorial-seen",
   // The coached lessons finished (US-199).
