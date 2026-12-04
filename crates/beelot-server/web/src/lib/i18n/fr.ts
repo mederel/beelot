@@ -1018,6 +1018,10 @@ export const fr: Dictionary = {
   "Your turn to predict": "À vous d'annoncer vos points",
   "{0}, your turn to predict": "{0}, à vous d'annoncer vos points",
   ", {0} taken of {1} predicted": ", {0} faits sur {1} annoncés"
+  "Notifications": "Notifications",
+  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.": "Recevez une notification du navigateur quand c'est à vous de jouer ou qu'un ami vous invite, tant que cet onglet est en arrière-plan.",
+  "Your table is waiting: it is your turn to play.": "Votre table vous attend : c'est à vous de jouer.",
+  "{0} invited you to a table": "{0} vous a invité à sa table.",
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

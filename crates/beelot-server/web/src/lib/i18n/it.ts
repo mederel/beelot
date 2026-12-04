@@ -977,6 +977,10 @@ export const it: Dictionary = {
   "Your turn to predict": "Tocca a te annunciare",
   "{0}, your turn to predict": "{0}, tocca a te annunciare",
   ", {0} taken of {1} predicted": ", {0} fatti su {1} annunciati"
+  "Notifications": "Notifiche",
+  "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.": "Ricevi una notifica del browser quando è il tuo turno o un amico ti invita, mentre questa scheda è in secondo piano.",
+  "Your table is waiting: it is your turn to play.": "Il tuo tavolo ti aspetta: è il tuo turno di giocare.",
+  "{0} invited you to a table": "{0} ti ha invitato a un tavolo.",
 };
 
 export const itMessages: MessageTable = {
