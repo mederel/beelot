@@ -973,8 +973,8 @@ export const hy: Dictionary = {
   "Notifications": "Ծանուցումներ",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Ստացիր դիտարկչի ծանուցում, երբ քո հերթն է կամ ընկերը հրավիրում է քեզ, մինչ այս ներդիրը ֆոնում է։",
-  "Your table is waiting: it is your turn to play.": "Your table is waiting: it is your turn to play.",
-  "{0} invited you to a table": "{0} invited you to a table"
+  "Your table is waiting: it is your turn to play.": "Սեղանդ սպասում է․ քո խաղալու հերթն է։",
+  "{0} invited you to a table": "{0}-ը քեզ հրավիրեց սեղանի"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
@@ -1004,6 +1004,7 @@ export const hyMessages: MessageTable = {
   "target-locked": "Խաղի նպատակը չի կարող փոխվել խաղը սկսվելուց հետո։",
   "target-choices": "Խաղի նպատակը պետք է լինի 500, 1000, 1500 կամ 2000 միավոր։",
   "bot-took-over": "Բոտը զբաղեցրել է այս տեղը մինչև խաղի ավարտը։",
+  "leaver-wait": (p: Params, h: Helpers) => `Դուք վերջերս լքել եք հանրային խաղեր. սպասեք մոտ ${h.num(p.minutes)} րոպե, նախքան մեկ այլ հանրային սեղանի միանալը։`,
   "name-required": "Մուտքագրիր խաղացողի անունը։",
   "name-too-long": "Խաղացողների անունները սահմանափակված են 30 նիշով։",
   "four-seats": "Լրացրու չորս տեղերը։",
