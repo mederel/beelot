@@ -1007,11 +1007,11 @@ export const bg: Dictionary = {
   "Predict your points": "Обявете точките си",
   "Your turn to predict": "Ваш ред е да обявите точките си",
   "{0}, your turn to predict": "{0}, ваш ред е да обявите точките си",
-  ", {0} taken of {1} predicted": ", {0} взети от {1} обявени"
+  ", {0} taken of {1} predicted": ", {0} взети от {1} обявени",
   "Notifications": "Известия",
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.": "Получавайте известие от браузъра, когато сте на ход или приятел ви покани, докато този раздел е на заден план.",
   "Your table is waiting: it is your turn to play.": "Вашата маса ви очаква: сега вие сте на ход.",
-  "{0} invited you to a table": "{0} ви покани на маса.",
+  "{0} invited you to a table": "{0} ви покани на маса."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
