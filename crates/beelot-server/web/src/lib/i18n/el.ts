@@ -763,6 +763,8 @@ export const el: Dictionary = {
   "{0} points": "{0} πόντοι",
   "Details": "Λεπτομέρειες",
   "Strangers welcome": "Ξένοι ευπρόσδεκτοι",
+  "Players waiting": "Παίκτες που περιμένουν",
+  "Tables in play": "Τραπέζια σε εξέλιξη",
   "New game": "Νέο παιχνίδι",
   "Simple bid on the turned-up card": "Απλή αγορά στο γυρισμένο φύλλο",
   "Auction from 80 to 160, with coinche": "Δημοπρασία από 80 έως 160, με coinche",

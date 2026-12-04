@@ -353,6 +353,13 @@ test.describe("the pages", () => {
     await expectLayout(page, "the leaderboard", { exemptions: EXEMPTIONS });
   });
 
+  test("the public lobby with the players waiting and the tables in play", async ({ page }) => {
+    await serveApi(page, { routes: { "/api/lobby/activity": { waiting: 1234, tables: 56 } } });
+    await page.goto("/online/public", { waitUntil: "networkidle" });
+    await expect(page.locator(".activity dd")).toHaveCount(2);
+    await expectLayout(page, "the public lobby with its counts", { exemptions: EXEMPTIONS });
+  });
+
   test("settings, signed in", async ({ page }) => {
     await serveApi(page, { account: signedIn });
     await page.goto("/settings", { waitUntil: "networkidle" });
@@ -512,6 +519,10 @@ test.describe("the key screens in Arabic", () => {
     });
     await page.goto("/leaderboard", { waitUntil: "networkidle" });
     await expectLayout(page, "the leaderboard in Arabic", { exemptions: EXEMPTIONS });
+
+    await serveApi(page, { routes: { "/api/lobby/activity": { waiting: 1234, tables: 56 } } });
+    await page.goto("/online/public", { waitUntil: "networkidle" });
+    await expectLayout(page, "the public lobby with its counts in Arabic", { exemptions: EXEMPTIONS });
 
     await serveApi(page, { account: signedIn });
     await page.goto("/settings", { waitUntil: "networkidle" });

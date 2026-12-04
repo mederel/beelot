@@ -1445,3 +1445,34 @@ mod tutorial {
         assert!(!saved.contains(&lesson.table_id));
     }
 }
+
+// US-229: the lobby's counts
+
+#[tokio::test(start_paused = true)]
+async fn the_lobby_counts_the_humans_waiting_and_the_public_tables_in_play() {
+    let (registry, _) = registry();
+    assert_eq!(registry.lobby_activity().waiting, 0);
+    registry
+        .quick_match("Ana", Variant::Classic, None)
+        .await
+        .unwrap();
+    registry
+        .quick_match("Benoit", Variant::Contree, None)
+        .await
+        .unwrap();
+    // A private table is not the lobby's.
+    registry
+        .create_private("Zoe", Variant::Classic, None)
+        .unwrap();
+    let activity = registry.lobby_activity();
+    assert_eq!((activity.waiting, activity.tables), (2, 0));
+    for name in ["Clara", "Dan", "Eve"] {
+        registry
+            .quick_match(name, Variant::Classic, None)
+            .await
+            .unwrap();
+    }
+    // The first table is full and started; Benoit still waits.
+    let activity = registry.lobby_activity();
+    assert_eq!((activity.waiting, activity.tables), (1, 1));
+}

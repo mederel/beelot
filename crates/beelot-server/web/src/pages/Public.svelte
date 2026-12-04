@@ -2,8 +2,9 @@
   // Find a game (US-021): pick a variant and the server seats the player at an open table; bots take the empty seats after
   // a minute. A seat still held from an earlier visit is given up first.
   import { ArrowRight, Radar } from "@lucide/svelte";
-  import { api, forgetTableSession, getPrivateSession, setPrivateSession } from "$lib/api/client";
-  import { t } from "$lib/i18n/i18n.svelte";
+  import { api, apiJson, forgetTableSession, getPrivateSession, setPrivateSession } from "$lib/api/client";
+  import { formatNumber, t } from "$lib/i18n/i18n.svelte";
+  import { onMount } from "svelte";
   import { account, defaultPlayerName } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
   import { notices } from "$lib/stores/notices.svelte";
@@ -15,6 +16,14 @@
   let variant = $state<"CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR" | "DIFFERENZLER">("CLASSIC");
   let busy = $state(false);
   let message = $state(notices.take("/online/public"));
+
+  // How busy the lobby is (US-229): the server's own counts, kept a few seconds. Without an answer the line is not shown.
+  let activity = $state<{ waiting: number; tables: number } | null>(null);
+  onMount(() => {
+    apiJson<{ waiting: number; tables: number }>("/api/lobby/activity")
+      .then((counts) => (activity = counts))
+      .catch(() => {});
+  });
 
   $effect(() => {
     if (account.name && (name === "" || name === t("Player"))) name = account.name;
@@ -50,6 +59,13 @@
     <p class="lead">{t("Pick a variant and we'll seat you at an open table. If it isn't full within a minute, bots take the empty seats.")}</p>
   </header>
 
+  {#if activity}
+    <dl class="activity">
+      <div><dt>{t("Players waiting")}</dt><dd>{formatNumber(activity.waiting)}</dd></div>
+      <div><dt>{t("Tables in play")}</dt><dd>{formatNumber(activity.tables)}</dd></div>
+    </dl>
+  {/if}
+
   <form class="card glass" onsubmit={submit} use:keepInView>
     <div class="radar" aria-hidden="true"><span></span><span></span><span></span><Radar size={34} /></div>
     <h2>{t("Quick match")}</h2>
@@ -75,6 +91,27 @@
   }
   .lead {
     color: var(--color-muted);
+  }
+  .activity {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+  }
+  .activity div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .activity dt {
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+  .activity dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .card {
     position: relative;

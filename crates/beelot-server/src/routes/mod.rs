@@ -10,6 +10,7 @@ pub mod health;
 pub mod invite;
 pub mod landing;
 pub mod leaderboard;
+pub mod lobby;
 pub mod passkeys;
 pub mod privacy;
 pub mod statistics;
@@ -33,6 +34,7 @@ pub fn api() -> Router<AppState> {
         .merge(passkeys::routes())
         .merge(statistics::routes())
         .merge(leaderboard::routes())
+        .merge(lobby::routes())
         .merge(daily::routes())
         .merge(friends::routes())
         .merge(privacy::routes())

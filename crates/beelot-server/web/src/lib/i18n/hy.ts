@@ -747,6 +747,8 @@ export const hy: Dictionary = {
   "{0} points": "{0} միավոր",
   "Details": "Մանրամասներ",
   "Strangers welcome": "Անծանոթները ողջունելի են",
+  "Players waiting": "Սպասող խաղացողներ",
+  "Tables in play": "Խաղացող սեղաններ",
   "New game": "Նոր խաղ",
   "Simple bid on the turned-up card": "Պարզ հայտ բացված քարտի վրա",
   "Auction from 80 to 160, with coinche": "Աճուրդ 80-ից 160, կուանշով",

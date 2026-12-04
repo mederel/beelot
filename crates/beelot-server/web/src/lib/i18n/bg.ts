@@ -776,6 +776,8 @@ export const bg: Dictionary = {
   "{0} points": "{0} точки",
   "Details": "Подробности",
   "Strangers welcome": "Непознати са добре дошли",
+  "Players waiting": "Чакащи играчи",
+  "Tables in play": "Маси в игра",
   "New game": "Нова игра",
   "Simple bid on the turned-up card": "Проста обява върху обърнатата карта",
   "Auction from 80 to 160, with coinche": "Наддаване от 80 до 160, с контра",
