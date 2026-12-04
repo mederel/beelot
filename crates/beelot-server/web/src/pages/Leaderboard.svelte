@@ -1,5 +1,6 @@
 <script lang="ts">
   // The leaderboard (US-069): the top 50 of a variant with the viewer's own place, and the daily deal's board (US-150).
+  // The board is of the current season, a past one, or all time (US-230).
   import { Crown, CalendarDays } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { apiJson } from "$lib/api/client";
@@ -9,6 +10,8 @@
   import ProgressTabs from "./ProgressTabs.svelte";
 
   let variant = $state<"CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR">("CLASSIC");
+  let season = $state("current");
+  let seasons = $state<{ current: string; seasons: string[] } | null>(null);
   let board = $state<any>(null);
   let failed = $state(false);
   let day = $state<"today" | "yesterday">("today");
@@ -18,7 +21,7 @@
   async function loadBoard() {
     failed = false;
     try {
-      board = await apiJson(`/api/leaderboard?variant=${variant}`);
+      board = await apiJson(`/api/leaderboard?variant=${variant}&season=${season}`);
     } catch {
       // The wrapper has shown the connection note when the connection was the cause.
       board = null;
@@ -35,7 +38,23 @@
     dailyKnown = true;
   }
 
+  async function loadSeasons() {
+    try {
+      seasons = await apiJson<{ current: string; seasons: string[] }>("/api/leaderboard/seasons");
+    } catch {
+      seasons = null;
+    }
+  }
+
+  // The current season first, then the past ones, then all time. Without the list, the current season and all time.
+  const seasonOptions = $derived([
+    { value: "current", label: seasons ? `${t("This season")} · ${seasons.current}` : t("This season") },
+    ...(seasons?.seasons ?? []).filter((id) => id !== seasons?.current).map((id) => ({ value: id, label: id })),
+    { value: "all", label: t("All time") }
+  ]);
+
   onMount(() => {
+    loadSeasons();
     loadBoard();
     loadDaily();
   });
@@ -51,6 +70,7 @@
     <h1 class="page-title">{t("Leaderboard")}</h1>
   </header>
 
+  <Segmented name="board-season" label={t("Season")} bind:value={season} onchange={loadBoard} options={seasonOptions} />
   <Segmented name="board-variant" label={t("Variant")} bind:value={variant} onchange={loadBoard} options={[{ value: "CLASSIC", label: t("Classic Belote") }, { value: "CONTREE", label: t("Contrée") }, { value: "BELA", label: t("Bela") }, { value: "BULGARIAN", label: t("Bulgarian Belot") }, { value: "KLABERJASS", label: t("Klaberjass") }, { value: "KLAVERJAS", label: t("Klaverjas") }, { value: "BAZAR_BLOT", label: t("Bazar Blot") }, { value: "PILOTTA", label: t("Pilotta") }, { value: "SCHIEBER", label: t("Schieber") }, { value: "COIFFEUR", label: t("Coiffeur") }]} />
 
   {#if note}<p class="mine" role="status">{t(note.text, ...note.values.map((value) => formatNumber(value)))}</p>{/if}
@@ -71,7 +91,11 @@
       {/each}
     </ol>
   {/if}
+  {#if season !== "all"}
+    <p class="note">{t("A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.")}</p>
+  {:else}
   <p class="note">{t("The top 50 players of the variant, rated with Glicko-2 from public matches with every seat held by a human (four players, or two in Klaberjass). Players need at least ten rated matches to be listed.")}</p>
+  {/if}
 
   {#if dailyKnown && daily}
     <section class="daily glass">

@@ -283,7 +283,8 @@ for (const language of LANGUAGES) {
             recentMatches: [match, match, match]
           },
           "/api/ratings": { ratings: [{ variant: "CLASSIC", rating: 2999, deviation: 350, matches: LARGEST_SCORE, history: [{ rating: 1500 }, { rating: 2999 }] }] },
-          "/api/leaderboard?variant=CLASSIC": { rows, mine: { rank: 4321, name: LONG_NAMES[3], rating: 2999, matches: LARGEST_SCORE }, minMatches: 10 },
+          "/api/leaderboard/seasons": { current: "2026-Q4", seasons: ["2026-Q4", "2026-Q3", "2026-Q2"] },
+          "/api/leaderboard?variant=CLASSIC&season=current": { rows, mine: { rank: 4321, name: LONG_NAMES[3], rating: 2999, matches: LARGEST_SCORE }, minMatches: 10 },
           "/api/daily?day=today": { day: "2026-11-24", variant: "CLASSIC", rows: rows.map((entry) => ({ rank: entry.rank, name: entry.name, score: 162 })) }
         }
       });

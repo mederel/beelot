@@ -789,6 +789,11 @@ export const nl: Dictionary = {
   "{0} points": "{0} punten",
   "Details": "Details",
   "Strangers welcome": "Onbekenden welkom",
+  "Season": "Seizoen",
+  "This season": "Dit seizoen",
+  "All time": "Alle tijden",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "Een seizoen is een kalenderkwartaal (UTC). Elk seizoen begint opnieuw met een nieuwe rating en alleen openbare partijen die erin zijn geëindigd tellen mee. Je hebt minstens tien beoordeelde partijen in het seizoen nodig om in de lijst te staan.",
   "Players waiting": "Spelers die wachten",
   "Tables in play": "Tafels in spel",
   "New game": "Nieuw spel",

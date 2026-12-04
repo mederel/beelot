@@ -248,3 +248,134 @@ pub async fn of_variant(
     })
     .await
 }
+
+// Seasonal ratings (US-230): the same rating, per season, from the matches that ended in it.
+
+pub async fn find_season(
+    db: &mut MySqlConnection,
+    account: Uuid,
+    season: &str,
+    variant: &str,
+) -> sqlx::Result<Option<StoredRating>> {
+    crate::traces::db("ratings.find_season", async move {
+        let row: Option<RatingRow> = sqlx::query_as(
+            "SELECT variant, rating, deviation, volatility, matches FROM season_rating \
+             WHERE account_id = ? AND season = ? AND variant = ?",
+        )
+        .bind(id(account))
+        .bind(season)
+        .bind(variant)
+        .fetch_optional(db)
+        .await?;
+        Ok(row.map(RatingRow::stored))
+    })
+    .await
+}
+
+pub async fn save_season(
+    db: &mut MySqlConnection,
+    account: Uuid,
+    season: &str,
+    stored: &StoredRating,
+    at: OffsetDateTime,
+) -> sqlx::Result<()> {
+    crate::traces::db("ratings.save_season", async move {
+        sqlx::query(
+            "INSERT INTO season_rating (account_id, season, variant, rating, deviation, volatility, \
+             matches, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) \
+             ON DUPLICATE KEY UPDATE rating = VALUES(rating), deviation = VALUES(deviation), \
+             volatility = VALUES(volatility), matches = VALUES(matches), updated_at = VALUES(updated_at)",
+        )
+        .bind(id(account))
+        .bind(season)
+        .bind(&stored.variant)
+        .bind(stored.glicko.rating)
+        .bind(stored.glicko.deviation)
+        .bind(stored.glicko.volatility)
+        .bind(stored.matches)
+        .bind(utc(at))
+        .execute(db)
+        .await?;
+        Ok(())
+    })
+    .await
+}
+
+/// The statements of a season's leaderboard, public so that a test can `EXPLAIN` them.
+pub const SEASON_TOP_SQL: &str = "SELECT a.display_name, r.rating, r.matches FROM season_rating r \
+     JOIN account a ON a.id = r.account_id \
+     WHERE r.season = ? AND r.variant = ? AND r.matches >= ? AND a.leaderboard_hidden = FALSE \
+     ORDER BY r.rating DESC, r.matches DESC, a.display_name LIMIT ?";
+pub const SEASON_LISTED_ABOVE_SQL: &str = "SELECT COUNT(*) FROM season_rating r \
+     JOIN account a ON a.id = r.account_id \
+     WHERE r.season = ? AND r.variant = ? AND r.matches >= ? AND a.leaderboard_hidden = FALSE \
+     AND r.rating > ?";
+
+/// The best-rated players of a variant in a season, best first, listed on the same terms as the all-time board.
+pub async fn top_of_season(
+    pool: &MySqlPool,
+    season: &str,
+    variant: &str,
+) -> sqlx::Result<Vec<BoardEntry>> {
+    crate::traces::db("ratings.top_of_season", async move {
+        let rows: Vec<BoardRow> = sqlx::query_as(SEASON_TOP_SQL)
+            .bind(season)
+            .bind(variant)
+            .bind(MIN_MATCHES)
+            .bind(LEADERBOARD_SIZE)
+            .fetch_all(pool)
+            .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| BoardEntry {
+                name: row.display_name,
+                rating: row.rating,
+                matches: row.matches,
+            })
+            .collect())
+    })
+    .await
+}
+
+/// How many listed players of the variant have a strictly higher rating than `rating` in the season.
+pub async fn listed_above_in_season(
+    pool: &MySqlPool,
+    season: &str,
+    variant: &str,
+    rating: f64,
+) -> sqlx::Result<i64> {
+    crate::traces::db("ratings.listed_above_in_season", async move {
+        sqlx::query_scalar(SEASON_LISTED_ABOVE_SQL)
+            .bind(season)
+            .bind(variant)
+            .bind(MIN_MATCHES)
+            .bind(rating)
+            .fetch_one(pool)
+            .await
+    })
+    .await
+}
+
+/// One account's rating in one variant in a season, if it has one.
+pub async fn of_variant_in_season(
+    pool: &MySqlPool,
+    account: Uuid,
+    season: &str,
+    variant: &str,
+) -> sqlx::Result<Option<StoredRating>> {
+    crate::traces::db("ratings.of_variant_in_season", async move {
+        let mut connection = pool.acquire().await?;
+        find_season(&mut connection, account, season, variant).await
+    })
+    .await
+}
+
+/// The seasons in which somebody was rated, in any variant, as written (`2026-Q4`), newest first.
+pub async fn seasons(pool: &MySqlPool) -> sqlx::Result<Vec<String>> {
+    crate::traces::db("ratings.seasons", async move {
+        sqlx::query_scalar("SELECT DISTINCT season FROM season_rating ORDER BY season DESC")
+            .fetch_all(pool)
+            .await
+    })
+    .await
+}

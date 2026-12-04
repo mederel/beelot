@@ -784,6 +784,11 @@ export const ar: Dictionary = {
   "{0} points": "{0} نقطة",
   "Details": "التفاصيل",
   "Strangers welcome": "الغرباء مرحب بهم",
+  "Season": "الموسم",
+  "This season": "هذا الموسم",
+  "All time": "كل الأوقات",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "الموسم هو ربع سنة تقويمي (UTC). يبدأ كل موسم بتصنيف جديد، ولا تُحتسب إلا المباريات العامة التي انتهت خلاله. تحتاج إلى عشر مباريات مصنفة على الأقل في الموسم لتظهر في القائمة.",
   "Players waiting": "لاعبون في الانتظار",
   "Tables in play": "طاولات قيد اللعب",
   "New game": "لعبة جديدة",

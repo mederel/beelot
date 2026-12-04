@@ -9,6 +9,7 @@ use uuid::Uuid;
 use crate::db::matches::{StoredMatch, variant_code};
 use crate::db::ratings::{self, StoredRating};
 use crate::rating::Glicko;
+use crate::season::Season;
 use crate::tables::finished::Mode;
 
 /// Whether the match is one that moves ratings.
@@ -35,16 +36,63 @@ struct Player {
     matches: i32,
 }
 
-/// Rates every signed-in player of the match against the opposing team, inside the transaction that stores it.
+/// What a match moves: the all-time ratings, or those of one season (US-230).
+#[derive(Clone, Copy)]
+enum Scope<'a> {
+    AllTime,
+    Season(&'a str),
+}
+
+impl Scope<'_> {
+    async fn find(
+        self,
+        db: &mut MySqlConnection,
+        account: Uuid,
+        variant: &str,
+    ) -> sqlx::Result<Option<StoredRating>> {
+        match self {
+            Scope::AllTime => ratings::find(db, account, variant).await,
+            Scope::Season(season) => ratings::find_season(db, account, season, variant).await,
+        }
+    }
+
+    async fn save(
+        self,
+        db: &mut MySqlConnection,
+        account: Uuid,
+        rating: &StoredRating,
+        stored: &StoredMatch,
+    ) -> sqlx::Result<()> {
+        match self {
+            Scope::AllTime => ratings::save(db, account, rating, stored.id, stored.ended_at).await,
+            Scope::Season(season) => {
+                ratings::save_season(db, account, season, rating, stored.ended_at).await
+            }
+        }
+    }
+}
+
+/// Rates every signed-in player of the match against the opposing team, inside the transaction that stores it: in the
+/// all-time ratings and in those of the season the match ended in, as a whole (US-230).
 pub async fn apply(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Result<()> {
     if !is_rated(stored) {
         return Ok(());
     }
+    rate(db, stored, Scope::AllTime).await?;
+    let season = Season::of(stored.ended_at).to_string();
+    rate(db, stored, Scope::Season(&season)).await
+}
+
+async fn rate(
+    db: &mut MySqlConnection,
+    stored: &StoredMatch,
+    scope: Scope<'_>,
+) -> sqlx::Result<()> {
     let variant = variant_code(stored.variant);
     let mut players = Vec::with_capacity(stored.seats.len());
     for seat in &stored.seats {
         let known = match seat.account {
-            Some(account) => ratings::find(&mut *db, account, variant).await?,
+            Some(account) => scope.find(&mut *db, account, variant).await?,
             None => None,
         };
         players.push(Player {
@@ -82,7 +130,7 @@ pub async fn apply(db: &mut MySqlConnection, stored: &StoredMatch) -> sqlx::Resu
             glicko: player.glicko.after(opponents, score),
             matches: player.matches + 1,
         };
-        ratings::save(&mut *db, account, &updated, stored.id, stored.ended_at).await?;
+        scope.save(&mut *db, account, &updated, stored).await?;
     }
     Ok(())
 }

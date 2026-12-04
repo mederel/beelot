@@ -747,6 +747,11 @@ export const hy: Dictionary = {
   "{0} points": "{0} միավոր",
   "Details": "Մանրամասներ",
   "Strangers welcome": "Անծանոթները ողջունելի են",
+  "Season": "Սեզոն",
+  "This season": "Այս սեզոնը",
+  "All time": "Բոլոր ժամանակներ",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "Սեզոնը օրացուցային եռամսյակ է (UTC)։ Յուրաքանչյուրը սկսվում է նոր վարկանիշով, և հաշվվում են միայն դրանում ավարտված հանրային խաղերը։ Ցուցակում հայտնվելու համար սեզոնում պետք է առնվազն տասը վարկանշային խաղ ունենալ։",
   "Players waiting": "Սպասող խաղացողներ",
   "Tables in play": "Խաղացող սեղաններ",
   "New game": "Նոր խաղ",

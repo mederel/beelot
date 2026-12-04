@@ -51,6 +51,8 @@ pub struct AppState {
     pub errors: Arc<ErrorLog>,
     /// The top of each leaderboard, read once a minute (US-182).
     pub leaderboards: Arc<crate::top_cache::TopCache<Vec<crate::db::ratings::BoardEntry>>>,
+    /// The seasons in which somebody was rated, read once a minute (US-230).
+    pub season_list: Arc<crate::top_cache::TopCache<Vec<String>>>,
     /// The lobby's counts of players waiting and tables in play, read every few seconds (US-229).
     pub lobby_activity: Arc<crate::top_cache::TopCache<crate::tables::matchmaking::LobbyActivity>>,
 }
@@ -80,6 +82,7 @@ impl AppState {
             started: std::time::Instant::now(),
             errors: ErrorLog::new(),
             leaderboards: Arc::new(crate::top_cache::TopCache::new(leaderboard_cache)),
+            season_list: Arc::new(crate::top_cache::TopCache::new(leaderboard_cache)),
             lobby_activity: Arc::new(crate::top_cache::TopCache::new(lobby_activity_cache)),
         };
         Ok(state.wire_tables())

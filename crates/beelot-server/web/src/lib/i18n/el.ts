@@ -763,6 +763,11 @@ export const el: Dictionary = {
   "{0} points": "{0} πόντοι",
   "Details": "Λεπτομέρειες",
   "Strangers welcome": "Ξένοι ευπρόσδεκτοι",
+  "Season": "Σεζόν",
+  "This season": "Αυτή η σεζόν",
+  "All time": "Όλων των εποχών",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "Μια σεζόν είναι ένα ημερολογιακό τρίμηνο (UTC). Κάθε μία ξεκινά ξανά με νέα βαθμολογία και μετρούν μόνο οι δημόσιες παρτίδες που τελείωσαν μέσα σε αυτήν. Χρειάζονται τουλάχιστον δέκα βαθμολογημένες παρτίδες στη σεζόν για να εμφανιστείτε.",
   "Players waiting": "Παίκτες που περιμένουν",
   "Tables in play": "Τραπέζια σε εξέλιξη",
   "New game": "Νέο παιχνίδι",

@@ -111,7 +111,7 @@ async fn the_top_is_read_once_and_the_players_own_rank_stays_exact() {
     );
     assert_eq!(second["mine"]["rank"], 3, "the player's own rank is exact");
 
-    state.leaderboards.invalidate("CLASSIC");
+    state.leaderboards.invalidate("all:CLASSIC");
     let third = board(&app, Some(&session)).await;
     assert_eq!(third["rows"].as_array().unwrap().len(), 3);
 }

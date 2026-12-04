@@ -340,7 +340,8 @@ test.describe("the pages", () => {
     await serveApi(page, {
       account: signedIn,
       routes: {
-        "/api/leaderboard?variant=CLASSIC": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 },
+        "/api/leaderboard/seasons": { current: "2026-Q4", seasons: ["2026-Q4", "2026-Q3", "2026-Q2"] },
+        "/api/leaderboard?variant=CLASSIC&season=current": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 },
         "/api/daily?day=today": {
           day: "2026-11-24",
           variant: "CLASSIC",
@@ -514,7 +515,8 @@ test.describe("the key screens in Arabic", () => {
     await serveApi(page, {
       account: signedIn,
       routes: {
-        "/api/leaderboard?variant=CLASSIC": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 }
+        "/api/leaderboard/seasons": { current: "2026-Q4", seasons: ["2026-Q4", "2026-Q3", "2026-Q2"] },
+        "/api/leaderboard?variant=CLASSIC&season=current": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 }
       }
     });
     await page.goto("/leaderboard", { waitUntil: "networkidle" });

@@ -11,11 +11,13 @@ use crate::app::AppState;
 use crate::auth::MaybeSession;
 use crate::db::ratings::{self, LEADERBOARD_SIZE, MIN_MATCHES};
 use crate::error::AppError;
+use crate::season::Season;
 use crate::tables::messages as msg;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/leaderboard", get(leaderboard))
+        .route("/api/leaderboard/seasons", get(seasons))
         .route(
             "/api/leaderboard/visibility",
             get(visibility).put(set_visibility),
@@ -25,6 +27,8 @@ pub fn routes() -> Router<AppState> {
 #[derive(Debug, Deserialize)]
 struct VariantQuery {
     variant: Option<String>,
+    /// `all` (the default), `current`, or a season written `2026-Q4` (US-230).
+    season: Option<String>,
 }
 
 #[derive(Debug, Serialize)]
@@ -50,6 +54,8 @@ struct Mine {
 #[serde(rename_all = "camelCase")]
 struct Leaderboard {
     variant: String,
+    /// `all`, or the season the board is of (US-230).
+    season: String,
     size: i64,
     min_matches: i32,
     rows: Vec<Row>,
@@ -73,13 +79,27 @@ async fn leaderboard(
         Some("SCHIEBER") => "SCHIEBER",
         Some(_) => return Err(AppError::BadRequest),
     };
+    let season = match query.season.as_deref() {
+        None | Some("all") => None,
+        Some("current") => Some(Season::of(state.clock.now())),
+        Some(text) => Some(Season::parse(text).ok_or(AppError::BadRequest)?),
+    };
+    let scope = season.map_or_else(|| "all".to_string(), |season| season.to_string());
     let entries = state
         .leaderboards
-        .get(variant, {
+        .get(&format!("{scope}:{variant}"), {
             let pool = state.pool.clone();
+            let scope = scope.clone();
             move || {
                 let pool = pool.clone();
-                async move { ratings::top(&pool, variant).await }
+                let scope = scope.clone();
+                async move {
+                    if scope == "all" {
+                        ratings::top(&pool, variant).await
+                    } else {
+                        ratings::top_of_season(&pool, &scope, variant).await
+                    }
+                }
             }
         })
         .await?;
@@ -102,12 +122,30 @@ async fn leaderboard(
     }
     let mut mine = None;
     if let Some(account) = session.account()
-        && let Some(own) = ratings::of_variant(&state.pool, account, variant).await?
+        && let Some(own) = match season {
+            None => ratings::of_variant(&state.pool, account, variant).await?,
+            Some(season) => {
+                ratings::of_variant_in_season(&state.pool, account, &season.to_string(), variant)
+                    .await?
+            }
+        }
     {
         let hidden = ratings::is_hidden(&state.pool, account).await?;
         let listed = !hidden && own.matches >= MIN_MATCHES;
         let rank = if listed {
-            Some(ratings::listed_above(&state.pool, variant, own.glicko.rating).await? + 1)
+            let above = match season {
+                None => ratings::listed_above(&state.pool, variant, own.glicko.rating).await?,
+                Some(season) => {
+                    ratings::listed_above_in_season(
+                        &state.pool,
+                        &season.to_string(),
+                        variant,
+                        own.glicko.rating,
+                    )
+                    .await?
+                }
+            };
+            Some(above + 1)
         } else {
             None
         };
@@ -120,6 +158,7 @@ async fn leaderboard(
     }
     Ok(Json(Leaderboard {
         variant: variant.to_string(),
+        season: scope,
         size: LEADERBOARD_SIZE,
         min_matches: MIN_MATCHES,
         rows,
@@ -156,19 +195,35 @@ async fn set_visibility(
 ) -> Result<Json<Visibility>, AppError> {
     let account = signed_in(&session)?;
     ratings::set_hidden(&state.pool, account, body.hidden).await?;
-    // Hiding takes effect at once: the cached tops are read again.
-    for variant in [
-        "CLASSIC",
-        "CONTREE",
-        "BELA",
-        "BULGARIAN",
-        "KLABERJASS",
-        "KLAVERJAS",
-        "BAZAR_BLOT",
-        "PILOTTA",
-        "SCHIEBER",
-    ] {
-        state.leaderboards.invalidate(variant);
-    }
+    // Hiding takes effect at once: the cached tops, all-time and seasonal, are read again.
+    state.leaderboards.invalidate_all();
     Ok(Json(body))
+}
+
+#[derive(Debug, Serialize)]
+struct Seasons {
+    current: String,
+    /// The current season and the past ones in which somebody was rated, newest first.
+    seasons: Vec<String>,
+}
+
+/// `GET /api/leaderboard/seasons` (US-230).
+async fn seasons(State(state): State<AppState>) -> Result<Json<Seasons>, AppError> {
+    let current = Season::of(state.clock.now()).to_string();
+    let rated = state
+        .season_list
+        .get("seasons", {
+            let pool = state.pool.clone();
+            move || {
+                let pool = pool.clone();
+                async move { ratings::seasons(&pool).await }
+            }
+        })
+        .await?;
+    let mut seasons: Vec<String> = rated.iter().cloned().collect();
+    if !seasons.contains(&current) {
+        seasons.insert(0, current.clone());
+    }
+    seasons.sort_unstable_by(|a, b| b.cmp(a));
+    Ok(Json(Seasons { current, seasons }))
 }

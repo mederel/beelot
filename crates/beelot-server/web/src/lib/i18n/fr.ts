@@ -794,6 +794,11 @@ export const fr: Dictionary = {
   "{0} points": "{0} points",
   "Details": "Détails",
   "Strangers welcome": "Les inconnus sont les bienvenus",
+  "Season": "Saison",
+  "This season": "Cette saison",
+  "All time": "Depuis toujours",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "Une saison est un trimestre civil (UTC). Chacune repart d'un nouveau classement, et seules comptent les parties publiques terminées pendant elle. Il faut au moins dix parties classées dans la saison pour figurer au classement.",
   "Players waiting": "Joueurs en attente",
   "Tables in play": "Tables en jeu",
   "New game": "Nouvelle partie",

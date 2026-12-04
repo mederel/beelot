@@ -776,6 +776,11 @@ export const bg: Dictionary = {
   "{0} points": "{0} точки",
   "Details": "Подробности",
   "Strangers welcome": "Непознати са добре дошли",
+  "Season": "Сезон",
+  "This season": "Този сезон",
+  "All time": "За всички времена",
+  "A season is a calendar quarter (UTC). Each one starts again from a new rating, and only the public matches that ended in it count. Players need at least ten rated matches in the season to be listed.":
+    "Сезонът е календарно тримесечие (UTC). Всеки започва отново с нов рейтинг и се броят само публичните партии, завършили в него. Трябва ви поне десет оценени партии в сезона, за да сте в класацията.",
   "Players waiting": "Чакащи играчи",
   "Tables in play": "Маси в игра",
   "New game": "Нова игра",

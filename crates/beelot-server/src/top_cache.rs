@@ -36,7 +36,7 @@ impl<V> Slot<V> {
 
 pub struct TopCache<V> {
     lifetime: Duration,
-    slots: Mutex<HashMap<&'static str, Arc<Slot<V>>>>,
+    slots: Mutex<HashMap<String, Arc<Slot<V>>>>,
 }
 
 impl<V: Send + Sync + 'static> TopCache<V> {
@@ -47,11 +47,11 @@ impl<V: Send + Sync + 'static> TopCache<V> {
         }
     }
 
-    fn slot(&self, key: &'static str) -> Arc<Slot<V>> {
+    fn slot(&self, key: &str) -> Arc<Slot<V>> {
         self.slots
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .entry(key)
+            .entry(key.to_owned())
             .or_insert_with(|| {
                 Arc::new(Slot {
                     cached: Mutex::new(None),
@@ -63,7 +63,7 @@ impl<V: Send + Sync + 'static> TopCache<V> {
     }
 
     /// The value under `key`, loaded by `load` when there is none; an old one is returned while a background task renews it.
-    pub async fn get<F, Fut, E>(self: &Arc<Self>, key: &'static str, load: F) -> Result<Arc<V>, E>
+    pub async fn get<F, Fut, E>(self: &Arc<Self>, key: &str, load: F) -> Result<Arc<V>, E>
     where
         F: Fn() -> Fut + Send + Sync + 'static,
         Fut: Future<Output = Result<V, E>> + Send + 'static,
@@ -96,9 +96,23 @@ impl<V: Send + Sync + 'static> TopCache<V> {
     }
 
     /// Forgets what is kept under `key`: the next request loads it again.
-    pub fn invalidate(&self, key: &'static str) {
+    pub fn invalidate(&self, key: &str) {
         let slot = self.slot(key);
         *slot.cached.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+
+    /// Forgets everything: the next request of each key loads it again.
+    pub fn invalidate_all(&self) {
+        let slots: Vec<_> = self
+            .slots
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .values()
+            .cloned()
+            .collect();
+        for slot in slots {
+            *slot.cached.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        }
     }
 }
 
@@ -162,6 +176,17 @@ mod tests {
         assert_eq!(*cache.get("A", load.clone()).await.unwrap(), 3);
         assert_eq!(*cache.get("B", load.clone()).await.unwrap(), 2);
         assert_eq!(loads.load(Ordering::SeqCst), 3);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn everything_can_be_forgotten_at_once() {
+        let cache = Arc::new(TopCache::new(Duration::from_secs(60)));
+        let (_, load) = counting();
+        assert_eq!(*cache.get("A", load.clone()).await.unwrap(), 1);
+        assert_eq!(*cache.get("B", load.clone()).await.unwrap(), 2);
+        cache.invalidate_all();
+        assert_eq!(*cache.get("A", load.clone()).await.unwrap(), 3);
+        assert_eq!(*cache.get("B", load.clone()).await.unwrap(), 4);
     }
 
     #[tokio::test(start_paused = true)]
