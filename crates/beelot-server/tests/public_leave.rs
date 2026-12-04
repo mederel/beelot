@@ -24,7 +24,11 @@ async fn quick_match(app: &axum::Router, session: &str) -> (StatusCode, serde_js
         .oneshot(
             Request::post("/api/matchmaking/quick-match")
                 .header(header::CONTENT_TYPE, "application/json")
-                .header(header::COOKIE, format!("BEELOT_SESSION={session}"))
+                .header(
+                    header::COOKIE,
+                    format!("BEELOT_SESSION={session}; XSRF-TOKEN=token"),
+                )
+                .header("x-xsrf-token", "token")
                 .body(Body::from(
                     json!({ "variant": "CLASSIC", "playerName": "Ana" }).to_string(),
                 ))
