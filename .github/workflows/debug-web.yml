@@ -17,6 +17,7 @@ jobs:
       - name: Run the frontend commands, keep the first failing log
         working-directory: crates/beelot-server/web
         run: |
+          rm -f /tmp/fail.log
           for cmd in check lint test build; do
             if npm run "$cmd" > "/tmp/$cmd.log" 2>&1; then
               echo "PASSED npm run $cmd"
@@ -26,14 +27,16 @@ jobs:
               break
             fi
           done
-          test -f /tmp/fail.log || { echo "ALL PASSED"; exit 0; }
+          test -f /tmp/fail.log || exit 0
           mkdir -p "$GITHUB_WORKSPACE/debug-logs"
           cp /tmp/fail.log "$GITHUB_WORKSPACE/debug-logs/web-failure-${GITHUB_RUN_ID}.log"
       - name: Push the failing log to the branch once
-        if: failure()
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          LOG=$(ls "$GITHUB_WORKSPACE"/debug-logs/web-failure-*.log 2>/dev/null | head -1)
+          if [ -z "$LOG" ]; then echo "all commands passed; nothing to push"; exit 0; fi
           if gh api "repos/$GITHUB_REPOSITORY/contents/debug-logs" --jq '.[].name' 2>/dev/null | grep -q .; then
             echo "a debug log is already on the branch; not pushing again"
             exit 0
