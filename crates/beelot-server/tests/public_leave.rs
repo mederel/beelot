@@ -13,7 +13,7 @@ use beelot_server::clock::Clock;
 use beelot_server::config::Config;
 use beelot_server::db::accounts::{self, Account};
 use beelot_server::db::leaves;
-use common::{advance, body_json, state_with};
+use common::{body_json, state_with};
 use serde_json::json;
 use tower::ServiceExt;
 use uuid::Uuid;
@@ -72,7 +72,7 @@ async fn a_repeated_leaver_waits_and_is_told_how_long() {
     assert_eq!(body["params"]["minutes"], "5");
 
     // The wait runs out.
-    advance(&clock, time::Duration::minutes(5)).await;
+    clock.advance(time::Duration::minutes(5));
     let (status, _) = quick_match(&app, &session).await;
     assert_eq!(status, StatusCode::CREATED);
 }
