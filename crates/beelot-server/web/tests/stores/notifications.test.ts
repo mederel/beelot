@@ -25,10 +25,7 @@ async function load(stored: Record<string, string> = {}) {
   FakeNotification.requested = 0;
   FakeNotification.shown = [];
   vi.stubGlobal("Notification", FakeNotification);
-  return {
-    notifications: await import("$lib/notifications"),
-    settingsStore: await import("$lib/stores/settings.svelte")
-  };
+  return { notifications: await import("$lib/notifications"), settingsStore: await import("$lib/stores/settings.svelte") };
 }
 
 function setHidden(hiddenNow: boolean): void {
