@@ -144,6 +144,17 @@ fn hand_over_one(sink: &Arc<dyn MatchSink>, pool: &MySqlPool, outcome: crate::ta
         let sink = sink.clone();
         tokio::spawn(async move { sink.record(finished).await });
     }
+    // The players whose seat a bot took in a public match (US-231); a failure is logged, and the leave is forgotten.
+    for leaver in outcome.leavers {
+        let pool = pool.clone();
+        tokio::spawn(async move {
+            if let Err(error) =
+                crate::db::leaves::record(&pool, leaver.account, leaver.match_id, leaver.at).await
+            {
+                tracing::warn!(%error, "could not record a leave");
+            }
+        });
+    }
     // The score of a daily round (US-150); a failure is logged, and the attempt stays without a score.
     if let Some(result) = outcome.daily {
         let pool = pool.clone();

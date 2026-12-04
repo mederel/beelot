@@ -1053,6 +1053,7 @@ export const frMessages: MessageTable = {
   "target-locked": "L'objectif de la partie ne peut plus changer une fois la partie commencée.",
   "target-choices": "L'objectif de la partie doit être de 500, 1 000, 1 500 ou 2 000 points.",
   "bot-took-over": "Un bot a repris cette place pour le reste de la partie.",
+  "leaver-wait": (p: Params, h: Helpers) => `Vous avez quitté des parties publiques récemment : patientez environ ${h.num(p.minutes)} min avant de rejoindre une autre table publique.`,
   "name-required": "Saisissez un nom de joueur.",
   "name-too-long": "Les noms de joueur sont limités à 30 caractères.",
   "four-seats": "Remplissez les quatre places.",

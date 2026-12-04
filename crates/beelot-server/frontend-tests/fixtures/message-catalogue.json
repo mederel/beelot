@@ -1219,6 +1219,13 @@
     }
   },
   {
+    "code": "leaver-wait",
+    "english": "You left public matches recently: wait about 5 min before joining another public table.",
+    "params": {
+      "minutes": "5"
+    }
+  },
+  {
     "code": "auction-trump-card",
     "english": "Clubs are trump. Predict the card points you will take, from 0 to 157.",
     "params": {

@@ -46,6 +46,13 @@ pub struct Limits {
     pub leaderboard_cache: Duration,
     /// How long the lobby's counts of players waiting and tables in play are kept (US-229).
     pub lobby_activity_cache: Duration,
+    /// The leaves of a public match that count against a player: those of this long ago (US-231).
+    pub leave_window: Duration,
+    /// How many leaves within the window are forgiven; the next one makes a repeated leaver.
+    pub leaves_forgiven: usize,
+    /// The wait before another public table, for each leave beyond the forgiven ones, and the longest wait.
+    pub leave_wait: Duration,
+    pub leave_wait_max: Duration,
 }
 
 const MINUTE: Duration = Duration::from_secs(60);
@@ -79,6 +86,10 @@ impl Default for Limits {
             account_retention: 3 * 365 * DAY,
             leaderboard_cache: MINUTE,
             lobby_activity_cache: Duration::from_secs(15),
+            leave_window: DAY,
+            leaves_forgiven: 1,
+            leave_wait: 5 * MINUTE,
+            leave_wait_max: 30 * MINUTE,
         }
     }
 }

@@ -437,6 +437,17 @@ pub fn auction_redealt(variant: Variant) -> Message {
     }
 }
 
+/// A player who left public matches before waits before joining another public table (US-231): `minutes`, rounded up.
+pub fn leaver_wait(minutes: u64) -> Message {
+    Message::with(
+        "leaver-wait",
+        format!(
+            "You left public matches recently: wait about {minutes} min before joining another public table."
+        ),
+        [("minutes", minutes.to_string())],
+    )
+}
+
 pub fn auction_deciding(name: &str) -> Message {
     Message::with(
         "auction-deciding",
@@ -876,6 +887,7 @@ pub fn catalogue() -> Vec<Message> {
     all.push(auction_dealt(Variant::Coiffeur));
     all.push(auction_dealt(Variant::Differenzler));
     all.push(call_prediction(40));
+    all.push(leaver_wait(5));
     for trump in &TRUMPS[..4] {
         all.push(auction_trump_card(trump.suit().expect("a suit")));
     }

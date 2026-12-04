@@ -198,6 +198,21 @@ async fn quick_match(
 ) -> Result<impl IntoResponse, AppError> {
     let account = session.account();
     let variant = request.variant.unwrap_or(Variant::Classic);
+    // A repeated leaver waits before another public table, and is told how long (US-231).
+    if let Some(account) = account
+        && let Some(wait) = crate::history::leavers::wait_of(
+            &state.pool,
+            account,
+            state.clock.now(),
+            &state.config.limits,
+        )
+        .await?
+    {
+        return Err(AppError::conflict(
+            "leaver-wait",
+            beelot_table::messages::leaver_wait(wait.as_secs().div_ceil(60)),
+        ));
+    }
     // Quick matches wait for each other, and a fourth player's join may start a match with bots.
     let access = state
         .registry

@@ -1011,6 +1011,7 @@ export const itMessages: MessageTable = {
   "target-locked": "L'obiettivo della partita non può cambiare dopo l'inizio della partita.",
   "target-choices": "L'obiettivo della partita deve essere di 500, 1000, 1500 o 2000 punti.",
   "bot-took-over": "Un bot ha preso questo posto per il resto della partita.",
+  "leaver-wait": (p: Params, h: Helpers) => `Hai lasciato di recente delle partite pubbliche: attendi circa ${h.num(p.minutes)} min prima di unirti a un altro tavolo pubblico.`,
   "name-required": "Inserisci il nome di un giocatore.",
   "name-too-long": "I nomi dei giocatori sono limitati a 30 caratteri.",
   "four-seats": "Occupa i quattro posti.",

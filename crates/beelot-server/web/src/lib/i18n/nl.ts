@@ -1047,6 +1047,7 @@ export const nlMessages: MessageTable = {
   "target-locked": "Het doel van de partij kan niet meer wijzigen zodra het spel begonnen is.",
   "target-choices": "Het doel van de partij moet 500, 1.000, 1.500 of 2.000 punten zijn.",
   "bot-took-over": "Een bot heeft deze plaats overgenomen voor de rest van de partij.",
+  "leaver-wait": (p: Params, h: Helpers) => `Je hebt onlangs openbare partijen verlaten: wacht ongeveer ${h.num(p.minutes)} min voordat je aan een andere openbare tafel kunt deelnemen.`,
   "name-required": "Vul een spelersnaam in.",
   "name-too-long": "Spelersnamen zijn beperkt tot 30 tekens.",
   "four-seats": "Vul de vier plaatsen in.",
