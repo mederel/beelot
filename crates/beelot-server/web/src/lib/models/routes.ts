@@ -1,7 +1,7 @@
 // The routes of the single page and the view each one opens (US-116), and the tab each view belongs to (US-117). `sheet`
 // names the sheet a route opens over its page (the setup sheet, US-118; the help sheet, US-123). The addresses are the
 // server's SPA_PATHS (app.rs) and must not change: links, bookmarks and the Android app open them.
-export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table";
+export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand";
 export type Tab = "play" | "crew" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
 
@@ -43,7 +43,8 @@ const tabOfView: Record<View, Tab | null> = {
   leaderboard: "progress",
   settings: "me",
   privacy: "me",
-  table: null
+  table: null,
+  hand: null
 };
 
 // Paths that end in an id: the prefix, the view, and the phase of that view (the auction is the card table with its sheet).
@@ -53,7 +54,8 @@ const idRoutes: [string, View, "auction" | "online" | null][] = [
   ["/online/private/table/", "table", "online"],
   ["/online/public/table/", "table", "online"],
   ["/friends/add/", "private", null],
-  ["/join/", "private", null]
+  ["/join/", "private", null],
+  ["/hand/", "hand", null]
 ];
 
 export interface Route {

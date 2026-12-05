@@ -52,14 +52,19 @@ existing rate limits cover the routes.
   names, no table id, no account, no timestamps. An unknown or expired token is `404` with the same body, whatever is
   wrong with it. `Cache-Control: no-store`, `X-Robots-Tag: noindex`.
 - `what-if` runs a search, so it counts as a solve (`limits::rate::solve`) and enters the solver gate.
-- The share page `/hand/{token}` is added to the preview routes with the same safeguards as `/join/{code}` (no lookup,
-  token checked against the alphabet and length).
 
-### Frontend (a later pull request, `Part of #560`)
+### Frontend
 
-A `/hand/{token}` view: the four hands, "previous / next" by card and by trick, a tap on a card of the next player to ask
-"what if", the bots' continuation shown beside the original. "Share" button on the round review. Texts in fr, nl, en;
-screens added to the layout checks.
+- `/hand/{token}` is a route of the single page (`routes.ts`, `SPA_PATHS` in `app.rs`) that opens `pages/HandReplay.svelte`
+  with no account. It steps the round card by card (`models/hand-replay.ts`): the four hands as they were, the trick on the
+  table, "Previous" and "Next". The cards of the seat to play are buttons of 44 px: a tap sends the "what if" and shows the
+  bots' continuation from that trick with the card points beside the original round's; "Original round" clears it. A hand
+  that does not exist (404) shows one sentence.
+- The round review (`RoundReview.svelte`) gets a "Share hand" button: it asks for the link and gives it to the share sheet
+  or copies it ("Copied"). Where the table cannot be shared (several humans, other variants) the button stays.
+- Eight new texts, in every language of the page; the key screens (a hand with a "what if", a missing hand) are in the
+  layout checks (`e2e/key-screens.spec.ts`).
+- Out of this story: a rich preview of `/hand/{token}` for messengers (the page is the plain single page).
 
 ## Tests
 

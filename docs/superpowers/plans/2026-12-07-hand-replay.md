@@ -14,5 +14,5 @@ Design: `docs/superpowers/specs/2026-12-07-hand-replay-design.md`. Issue #560.
 
 ## Pull request 2 (`Closes #560`): the frontend
 
-Replay view, "what if" interaction, share button, preview route `/hand/{token}`, i18n fr/nl/en, layout checks, rebuilt
-`static/`.
+Replay view, "what if" interaction, share button, route `/hand/{token}` (`SPA_PATHS`), eight texts in every language, layout
+checks, rebuilt `static/`.

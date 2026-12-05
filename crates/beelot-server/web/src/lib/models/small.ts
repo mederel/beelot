@@ -88,6 +88,7 @@ export interface Friend {
 export const friendLinkUrl = (origin: string, code: string) => `${origin}/friends/add/${code}`;
 
 // The link to a private table (US-212): the server answers it with a preview, the Crew page with the code typed in.
+export const handLinkUrl = (origin: string, token: string) => `${origin}/hand/${token}`;
 export const inviteLinkUrl = (origin: string, code: string) => `${origin}/join/${code}`;
 
 // Friends who are online first, each group in the order the server gave.
