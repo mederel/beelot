@@ -9,6 +9,8 @@
   import ProgressTabs from "./ProgressTabs.svelte";
 
   let variant = $state<"CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR">("CLASSIC");
+  // "all" is the all-time ranking; a season's name (`2026-Q4`) is that season's (US-230).
+  let ranking = $state("all");
   let board = $state<any>(null);
   let failed = $state(false);
   let day = $state<"today" | "yesterday">("today");
@@ -18,7 +20,7 @@
   async function loadBoard() {
     failed = false;
     try {
-      board = await apiJson(`/api/leaderboard?variant=${variant}`);
+      board = await apiJson(`/api/leaderboard?variant=${variant}${ranking === "all" ? "" : `&season=${ranking}`}`);
     } catch {
       // The wrapper has shown the connection note when the connection was the cause.
       board = null;
@@ -40,6 +42,10 @@
     loadDaily();
   });
 
+  const rankingOptions = $derived([
+    { value: "all", label: t("All time") },
+    ...(board?.seasons ?? []).map((season: { id: string; current: boolean }) => ({ value: season.id, label: season.current ? t("{0} (current season)", season.id) : season.id })),
+  ]);
   const note = $derived(board ? mineNote(board.mine, board.minMatches) : null);
   const dailyNote = $derived(daily ? dailyMineNote(daily.mine) : null);
 </script>
@@ -52,6 +58,10 @@
   </header>
 
   <Segmented name="board-variant" label={t("Variant")} bind:value={variant} onchange={loadBoard} options={[{ value: "CLASSIC", label: t("Classic Belote") }, { value: "CONTREE", label: t("Contrée") }, { value: "BELA", label: t("Bela") }, { value: "BULGARIAN", label: t("Bulgarian Belot") }, { value: "KLABERJASS", label: t("Klaberjass") }, { value: "KLAVERJAS", label: t("Klaverjas") }, { value: "BAZAR_BLOT", label: t("Bazar Blot") }, { value: "PILOTTA", label: t("Pilotta") }, { value: "SCHIEBER", label: t("Schieber") }, { value: "COIFFEUR", label: t("Coiffeur") }]} />
+
+  {#if board?.seasons}
+    <Segmented name="board-ranking" label={t("Ranking")} size="sm" bind:value={ranking} onchange={loadBoard} options={rankingOptions} />
+  {/if}
 
   {#if note}<p class="mine" role="status">{t(note.text, ...note.values.map((value) => formatNumber(value)))}</p>{/if}
   {#if failed}
@@ -72,6 +82,7 @@
     </ol>
   {/if}
   <p class="note">{t("The top 50 players of the variant, rated with Glicko-2 from public matches with every seat held by a human (four players, or two in Klaberjass). Players need at least ten rated matches to be listed.")}</p>
+  {#if board?.season}<p class="note">{t("A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.")}</p>{/if}
 
   {#if dailyKnown && daily}
     <section class="daily glass">

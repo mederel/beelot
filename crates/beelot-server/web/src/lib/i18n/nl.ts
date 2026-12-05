@@ -373,6 +373,9 @@ export const nl: Dictionary = {
   "Ready": "Klaar",
   "Waiting": "Wachtend",
   "Bot takeover": "Overgenomen door een bot",
+  "{0}'s seat went to a bot.": "De plaats van {0} is aan een bot overgegaan.",
+  "{0} took their seat back from the bot.": "{0} heeft de plaats terug van de bot.",
+  "A bot plays your seat until the next trick.": "Een bot speelt uw plaats tot de volgende slag.",
   "Disconnected": "Verbinding verbroken",
   "Connected": "Verbonden",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
@@ -448,6 +451,11 @@ export const nl: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "De naam die andere spelers zien aan tafel, in je geschiedenis en op de ranglijst.",
   "Save name": "Naam opslaan",
   "Name saved.": "Naam opgeslagen.",
+  "Ranking": "Klassement",
+  "All time": "Altijd",
+  "{0} (current season)": "{0} (huidig seizoen)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Een seizoen is een kalenderkwartaal (UTC): de ratings beginnen opnieuw op 1 januari, 1 april, 1 juli en 1 oktober, met de partijen die in het seizoen zijn afgelopen.",
   "Compare yourself": "Vergelijk jezelf",
   "Leaderboard": "Ranglijst",
   "#": "#",

@@ -373,6 +373,9 @@ export const ar: Dictionary = {
   "Ready": "جاهز",
   "Waiting": "في انتظار",
   "Bot takeover": "استيلاء بوت",
+  "{0}'s seat went to a bot.": "انتقل مقعد {0} إلى بوت.",
+  "{0} took their seat back from the bot.": "استعاد {0} مقعده من البوت.",
+  "A bot plays your seat until the next trick.": "يلعب بوت مكانك حتى الحيلة التالية.",
   "Disconnected": "غير متصل",
   "Connected": "متصل",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
@@ -448,6 +451,11 @@ export const ar: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "الاسم الذي يراه اللاعبون الآخرون في الطاولات، وفي سجلك، وفي لوحة المتصدرين.",
   "Save name": "احفظ الاسم",
   "Name saved.": "حُفظ الاسم.",
+  "Ranking": "التصنيف",
+  "All time": "على مر الزمن",
+  "{0} (current season)": "{0} (الموسم الحالي)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "الموسم ربع سنة تقويمي (بالتوقيت العالمي): تبدأ التصنيفات من جديد في 1 يناير و1 أبريل و1 يوليو و1 أكتوبر، من المباريات التي انتهت خلال الموسم.",
   "Compare yourself": "قارن نفسك",
   "Leaderboard": "لوحة المتصدرين",
   "#": "#",

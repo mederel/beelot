@@ -363,6 +363,9 @@ export const el: Dictionary = {
   "Ready": "Έτοιμος",
   "Waiting": "Αναμονή",
   "Bot takeover": "Ανάληψη από μποτ",
+  "{0}'s seat went to a bot.": "Η θέση του/της {0} πέρασε σε ένα μποτ.",
+  "{0} took their seat back from the bot.": "Ο/Η {0} πήρε πίσω τη θέση του/της από το μποτ.",
+  "A bot plays your seat until the next trick.": "Ένα μποτ παίζει στη θέση σου μέχρι την επόμενη λήψη.",
   "Disconnected": "Αποσυνδέθηκε",
   "Connected": "Συνδεδεμένος",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
@@ -441,6 +444,11 @@ export const el: Dictionary = {
     "Το όνομα που βλέπουν οι άλλοι παίκτες στα τραπέζια, στο ιστορικό σου και στον πίνακα κατάταξης.",
   "Save name": "Αποθήκευση ονόματος",
   "Name saved.": "Το όνομα αποθηκεύτηκε.",
+  "Ranking": "Κατάταξη",
+  "All time": "Όλων των εποχών",
+  "{0} (current season)": "{0} (τρέχουσα σεζόν)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Η σεζόν είναι ημερολογιακό τρίμηνο (UTC): οι βαθμολογίες ξεκινούν από την αρχή την 1η Ιανουαρίου, 1η Απριλίου, 1η Ιουλίου και 1η Οκτωβρίου, από τους αγώνες που ολοκληρώθηκαν μέσα στη σεζόν.",
   "Compare yourself": "Σύγκρινε τον εαυτό σου",
   "Leaderboard": "Πίνακας κατάταξης",
   "#": "#",

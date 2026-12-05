@@ -373,6 +373,9 @@ export const fr: Dictionary = {
   "Ready": "Prêt",
   "Waiting": "En attente",
   "Bot takeover": "Repris par un bot",
+  "{0}'s seat went to a bot.": "La place de {0} est passée à un bot.",
+  "{0} took their seat back from the bot.": "{0} a repris sa place au bot.",
+  "A bot plays your seat until the next trick.": "Un bot joue votre place jusqu'au prochain pli.",
   "Disconnected": "Déconnecté",
   "Connected": "Connecté",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
@@ -451,6 +454,11 @@ export const fr: Dictionary = {
     "Le nom que les autres joueurs voient aux tables, dans votre historique et au classement général.",
   "Save name": "Enregistrer le nom",
   "Name saved.": "Nom enregistré.",
+  "Ranking": "Classement",
+  "All time": "Depuis toujours",
+  "{0} (current season)": "{0} (saison en cours)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Une saison est un trimestre civil (UTC) : les classements repartent de zéro le 1er janvier, le 1er avril, le 1er juillet et le 1er octobre, à partir des matchs terminés pendant la saison.",
   "Compare yourself": "Comparez-vous",
   "Leaderboard": "Classement général",
   "#": "#",

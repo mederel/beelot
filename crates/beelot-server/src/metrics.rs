@@ -5,7 +5,7 @@
 //! holds a player, an account, a table identifier, an address or a path as requested: the route is the template the
 //! router matched, the method is one of the standard ones, and the table kind is one of three words.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -79,8 +79,125 @@ fn matches_counter(name: &'static str, description: &'static str) -> Counter<u64
         .build()
 }
 
+/// What the status page shows of the seats' reconnections (US-233): counted since the server started, whatever the
+/// metrics endpoint is.
+#[derive(Debug, Default)]
+struct SeatCounts {
+    started: AtomicU64,
+    abandoned: AtomicU64,
+    reconnected: AtomicU64,
+    reconnect_millis: AtomicU64,
+    taken_over: AtomicU64,
+    taken_back: AtomicU64,
+}
+
+fn seat_counts() -> &'static SeatCounts {
+    static COUNTS: OnceLock<SeatCounts> = OnceLock::new();
+    COUNTS.get_or_init(SeatCounts::default)
+}
+
+/// The reconnections since the server started, for the status page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReconnectionReport {
+    pub reconnections: u64,
+    /// The mean time a seat stayed disconnected before it came back.
+    pub mean_reconnect: Duration,
+    pub taken_over: u64,
+    pub taken_back: u64,
+    pub matches_started: u64,
+    pub matches_abandoned: u64,
+}
+
+impl ReconnectionReport {
+    /// The share of the matches begun that every human left to the bots, in percent; none before a match began.
+    pub fn abandoned_percent(&self) -> Option<f64> {
+        (self.matches_started > 0)
+            .then(|| self.matches_abandoned as f64 * 100.0 / self.matches_started as f64)
+    }
+}
+
+pub fn reconnection_report() -> ReconnectionReport {
+    let counts = seat_counts();
+    let reconnections = counts.reconnected.load(Ordering::Relaxed);
+    let total = counts.reconnect_millis.load(Ordering::Relaxed);
+    ReconnectionReport {
+        reconnections,
+        mean_reconnect: Duration::from_millis(total.checked_div(reconnections).unwrap_or(0)),
+        taken_over: counts.taken_over.load(Ordering::Relaxed),
+        taken_back: counts.taken_back.load(Ordering::Relaxed),
+        matches_started: counts.started.load(Ordering::Relaxed),
+        matches_abandoned: counts.abandoned.load(Ordering::Relaxed),
+    }
+}
+
+/// A seat came back after `away` without a bot having taken it.
+pub fn seat_reconnected(kind: TableKind, away: Duration) {
+    static HISTOGRAM: OnceLock<Histogram<f64>> = OnceLock::new();
+    let counts = seat_counts();
+    counts.reconnected.fetch_add(1, Ordering::Relaxed);
+    counts.reconnect_millis.fetch_add(
+        u64::try_from(away.as_millis()).unwrap_or(u64::MAX),
+        Ordering::Relaxed,
+    );
+    HISTOGRAM
+        .get_or_init(|| {
+            meter()
+                .f64_histogram("beelot.seats.reconnect.duration")
+                .with_unit("s")
+                .with_description("The time a seat stayed disconnected before its player came back")
+                .build()
+        })
+        .record(
+            away.as_secs_f64(),
+            &[KeyValue::new("beelot.table.kind", kind_label(kind))],
+        );
+}
+
+/// A bot took the seat of a player who stayed away past the reconnection delay.
+pub fn seat_taken_over(kind: TableKind) {
+    static COUNTER: OnceLock<Counter<u64>> = OnceLock::new();
+    seat_counts().taken_over.fetch_add(1, Ordering::Relaxed);
+    COUNTER
+        .get_or_init(|| {
+            matches_counter(
+                "beelot.seats.taken_over",
+                "Seats a bot took over after a disconnection",
+            )
+        })
+        .add(1, &[KeyValue::new("beelot.table.kind", kind_label(kind))]);
+}
+
+/// A player took their seat back from the bot that played it.
+pub fn seat_taken_back(kind: TableKind) {
+    static COUNTER: OnceLock<Counter<u64>> = OnceLock::new();
+    seat_counts().taken_back.fetch_add(1, Ordering::Relaxed);
+    COUNTER
+        .get_or_init(|| {
+            matches_counter(
+                "beelot.seats.taken_back",
+                "Seats a player took back from a bot",
+            )
+        })
+        .add(1, &[KeyValue::new("beelot.table.kind", kind_label(kind))]);
+}
+
+/// Every human seat of a match in play went to a bot.
+pub fn match_abandoned(kind: TableKind) {
+    static COUNTER: OnceLock<Counter<u64>> = OnceLock::new();
+    seat_counts().abandoned.fetch_add(1, Ordering::Relaxed);
+    COUNTER
+        .get_or_init(|| {
+            matches_counter(
+                "beelot.matches.abandoned",
+                "Matches in play whose every human seat went to a bot after a disconnection",
+            )
+        })
+        .add(1, &[KeyValue::new("beelot.table.kind", kind_label(kind))]);
+}
+
 /// A match was dealt at a table of `kind`.
 pub fn match_started(kind: TableKind) {
+    seat_counts().started.fetch_add(1, Ordering::Relaxed);
     static COUNTER: OnceLock<Counter<u64>> = OnceLock::new();
     COUNTER
         .get_or_init(|| matches_counter("beelot.matches.started", "Matches begun"))
@@ -305,5 +422,45 @@ impl beelot_table::Observer for MatchMetrics {
 
     fn match_completed(&self, kind: TableKind) {
         match_completed(kind);
+    }
+
+    fn seat_reconnected(&self, kind: TableKind, away: Duration) {
+        seat_reconnected(kind, away);
+    }
+
+    fn seat_taken_over(&self, kind: TableKind) {
+        seat_taken_over(kind);
+    }
+
+    fn seat_taken_back(&self, kind: TableKind) {
+        seat_taken_back(kind);
+    }
+
+    fn match_abandoned(&self, kind: TableKind) {
+        match_abandoned(kind);
+    }
+}
+
+#[cfg(test)]
+mod reconnection_tests {
+    use super::*;
+
+    #[test]
+    fn the_share_of_abandoned_matches_waits_for_a_match() {
+        let none = ReconnectionReport {
+            reconnections: 0,
+            mean_reconnect: Duration::ZERO,
+            taken_over: 0,
+            taken_back: 0,
+            matches_started: 0,
+            matches_abandoned: 0,
+        };
+        assert_eq!(none.abandoned_percent(), None);
+        let some = ReconnectionReport {
+            matches_started: 8,
+            matches_abandoned: 2,
+            ..none
+        };
+        assert_eq!(some.abandoned_percent(), Some(25.0));
     }
 }

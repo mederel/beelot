@@ -361,6 +361,9 @@ export const bg: Dictionary = {
   "Ready": "Готов",
   "Waiting": "Изчаква",
   "Bot takeover": "Поет от бот",
+  "{0}'s seat went to a bot.": "Мястото на {0} беше поето от бот.",
+  "{0} took their seat back from the bot.": "{0} си върна мястото от бота.",
+  "A bot plays your seat until the next trick.": "Бот играе вместо теб до следващата ръка.",
   "Disconnected": "Изключен",
   "Connected": "Свързан",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
@@ -437,6 +440,11 @@ export const bg: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "Името, което другите играчи виждат на масите, в историята ви и в класацията.",
   "Save name": "Запази името",
   "Name saved.": "Името е запазено.",
+  "Ranking": "Класиране",
+  "All time": "За всички времена",
+  "{0} (current season)": "{0} (текущ сезон)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Сезонът е календарно тримесечие (UTC): рейтингите започват отначало на 1 януари, 1 април, 1 юли и 1 октомври, от мачовете, приключили през сезона.",
   "Compare yourself": "Сравнете се",
   "Leaderboard": "Класация",
   "#": "#",

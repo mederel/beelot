@@ -49,6 +49,8 @@ pub struct Snapshot {
     #[serde(rename = "match", skip_serializing_if = "Option::is_none")]
     pub r#match: Option<MatchView>,
     pub reactions: Vec<ReactionView>,
+    /// The seats that went to a bot or came back from it in the last 30 seconds (US-233).
+    pub handovers: Vec<HandoverView>,
     /// What a tutorial table says to its player (US-199); absent at every other table.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tutorial: Option<TutorialView>,
@@ -244,6 +246,8 @@ pub struct SeatView {
     /// `HUMAN` or `BOT`.
     #[serde(rename = "type")]
     pub r#type: &'static str,
+    /// The player is back and gets the seat from its bot at the next trick or deal (US-233).
+    pub taking_back: bool,
 }
 
 /// A card of the viewer's hand that cannot be played now, and why (`MUST_FOLLOW` carries the suit led).
@@ -525,6 +529,27 @@ pub struct MatchView {
     pub rematch_pending: Vec<usize>,
 }
 
+/// A seat that went to a bot (`to_bot`) or came back to its player; clients announce the ones they have not seen, told
+/// apart by their seat, direction and time (US-233).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HandoverView {
+    pub position: usize,
+    pub to_bot: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    pub at: OffsetDateTime,
+}
+
+impl From<&crate::tables::Handover> for HandoverView {
+    fn from(handover: &crate::tables::Handover) -> Self {
+        Self {
+            position: handover.position,
+            to_bot: handover.to_bot,
+            at: handover.at,
+        }
+    }
+}
+
 /// A reaction from the seat at `position`; clients show the reactions whose sequence they have not seen.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -621,6 +646,7 @@ pub fn snapshot(table: &Table, viewer: Viewer, now: OffsetDateTime) -> Snapshot 
                 reaction: reaction.reaction,
             })
             .collect(),
+        handovers: table.handovers(now).iter().map(Into::into).collect(),
         differenzler: differenzler_view(table),
         tutorial: if viewer == Viewer::Device {
             tutorial_view(table)
@@ -653,6 +679,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
                     SeatKind::Human => "HUMAN",
                     SeatKind::Bot => "BOT",
                 },
+                taking_back: seat.takeback,
             })
             .collect(),
         public_table: public,

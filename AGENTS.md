@@ -48,8 +48,12 @@ the `check` job's step "Check that Cargo.lock is up to date" fails, the lock's c
 - Keep changes focused on the requested task.
 - User stories are GitHub issues, the source of truth: the title starts with the US number (`US-nnn — …`), with the labels
   `user-story` and `phase:N`. Open one with the "User story" issue form, taking the next free number.
-  `docs/product-backlog.md` is a frozen snapshot of US-001 to US-210; do not edit it. Name the issue in the pull request
-  (`Closes #n`).
+  `docs/product-backlog.md` is a frozen snapshot of US-001 to US-210; do not edit it.
+- The pull request description of a user story must contain `Closes #n` on a line of its own, `n` being the story's
+  issue number (not the US number): GitHub closes the issue on merge only for a closing keyword in the description (the
+  squash commit's message does not count). A story delivered in several pull requests puts `Closes #n` in the last one
+  and `Part of #n` in the others. Check the issue number before opening the pull request, and add the line to the
+  description if it is missing; after the merge, check that the issue is closed.
 - Every user story (US-nnn) implementation has a spec file AND an implementation plan, both
   committed with it: the design in `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md` and the
   plan in `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`. Write them before the code; a story

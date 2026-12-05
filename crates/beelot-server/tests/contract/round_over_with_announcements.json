@@ -698,6 +698,7 @@
     "trump": "Spades",
     "variant": "CONTREE"
   },
+  "handovers": [],
   "kind": "LOCAL",
   "match": {
     "complete": false,
@@ -727,6 +728,7 @@
         "name": "You",
         "position": 0,
         "ready": false,
+        "takingBack": false,
         "type": "HUMAN",
         "you": true
       },
@@ -735,6 +737,7 @@
         "name": "Camille",
         "position": 1,
         "ready": true,
+        "takingBack": false,
         "type": "BOT",
         "you": false
       },
@@ -743,6 +746,7 @@
         "name": "Luc",
         "position": 2,
         "ready": true,
+        "takingBack": false,
         "type": "BOT",
         "you": false
       },
@@ -751,6 +755,7 @@
         "name": "Manon",
         "position": 3,
         "ready": true,
+        "takingBack": false,
         "type": "BOT",
         "you": false
       }

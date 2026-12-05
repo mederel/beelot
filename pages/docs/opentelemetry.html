@@ -159,6 +159,30 @@ are sent when the server stops (five seconds at most).</p>
 <td><code>beelot.table.kind</code></td>
 </tr>
 <tr>
+<td><code>beelot.matches.abandoned</code></td>
+<td>counter</td>
+<td></td>
+<td><code>beelot.table.kind</code>: matches in play whose every human seat went to a bot after a disconnection (US-233); divide by <code>beelot.matches.started</code> for the share</td>
+</tr>
+<tr>
+<td><code>beelot.seats.reconnect.duration</code></td>
+<td>histogram</td>
+<td><code>s</code></td>
+<td><code>beelot.table.kind</code>: how long a seat stayed disconnected before its player came back</td>
+</tr>
+<tr>
+<td><code>beelot.seats.taken_over</code></td>
+<td>counter</td>
+<td></td>
+<td><code>beelot.table.kind</code>: seats a bot took after the reconnection delay</td>
+</tr>
+<tr>
+<td><code>beelot.seats.taken_back</code></td>
+<td>counter</td>
+<td></td>
+<td><code>beelot.table.kind</code>: seats a player took back from the bot at a trick or a deal</td>
+</tr>
+<tr>
 <td><code>beelot.database.up</code></td>
 <td>gauge</td>
 <td></td>

@@ -185,6 +185,7 @@
     "trump": "Diamonds",
     "variant": "KLABERJASS"
   },
+  "handovers": [],
   "kind": "LOCAL",
   "match": {
     "complete": false,
@@ -214,6 +215,7 @@
         "name": "You",
         "position": 0,
         "ready": false,
+        "takingBack": false,
         "type": "HUMAN",
         "you": true
       },
@@ -222,6 +224,7 @@
         "name": "Camille",
         "position": 1,
         "ready": true,
+        "takingBack": false,
         "type": "BOT",
         "you": false
       }

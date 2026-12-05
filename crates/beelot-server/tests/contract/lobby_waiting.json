@@ -1,4 +1,5 @@
 {
+  "handovers": [],
   "kind": "PRIVATE",
   "moves": 0,
   "reactions": [],
@@ -27,6 +28,7 @@
         "name": "Ana",
         "position": 0,
         "ready": true,
+        "takingBack": false,
         "type": "HUMAN",
         "you": false
       },
@@ -35,6 +37,7 @@
         "name": "Ben",
         "position": 1,
         "ready": false,
+        "takingBack": false,
         "type": "HUMAN",
         "you": true
       }
