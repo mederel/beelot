@@ -5,9 +5,11 @@ use sqlx::MySqlPool;
 
 use crate::db::accounts;
 use crate::db::matches::{self, StoredMatch, StoredRound, StoredRoundSeat, StoredSeat};
+use crate::db::tournaments;
 use crate::history::rated;
-use crate::tables::finished::{DELETED_PLAYER, FinishedMatch, MatchSink};
+use crate::tables::finished::{DELETED_PLAYER, FinishedMatch, MatchSink, Mode};
 use beelot_game::Team;
+use uuid::Uuid;
 
 /// A seat taken by a signed-in player is named after their account, or "Deleted player" with no account once that
 /// account is gone. A match is stored once, under its id. The history never stops a game: when it cannot be written,
@@ -117,7 +119,37 @@ impl HistoryRecorder {
         };
         matches::insert(transaction, &stored).await?;
         rated::apply(transaction, &stored).await?;
+        Self::decide_tournament_match(transaction, &stored).await;
         Ok(())
+    }
+
+    /// A private team match between four signed-in players may decide a match of a tournament (US-232): North and South
+    /// are one pair, East and West the other. A failure is logged and never costs the match its place in the history.
+    async fn decide_tournament_match(
+        transaction: &mut sqlx::MySqlConnection,
+        stored: &StoredMatch,
+    ) {
+        let Some(winner) = stored.winning_team else {
+            return;
+        };
+        if stored.mode != Mode::Private || stored.seats.len() != 4 {
+            return;
+        }
+        let accounts: Vec<Uuid> = stored
+            .seats
+            .iter()
+            .filter_map(|seat| seat.account)
+            .collect();
+        let Ok(accounts) = <[Uuid; 4]>::try_from(accounts) else {
+            return;
+        };
+        let pairs = [[accounts[0], accounts[2]], [accounts[1], accounts[3]]];
+        if let Err(error) =
+            tournaments::apply_finished(transaction, stored.id, pairs, winner == Team::NorthSouth)
+                .await
+        {
+            tracing::warn!(%error, match_id = %stored.id, "could not apply a match to its tournament");
+        }
     }
 }
 
