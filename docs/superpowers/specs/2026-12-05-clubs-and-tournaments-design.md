@@ -43,7 +43,7 @@ All bodies are camelCase; all of them need a session (`401 sign-in-required` oth
 
 ### Files
 
-- `crates/beelot-server/migrations/0014_clubs.sql` — `club`, `club_member`.
+- `crates/beelot-server/migrations/0015_clubs.sql` — `club`, `club_member`.
 - `crates/beelot-server/src/db/clubs.rs` — the repository; `LEADERBOARD_SQL` is public for tests.
 - `crates/beelot-server/src/routes/clubs.rs` — the routes above; `db/mod.rs` and `routes/mod.rs` wire them in.
 - `crates/beelot-server/tests/clubs.rs` — sign-in required, create/join/show, members-only visibility, owner rules,
