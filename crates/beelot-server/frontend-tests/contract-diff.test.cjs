@@ -49,7 +49,13 @@ test("an array that was empty gives no shape, and the items of the other example
   const { compareSnapshot } = await load();
   const empty = { ...snapshot, players: [] };
   assert.deepEqual(compareSnapshot(empty, snapshot, "s"), { breaking: [], additive: [] });
-  const two = { ...snapshot, players: [{ name: "Ana", seat: 0, hand: [] }, { name: "Luc", seat: 1, hand: [], bot: true }] };
+  const two = {
+    ...snapshot,
+    players: [
+      { name: "Ana", seat: 0, hand: [] },
+      { name: "Luc", seat: 1, hand: [], bot: true }
+    ]
+  };
   const one = { ...snapshot, players: [{ name: "Ana", seat: 0, hand: [] }] };
   assert.deepEqual(compareSnapshot(two, one, "s").breaking, ["s.players[].bot: removed"]);
 });
