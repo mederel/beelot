@@ -143,11 +143,18 @@ fn is_creation(method: &Method, path: &str) -> bool {
 
 /// The two routes that run a search: `/api/tables/{id}/hint` and `/api/tables/{id}/analysis` (US-173).
 fn is_solve(method: &Method, path: &str) -> bool {
-    method == Method::GET
+    let table_search = method == Method::GET
         && path
             .strip_prefix("/api/tables/")
             .and_then(|rest| rest.split_once('/'))
-            .is_some_and(|(_, route)| matches!(route, "hint" | "analysis"))
+            .is_some_and(|(_, route)| matches!(route, "hint" | "analysis"));
+    // The "what if" of a shared hand (US-234) searches too.
+    let hand_search = method == Method::POST
+        && path
+            .strip_prefix("/api/hands/")
+            .and_then(|rest| rest.split_once('/'))
+            .is_some_and(|(_, route)| route == "what-if");
+    table_search || hand_search
 }
 
 /// The operator's page and its sign-in: every try counts against the creation limit, the strictest, so the token

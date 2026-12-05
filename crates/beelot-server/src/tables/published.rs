@@ -47,6 +47,8 @@ pub struct Published {
     reactions: Vec<Reaction>,
     handovers: Vec<crate::tables::Handover>,
     local: Option<LocalReads>,
+    /// The finished round, as a record that can be shared (US-234).
+    hand: Option<beelot_game::bot::replay::HandRecord>,
     moments: Moments,
     latest: u64,
     /// What the streams were sent at this version, made once for all of them (US-174).
@@ -110,6 +112,7 @@ impl Published {
             reactions: table.kept_reactions(),
             handovers: table.kept_handovers(),
             local,
+            hand: table.hand_record(),
             moments: Moments::default(),
             latest: 0,
             sent: Default::default(),
@@ -194,6 +197,14 @@ impl Published {
             Some(reads) => reads.hint.clone().map_err(AppError::from),
             None => Err(AppError::from(beelot_table::Refusal::NotFound)),
         }
+    }
+
+    /// The finished round as a record that can be shared (US-234).
+    pub fn hand_record(&self) -> Result<beelot_game::bot::replay::HandRecord, AppError> {
+        self.hand.clone().ok_or(AppError::conflict(
+            "no-review",
+            beelot_table::messages::NO_REVIEW,
+        ))
     }
 
     /// The finished round of a solo table.
