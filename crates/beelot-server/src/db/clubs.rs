@@ -147,7 +147,8 @@ pub async fn of_account(pool: &MySqlPool, account: Uuid) -> sqlx::Result<Vec<Clu
     crate::traces::db("clubs.of_account", async move {
         let rows: Vec<ClubRow> = sqlx::query_as(
             "SELECT c.id, c.name, c.code, c.owner_account, c.created_at FROM club c \
-         JOIN club_member cm ON cm.club_id = c.id WHERE cm.account_id = ? ORDER BY c.created_at, c.id",
+         JOIN club_member cm ON cm.club_id = c.id WHERE cm.account_id = ? \
+         ORDER BY c.created_at, c.id",
         )
         .bind(id(account))
         .fetch_all(pool)
@@ -162,7 +163,8 @@ pub async fn members(pool: &MySqlPool, club: Uuid) -> sqlx::Result<Vec<Member>> 
     crate::traces::db("clubs.members", async move {
         let rows: Vec<MemberRow> = sqlx::query_as(
             "SELECT cm.account_id, a.display_name, cm.joined_at FROM club_member cm \
-         JOIN account a ON a.id = cm.account_id WHERE cm.club_id = ? ORDER BY cm.joined_at, a.display_name",
+         JOIN account a ON a.id = cm.account_id WHERE cm.club_id = ? \
+         ORDER BY cm.joined_at, a.display_name",
         )
         .bind(id(club))
         .fetch_all(pool)
