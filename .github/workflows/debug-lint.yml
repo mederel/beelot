@@ -38,11 +38,11 @@ jobs:
             '### debug-lint (temporary)',
             '```',
             '--- cargo fmt --check ---',
-            fs.readFileSync('/tmp/fmt.txt', 'utf8').slice(-5000),
+            fs.readFileSync('/tmp/fmt.txt', 'utf8').slice(-40000),
             '--- cargo fmt diff ---',
-            fs.readFileSync('/tmp/fmt.diff', 'utf8').slice(-8000),
+            fs.readFileSync('/tmp/fmt.diff', 'utf8').slice(-40000),
             '--- cargo clippy --all-targets -- -D warnings ---',
-            fs.readFileSync('/tmp/clippy.txt', 'utf8').slice(-8000),
+            fs.readFileSync('/tmp/clippy.txt', 'utf8').slice(-40000),
             '```'
           ].join('\n');
           fetch(`https://api.github.com/repos/${process.env.REPO}/issues/${process.env.PR_NUMBER}/comments`, {
