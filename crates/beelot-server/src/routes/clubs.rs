@@ -160,7 +160,9 @@ async fn remove(
     Path(id): Path<String>,
 ) -> Result<StatusCode, AppError> {
     let me = signed_in(&session)?;
-    let club = clubs::find(&state.pool, club_id(&id)?).await?.ok_or(AppError::NotFound)?;
+    let club = clubs::find(&state.pool, club_id(&id)?)
+        .await?
+        .ok_or(AppError::NotFound)?;
     owner_only(&club, me)?;
     clubs::delete(&state.pool, club.id).await?;
     Ok(StatusCode::NO_CONTENT)
@@ -173,7 +175,9 @@ async fn leave(
     Path(id): Path<String>,
 ) -> Result<StatusCode, AppError> {
     let me = signed_in(&session)?;
-    let club = clubs::find(&state.pool, club_id(&id)?).await?.ok_or(AppError::NotFound)?;
+    let club = clubs::find(&state.pool, club_id(&id)?)
+        .await?
+        .ok_or(AppError::NotFound)?;
     if club.owner == me {
         return Err(AppError::Forbidden {
             reason: Some("owner-cannot-leave"),
@@ -192,7 +196,9 @@ async fn remove_member(
     Path((id, account)): Path<(String, String)>,
 ) -> Result<StatusCode, AppError> {
     let me = signed_in(&session)?;
-    let club = clubs::find(&state.pool, club_id(&id)?).await?.ok_or(AppError::NotFound)?;
+    let club = clubs::find(&state.pool, club_id(&id)?)
+        .await?
+        .ok_or(AppError::NotFound)?;
     owner_only(&club, me)?;
     let account = Uuid::parse_str(&account).map_err(|_| AppError::BadRequest)?;
     if !clubs::leave(&state.pool, club.id, account).await? {
@@ -228,8 +234,13 @@ async fn leaderboard(
     let mut rows: Vec<BoardRow> = Vec::with_capacity(board.len());
     for (index, row) in board.iter().enumerate() {
         // Equal wins and matches share a rank.
-        let rank = match (index.checked_sub(1).map(|previous| &board[previous]), rows.last()) {
-            (Some(previous), Some(last)) if previous.wins == row.wins && previous.matches == row.matches => {
+        let rank = match (
+            index.checked_sub(1).map(|previous| &board[previous]),
+            rows.last(),
+        ) {
+            (Some(previous), Some(last))
+                if previous.wins == row.wins && previous.matches == row.matches =>
+            {
                 last.rank
             }
             _ => index as i64 + 1,
@@ -246,7 +257,9 @@ async fn leaderboard(
 
 /// The club, once the account is known to be a member; a stranger gets the same "not found" as no club at all.
 async fn member_view(state: &AppState, club: Uuid, me: Uuid) -> Result<Club, AppError> {
-    let found = clubs::find(&state.pool, club).await?.ok_or(AppError::NotFound)?;
+    let found = clubs::find(&state.pool, club)
+        .await?
+        .ok_or(AppError::NotFound)?;
     if !clubs::is_member(&state.pool, found.id, me).await? {
         return Err(AppError::NotFound);
     }

@@ -95,14 +95,16 @@ pub async fn create(
             owner,
             created_at: now,
         };
-        sqlx::query("INSERT INTO club (id, name, code, owner_account, created_at) VALUES (?, ?, ?, ?, ?)")
-            .bind(id(club.id))
-            .bind(name)
-            .bind(code)
-            .bind(id(owner))
-            .bind(utc(now))
-            .execute(pool)
-            .await?;
+        sqlx::query(
+            "INSERT INTO club (id, name, code, owner_account, created_at) VALUES (?, ?, ?, ?, ?)",
+        )
+        .bind(id(club.id))
+        .bind(name)
+        .bind(code)
+        .bind(id(owner))
+        .bind(utc(now))
+        .execute(pool)
+        .await?;
         sqlx::query("INSERT INTO club_member (club_id, account_id, joined_at) VALUES (?, ?, ?)")
             .bind(id(club.id))
             .bind(id(owner))
@@ -184,14 +186,21 @@ pub async fn is_member(pool: &MySqlPool, club: Uuid, account: Uuid) -> sqlx::Res
 }
 
 /// Adds the account to the club; joining twice changes nothing.
-pub async fn join(pool: &MySqlPool, club: Uuid, account: Uuid, now: OffsetDateTime) -> sqlx::Result<()> {
+pub async fn join(
+    pool: &MySqlPool,
+    club: Uuid,
+    account: Uuid,
+    now: OffsetDateTime,
+) -> sqlx::Result<()> {
     crate::traces::db("clubs.join", async move {
-        sqlx::query("INSERT IGNORE INTO club_member (club_id, account_id, joined_at) VALUES (?, ?, ?)")
-            .bind(id(club))
-            .bind(id(account))
-            .bind(utc(now))
-            .execute(pool)
-            .await?;
+        sqlx::query(
+            "INSERT IGNORE INTO club_member (club_id, account_id, joined_at) VALUES (?, ?, ?)",
+        )
+        .bind(id(club))
+        .bind(id(account))
+        .bind(utc(now))
+        .execute(pool)
+        .await?;
         Ok(())
     })
     .await

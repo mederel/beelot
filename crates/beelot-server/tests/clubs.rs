@@ -23,7 +23,9 @@ use uuid::Uuid;
 async fn player(pool: &MySqlPool, clock: &Arc<FakeClock>, name: &str) -> (Uuid, String) {
     let account = Account::new(Uuid::new_v4(), name.into(), clock.now());
     accounts::insert(pool, &account).await.unwrap();
-    let session = sessions::start(pool, account.id, clock.now()).await.unwrap();
+    let session = sessions::start(pool, account.id, clock.now())
+        .await
+        .unwrap();
     (account.id, session)
 }
 
@@ -50,11 +52,7 @@ async fn post(app: &axum::Router, uri: &str, session: &str, body: Value) -> (Sta
 }
 
 /// A recorded match: four seats, each `(account, team)`, and the team that won.
-async fn record_match(
-    pool: &MySqlPool,
-    seats: &[(Uuid, &str, &str)],
-    winning_team: &str,
-) -> Uuid {
+async fn record_match(pool: &MySqlPool, seats: &[(Uuid, &str, &str)], winning_team: &str) -> Uuid {
     let match_id = Uuid::new_v4();
     sqlx::query(
         "INSERT INTO match_record (id, ended_at, mode, variant, north_south_score, east_west_score, winning_team) \
@@ -120,7 +118,13 @@ async fn create_join_and_show_a_club() {
     assert_eq!(status, StatusCode::CONFLICT);
 
     // The owner creates the club and finds it in their list.
-    let (status, club) = post(&app, "/api/clubs", &owner_session, json!({ "name": "Chess club" })).await;
+    let (status, club) = post(
+        &app,
+        "/api/clubs",
+        &owner_session,
+        json!({ "name": "Chess club" }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(club["name"], "Chess club");
     assert_eq!(club["owner"], owner.to_string());
@@ -131,28 +135,57 @@ async fn create_join_and_show_a_club() {
     assert_eq!(list["clubs"].as_array().unwrap().len(), 1);
 
     // A bad code is a conflict; the right code joins, twice with the same result.
-    let (status, _) = post(&app, "/api/clubs/join", &friend_session, json!({ "code": "no-such-code" })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &friend_session,
+        json!({ "code": "no-such-code" }),
+    )
+    .await;
     assert_eq!(status, StatusCode::CONFLICT);
-    let (status, joined) = post(&app, "/api/clubs/join", &friend_session, json!({ "code": code })).await;
+    let (status, joined) = post(
+        &app,
+        "/api/clubs/join",
+        &friend_session,
+        json!({ "code": code }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(joined["id"], id);
-    let (status, _) = post(&app, "/api/clubs/join", &friend_session, json!({ "code": club["code"].clone() })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &friend_session,
+        json!({ "code": club["code"].clone() }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
 
     // A member sees the club and both members; a stranger sees nothing.
-    let (status, details) = call(&app, get(&format!("/api/clubs/{id}"), Some(&friend_session))).await;
+    let (status, details) = call(
+        &app,
+        get(&format!("/api/clubs/{id}"), Some(&friend_session)),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     let members = details["members"].as_array().unwrap();
     assert_eq!(members.len(), 2);
     assert!(members.iter().any(|m| m["name"] == "Owner"));
     assert!(members.iter().any(|m| m["name"] == "Friend"));
-    let (status, _) = call(&app, get(&format!("/api/clubs/{id}"), Some(&stranger_session))).await;
+    let (status, _) = call(
+        &app,
+        get(&format!("/api/clubs/{id}"), Some(&stranger_session)),
+    )
+    .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let (status, _) = call(&app, get(&format!("/api/clubs/{id}"), None)).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     let (status, _) = call(
         &app,
-        get(&format!("/api/clubs/{id}/leaderboard"), Some(&stranger_session)),
+        get(
+            &format!("/api/clubs/{id}/leaderboard"),
+            Some(&stranger_session),
+        ),
     )
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
@@ -170,13 +203,31 @@ async fn the_leaderboard_counts_the_matches_between_members() {
     let (other, _other_session) = player(&pool, &clock, "Other").await;
     let (third, _third_session) = player(&pool, &clock, "Third").await;
 
-    let (status, club) = post(&app, "/api/clubs", &owner_session, json!({ "name": "Club" })).await;
+    let (status, club) = post(
+        &app,
+        "/api/clubs",
+        &owner_session,
+        json!({ "name": "Club" }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     let id = club["id"].as_str().unwrap().to_owned();
     let code = club["code"].as_str().unwrap().to_owned();
-    let (status, _) = post(&app, "/api/clubs/join", &ana_session, json!({ "code": code.clone() })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &ana_session,
+        json!({ "code": code.clone() }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
-    let (status, _) = post(&app, "/api/clubs/join", &_ben_session, json!({ "code": code })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &_ben_session,
+        json!({ "code": code }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
 
     // Two matches between members: Owner and Ana win both, Ben loses both. A match with a single member does not count.
@@ -214,10 +265,18 @@ async fn the_leaderboard_counts_the_matches_between_members() {
     )
     .await;
 
-    let (status, board) = call(&app, get(&format!("/api/clubs/{id}/leaderboard"), Some(&ana_session))).await;
+    let (status, board) = call(
+        &app,
+        get(&format!("/api/clubs/{id}/leaderboard"), Some(&ana_session)),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     let rows = board["rows"].as_array().unwrap();
-    assert_eq!(rows.len(), 3, "the outsider's matches do not count: {rows:?}");
+    assert_eq!(
+        rows.len(),
+        3,
+        "the outsider's matches do not count: {rows:?}"
+    );
     assert_eq!(rows[0]["name"], "Owner");
     assert_eq!(rows[0]["matches"], 2);
     assert_eq!(rows[0]["wins"], 2);
@@ -240,17 +299,34 @@ async fn only_the_owner_manages_the_club() {
     let (owner, owner_session) = player(&pool, &clock, "Owner").await;
     let (member, member_session) = player(&pool, &clock, "Member").await;
 
-    let (status, club) = post(&app, "/api/clubs", &owner_session, json!({ "name": "Club" })).await;
+    let (status, club) = post(
+        &app,
+        "/api/clubs",
+        &owner_session,
+        json!({ "name": "Club" }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     let id = club["id"].as_str().unwrap().to_owned();
     let code = club["code"].as_str().unwrap().to_owned();
-    let (status, _) = post(&app, "/api/clubs/join", &member_session, json!({ "code": code })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &member_session,
+        json!({ "code": code }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
 
     // A member cannot delete the club, remove members, or be removed by anyone but the owner.
     let (status, _) = call(
         &app,
-        authed("DELETE", &format!("/api/clubs/{id}"), &member_session, Value::Null),
+        authed(
+            "DELETE",
+            &format!("/api/clubs/{id}"),
+            &member_session,
+            Value::Null,
+        ),
     )
     .await;
     assert_eq!(status, StatusCode::FORBIDDEN);
@@ -267,7 +343,13 @@ async fn only_the_owner_manages_the_club() {
     assert_eq!(status, StatusCode::FORBIDDEN);
 
     // The owner cannot leave; deleting the club is how they leave.
-    let (status, _) = post(&app, &format!("/api/clubs/{id}/leave"), &owner_session, Value::Null).await;
+    let (status, _) = post(
+        &app,
+        &format!("/api/clubs/{id}/leave"),
+        &owner_session,
+        Value::Null,
+    )
+    .await;
     assert_eq!(status, StatusCode::FORBIDDEN);
 
     // The owner removes the member; the member then sees no club.
@@ -282,19 +364,40 @@ async fn only_the_owner_manages_the_club() {
     )
     .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (status, _) = call(&app, get(&format!("/api/clubs/{id}"), Some(&member_session))).await;
+    let (status, _) = call(
+        &app,
+        get(&format!("/api/clubs/{id}"), Some(&member_session)),
+    )
+    .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 
     // A member leaves on their own.
-    let (status, _) = post(&app, "/api/clubs/join", &member_session, json!({ "code": club["code"].clone() })).await;
+    let (status, _) = post(
+        &app,
+        "/api/clubs/join",
+        &member_session,
+        json!({ "code": club["code"].clone() }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
-    let (status, _) = post(&app, &format!("/api/clubs/{id}/leave"), &member_session, Value::Null).await;
+    let (status, _) = post(
+        &app,
+        &format!("/api/clubs/{id}/leave"),
+        &member_session,
+        Value::Null,
+    )
+    .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
 
     // The owner deletes the club; it is gone for everyone.
     let (status, _) = call(
         &app,
-        authed("DELETE", &format!("/api/clubs/{id}"), &owner_session, Value::Null),
+        authed(
+            "DELETE",
+            &format!("/api/clubs/{id}"),
+            &owner_session,
+            Value::Null,
+        ),
     )
     .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
