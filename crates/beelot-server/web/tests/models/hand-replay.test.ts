@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { test } from "vitest";
+import { cardText, parseCard, stepCount, stepOf, type SharedHand } from "$lib/models/hand-replay";
+import { handLinkUrl } from "$lib/models/small";
+import { routeFor } from "$lib/models/routes";
+
+// Two tricks of four seats are enough to step through: seat 0 leads both.
+const hand: SharedHand = {
+  trump: "SPADES",
+  declarer: 0,
+  points: { northSouth: 80, eastWest: 82 },
+  tricks: [
+    { winner: 1, cards: [{ seat: 0, card: "7H" }, { seat: 1, card: "AH" }, { seat: 2, card: "8H" }, { seat: 3, card: "9H" }] },
+    { winner: 0, cards: [{ seat: 1, card: "10S" }, { seat: 2, card: "7S" }, { seat: 3, card: "8S" }, { seat: 0, card: "JS" }] }
+  ]
+};
+
+test("a card's text is its rank then its suit's initial", () => {
+  assert.deepEqual(parseCard("10S"), { rank: "10", suit: "SPADES" });
+  assert.equal(cardText(parseCard("JH")), "JH");
+});
+
+test("the deal shows every hand and the seat that leads", () => {
+  const dealt = stepOf(hand, 0);
+  assert.deepEqual(dealt.hands.map((cards) => cards.length), [2, 2, 2, 2]);
+  assert.equal(dealt.trickNumber, 0);
+  assert.equal(dealt.next, 0);
+  assert.deepEqual(dealt.place, { trick: 0, position: 0 });
+});
+
+test("each card played leaves its hand and joins the trick", () => {
+  const two = stepOf(hand, 2);
+  assert.deepEqual(two.hands.map((cards) => cards.length), [1, 1, 2, 2]);
+  assert.deepEqual(two.trick.map((entry) => entry.seat), [0, 1]);
+  assert.equal(two.next, 2);
+});
+
+test("a complete trick stays until the next card, and the place is the next trick's", () => {
+  const four = stepOf(hand, 4);
+  assert.equal(four.trick.length, 4);
+  assert.equal(four.trickNumber, 1);
+  assert.deepEqual(four.place, { trick: 1, position: 0 });
+  assert.equal(four.next, 1);
+});
+
+test("at the end nobody plays", () => {
+  const end = stepOf(hand, stepCount(hand));
+  assert.equal(end.next, null);
+  assert.equal(end.place, null);
+  assert.equal(end.trickNumber, 2);
+  assert.ok(end.hands.every((cards) => cards.length === 0));
+});
+
+test("a hand's link opens the hand view with its token", () => {
+  assert.equal(handLinkUrl("https://beelot.example", "abc"), "https://beelot.example/hand/abc");
+  assert.deepEqual(routeFor("/hand/abc"), { view: "hand", tab: null, sheet: null, phase: null, params: { id: "abc" } });
+});

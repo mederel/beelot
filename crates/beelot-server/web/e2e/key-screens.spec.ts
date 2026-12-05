@@ -279,6 +279,34 @@ test.describe("the pages", () => {
     await expectLayout(page, "the crew and friends tab", { exemptions: EXEMPTIONS });
   });
 
+  // A shared hand (US-234): eight tricks, and the answer of a "what if" from the first card. Only the layout is under test.
+  const sharedHand = () => {
+    const ranks = ["7", "8", "9", "10", "J", "Q", "K", "A"];
+    const suits = ["C", "D", "H", "S"];
+    const tricks = ranks.map((rank, index) => ({
+      winner: index % 4,
+      cards: [0, 1, 2, 3].map((offset) => ({ seat: (index + offset) % 4, card: `${rank}${suits[offset]}` }))
+    }));
+    return { variant: "CONTREE", trump: "SPADES", declarer: 0, tricks, points: { northSouth: 81, eastWest: 81 } };
+  };
+
+  test("a shared hand, with the answer of a what if", async ({ page }) => {
+    const hand = sharedHand();
+    await serveApi(page, { routes: { "/api/hands/abcdefghijklmnopqrstuv": hand, "/api/hands/abcdefghijklmnopqrstuv/what-if": { tricks: hand.tricks, points: { northSouth: 92, eastWest: 70 }, original: hand.points, announcements: false } } });
+    await page.goto("/hand/abcdefghijklmnopqrstuv", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "Shared hand" })).toBeVisible();
+    await page.locator("button.try").first().click();
+    await expect(page.getByRole("heading", { name: "What if" })).toBeVisible();
+    await expectLayout(page, "a shared hand with a what if", { exemptions: EXEMPTIONS });
+  });
+
+  test("a shared hand that no longer exists", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/hand/abcdefghijklmnopqrstuv", { waitUntil: "networkidle" });
+    await expect(page.getByRole("alert")).toBeVisible();
+    await expectLayout(page, "a missing shared hand", { exemptions: EXEMPTIONS });
+  });
+
   test("the crew tab, as a guest", async ({ page }) => {
     await serveApi(page);
     await page.goto("/online/private", { waitUntil: "networkidle" });

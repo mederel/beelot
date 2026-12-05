@@ -175,6 +175,10 @@ export const api = {
   },
   hint: (tableId: string) => apiJson<Hint>(`/api/tables/${tableId}/hint`, tableRequest("GET", undefined, tableId)),
   explanations: (tableId: string) => apiJson<any[]>(`/api/tables/${tableId}/explanations`, tableRequest("GET", undefined, tableId)),
+  // A finished round shared by a link (US-234): the link's token, the hand it opens and the "what if" of one of its cards.
+  shareHand: (tableId: string) => apiJson<{ token: string; path: string }>(`/api/tables/${tableId}/share-hand`, tableRequest("POST", {}, tableId)),
+  sharedHand: (token: string) => apiJson<any>(`/api/hands/${token}`),
+  whatIf: (token: string, body: { trick: number; position: number; card: string }) => apiJson<any>(`/api/hands/${token}/what-if`, tableRequest("POST", body)),
   analysis: (tableId: string) => apiJson<any>(`/api/tables/${tableId}/analysis`, tableRequest("GET", undefined, tableId)),
   streamTicket: (tableId: string) => apiJson<{ ticket: string }>(`/api/tables/${tableId}/stream-ticket`, tableRequest("POST", undefined, tableId)),
   async act(tableId: string, action: Action): Promise<Snapshot> {

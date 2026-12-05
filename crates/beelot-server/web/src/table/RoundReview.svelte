@@ -6,7 +6,8 @@
   import { fly } from "$lib/ui/motion";
   import { cardName, playerName, t } from "$lib/i18n/i18n.svelte";
   import { roundReviewModel } from "$lib/models/moments";
-  import { costlyAtStep, costlySummary, explanationsAtStep } from "$lib/models/small";
+  import { costlyAtStep, costlySummary, explanationsAtStep, handLinkUrl } from "$lib/models/small";
+  import { api } from "$lib/api/client";
   import { cardKey } from "$lib/models/card-physics";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import Button from "$lib/ui/Button.svelte";
@@ -24,6 +25,19 @@
   const costly = $derived(costlyAtStep(game.review?.analysis, model.step));
   const costlyKeys = $derived(new Set(costly.map((entry: any) => `${entry.position}`)));
   const summary = $derived(model.step === 0 ? costlySummary(game.review?.analysis) : null);
+
+  // The link of this round (US-234): a messenger shows the link, and where nothing can share it is copied.
+  let shared = $state(false);
+  async function share() {
+    try {
+      const url = handLinkUrl(location.origin, (await api.shareHand(game.id)).token);
+      if (navigator.share) await navigator.share({ url });
+      else await navigator.clipboard.writeText(url);
+      shared = true;
+    } catch {
+      /* cancelled, or the round cannot be shared: the button stays */
+    }
+  }
 
   function go(by: number) {
     step = Math.min(model.steps, Math.max(0, model.step + by));
@@ -86,6 +100,7 @@
     <Button variant="secondary" disabled={model.step === 0} onclick={() => go(-1)}><ChevronLeft size={18} aria-hidden="true" />{t("Previous")}</Button>
     <Button bind:element={nextButton} disabled={model.step === model.steps} onclick={() => go(1)}>{t("Next")}<ChevronRight size={18} aria-hidden="true" /></Button>
   </div>
+  <Button variant="secondary" onclick={share}>{shared ? t("Copied") : t("Share hand")}</Button>
   <Button variant="ghost" onclick={() => game.closeReview()}>{t("Back to result")}</Button>
 </div>
 
@@ -95,7 +110,7 @@
     inset: 0;
     z-index: 70;
     display: grid;
-    grid-template-rows: auto 1fr auto auto auto auto;
+    grid-template-rows: auto 1fr auto auto auto auto auto;
     gap: 0.6rem;
     padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
     /* The board needs 18 rem: on a landscape phone the review scrolls, so that its buttons are not cut off below the screen. */
