@@ -34,6 +34,7 @@ jobs:
         run: |
           git config user.name "Emile de Weerd"
           git config user.email "emile@deweerd.fr"
+          git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git add debug-clubs-log.txt
           git commit -m "debug: workspace test log" || true
           git push origin "HEAD:feat/us-232-clubs"
