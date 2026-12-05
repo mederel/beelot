@@ -1,3 +1,4 @@
+successfully downloaded text file (SHA: a422b7372f8958aecec48a1bec976ccd55ab0538)
 //! Clubs (US-232): creating a club, joining with its code, members-only visibility, the owner's rules, and the
 //! leaderboard of the matches members played against each other.
 
@@ -29,11 +30,17 @@ async fn player(pool: &MySqlPool, clock: &Arc<FakeClock>, name: &str) -> (Uuid, 
     (account.id, session)
 }
 
+const CSRF: &str = "5f0c9a2e-test-csrf-token";
+
 fn authed(method: &str, uri: &str, session: &str, body: Value) -> Request<Body> {
     Request::builder()
         .method(method)
         .uri(uri)
-        .header(header::COOKIE, format!("BEELOT_SESSION={session}"))
+        .header(
+            header::COOKIE,
+            format!("BEELOT_SESSION={session}; XSRF-TOKEN={CSRF}"),
+        )
+        .header("X-XSRF-TOKEN", CSRF)
         .header("content-type", "application/json")
         .body(Body::from(body.to_string()))
         .unwrap()
