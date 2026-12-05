@@ -7,6 +7,7 @@ pub mod clubs;
 pub mod daily;
 pub mod events;
 pub mod friends;
+pub mod hands;
 pub mod health;
 pub mod invite;
 pub mod landing;
@@ -46,6 +47,7 @@ pub fn api() -> Router<AppState> {
         .merge(crate::browser_traces::routes())
         .merge(health::routes())
         .merge(assetlinks::routes())
+        .merge(hands::routes())
         .merge(invite::routes())
         .merge(landing::routes())
 }

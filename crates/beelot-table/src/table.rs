@@ -887,6 +887,27 @@ impl Table {
         })
     }
 
+    /// The finished round as a record that can be shared (US-234): none while the round is not over, nor in a variant
+    /// without replays. It holds the cards and nothing about the players.
+    pub fn hand_record(&self) -> Option<beelot_game::bot::replay::HandRecord> {
+        let board = self.board()?;
+        let summary = board.round_summary()?;
+        board
+            .variant()
+            .has_hints()
+            .then(|| beelot_game::bot::replay::HandRecord {
+                variant: board.variant(),
+                trump: summary.trump,
+                declarer: board.declarer(),
+                direction: board.direction(),
+                tricks: board
+                    .review()
+                    .into_iter()
+                    .map(|trick| trick.cards)
+                    .collect(),
+            })
+    }
+
     /// Why each bot of a finished solo round played its cards (US-149), from the bots' own views. Only the table's one
     /// human may ask, and only once the round is over.
     pub fn explanations(&self, actor: Actor) -> Result<Vec<PlayReason>, Refusal> {

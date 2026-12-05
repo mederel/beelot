@@ -8,7 +8,7 @@ Design: `docs/superpowers/specs/2026-12-07-hand-replay-design.md`. Issue #560.
 2. `beelot-table`: `Table::hand_record(actor)` from the finished round (as `review_input` does, without its solo-only rule).
 3. Migration `0017_shared_hand.sql`; `db/shared_hands.rs` (insert, get by hash, purge expired); retention job.
 4. `routes/hands.rs`: the three routes; token generation and hashing; solve gate and rate limit for `what-if`.
-5. Configuration `BEELOT_SHARED_HAND_DAYS`; `pages/docs/configuration.html`.
+5. Retention of expired shared hands in the nightly job (`privacy/retention.rs`).
 6. `tests/shared_hands.rs`.
 7. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace`.
 

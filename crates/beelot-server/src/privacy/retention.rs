@@ -50,6 +50,11 @@ pub async fn run(state: &AppState, now: OffsetDateTime) {
         Ok(_) => {}
         Err(error) => tracing::warn!(%error, "could not purge the saved tables"),
     }
+    match crate::db::shared_hands::purge_expired(&state.pool, now).await {
+        Ok(purged) if purged > 0 => tracing::info!(purged, "purged expired shared hands"),
+        Ok(_) => {}
+        Err(error) => tracing::warn!(%error, "could not purge the expired shared hands"),
+    }
     let due =
         match accounts::inactive_since(&state.pool, years_before(now, ACCOUNT_RETENTION_YEARS))
             .await

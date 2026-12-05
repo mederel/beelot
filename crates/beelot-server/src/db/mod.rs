@@ -10,6 +10,7 @@ pub mod matches;
 pub mod passkeys;
 pub mod ratings;
 pub mod sessions;
+pub mod shared_hands;
 pub mod tables;
 pub mod tournaments;
 

@@ -20,7 +20,7 @@ the server from the record, so it can never show cards the record does not hold.
 `SeatCard`, in play order (the same data as `ReviewInput`). Every hand is the cards its seat played, so the record holds
 the deal and nothing else: no name, no account, no table id, no score of the match.
 
-- Four-seat team variants only (`Variant::has_hints`), like the review. Other variants get a refusal `no-replay`.
+- Four-seat team variants only (`Variant::has_hints`), like the review. Other variants get a refusal `no-review` (the message of the review, so the client needs no new text).
 - `HandRecord::validate()` replays the tricks with the rules (`legal_cards`, winner of a trick) and refuses a record whose
   cards repeat, whose tricks are incomplete or whose cards were not legal. The server validates before it stores.
 
@@ -37,9 +37,8 @@ is the continued tricks from the changed card on, the winner of each trick and t
 
 Migration `0017_shared_hand.sql`: `shared_hand(token_hash CHAR(64) PK, record JSON, created_at, expires_at)`. The token is
 128 random bits in base64url (22 characters) that only the link holds; the table keeps its SHA-256 hash, like the other
-tokens, so a database read does not give links. A link lasts 90 days (`BEELOT_SHARED_HAND_DAYS`, listed in
-`pages/docs/configuration.html`); the retention job deletes expired rows. A table holds at most 20 shared hands per
-account per day (the existing rate limits cover the routes).
+tokens, so a database read does not give links. A link lasts 90 days (a constant, `SHARED_HAND_RETENTION`); the nightly retention job deletes expired rows. The
+existing rate limits cover the routes.
 
 ### API
 
