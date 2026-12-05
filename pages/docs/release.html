@@ -88,6 +88,25 @@ requests that a person merges:</p>
 such as the event-sourced tables of ADR-006, waits for the next window unless it is urgent. A long-lived <code>next</code>
 branch was considered and rejected: with squash merges and a linear history it must be reset to <code>main</code> after each
 merge, feature pull requests risk conflicts, and CI and Renovate need a second base branch.</p>
+<h3 id="the-contract-check">The contract check</h3>
+<p>The version follows the title, so the title must tell the truth about what the frontend and the operators rely on. The
+<code>pr-title</code> check compares the files of <code>crates/beelot-server/tests/contract/</code> with the ones of the
+pull request's base (<code>.github/scripts/contract-diff.mjs</code>, tried by
+<code>crates/beelot-server/frontend-tests/contract-diff.test.cjs</code>): the example snapshots the server answers with
+(<code>tests/api_contract.rs</code>) and <code>config.json</code>, the configuration variables with their kind and default
+(<code>tests/config_contract.rs</code>). After an intended change, run the tests with <code>UPDATE_CONTRACT=1</code>, review
+the diff and commit it.</p>
+<ul>
+<li>A removed or retyped field, a removed file, a removed configuration variable or one whose kind or default changed is
+<strong>breaking</strong>: the title needs a <code>!</code> (and the label <code>breaking</code>).</li>
+<li>An added field, file or configuration variable is <strong>additive</strong>: the title must be <code>feat</code> (or
+<code>!</code>).</li>
+<li>Snapshots are compared by shape, the keys and the types, not the values, which depend on the example's deal; a
+<code>null</code> says nothing about the type. A value whose meaning changes with the same shape, and a field no example
+shows, escape the check: a reviewer must catch them.</li>
+<li>The label <code>contract-ok</code> is for a person who read the report and judged the difference harmless, for example an
+example that changed and not the contract.</li>
+</ul>
 <p>The release compiles nothing: <code>.github/workflows/ci.yml</code> computes the version when the run starts, builds the
 server with it once per architecture, and tests and packages that binary; once every check has passed it calls
 <code>.github/workflows/release.yml</code>, which publishes the packages the checks made. Runs on <code>main</code> go one at a
