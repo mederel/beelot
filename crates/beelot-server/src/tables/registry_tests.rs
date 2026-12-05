@@ -689,6 +689,27 @@ async fn the_sweep_hands_expired_disconnections_to_bots() {
 }
 
 #[tokio::test(start_paused = true)]
+async fn a_player_who_comes_back_to_a_bot_seat_is_kept_waiting_for_it() {
+    let (registry, clock) = registry();
+    let owner = registry
+        .create_private("Ana", Variant::Classic, None)
+        .unwrap();
+    let handle = registry.handle(owner.table_id).unwrap();
+    handle.stream_closed(0, clock.now());
+    settle().await;
+    advance(&clock, time::Duration::seconds(120)).await;
+    // The stream of the returning player opens: it is no longer refused, the seat waits for the next trick or deal.
+    handle.reconnect(0, clock.now()).await.unwrap();
+    let (connection, waiting) = read(&registry, owner.table_id, |table| {
+        let seat = table.lobby().seat(0).unwrap();
+        (seat.connection, seat.takeback)
+    })
+    .await;
+    assert_eq!(connection, Connection::BotTakeover);
+    assert!(waiting);
+}
+
+#[tokio::test(start_paused = true)]
 async fn the_sweep_collects_a_trick_four_seconds_after_it_is_shown() {
     let (registry, clock) = registry();
     let owner = registry

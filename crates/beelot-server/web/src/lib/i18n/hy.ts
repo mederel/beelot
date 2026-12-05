@@ -350,6 +350,9 @@ export const hy: Dictionary = {
   "Ready": "Պատրաստ է",
   "Waiting": "Սպասում է",
   "Bot takeover": "Բոտը փոխարինեց",
+  "{0}'s seat went to a bot.": "{0}-ի տեղը անցավ բոտին։",
+  "{0} took their seat back from the bot.": "{0}-ը բոտից հետ վերցրեց իր տեղը։",
+  "A bot plays your seat until the next trick.": "Բոտը խաղում է ձեր տեղում մինչև հաջորդ խաղաքայլը։",
   "Disconnected": "Անջատված է",
   "Connected": "Միացված է",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":

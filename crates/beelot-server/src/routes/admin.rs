@@ -114,6 +114,7 @@ struct Report {
     database: bool,
     tables: [(TableKind, usize); 3],
     players: usize,
+    reconnections: crate::metrics::ReconnectionReport,
     errors: Vec<LogEntry>,
 }
 
@@ -124,6 +125,7 @@ async fn report(state: &AppState) -> Report {
         database: database_reachable(&state.pool).await,
         tables: state.registry.kind_counts(),
         players: state.registry.connected_players(),
+        reconnections: crate::metrics::reconnection_report(),
         errors: state.errors.recent(),
     }
 }
@@ -197,11 +199,32 @@ fn render(report: &Report) -> String {
          <dt>Database</dt><dd>{database}</dd></dl>\
          <h2>Open tables</h2><ul>{tables}</ul>\
          <p>Connected players: {players}</p>\
+         <h2>Reconnections since the server started</h2>{reconnections}\
          <h2>Recent warnings and errors</h2>{errors}\
          </main></body></html>",
         version = escape(report.version),
         uptime = uptime_text(report.uptime),
         players = report.players,
+        reconnections = reconnections_text(&report.reconnections),
+    )
+}
+
+/// The reconnections of the seats (US-233): how long a player is away, and how many matches the humans left.
+fn reconnections_text(report: &crate::metrics::ReconnectionReport) -> String {
+    let abandoned = report.abandoned_percent().map_or_else(
+        || "no match yet".to_owned(),
+        |share| format!("{share:.1} %"),
+    );
+    format!(
+        "<ul><li>Seats that came back: {back}, after {mean:.1} s on average</li>\
+         <li>Seats a bot took over: {over}; taken back by their player: {taken}</li>\
+         <li>Matches abandoned after a disconnection: {left} of {started} begun ({abandoned})</li></ul>",
+        back = report.reconnections,
+        mean = report.mean_reconnect.as_secs_f64(),
+        over = report.taken_over,
+        taken = report.taken_back,
+        left = report.matches_abandoned,
+        started = report.matches_started,
     )
 }
 
@@ -392,6 +415,8 @@ mod router_tests {
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains("Running for"));
         assert!(body.contains("Connected players: 0"));
+        assert!(body.contains("Seats that came back"));
+        assert!(body.contains("Matches abandoned after a disconnection"));
         assert!(!body.contains(TOKEN));
     }
 

@@ -373,6 +373,9 @@ export const nl: Dictionary = {
   "Ready": "Klaar",
   "Waiting": "Wachtend",
   "Bot takeover": "Overgenomen door een bot",
+  "{0}'s seat went to a bot.": "De plaats van {0} is aan een bot overgegaan.",
+  "{0} took their seat back from the bot.": "{0} heeft de plaats terug van de bot.",
+  "A bot plays your seat until the next trick.": "Een bot speelt uw plaats tot de volgende slag.",
   "Disconnected": "Verbinding verbroken",
   "Connected": "Verbonden",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":

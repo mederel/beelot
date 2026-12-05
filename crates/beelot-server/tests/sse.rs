@@ -263,7 +263,7 @@ async fn second_stream_keeps_seat_connected() {
 }
 
 #[tokio::test(start_paused = true)]
-async fn seat_goes_to_bot_two_minutes_after_last_stream_closes() {
+async fn seat_goes_to_bot_two_minutes_after_last_stream_closes_and_its_player_may_come_back() {
     let (state, clock) = test_state_with_clock();
     let app = router(state.clone());
     let (owner, code) = private(&app).await;
@@ -282,18 +282,12 @@ async fn seat_goes_to_bot_two_minutes_after_last_stream_closes() {
     advance(&clock, time::Duration::seconds(1)).await;
     assert_eq!(connection(&state, &owner.table, 1).await, "BotTakeover");
 
-    // The bot keeps the seat: the player's stream says so, then closes.
-    let mut refused = open(&app, &ben).await.into_body();
-    let (name, error) = next_event(&mut refused).await;
-    assert_eq!(name, "error");
-    assert_eq!(
-        error["message"],
-        "A bot has taken over this seat for the rest of the match."
-    );
-    let end = tokio::time::timeout(Duration::from_secs(5), refused.frame())
-        .await
-        .unwrap();
-    assert!(end.is_none(), "the stream closes");
+    // The player comes back: the stream opens, the bot plays on, and the seat waits for the next trick or deal.
+    let mut back = open(&app, &ben).await.into_body();
+    let (name, snapshot) = next_event(&mut back).await;
+    assert_eq!(name, "snapshot");
+    assert_eq!(snapshot["table"]["seats"][1]["takingBack"], true);
+    assert_eq!(connection(&state, &owner.table, 1).await, "BotTakeover");
 }
 
 #[tokio::test]

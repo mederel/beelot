@@ -43,6 +43,12 @@ pub struct Seat {
     pub ready: bool,
     pub connection: Connection,
     pub account: Option<Uuid>,
+    /// The player came back while a bot plays the seat and gets it at the next trick or deal (US-233).
+    #[serde(default)]
+    pub takeback: bool,
+    /// The player is gone for good (a deleted account): the seat cannot be taken back.
+    #[serde(default)]
+    pub gone: bool,
 }
 
 impl Seat {
@@ -53,6 +59,8 @@ impl Seat {
             ready: false,
             connection: Connection::Connected,
             account,
+            takeback: false,
+            gone: false,
         }
     }
 
@@ -63,6 +71,8 @@ impl Seat {
             ready: true,
             connection: Connection::BotTakeover,
             account: None,
+            takeback: false,
+            gone: false,
         }
     }
 
@@ -538,16 +548,38 @@ impl Lobby {
         if seat.connection != Connection::BotTakeover {
             seat.connection = Connection::Disconnected { since: now };
         }
+        // A player who leaves again before the bot gave the seat back no longer waits for it.
+        seat.takeback = false;
         Ok(())
     }
 
     pub fn reconnect(&mut self, position: usize) -> Result<(), Refusal> {
         let seat = self.seated_mut(position)?;
         if seat.connection == Connection::BotTakeover {
-            return Err(conflict("bot-took-over", msg::BOT_TOOK_OVER));
+            // The bot keeps playing until the next trick or deal, when the player gets the seat back (US-233).
+            if seat.kind == SeatKind::Bot || seat.gone {
+                return Err(conflict("bot-took-over", msg::BOT_TOOK_OVER));
+            }
+            seat.takeback = true;
+            return Ok(());
         }
         seat.connection = Connection::Connected;
         Ok(())
+    }
+
+    /// Gives back to their players the seats a bot took over and whose player came back; returns the positions.
+    pub fn take_back_seats(&mut self) -> Vec<usize> {
+        let mut back = Vec::new();
+        for (position, seat) in self.seats.iter_mut().enumerate() {
+            if let Some(seat) = seat
+                && seat.takeback
+            {
+                seat.takeback = false;
+                seat.connection = Connection::Connected;
+                back.push(position);
+            }
+        }
+        back
     }
 
     /// Hands to a bot every seat disconnected for at least `timeout`; returns the positions that changed.
@@ -563,6 +595,7 @@ impl Lobby {
                 && since + timeout <= now
             {
                 seat.connection = Connection::BotTakeover;
+                seat.takeback = false;
                 changed.push(position);
             }
         }
@@ -582,6 +615,8 @@ impl Lobby {
         let seat = self.seated_mut(position)?;
         seat.name = name.to_owned();
         seat.connection = Connection::BotTakeover;
+        seat.takeback = false;
+        seat.gone = true;
         Ok(())
     }
 

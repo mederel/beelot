@@ -361,6 +361,9 @@ export const bg: Dictionary = {
   "Ready": "Готов",
   "Waiting": "Изчаква",
   "Bot takeover": "Поет от бот",
+  "{0}'s seat went to a bot.": "Мястото на {0} беше поето от бот.",
+  "{0} took their seat back from the bot.": "{0} си върна мястото от бота.",
+  "A bot plays your seat until the next trick.": "Бот играе вместо теб до следващата ръка.",
   "Disconnected": "Изключен",
   "Connected": "Свързан",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":

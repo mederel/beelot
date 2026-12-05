@@ -446,6 +446,7 @@ export class TableGame {
   private leaveKind: LeaveKind = null;
   private matchComplete = false;
   private reactionsSeen = { sequence: 0, loaded: false };
+  private handoversSeen = { keys: new Set<string>(), loaded: false };
   private bubbleKey = 0;
   private botComment = { shown: false, trickShown: false, count: 0, timer: 0 };
   private beloteWatcher = createBeloteWatcher();
@@ -639,7 +640,11 @@ export class TableGame {
         else if (snapshot.bidding) await this.presentAuction(snapshot);
         if (settings.reactions) this.loadReactions(snapshot);
       }
-      if (mine && mine.connectionState !== "CONNECTED") this.setStatus(t(mine.connectionState === "BOT_TAKEOVER" ? "Bot takeover" : "Disconnected"));
+      this.announceHandovers(snapshot);
+      if (mine && mine.connectionState !== "CONNECTED") {
+        const text = mine.connectionState !== "BOT_TAKEOVER" ? "Disconnected" : mine.takingBack ? "A bot plays your seat until the next trick." : "Bot takeover";
+        this.setStatus(t(text));
+      }
       return;
     }
     this.leaveKind = "solo";
@@ -1576,6 +1581,21 @@ export class TableGame {
   clearBotLine(): void {
     window.clearTimeout(this.botComment.timer);
     this.botLine = null;
+  }
+
+  // A seat that went to a bot or came back (US-233) is said to the whole table, once per handover; what is already
+  // there when the page opens is not.
+  private announceHandovers(snapshot: Snapshot): void {
+    const firstLoad = !this.handoversSeen.loaded;
+    this.handoversSeen.loaded = true;
+    for (const handover of snapshot.handovers ?? []) {
+      const key = `${handover.position}:${handover.toBot}:${handover.at}`;
+      if (this.handoversSeen.keys.has(key)) continue;
+      this.handoversSeen.keys.add(key);
+      if (firstLoad) continue;
+      const name = snapshot.table.seats.find((seat) => seat.position === handover.position)?.name ?? "";
+      this.pushToast(t(handover.toBot ? "{0}'s seat went to a bot." : "{0} took their seat back from the bot.", name), "detail");
+    }
   }
 
   private loadReactions(snapshot: Snapshot): void {

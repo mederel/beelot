@@ -373,6 +373,9 @@ export const ar: Dictionary = {
   "Ready": "جاهز",
   "Waiting": "في انتظار",
   "Bot takeover": "استيلاء بوت",
+  "{0}'s seat went to a bot.": "انتقل مقعد {0} إلى بوت.",
+  "{0} took their seat back from the bot.": "استعاد {0} مقعده من البوت.",
+  "A bot plays your seat until the next trick.": "يلعب بوت مكانك حتى الحيلة التالية.",
   "Disconnected": "غير متصل",
   "Connected": "متصل",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":

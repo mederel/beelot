@@ -1,715 +1,715 @@
-0001 start Seat(0) da9d09823980745b7e66d33f1cc6e21c18d7fd01f019e484c55070bc521a0bff
-0001 start Seat(1) 854813e9ec3b42d2aa3a20efc72a4b61755b9eb9d182be1be8f4a1534c60c12b
-0001 start Seat(2) 854813e9ec3b42d2aa3a20efc72a4b61755b9eb9d182be1be8f4a1534c60c12b
-0001 start Seat(3) 854813e9ec3b42d2aa3a20efc72a4b61755b9eb9d182be1be8f4a1534c60c12b
-0001 start Spectator 854813e9ec3b42d2aa3a20efc72a4b61755b9eb9d182be1be8f4a1534c60c12b
-0002 join Ben Seat(0) 9aa5edfb9340f3378287e50e7c414749369e53c45025d1632c8f83aa7c2c7b6d
-0002 join Ben Seat(1) f071a7a77a02b0e31ba1d0fc13469636baddd7b45aaaf5a4711f3546dc7fb87c
-0002 join Ben Seat(2) 9c9ca28aa60dc52545438a10583db1b74de9c70f513aaac31ce108b7b2e4cf53
-0002 join Ben Seat(3) 9c9ca28aa60dc52545438a10583db1b74de9c70f513aaac31ce108b7b2e4cf53
-0002 join Ben Spectator 9c9ca28aa60dc52545438a10583db1b74de9c70f513aaac31ce108b7b2e4cf53
-0003 join Cleo Seat(0) 7f5e369ea46cc1b46f266f8dbe83939e153bbac9e192f519795ce0deef7be552
-0003 join Cleo Seat(1) b443798660190fcac6f5d1760e4a368dd611ea16c01ad81a59fd4641eab895bc
-0003 join Cleo Seat(2) 5d3ac1c80fe2a88b8397bfc976d9874bff6a27dbb23bffdccf710e8ec819d633
-0003 join Cleo Seat(3) 8d446f2e4584492eadde59ee79449f3191f4de5ff471309f0e4c08526846221d
-0003 join Cleo Spectator 8d446f2e4584492eadde59ee79449f3191f4de5ff471309f0e4c08526846221d
-0004 Seat(1) Seat { position: 3 } Seat(0) 04365457689975ed73a74e4ec7eb9879dd1601493a629ea61c51fb04a5694c3b
-0004 Seat(1) Seat { position: 3 } Seat(1) bbf36a634fd1297b7245d1d6f62ca09c9051b0d615b6f0f687b41a47349ea76a
-0004 Seat(1) Seat { position: 3 } Seat(2) 5a65eda0e7e4a0de816ffa3418bec380f39d3a22819a2150b2cdb3b8e9184669
-0004 Seat(1) Seat { position: 3 } Seat(3) 145d8e894c2f44c7bf9975b18441398fdce087f0692b4bcae69181a98b921271
-0004 Seat(1) Seat { position: 3 } Spectator bbf36a634fd1297b7245d1d6f62ca09c9051b0d615b6f0f687b41a47349ea76a
-0005 join Dan Seat(0) 2403c91f0a714c14dae415abd933ebcd7b50c619c48abea5939dac4ea81e32e3
-0005 join Dan Seat(1) 76142b5149dad655ea58f854d091ac846057613b90f6ef2ab85117bb04111edb
-0005 join Dan Seat(2) 2e113cc96d51458c6d15509fc99d0e9f3a30db3a5b3aadabf46db3a2558898c6
-0005 join Dan Seat(3) b2f637e171d24e2608a27b7801e2a636783fd62b3e3fa5d67b498e1e0637c5fd
-0005 join Dan Spectator ad2b5ce3015510cab6bbb7bd08788d90fd0acce45ee31ce70eba6b1d76a4ba7d
-0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(0) f8dd4d5e8a73ef219aad618627d775197c14d8fce5df61a4d772eda5a6d26321
-0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(1) f796be308f9c3b2743f3f2a6a3813af64bae9e720bfa0daad91e5c900595c598
-0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(2) 4579d5813e588f31729ab8815696daed2b359abdedd2d8c84dae7ca35281b7b9
-0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(3) 6b61b78c9c13ad2e3f473a7c6231be32983fc12d8f7e514e99b451f33635e2c8
-0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Spectator a3a6f8c9ff2bb10160c75c8e94c4cafdc04582e3ae30bb7b3efd0e915c4094c2
-0007 Seat(0) Spectators { allowed: true } Seat(0) 66cdb2e2599b514a5d677a4e4e30a946e232579ded49fff60fde3bfc4276c976
-0007 Seat(0) Spectators { allowed: true } Seat(1) 43b53784589b5eab1ec27bbf206b34b3ead60a4078eb6bb18bd627d4c331853d
-0007 Seat(0) Spectators { allowed: true } Seat(2) ffd38b3f9ac960541c18947c8a4b786e9bef387d32b1ee7e6ebaac4e8652b247
-0007 Seat(0) Spectators { allowed: true } Seat(3) 683104a3698ca6fc6785dd3b40f3632ab9b9f1b6e6755e4a3554e3e19a77af11
-0007 Seat(0) Spectators { allowed: true } Spectator 1a3c51ca217a7d97b860c15fc57aab052603c511eb073fbe67c16d33cd4a04ca
-0008 Seat(0) Ready { ready: true } Seat(0) afbde6dd38e24ba1fd2c861c782982e7e1bc1f03f0938078b520f9c315d01b75
-0008 Seat(0) Ready { ready: true } Seat(1) fe7bff89d090ca5f2992734f7db5534f9287c14a92f87ce7aa9080a9e9ce8987
-0008 Seat(0) Ready { ready: true } Seat(2) 57e6f03fbf3e4557efd1a153949c97e332bbc130344f2d7811645c73700d023c
-0008 Seat(0) Ready { ready: true } Seat(3) 76d5ffe5c81bec3d3058a5e7991db3254a265e58505e2b861924f8775ecca705
-0008 Seat(0) Ready { ready: true } Spectator 10afe7581f26eff0331da27560c90907f2a9cad200c945bce938aebd93883f39
-0009 Seat(1) Ready { ready: true } Seat(0) 4707c6525aad5ce1e63dc72405ba41d7a5223087a00165f209dc6d3e91aab425
-0009 Seat(1) Ready { ready: true } Seat(1) d63af9e42fd8930acd638af7d471f60072bc98eefdd1708f92c17a5b4fdfc17b
-0009 Seat(1) Ready { ready: true } Seat(2) e4fd83e8ab7c4235328d19c05f5b68023286b2a9359c06083f2392a4c04f2c17
-0009 Seat(1) Ready { ready: true } Seat(3) 6151e966e23052b0258fa976e3a1683f21638223ef374cfb61cf653a7590bf52
-0009 Seat(1) Ready { ready: true } Spectator 894fa421697d8ed76df5a266496bbac08b505071d31fa2feb3f565da954bf75c
-0010 Seat(2) Ready { ready: true } Seat(0) cd8fa701cb3222f41fa7a5ff39398731e0079a3fc55037fa6b32313d319726b9
-0010 Seat(2) Ready { ready: true } Seat(1) 186a9e05e06f56db14a7df9f0b6421c9789827d816c4af25c9fef22447296c72
-0010 Seat(2) Ready { ready: true } Seat(2) c711d512d610674f97df961f88a0fa466483aaf0a530ba523fd8bd9e98babad9
-0010 Seat(2) Ready { ready: true } Seat(3) 009684ec7d61dd02f7e59918c9c53d63a961795f1771b62fe29433e3812cff15
-0010 Seat(2) Ready { ready: true } Spectator e0b70e2d07256d966cf43d992643b447f9cfc0cc279ee63816d46ade1d273efd
-0011 Seat(3) Ready { ready: true } Seat(0) d74a3c14dfc6e621700817252a0bc929949253bcb2e642efb4d1966dfd6b1df1
-0011 Seat(3) Ready { ready: true } Seat(1) c150afcdef7326067490a3b3e9f77f46fb8472ee1bda360748083bb382b6b217
-0011 Seat(3) Ready { ready: true } Seat(2) c8b664e0ec65049dd885e6820c24ebb2728e4cafa5bc1e8c4ebc2e7ec377277c
-0011 Seat(3) Ready { ready: true } Seat(3) ad5878f18f0714b60c580c1fda7a1b859623ca8382e31b058b9075037b0ed517
-0011 Seat(3) Ready { ready: true } Spectator 7335e22efa32036b5832893a045bfbd84d2a038fe0478072a8a95858d12da277
-0012 Seat(0) Start { fill_with_bots: false } Seat(0) 115b94b11006469b9321727defc2960a92c1886aeacf0daaac2c87a2993709cb
-0012 Seat(0) Start { fill_with_bots: false } Seat(1) 008f1a76a5c019822b3739df851531f9d33e68470d80ab4c14b31cd31b15b359
-0012 Seat(0) Start { fill_with_bots: false } Seat(2) 9b536f1e7d5fd9b8a14f3a2503eb18d82da61e30f0d08fb0933a4e652a3e9070
-0012 Seat(0) Start { fill_with_bots: false } Seat(3) 67014c7fca81f620cba014a98ec2ab1c4ce20ca495911220e246d7e6b75c77b2
-0012 Seat(0) Start { fill_with_bots: false } Spectator 74dc39a265bd839228c99a2f07c389691b35696c7d69c715f76b0d0d966eb7c9
-0013 Seat(2) React { reaction: WellPlayed } Seat(0) 8c69058955d9ce6618b4f8fd51f777de245e92181b6d88831e8387ffee7ec81f
-0013 Seat(2) React { reaction: WellPlayed } Seat(1) 029e531c9a0635728fbc0015c379eb26837bd859f961d44eb023ca151216f3f9
-0013 Seat(2) React { reaction: WellPlayed } Seat(2) 4715ac3874675c2ce6f71d75c2df4d6e376e22b9d7dd9db5a46dee34eef49e27
-0013 Seat(2) React { reaction: WellPlayed } Seat(3) 57f1c44d69807079a7e1438a9cdcc5bfdc78666c9cf2b1904f1155fe5ad88c03
-0013 Seat(2) React { reaction: WellPlayed } Spectator fc65f9ccb16df15bbe1f9d77f971b8fc2e4f9a06241519e79225ace25d2e6b6f
-0014 disconnect 1 Seat(0) b464bb7079b7d81fef59c433f3f55d3e1450d4f55985f478ffbe23439cb9fba3
-0014 disconnect 1 Seat(1) 04a09392b637cbbf9e6ade3e0afa403b0e8f306a80ee6982ae356828340ef55a
-0014 disconnect 1 Seat(2) f8cce4df8a78e796cbdc9c588a491d6acdcf9c74d2af32caa7bd9e246a6127d2
-0014 disconnect 1 Seat(3) c19e847c0658480dc19e4ccda968144ee6d240ae91ef961e1fbbfec9aa3f7fe9
-0014 disconnect 1 Spectator 57f346b9e5b2e9d1987d1cd57077458ad1b300b3750d62d27b1d70a02c296a8f
-0015 reconnect 1 Seat(0) a0ba264483392657928e06ac018f426cd844f4ead5c1eacbdc4a69f695b5806e
-0015 reconnect 1 Seat(1) 53373bcdb61068ffdcc5771c4afa59bf7f461c520adf1d9395ad86e6a375d78e
-0015 reconnect 1 Seat(2) 987507864fa5968943414a70513b76883e755a260d869b06b1343531b091807b
-0015 reconnect 1 Seat(3) 1c7e7f66f2aff27b7da0c34859a17db18e166110274f113ce732daf6ed3a9587
-0015 reconnect 1 Spectator 646b08dfb1a49fe9c44c75e3933efb304813554aadc95d023d8e7d91b7ff5161
-0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(0) 3f5d98e23fd40e187497f2ed5c51fee70528b9b16ae1c5cb4867bf8ed313be14
-0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(1) baa41291ee5f00f0bdb410884bd8132f69b1491f50a44430a216b567b00eb84d
-0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(2) 774d547c27e005df445d7cd5d2407140f4dd6cc3dd323b90179a2429ec3afc7a
-0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(3) 274b9df0fb85398d29f79276044b886076c797e89b7d0ead3d744da1bb8d2663
-0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Spectator ce9ad1707ae661a6a60b6488ea7a21fce69953cb5d37d660306ae0890dd5518e
-0017 Seat(0) Pass Seat(0) b465e8dee62e6b9f8a2c39e467bf2e46faa5a2daa46add378014c27ba8bc2d17
-0017 Seat(0) Pass Seat(1) 4ca5eb5aa844ae0e2699390a36793be716c8b3ae1c2fd30940d4e5dff4a0309f
-0017 Seat(0) Pass Seat(2) bf196a70b1f8722660f9ffc4d1d504b2a186088ad7d0f108da000523cc4fb73b
-0017 Seat(0) Pass Seat(3) 24bcd1fa88becfd2484d4b2931df3ad498786d3cf516e8b558d4710955f7342a
-0017 Seat(0) Pass Spectator 60a7a3c35f8ea5e1776003c642976389c43418b8528710cd64e2bdb6a4a831b5
-0018 Seat(1) Pass Seat(0) 12dcc0e5cec336b3db4441488d9c16e7409322de480183f21f5d5194f047db9d
-0018 Seat(1) Pass Seat(1) c0be2c16dfda80e94285b131dd0b38fcd342c8412e8b8224a8008591b8786395
-0018 Seat(1) Pass Seat(2) 3675464dc7413a817c6c3b3bf7007158ebbcc8d21f35883b0a3a2ca1b45c47fa
-0018 Seat(1) Pass Seat(3) 2e5f707ba1bead7ea0e5ad8b76de0058d6419425a2d8007ed2a06c0f4293bf84
-0018 Seat(1) Pass Spectator cb02eba5cbcab79c4aa7685e84ac8854304cb900bf25b12691bc274e2f9d281d
-0019 Seat(2) Coinche Seat(0) 658542a5bd2ce503b85d8dd8160dea0c8091bc04ed93b455304484b9d6c31d70
-0019 Seat(2) Coinche Seat(1) 4eb50a990917b87081fe650d15f2339181de1149f03fcb86e56b9bbba5a139ea
-0019 Seat(2) Coinche Seat(2) 963e481e695b212aae79092d1bc0e288c0d50dc1d96ebeee36775552e32dc864
-0019 Seat(2) Coinche Seat(3) b7a37de8aee6b0535462771b0818c135f91daa05dd64c840b747ef3c2f2a25c6
-0019 Seat(2) Coinche Spectator 4e503169ec39ac2a9f2ab0ef2d7b5732ca2c1b218bbcc6545c4cbdda4ae90b76
-0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) 640d1ebc42d6f6d695091879d41480347dc8fe63f13e80e9f3f3a7edc741e0f3
-0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) 06f1231490683b4f6da811a3ff04136bb6bf6447c3427c3095d7f100c15e5813
-0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) c3bada4ec8fcd29dcf14f416fe0bead8770644b59be0c8682e1a634399eabffa
-0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) e2f38de45040f9344eaf7e73e0f9a0699db06346359e072e621a4b5d364049b7
-0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator 2776159f29ccbe37728ed8b109e9410cf4cac9700455d0f23910246576cbda8a
-0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(0) 7f2884202a58d5b628c044a9600df380e1e1ec25f18e660e47cd8f1ef9d2ad8e
-0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(1) 6fdc6503d4e1e098cb989ce52c0e5a321b2144c4301562d309c183bbdd6b43a6
-0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(2) f21bb7e15a3527ed3d9356f0f2070be4ee614bf0ff3bf42242c7b36d46788427
-0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(3) 8b57e50c46049cadaee1dc8a50cebccb8162dd8aaca0e3168b975a20cacd8d20
-0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Spectator e5369f16fc38fa0630e7a05a53317ce135be96d849c9efeabce35e0d087c4aad
-0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) ae511d8ce9c47dfee606862936e38f98023f58dd97ea17a28f81c8690ed51842
-0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) cca6def867a5952fb5570d365d93d1fe2ebecf5a66f9579339358dadc5ff4d17
-0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) 46190bcf34dfbde5914f226727add23ab1d442c858092822018a9c87421591d9
-0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) 7afcc3a029e9e6deb5a52b0c66f5c8f3d817944d2febcb1ae132e8f595e98026
-0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator 818cf268d639db471e56e317815651e083220123ebce23a0244bdf92a048ffee
-0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) 1f2f468c4e559cf8e4aa6fd0bd8db2071aee292343aa5e479b4b76a18962ff12
-0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) 087c92b51ee29d7f317b6abb89de8b44c0041d3257affd3dd0ff99de9c276728
-0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) a4eb31dc5402d481e8176e5e7908f7e4e2791150f7cccdf737fe9bec583e84a6
-0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) eebfe88029fbd4bc54b2daaa40534a3244605beedbebe2e26f8edeaec3f46ef8
-0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator f69f662cc4cefcbc027daa6600dba469c8d6dddbfa3f0c8563a637777403c983
-0024 Seat(0) ContinueTrick Seat(0) 4a0faa4c4fb7aca3fe19482d5eca23f0ce17f726d357c2419d45378bdeff7e47
-0024 Seat(0) ContinueTrick Seat(1) 8eb093f040d540936002f25c0b9149b56f97ef60c58390a50695ec01aecb35c0
-0024 Seat(0) ContinueTrick Seat(2) fde50756586ba8419861618a25740519278b51e277d167ea811b49e8a4ec74b1
-0024 Seat(0) ContinueTrick Seat(3) 86d5d344dde193feb4bcc03ad6da9c3ab46b3f37dfac668bed8552874a29450f
-0024 Seat(0) ContinueTrick Spectator ca55ddcbe6776963cb63a5500447794338acdfbd00b107300a5ca8b91601ec6c
-0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(0) 807fb8d979edb96069b38e3d7115db1361c9d8497c702684dfd20cab6a8c2ae6
-0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(1) ca95d965cec51b17ca5045697c40ffe05a89a7ced1a1cb2d7565f207b5b157c7
-0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(2) 60b56e92b44ca3915410f84ec772187a8f8990967d2dbfdcd6252a9e3d598df0
-0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(3) 85ab7e6ad6f62a3d0248b4add9f3ee684dc9a1b96a81549681308ac0159dd256
-0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Spectator a4ed819234b8516436c19942e296bc146e39e9932ba980154972763126dc15d2
-0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(0) e68bd6f397f2877522dfe3d285a1dcc73ab838a989354864719e6b4240a26db3
-0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(1) dfa2c931522bf979c1fcbe2ab7ca23e900447ad38662e8ed66917e0de04e7605
-0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(2) d86ec502592982867bbda9cdcf4db63bfb2cd8d34141b8424226539d6ff5e559
-0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(3) b7b0acb2c994d2d762786382766b1c1b2356075298c68493a147bc394a054263
-0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Spectator 9d01283a28b4ab14aa7c30e12e6d76caed24cc50a441516d2b9e8b06cbff9809
-0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(0) 0067fe219aebc6425d5b963f85e909c78b94bb26d6f7f5100be6f3d5bdc6c230
-0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(1) 7c69ca0a688f64ba55ffd11eda41146b1f39735293ee8c12bea0e2a01ccca583
-0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(2) 67734ba7f3abb0020838ac40cfa2e6bfb9c4e276b0ae6b8327d705e7464b4c96
-0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(3) 2811d63b167f6dbff8da6381ad7f28f33e9ed8e3c3fa65032fc0912fdda88a39
-0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Spectator 8043702e08c68e10dc18ea618ce3dcf05b14258f962dcde240d29ca30938c901
-0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) 404de05d254070adfa6fc74634fdd40998441b43ba559bbeea3f06a286ac6ef6
-0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) 041bc813fdb936acceabae340b033bf34b30a6043f65772b15e8e1d20b66dcbb
-0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) 6f16602587d552635a3006ead1fc393502ed6f872929e354f23c3501d5ce05fa
-0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) 9a8d51e1254a99a973fd8b2ce84743367261ae071e2b882d66c6149d94a8bdbb
-0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator 7ed70319670d5bf1a02527aa7b60cde9d6f9e67a08edb7b7bc6c6a83fcf15797
-0029 Seat(0) ContinueTrick Seat(0) 4c47d02fae3d6dc91db3ddd1ebfd5581b1f371110096e612640bcd5406d99a5d
-0029 Seat(0) ContinueTrick Seat(1) 3cc19d80a83a933595f79c8ade0d9f87b4474174a92d1a9a336b509363685aa9
-0029 Seat(0) ContinueTrick Seat(2) b9871d445e8e107a0ea2101b871c64a5abea8bcbefd63339a52eafec94a62099
-0029 Seat(0) ContinueTrick Seat(3) 5f2cf7c29034437b534dd9da39a3181b21e0c0d5ab757f777c55474e1aa8747f
-0029 Seat(0) ContinueTrick Spectator 4be55bff6dac9e39514c51228260ca13396c06f33cf033133262f9dd51c92ecc
-0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(0) 4e645a3cb7f07cedede98eaaa87b1f48cdbb7d01b267dcb88cf94a6fca5b8b66
-0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(1) 2f216f59f27a66659797d33ed0c7845cb251bc2b1df3125e0b6fafff213c7a8e
-0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(2) 36901aab5bbdbf0731b72c74cadd09fa5420abf3d7dff9345c0c37aaf2c8f0a3
-0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(3) c1df20a52141d2676a2a9b44718a5f30387558bfd4b9983769d611b722ce3a62
-0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Spectator ead626146efb7b1659524f42c25449d2236095ef43f8497fd74b0353f8fe2088
-0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(0) 7d10aa536137425af5d2f4bcaa36397cd5359fcc17fcea7f09115920d9ea27e6
-0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(1) daa8dfc0f664e8d74115e0f015e6e0d47e37e4d6e03c800f2f9aca9e41785c0f
-0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(2) 5b06b7d8361e6730dc9944bb8ad085b53eee44e97538a2414d47b9cbb26a01df
-0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(3) 09f4ff1f0f2c71d535665a5eacc2c5fe8d02ec5cc7df8c53e2ddb9d1ebd267d9
-0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Spectator d3839668f258ca0c6c5f3617812c06a712ce36f8714dee5e9eeac203426b3271
-0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(0) 3b7bbdd84362f72540ebb9cd66c7de33e80f26f15c2c3d037f1556d3dd9fbffe
-0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(1) 7bb83d0b0059c089eeb6da3c4e64bb29f5bf19084996de61a38f358a4af8921d
-0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(2) 9131ccd8cfde3a26087ce77f0f4590d0caaf4fa865a4ebe75cb6a3f8c82da45f
-0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(3) 6cd5bd67f98a2f07dc441a9d51360b4659d1f0bbdbeb1497b15d61d72713a559
-0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Spectator 0f51cfd801284a1c9e3bde69f7e6dd3df03c7fff46a5ad35bd4d3a43d7b7d8cf
-0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) c5f54a4e204ed373f60d079cc3bd593b4db76f97074341b4b72a26edb1a7f782
-0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) 4ae43588e17235715ad7ae13c7e312986f815a76154bb372ec1f3f540de4bbf6
-0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) 6b476c86a8dfcfed9e0aa815cd2a0131a7f402ac3c478edd2a1185dc2dcab3c5
-0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) 6e01a0e588291755fed0c8f0d4ab1f8c8f25078d80d892fcbb23c7eea673833e
-0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator e7694b3af862db33caee9cd91dbf559d9800b0f5c5b552717b949643edc7cb16
-0034 Seat(0) ContinueTrick Seat(0) 2a5656de14c9e3929763356befdc6ae4217845296439c58d458daf9bb97ac61d
-0034 Seat(0) ContinueTrick Seat(1) df77f1586c6cff42e4199f3a350494ccac228f306060a073c48df46f4cea9bf4
-0034 Seat(0) ContinueTrick Seat(2) 83b5a1c7a9ea059f40712bcc927e1ea2a2a694e22f580a41a06d2d880461184f
-0034 Seat(0) ContinueTrick Seat(3) 455f4bc0826bee7b2700cc7cbfb5bc4aa15f1fa9739ca34d82c96fbeb42f7c4d
-0034 Seat(0) ContinueTrick Spectator 8eb26d8db6492588006eddab0b22689169b8f3ee8607d992e70abde5407b3a55
-0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(0) 15f9a467af074b74f8b9da4d61e1925dccc32f92ebe52af1592ec29478cbf6ec
-0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(1) 3b10a0f5ca8743b14cc5d4b3d03f84c062cfd0884a15ffdd466e6c2138f6788d
-0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(2) 9c4ff52e2a46043a5ad90101db2b55df4662569c9f1cffa979611a4ecae4d58a
-0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(3) 5fa1e86d56df5897b69d48b3e59ed0dabe43933d3dc5b858d754265d1ecb8f1b
-0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Spectator f320be59db58d1b70006fab31373a6a90c65b79ee0777ad6e9794a1da1622096
-0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(0) dbb526837974edacc4046f342086a82c2dd1105eb0533a9e0970551fd20f99a5
-0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(1) 96a2a9ee28b9c3c28a3b711135edb758ce2af1046676a483a17a8d2abf4a7e70
-0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(2) 5c5ee90e92a1a1884777f9d6f302b9bfd759901a75a0af1e3d413c1a2a7900b6
-0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(3) b8681ddacd99ace0df01634f99fb5d951161ab5e1922d3ebf0722e146404969b
-0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Spectator e0c62df631b8e150527970d0294f756bb6dcc5ef5545f89fc0c201c931dc1b28
-0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(0) 25ec9c2883ecfbd884ea013a6c4f37a63310964c38925045fa5bc9b6fc81a6ff
-0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(1) d820318b6d1ea162b7214887031ea6c67e1cf8d4dc77ee9da55b9793df9cc107
-0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(2) 754a7278cb9f0766bf748df751128fbfe49c426acb7b60950e578649ca5e622d
-0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(3) 5ce62a317cb8652f5fec110eab285eb3484ef4403cc385b88ebcd13ca7d23e9a
-0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Spectator a933e3e21d3ff79888ddd19451b601742c593a9a328a02e3bd9208e895a6439e
-0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(0) 8faa497c56d30d59f88c95b180d4da55384cf98dde2c6f4074569b17e94433f6
-0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(1) b91a00fb69bc0b7a427041d301d12498b915280a718952a3b6357d0b4a55590a
-0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(2) 1c4b6cd1c3a08fcd603580ea15ef7d79ee675166763c9bee3ef4e6fa85ec80b4
-0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(3) 5ac476d6ae0cfd86f50caa8f2b369a86414231056af25d62e7a090020b96a570
-0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Spectator 36d0629cb242cb9666740803bb90674c2cdd44c1bad3c840313461c1b85c87ca
-0039 Seat(0) ContinueTrick Seat(0) ad47ad73871c76ec993a5e689b2c3c8b4ea19ffd15ce17953fc595565e90ff8f
-0039 Seat(0) ContinueTrick Seat(1) cab388126b18de948cc049c620afe275fc7dccc57b46cb87dc7185c8ed0b96ff
-0039 Seat(0) ContinueTrick Seat(2) bceeb3850d19f9f09cce0c1732dfb9aaf13e8839f7a195e489767fce0e99e75b
-0039 Seat(0) ContinueTrick Seat(3) 4ff759290c3828d87183bc7e566b674fa53bc8f6f90e15b39fde7c72130d1296
-0039 Seat(0) ContinueTrick Spectator 600465ce9a47b0bd4b14238538910c14cebc223acf47606071a338d552c9409d
-0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(0) d2b013e038a1163f31ac0aff29d495719f0c9dd11d74718b411b8ce7fdcd598a
-0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(1) 4555928d06a4ad6cecf0b90763d5df2bde3c7082836d73260a2f3bfc638aa905
-0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(2) fa9ae76fed3d8c3898a1a72ab595810a3d69b4d84f8e14bf4cf2649386424bd0
-0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(3) 0fd100e57728bca198b62caa909aec5375a6ad10de4a592c6be6daa80634956d
-0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Spectator 2752b0d34df00fe81b8fea3d45fe66e97509a5868dc2fb6fcc08c5d250f95d19
-0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(0) b49ee8a1c899cf298501e19a6d0678e82be8bc73cbc07545011591454b884778
-0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(1) a0c2a60b84373da01b041352b1b829a50b60b2bb84828d3c61a3934b5e30f603
-0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(2) 73b3cf6ca3385d7795eafbbd8e18e5a847b94f0380070911726f95c9c68d5f95
-0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(3) ef82afde74f2bf0299b9be4e83232b7a4437655cd9f3dab18f5a6df0c3cfdde3
-0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Spectator ea8a5373d8cd74156b4641b79f2dd64eab36677b30d85bffd2130d5c9e480cb4
-0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(0) f7ac6a04ff5e685d473b5f7c8febd33d315c9b86d2a150083e0e29e1d095151f
-0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(1) 3247ac374eb5741753f35ae7589b2d827836b167d6134c43bf980dc8b044fc8f
-0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(2) 33a85cf1d17f730f8b373f038984d33c4d3c6e59fad58ebb245ececc4cb93854
-0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(3) 5d754da5087994be0fda5e7d836749b8e34e5028fd7ba27f96321baf132fbfbf
-0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Spectator b8506850ebcce431655956d8968ddbfb3f07f7c59f6afabcf4aa9012fa53aaa7
-0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(0) 88e5c8377620e79cd290f5684beb0f1fad9c3114479f39f185ccad0b00990209
-0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(1) 06392aceb60dfa3f3b96af31d47cf7271cf38999062a0cd242952b31135529db
-0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(2) 590a4b00d3e044f8085bcaa8ec57d346a345b398e05b7d80cc5db8d7c3162230
-0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(3) ccaaedfc40018d39b7f9b0a457f70a8cf31f33fc1fbaa33b1a8220a768a3b6c5
-0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Spectator d816bbe3299d5d02561c68a6571119bf42adb8817556f09d9b9c00dbc705d828
-0044 Seat(0) ContinueTrick Seat(0) dd2bf20ef97918b297887951442088bb5df35933e6d0f671cc3d6f9be6edad3f
-0044 Seat(0) ContinueTrick Seat(1) 3481f2c6894e0fe5675e8ae6908953729079214980cbb588deaeef5cd9bac4be
-0044 Seat(0) ContinueTrick Seat(2) 06bc60207b2a2c13fe65bf0f00e70806a6d9350d126f44c479c8ea5534334e3d
-0044 Seat(0) ContinueTrick Seat(3) 5817b25f45fb6b97a40059881f3d59b99f812d88a78521b9f31689196cb23057
-0044 Seat(0) ContinueTrick Spectator e3503a893970366c00c8d79abaf6c73325cdd15e221b22d0eb2b9598d6b07073
-0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) 7f9c98316bf7055f2434c095e413f32d7853f51ca01aa1c28768c8cf327fd738
-0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) 1e41ecbf92bca9c8a23fe6d1cd5d0420b0ef44967013509e53dee11aa7fd5733
-0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) dc4b3a84e23017630e27347b10022c2aab2794bf9270dd80191cef103809fe07
-0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) d1fcf56c4fe11c5c62dd4190479d11d9a3ccd91064c903ae853bc0e8c4e989ae
-0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator 827c7f359a840878db677b59ff39965e86d0d0d9ddfb825adf5cd6840380c2bf
-0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(0) 909a3f160da278abcc7e748aa42bdc873af6deabdcc4bbee41ae87919e9bf262
-0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(1) 70560982fd155ecdaf9d653927aa589b1cb60edd1bf01649dd94ac86aa8687c9
-0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(2) de6b13df70cde748854c03476de4135c230af37abe89546939fafa52e0ca8e44
-0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(3) 2ddd7ec1cf8361123b513f6fa2ef188e0c519749f2ad9124562285e480ef5864
-0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Spectator f8e457afb2e359e091ca08225a38e30cc73b4998cf144f83642d8ec17a9e5f9b
-0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) fee84113bbc1143eb0fc4f156191bf95f89c0c6009c9c21bc1ab230ec6d35658
-0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) 0afcb8fa4487932c89879ef2d6887796e3d168ce15759d9261c052362b4b7e94
-0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 2b095e4145acee7cd5aabd0d12499cdf28bb526afd3f060dff96066aba0ee871
-0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) aae28ec32f4645001c609f48db7d81214b4b22a1b84f77eedf518146a73f46ad
-0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator 1d7d29bf35d6e874379abd6d6d1f3cfb338d56587a357228cf7e9ce136000eb2
-0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) b4def488c1976724d22df1b98c7960beae79c88dcba027cf491bb1a02a470c59
-0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) c8121e2949e1276c039cbcfa791cc6ea1c7fb1c729f3d2e92f9486a5cad600df
-0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) 378af878105fb5bbd93e2caccbb28b2ca5dbd7a7500607ad0e1b3b3a1cf91941
-0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) c5309c081f77ba01f3f1ea191f858291dcc02549469a995d21c342d8aaa6c292
-0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator 901dc4f561b322585b105edaa0f98d5c197b9b137065b4d5be92bfeae83b31f0
-0049 Seat(0) ContinueTrick Seat(0) ac7ee74cefab407371936dc6fd1bc5d2d0c82d2b75a5571190e97b62e913e91e
-0049 Seat(0) ContinueTrick Seat(1) aaf48021c67e53aef255b5649066c8c4829deceae921987a789399907e47313f
-0049 Seat(0) ContinueTrick Seat(2) a709df8a0b00d2fb6e4ef6e226eecd0bae596036dd01ebac39fac15dc88d9b81
-0049 Seat(0) ContinueTrick Seat(3) 8625e160f017a911946590f03be41ad7f9a45d53c362cd5d0a4f4e55469eec5b
-0049 Seat(0) ContinueTrick Spectator 42ebae1c48592b0d606cf3b03df0212f8bec1960d3dc0f0ba15cb2b83ec0ef89
-0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(0) 0f7655f72c58a1245185b2f34ffdeaa116ffd9d1145d30cfd9e88078ef6a2038
-0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(1) c670cfd991aafcccc3ffec62a3140ae3231ac855ae52000a4fd3ded684bf4c80
-0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(2) 23665d56fdbae947b77ab2cc5983bdcd19338015cc59c528f1eb52fa0caa45f0
-0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(3) d88d40ae75f7494855d00f9e86598cb17f110805365b4978f32c7b5075b3f16a
-0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Spectator 498b6df12116ec524dcca6da3dce699699a165542f519fdfe56749726c2bcaf6
-0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(0) 680787797f1b1e2563a7835bca102e4bc50a99985788f1111213e4ad59325f49
-0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(1) 245bd7f7cbf76b842859cca36385893dbe3c953200686ce2f744a3c0a39ff0b0
-0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(2) a90ed0dc4033a92621ef71faa75b1f16e66be5f670f710e517464b8b4bb866a4
-0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(3) a1faf652bae464fcb566168892fead2fda89f575a3b8305c0f0c7d5619b4b81c
-0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Spectator 7e5d9a67e833447179ba02af6768738592784785512103120133b0f528b96cae
-0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(0) 5716d50ef23fa7cae5b1df853e3f8425534170e781f9efbf7590fc7556d70192
-0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(1) 2654c5cadefe01cc6927b05bc4e40b3d51da812e34bfc61cbf33811b7ebb417b
-0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(2) 0aa4a14ce3e5727e1f7b92ad4c4a7de0741afae2b24a1f2bcc364add26ee1ede
-0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(3) f701794f863452f14b3db9a6aba1aeb749698f1ab19b6badf0e846c4b2eaf42a
-0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Spectator 694f12bbbbde6dd572ada9d2d3c743cb048c0efc0df58f44ff12afe8334c9776
-0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(0) b2c816d9709769d6c7694384bab83b801b9554b678e53358a1c6f6c7fbb56ecd
-0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(1) 98a38dd17f3251077b61055186d6ce91ba266603e278681787682a67c5ef9ee8
-0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(2) 1229d5ff530299a963e314f1f78e01ae3b6c84cf72a61e665f839e552f802766
-0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(3) 47888585e4b61fd119ae85f538daabc6e6381558960fe38464cbdd53afa6806f
-0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Spectator f1bf1abc344b379adeac19fb5e51e09cadca33e2cc5fe48d85351060afd79961
-0054 Seat(0) ContinueTrick Seat(0) abdaa60a7492481b31ac54b093b5a8e2181964a66afac1790f5423097f89bebb
-0054 Seat(0) ContinueTrick Seat(1) 9dc21268c0910bbaa44c818ba3f647092066e0827d25bf510ed47abccc8102de
-0054 Seat(0) ContinueTrick Seat(2) 222fd22d695d9e3d5485e284968ea287e6a83361a4a76eeb61f9d2cc4907686d
-0054 Seat(0) ContinueTrick Seat(3) 403746b535bf38093d1a794f3e97bb5da02b2863d3977e1280943f3c30bc1cef
-0054 Seat(0) ContinueTrick Spectator 8c3220a4ba2d98b4fa342c14d2e410e9282e71282d7932326b28bb175b455b76
-0055 Seat(0) NextRound Seat(0) fe75a26638bc4006bce07fa0a45ddd24fc3495332eb93eea2dd181cbf9c529af
-0055 Seat(0) NextRound Seat(1) 3ecbf46a273fa2bce53e75ff36ccd68bb45b6f291bf2594ef273da7b86e3b26d
-0055 Seat(0) NextRound Seat(2) 76fb3101f9822713e8416a44ba542b37f8e81beb9eece17ac39459bd203a2ede
-0055 Seat(0) NextRound Seat(3) 0f0eb350bdf3c4e274ab9dc5fc1cee2fb200456d7d4bd0bffd6fbcec517ad387
-0055 Seat(0) NextRound Spectator b724061f5f463302a47dc49d07d75134b2f7da758a8628b0f1d5af47c66a9e1a
-0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(0) f7db272571d40d197a132d70f6dfd60eee592117a5c12b438e4e01151fd9258d
-0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(1) 73c803623b7b2c25e36938c22210024fb13e0369828d6f5f28e60739143519dc
-0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(2) ebca9ebe2c6c3e0201fd7a3c09b6f2b8555b14fbfb4ef508cb1cea003d9966a4
-0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(3) 5cb9db34418dd691f7db08bf1c5219c78549d8268fa5d41e014399176bc7ca9a
-0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Spectator e8eacf4af357f41bce8189b9756ab1f26c61367d2bd7da1650806595f87fc416
-0057 Seat(1) Pass Seat(0) 42547a2ea64fd344ebffcb3eb8457ff97217df24589c6be5988feb1886974e94
-0057 Seat(1) Pass Seat(1) 8c9c6b0fe8136ead5abcb1bb27dd847373db958d9a4a7a5bc5dc17b7be99c8bd
-0057 Seat(1) Pass Seat(2) 8e99af932cf65c1587cfb1a1c48d1d70aa43ec62b52f5127aa9af0955f7e0f7c
-0057 Seat(1) Pass Seat(3) c0e7ae4c67b42697cb8c1f7c9a52d378a93d1eb07a899457ca78f571e3f1963a
-0057 Seat(1) Pass Spectator 70e3f8d1503a590b9078925e027d4ef080d1bfe667aaa2024a65e6f611a71ace
-0058 Seat(2) Pass Seat(0) b4aaed29e20c522889280e906500c5d5fb31557eae042c23cdfb13981413bafc
-0058 Seat(2) Pass Seat(1) 553485bc799a29b9c36973b8a7f8bfa52de231c00ece91f03d4548fe1537f1bf
-0058 Seat(2) Pass Seat(2) a2bb1ea885b12a5617604f531b379804d79e9db4a9f8410b4d53759549a93534
-0058 Seat(2) Pass Seat(3) a377ec0728d008775d71ada492a19ef51373b45b6ec4cebd2d0a6816016f43dd
-0058 Seat(2) Pass Spectator 9f036206087520b74ea256a8dcf4b82672a1641968a239c8aa9730fa033d20d9
-0059 Seat(3) Pass Seat(0) 44d2338c96e8c2b1d2ae0d35e4e89bf250b96dd91566ec9c5b4d119b5cc61d72
-0059 Seat(3) Pass Seat(1) 091c57c02ce8f761d3258418e15c1afa87c50a9a05f1cdef3c9a8a2f5a4d3039
-0059 Seat(3) Pass Seat(2) a979370483de0fbcb4a8d695d730d1b5d5e6441c96cacba92a430a031ee46674
-0059 Seat(3) Pass Seat(3) df01d115439d6f0133ae848390936137ae45c7fcaf1bfec0703c35afb4e413e9
-0059 Seat(3) Pass Spectator 869239c7be899b0daeb881904f0538374a447e7d3a70a6b116c9be76b444f7b7
-0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(0) ea5db9b34cccf24cbe75e2dc6b293f46333de9abec7dd40cb1856c7a1722b33b
-0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(1) 1e3d9b85655bace886af1f13f7f0bc14f3771ad101bf396e1a0d932f4193f7d1
-0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(2) 7a6573a3c5f69e1d09957a82b58be77dd5068ee0639520e4e49f0f64fdc137de
-0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(3) ed2c778deeac1e9a38620ccea39c6f91d9dac458f92f558d04253c6b472088ce
-0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Spectator 2815707eb54e5ab5c7f91368222fb1b3cc1d904be93991ba4f8c72027b3a11de
-0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(0) 372495d405319cd2e6d90e5f80d2ecf904084e9b3d7b2b6ebe3e2cb3cc72fd09
-0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(1) 795372d9c47eef7d4d9aee671dadf7cb94d2e79e6efdd718cc6d37b32bd91a84
-0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(2) cd677f25ae2ec7c0eed6e30237c29d7dcf39719de7d6ecd7df05626690c05f8c
-0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(3) 022ab4859636e59b0308a406d16f83188ca5df9ad2c0c9451a2824ac0b3d6401
-0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Spectator fffaeb3b695255208b11bda38f41a303709d2891f585df1df9949a932590fb2b
-0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) f64dfc16ff01527f3b7c3d94fa239a03239e926a1766a8b5d8f38e5221d6ad78
-0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) 98790ae4386c2c4923c6f35895285a5c8eaffe06bc9883ad3db2d57aed6c19fc
-0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 9e8a9b6af5a0e9c8010124013ff5bfab70e496173afc5972ccac027d5446e864
-0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) c6beb24af2148998ef25df4e653adab639acd01add05d861e09e4c131729c729
-0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator ded8eee7a445b2ed6d65ec20ad95cd6b352d229b59a75925c5a4b737ce077d29
-0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(0) 9de559676e841518035b18090363e30164b6df0688e709ebdf9a6601ed8a1cbf
-0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(1) 3423ac28fb052e62f903efb8df664fea9c2619a3f637ad8ddc42f11e38a47259
-0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(2) ae59309121283ac7a03c8cc5c22977c35619ec674d89730955aaefa150f5813b
-0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(3) b72631f5fff402f6e2052ee9dd0499bb07f1d6cea6d2d748d1fac78c263c56e6
-0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Spectator fd5ee3f6455e3207d4954f5e96b113ff6228e89939f1896e1bd9b511ab2eb099
-0064 Seat(0) ContinueTrick Seat(0) 336e40240680015453287c7f9b0b7c2ac54613c9c1660f94f5528c8f4309ed5c
-0064 Seat(0) ContinueTrick Seat(1) d849e4c372d3a1487cd8191ed348d833c099221e164306b453050cf17612775b
-0064 Seat(0) ContinueTrick Seat(2) bda4cf2379176ff3a4640dcc0cab1ba43e09dd115e43d5ab65db3690a12cd6d6
-0064 Seat(0) ContinueTrick Seat(3) bbc75bc62b3d9ab5cb9ce1c9c248ec2ab895eb822beae16a7c805cf6bc13c3ae
-0064 Seat(0) ContinueTrick Spectator f43db9424e063314f6d3a2bbfbe3b81a05fc98d1cc4456baebcce4f2cfde5b35
-0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) a1326c830e9eeb2201673717bc5dc025985537439426479e238cf2653ae70d18
-0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) bafc31e558ad0fd451e0b9c172c95409609eb78814f45184b8ddca56f8c25bfb
-0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) f47fab39ba8bbd78dc94c4f237787a50a84d71895451c7566ce4d0741c937b79
-0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) 9e85ce91ca15bbf4aab02e0ddd51e62bd427c3487a8fb165c14eac74e2e6105d
-0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator c3eb02810a490ffa3cd041a12fc68b64cc932465013d0b70b859c8cfa8b3efe7
-0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(0) fe332bc728697b353a156a879f825d81544018a0dbba88386b0e3f971936d94b
-0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(1) e17b5b2916cbe41facb30ecd3d4640084a96fbe4dba4118f2a8d433b4dbb0877
-0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(2) 7fdbae73ca10f0a4c3bb6c0902b17cb3ab37dec2b049cfda0b4269ec9e2ef317
-0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(3) e6bdbf96202aa928b491ab62841a97d2073665f4dff6ea6978aa0b2b0965b876
-0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Spectator cfdfa1e2ea21b3f236e9e05274215c026279ad0ca7f5a97586b7c0b7b8a93249
-0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(0) 87bcc9cd71b16908b16c6fe229106d1b200e8c8cdc117ae028d1459b4cbb9272
-0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(1) 08d53a95594059440cc73c0f2a801e3aa2dfaa3b5ba4cfb41f91fdd39fb4ec72
-0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(2) 3e21238c8d88e901c8deffb47da75e1e16be5642104081404c03cad6c5856f50
-0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(3) 09eb3be60f5ea475a9fc06ecd8fa3c9285a1a980ccef95f5ecb78ef6eae18654
-0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Spectator ae66ac0f4cad253105d73c535a0a8cd815f8767a237b4a52b3e238577e2b97fd
-0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) 5fb94815211597944983bf3841d47f2a31c7c5bc1a06fe70fc00dc4417550ef1
-0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) 1b0c3d86bb338f990527651cc088aedd7c5607f7532426911c3ad0edf4dd0221
-0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) 6c15d6fca54c05de3089d29d15898af8740e6e7ba27d64169d07c847a3b9b045
-0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) c032ef82597e3b2222c7b056d628bac9426ba3729c06345e0375dc3923e17ef1
-0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator e16a296be43c36e4589cc847417475fbddf2193a1f3af281ab86d0f748881eef
-0069 Seat(0) ContinueTrick Seat(0) 8b522b3d0271047be152ca709d33ab2e7dc4d3e12ebdc0546f11be18a0b58e0d
-0069 Seat(0) ContinueTrick Seat(1) 60f3b4af1bbb2a7c545643bac4cb78e90f6207d8c419b5a6055e4a09cc5d14e4
-0069 Seat(0) ContinueTrick Seat(2) 883d90a10bab589ad1efadde7ae5d3ee0e9f76b37bb5d0a87eb2080b83a15563
-0069 Seat(0) ContinueTrick Seat(3) 06195bb662cf3b8a4e46b0e3ceb04e684355cb40681080e9a33b8405a4c947d0
-0069 Seat(0) ContinueTrick Spectator 6ceee9406f816c1a2f44fc0f5e0cc9efef35ec1bbcad70ac654f3ca1af299258
-0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) 380c54b05430b52674ac2ccb794371c2030fdd4b149b56e7c3751e74ee31bd67
-0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) 150a816b2332876627d94f0873b1b00d78915633b165c2308ea183197b6f63be
-0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) 549d5574b927062b6a1cfe932edaaeb1d581fea853c74c3bdaf4cccbdc41258b
-0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) 78d7522b13e9ca77b0866761bfb7ab7712b9d871c11fcb0ff3878b34752a5c85
-0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator ccabe185ab59666774965bf92824a555a2b493460b06a8fd7f930651457876f6
-0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) 8cb9d6db38325425368106893a06952641b6681afcea5adf3725c1356117e665
-0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) e1a05dfcbb9f4b35320a6fdc096fb7fa09ee95d1a245a2510d86ecad085acc0b
-0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) 3792044e1244e20b66b673f379b79fd1d978c96ec85db019f96a563e0b84dfe4
-0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) ab0a191caec87cccccec44ab4f3c826ce6cf667634a8290fafe73e064508419f
-0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator d815b31ef46145568926da46b315e37258b6fd4c52516e9963135cbd4cde1f67
-0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) fb160423728b823a076fe88974408954ebb0ee46f16b5910648c9ff861e2f5d5
-0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) 32d4995949782ae14b4696f3daa820f9ebee4675c6ddcdddbd3090fdb05bdcf7
-0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) 2dd925efe0ac734cd2d10a0fb35ba4bdf9f65c655629efdd887e6cee5136a746
-0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) 8687c27cc0759a5f95d709e4f06f87702124f2366793f91e18c94458e6b69201
-0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator f2007862a51f225cf448e3f7c576d68f70defdd0293ae2370e7046dc60595d62
-0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(0) c2ee895659a42f49abfe684874a05e592e075db3bbc4a741f83b0fff96033d11
-0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(1) 74fb9b00f732438834b6cae83b1598132138e858ca68444068db503bdf536a0a
-0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(2) 9a415de466628efdb5c9e03780900384637acced81b5cb77af0bc78016e1289f
-0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(3) a6ed0887bdcaaada6bd0fc9b0a3938bcc5f2204e700c1a6035d23f8c0432d9b4
-0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Spectator 4f4f89cbeb9924f6b72af526e154b462744d59cb6502dcd8bd6dda5d9b3f3d03
-0074 Seat(0) ContinueTrick Seat(0) 6b4b421e5b34e5f00d26294c2d41c989eb65e904a45f8767ef496ce2edf31211
-0074 Seat(0) ContinueTrick Seat(1) 1741fe4f641a8f78dbae1fd7329c3e53675886fe86e1f87837337f6157ce058a
-0074 Seat(0) ContinueTrick Seat(2) 9b1157cf4dc78b5c7b71f36d55a9562322a667b022fc968d895b1e81a419d86c
-0074 Seat(0) ContinueTrick Seat(3) 09db4a3b9387ccc8ef43728d39396d2fbd7928e73485e99b834f00100b538405
-0074 Seat(0) ContinueTrick Spectator 5a04ddd81b0db10dd6f42af4fd185054573d1993952d82591f35896b105437da
-0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(0) 02a013250f3691bb0d0a5c1cc47b3eddb7b6f90a84ee754001d360cc9fcdbc0a
-0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(1) b2e91dfcaf1e33ad691fbdb06ac66e24a859b0cac4d1d23b80dd9dbe92617384
-0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(2) 4b00a967a571fb42b959c27a53c0d0f801f0a5072639e11291eea85f86581b44
-0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(3) 702f90f38c5ba884121750ebd9ca4a5ce048c17c5b0ee79a39718a8c47125bf5
-0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Spectator e3e03f289254ff53a74d1a487e523c59bef9e2fbe2a2230fe4834ab383e17bb5
-0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(0) d9f34c409a3e73f40c369c68084cea31016df65e4e4d06705cfd9b3562b5e641
-0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(1) a4ed4a8503474c442e0de4a2ba22fe0d5e1ebb6a4a97464046d5b6464a29d4b0
-0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(2) 1e5227ad72a9296497895751e5f3a07d269c5b04a1f3bcdf9cb696ed97d300c6
-0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(3) 28d2a674571cf5f6055ef54061e6bccd844740629d926bd26db95dd4662621ae
-0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Spectator fcd3a9ae76c84c3fb0caa09190bb6a120d73bb49db9725f0b7cfebbf70bd3318
-0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(0) ff686e44e8dbf84a12b493c5ec0278e0bbe3d43d24c82667e8431118b2e4f7e0
-0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(1) 481e8d63ad36e6240c6bf85d4c4638abbe60bdfa5bf6e260a048a39a8b42a984
-0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(2) 2973f12d4b309d91418bed7b1bb54d9d19ce17598f45b64dfca906a07e66ca4c
-0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(3) 9fa0a170b9223b282d5ddce8c8df44d1fda37fa39d23d43f557a51d68a865c22
-0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Spectator 5f3f7925b591e992e7a819461011c1c7a3e58350518e1165ab90e95fd0537fc5
-0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(0) 6c4660d9dca0b943d217366c73a957db0222c054207778a9d403981450339053
-0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(1) 65f250aad9a220c1a90042ca734cb90006b6ab0351e57991be4b386f91494c2a
-0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(2) 68a8a795a5118072139be50383e6635f423757a44972b24a27850b97398b9d71
-0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(3) 3e2b31598db7f1b82feab2c3f6a898b60179cd476e4a20ce4bb57354ac7e6991
-0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Spectator 5091f2ffe4474e90551bb20c71023366e5fdfe7ee5b0a57560471c23b8a7c35d
-0079 Seat(0) ContinueTrick Seat(0) 972814d21d8a0950aded7b2fc74b4108cbb0fd9945489f649d558a108fc2f764
-0079 Seat(0) ContinueTrick Seat(1) 68a58fc5e50c1c4a85847c248dcd5e6c2ce56711789ad9f0aab4cdf60a00c861
-0079 Seat(0) ContinueTrick Seat(2) 58c421fa3ce1f01b647100706bd3a0e5e2e67293080449670854b69ec2800ff6
-0079 Seat(0) ContinueTrick Seat(3) eb833aab9238b18b6c3e0d39dce15a3e898b10f16ebf3b1c6eeefd320079ac44
-0079 Seat(0) ContinueTrick Spectator 8605aca915dfeb6ec6b523fb9c53df3a498876d654999dcc561e4e06ef1d07be
-0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(0) 432881a52b5010c82a578ec0beccb5f2f06f7b2d9ff017658213ddf56ea863e9
-0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(1) fe8cd75ebb317c9d9f47e82c4870ae174275213cedcd2691b018894a40930aea
-0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(2) 1ffbea3236c0fff0db021baea99ad3949c95e4728fd01767c20ef1657b41c7d7
-0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(3) d50c369477bcd0ce5afe0d063bc3d0fc2d0e6332931382af21979ed002cfaafd
-0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Spectator 9f0cb3a1a7113addf641677535f6f7d4c9d520925f807727d1713e84d579693b
-0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(0) c187a5a276bbbfb1695810f2d1c5788c32737446de8da06b520e9cbbc4f145e2
-0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(1) b4a3175c5da3f2f31bc7aa1eb40222e0e910dc7c864490225c657ea25f33b842
-0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(2) 9d12da2c8b3520218ba6ab96dab12685b9fecab5c8ffe7700a7b2620a54870a7
-0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(3) 1e35e20d2405b5b73085f9ca70c4f3d63e044bf030aaa035674aeafe5c2a0749
-0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Spectator f71452801b1ab23a639021296e20cf99f4c129a304150a720e070f4b5d1a3d03
-0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(0) b967d886533c62a15699bd359c8edfc1204be4d6cb95d4e4be3b6787f2211918
-0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(1) 8020a250744281237c6fc69b8d9c4fc80c50aeb4b3230e4cdb9194ec7b94c720
-0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(2) ec16d2c7296487138cd35d364024993d9015d6c816ec0c0dab1d35a7bee0ebf7
-0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(3) 516fc82562ec9dd7f748d7f170a50a73986bf75400697550f1012e85730d8508
-0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Spectator 5d7cbaf97bde766fbd2d3b9d62249f40683e4f1a4a4777b18c8823c4b14d451f
-0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) 5bf0b7797347573a946bfd6d1d0b78d88446a44e5cef3968645ecba504990173
-0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) 6a8802c65b6feaa37a195d867271dffdc2f5a219783aebf3c75ca70acfcadc64
-0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) 9bdce1d4be699c3b9a34eb91c303751215b8eaf175dea9c06fdb9609df11156b
-0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) 51a381bcf06d66468b4c2b6cd57450e0cf71869cc64c227355514c97f387c59c
-0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator 75c020d09812c6bd1ea8b61ecdd35785ff727b26aad7ac1b522971b57ee0844a
-0084 Seat(0) ContinueTrick Seat(0) 119368c5708c4c41f097e928bd9199cbd23365e5f9950088913f6fc7d8843899
-0084 Seat(0) ContinueTrick Seat(1) abf1accd8f017b587e75777f674e25285be7a9387146528c138f8c8dba0fb0c2
-0084 Seat(0) ContinueTrick Seat(2) 399c51172150c1524d4917074a1ed237b585bd9053eaaa45239d05d3033946a8
-0084 Seat(0) ContinueTrick Seat(3) a423f51c8b715d6d1df4f529bb2ba419e6a2f8d08332e5812e88653812c7d250
-0084 Seat(0) ContinueTrick Spectator 9b4d15e57a1ce8fff0f1d63ae45b1ce6597d2dcff4f3d02fc7736a388d1cdb53
-0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(0) ed67dd1b6cd64dbb2104139a219f7d9e1d98f3ec8adb956f1cb86ea0f8b0799c
-0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(1) 1aab197e103021771e740ad4a37da164449007a026145bf4ce75774c5857c36f
-0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(2) 7f57b34a4d03b15ab3582022a5ea13a6da217485996a71d2448506dbe6bd932d
-0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(3) f81fea4a854980a71a4a9afceae319228a8c17d0d0955d70741ecc9e9a035551
-0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Spectator e4ef587a3e267ce65d644dd359ea5cb3554089be121f915bff0a8d9c6ba4752f
-0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(0) 5fbe572ece4cc99f81292bb9da26f7f1032538d7fd52a0c99f85cb729c8c37b1
-0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(1) a7de988a623aceb3d2217b037da50169a0112acac39dacdc5cdf3cd8ce3bd17e
-0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(2) 7c5f1b46f6c96ae1679f9e181c2f5f214ca114ec51a03ab7de192640220bc1e6
-0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(3) 4a7287fc0a8025f43642594d6cfd527dfbc5c83be9849f83386874273553fd63
-0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Spectator 4542473a0484e047cbd928acbf411354a32873e44667106826ee39fbcc98c415
-0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(0) e067b4d44268007594b004621b2ce379ebf4a6014c1a361f67a72a6164ecb7b6
-0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(1) 8a38ebdb48573bec2c014f5dca852c5e41b486fff376f11ab5b24e3b6b0126fa
-0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(2) 567e9de72e381f5135c5bccc2275c73ad20c822b857614fee9484b15902a32b9
-0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(3) 3e488774010dfd10c36408a5d9e26eaa759bf855db118136564b1f6cb13b76ca
-0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Spectator 6be0ea368682121bd97b222b84c1f5d215d7065ae406dc74a0727d2a196b493a
-0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(0) 6cff52d4a4fda931690e5578169c223b1beac5c515cc1a2da1033981f081973b
-0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(1) 03eab8f8cf09da26827cb8ab3a0ef00a1b2683a57b518a55c46e1482cc81e6e6
-0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(2) fe77714c57986265cd45223fcc08ea7d97f3805aa2c51c5847e8f3d2ebafe8db
-0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(3) 0865d962759623da41006d99d41dd005d50f63a51141d3b0f68b9fa456ed66a3
-0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Spectator 97833bb1174f0bb700d2aaf472341ede81e7049398864f3456292cf01ee77cca
-0089 Seat(0) ContinueTrick Seat(0) 87a39abf1717d9733cfb8e71760ad849fe364083171a2df920acf02d3d218126
-0089 Seat(0) ContinueTrick Seat(1) 28246b51d71c2a49fc73e800df93fac954002a9a1a44fdcde9d3654caa21bbd4
-0089 Seat(0) ContinueTrick Seat(2) 495bc58e64c2cec5b376ad87e35bf64cee1c69a6a2f1bd27c4c53ec4bcaf5467
-0089 Seat(0) ContinueTrick Seat(3) 9a65a5756fa06123f354d179d1fbf88dbdc70bc4518fe7a84f85fa8b5a702807
-0089 Seat(0) ContinueTrick Spectator 158272de4502e56a5c8cb2997c08fb72ba8281f77237340cc3b054cdb79ea87b
-0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(0) cfadbd3a9aaa26984f1f5693847285452b22bee15d63425e78ef110ec5b31e48
-0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(1) 6dcbe053f24cd810ff10260b8d7b07958f0b3f19879d4192235b3844ea396965
-0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(2) f7419b076b5d12769ca94e2fecc99a4c8d31ac32e1d55e0d6751eb46a98d2246
-0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(3) a354f10907fa296573b464f7c501eee19f8f972726bb9e7e47da58697074ab2f
-0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Spectator dcfbaf3bba438f5d8c2d4c627939123c3ef6e1189936262558817e4d4d83c1d2
-0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) d4a56b7e8314fec42b4e9d30f0bc0db99b59d7649d144fe337b1ac2498aaba51
-0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) ca7fa99cebc3d07b3bb12d2e64a03312709229b0c5dd1346af68ddab1c03e011
-0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) 342fe2dbd182381c5c4a331264b2f7c907c84f32c59178e3f29867d0db254eef
-0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) c56027eda9fdce7539eba884ccaac02bf130066ba4bf77ef306978c5049fb79e
-0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator 3cefd05abd3b3afda71a7445b917287906c783df343a4e01d5887169d5e760d9
-0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(0) 76fedf71e69587e1518123f749dd4d3d8419ca99263bba6a277814559849e97f
-0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(1) 77607ef9de0178ab3a741140d72f11d3264ee1bc59895b1a9df0fc152ce306d6
-0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(2) 6b21023e30c4997235f3b97b416fbfc30d91e33f3840612bc29f92485e855c9c
-0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(3) f285db55aef0be89aba52c91bf84aa74fe024b8919c2e49d9b1b617db618ceac
-0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Spectator 6e885df043c116f55891f7aa870fb0653ef0b5b19cb5e1c50813fc89cbdabe50
-0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(0) 3a5b47685f282283d4acba4af9dfb3d1172c95dbbd0ce3a1850895afd8712663
-0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(1) 06dc50dd1f0f39d0e501fda19cf8a8d16a0478e6620c8793b10df2e182613d5c
-0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(2) 3fc6b8deb79165f5e931c9738b54e212793518c50bb1a461346f385d09e39f9a
-0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(3) 269e36733c677589a4a2b97f6349077c21ebb8f07b70ffb19f49181eb1c1edeb
-0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Spectator de87cd77864baab4b17508e7948cd07400fed9202223a147f5ab9d63d8087802
-0094 Seat(0) ContinueTrick Seat(0) a03c8e129f4cc76681ae861f0543f02ac3debe7fbf2100a6011caf8ed8606e8b
-0094 Seat(0) ContinueTrick Seat(1) 83b899d341b8145f0e4ff90ad58e44348ac7637d710e1cb9de310d9ee031ccdb
-0094 Seat(0) ContinueTrick Seat(2) 19a8e3d1a8a2a1389a03b0fc687242876e9fb7626071492d5276d309a82236d9
-0094 Seat(0) ContinueTrick Seat(3) 33f56630501078153c258e3fdebe30cb91e0b98d82274fe72a428e7b55cd4d5f
-0094 Seat(0) ContinueTrick Spectator 0b118e2146640f78ae9a6633a07f055907bcff2534b60d367b62f84e36386a15
-0095 Seat(0) Rematch Seat(0) 52ed8dff41d8c03d6fb637cbd6cf5a71be90a80bfce43379ca11cdd18ec3604a
-0095 Seat(0) Rematch Seat(1) de1b5b70db7d47a6dd13b5bcf45a698b6e0a37e612214977890b080fb6ad6173
-0095 Seat(0) Rematch Seat(2) 3371ec3e66e207777ecc81e6157d6b4d418bde8dc46c340bc6598e491ca8eece
-0095 Seat(0) Rematch Seat(3) b9b555eaf0e20fbdc18651f73f3f8126edbd84c7c2ac06632d2f1bd4e9dc2b66
-0095 Seat(0) Rematch Spectator 3fdc59866d9c49981c7a39242aa59ec6e3c6b083c21dd836658836dd8795fd7c
-0096 Seat(1) Rematch Seat(0) 1847b799ef342355481745a7888cdfa29bcea90afeac26c82ffb24b2d41fec45
-0096 Seat(1) Rematch Seat(1) f718fbaeb8ac08d8738e88b197d08406e4c4156fea08917a4d3e392853a2c1cf
-0096 Seat(1) Rematch Seat(2) b01bdf711d30f0e83dcfda1043455d15035f11bd3c6904bddb2b72e0fdff0928
-0096 Seat(1) Rematch Seat(3) 5f70981b56be45cae644b22aad6e78bf27ff99ca58649c2ccccaca436761eefd
-0096 Seat(1) Rematch Spectator 8cff24527999435aae65b69d124930d8e3d3aa72fab70e0aed77abac7af1665d
-0097 Seat(2) Rematch Seat(0) 0a3b70291c679c0a6746b5d49686fc47a222ae769d8c0b084dd8628721aca742
-0097 Seat(2) Rematch Seat(1) 6deeb18340d44e1de05eba50a16dbffe9b4e5ac09f311785ee164b06e122710a
-0097 Seat(2) Rematch Seat(2) 217c8dfc14c306415c8d19c4f8dcd0049e58805f25cff61aaadcf2f0bb021266
-0097 Seat(2) Rematch Seat(3) a2c482bef77db67afbdf5e266b6e12c704dd9ac6d053d9d6df9d3b012d258d01
-0097 Seat(2) Rematch Spectator 77338dbb94741bd4e2c0b304760aa43b4a3b4d9ab381a9415487deffc1208e70
-0098 Seat(3) Rematch Seat(0) 066cf9314787027d92afe2c3058a7ed20c3e837f7ec184eb788e40a557c8046c
-0098 Seat(3) Rematch Seat(1) c95a629dae22255a43790d0067e71ff84d97f6683744452036831dd98c3b7f9f
-0098 Seat(3) Rematch Seat(2) 5a2bdfb5b3ac02094d3698fd0b805c5386dcf21920e49c5ff097b7926ee5790a
-0098 Seat(3) Rematch Seat(3) 132f5f8ec29381ea10aa10b5e4416b0e9045176de9da2745f3d02ef5ae6d5e5f
-0098 Seat(3) Rematch Spectator 9287c769fdd5728761e9be8f38f9574e093ce724e491d1a813fbca89837957ae
-0099 Seat(1) Pass Seat(0) 38a2dc23c0a3dbd44705fe94cf0ead9009265c0804c870a2400dd3a89dafeff3
-0099 Seat(1) Pass Seat(1) 143e688223b71cbe89ace79eb73d25b46c69ed4397622e09b700f9d181c88437
-0099 Seat(1) Pass Seat(2) 4021c10115646a4cadf7e94c4e15b8ddcf26a900f427829b53132cbdb95dab00
-0099 Seat(1) Pass Seat(3) 7409ac9524084fec483ebcc2313d8e89e522fb4954df035268841a9642bb6ed0
-0099 Seat(1) Pass Spectator 742c60a70615f02c7fe46432c98929da5687afa0929257f4545ba23b36337d24
-0100 Seat(2) Pass Seat(0) dd6155ffa157fd16e355a77c3c0f265c510aa2c955c3fa45c5f4f8ffcbf3322b
-0100 Seat(2) Pass Seat(1) 672aa1cfbd2bc316c500819e6790422c22289b546ab6c246e3e4bbfab7d1f93b
-0100 Seat(2) Pass Seat(2) 748c3988cb2672c285d06f3ea6957184c37c11727538700753da1c77b211c286
-0100 Seat(2) Pass Seat(3) eb5f07bfed0c78e1ef90c78e9ca69ada72c293045b5e86ed01b55465f055b61c
-0100 Seat(2) Pass Spectator 923f3c8b638a93d822c83035c4d2ca1a304315a6e26184fbb91e9558a5f19f97
-0101 Seat(3) Pass Seat(0) 4ea1e13ede846cfc2ad1cfd4e8fca4f4b6edce17896157064bcf46c10575b004
-0101 Seat(3) Pass Seat(1) 9a8e68931310d9084ef5433226d47d01cd46894cf4e48b895679af1d97a583e1
-0101 Seat(3) Pass Seat(2) 778d74a80c7a5d08c6ca4eefe0814abbe68e32c9929c203866f7b1a1c3629ef1
-0101 Seat(3) Pass Seat(3) 575936a6263606424a5cd1fd7e92653d99b274f5b058063d4645500d9e458fc2
-0101 Seat(3) Pass Spectator a71c49433afae9e0fca562a6cc5fce5b075f657ea1ca9338940bcc12017f2196
-0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(0) c81479ef9cf4072f912d697758e044287cb0d8b2d9e294791b6c55f40410badd
-0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(1) 6a32725f283eb5ceea6dbd556e6c8bbe3d6ff81ea34a92a028ccf85cc1e705e1
-0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(2) 42fe6b83c251191751dc126eaae1b92cae544f89ea516cf60d7850a4de96892f
-0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(3) 9ac826b10e59f4f7e3278ac15bdfadfc43e1a10a5c7c4367157fb995617de507
-0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Spectator 2cf9c60ffc0ffe636e08f3d2cf41267960e815719d8a6f601d27f6beab4eb6bf
-0103 Seat(1) Pass Seat(0) 539957342a08cccfe328f349482b83775bab0af4487e5b398bbc44e6b1e16dac
-0103 Seat(1) Pass Seat(1) 665d85bcbde0f568062747d58a358b5ad82bbe8974393cca208ce124c2a2263a
-0103 Seat(1) Pass Seat(2) 0da6d8e7449f0ff047f97f7ce373b90ad4f48e70677239c609758787c6d13cec
-0103 Seat(1) Pass Seat(3) 7e620f94971b70d49b8fa225f2f0ad9e7d04dbf7b1525225594cdd6af4c109f5
-0103 Seat(1) Pass Spectator 2509d0581508919d7c52412adfbd5e336f242556dd9d8b5b7cf2bd10be189d34
-0104 Seat(2) Pass Seat(0) c8bba16c6509f80938d6ee4ce7c5bbea0b0c01499ba76812533795bc7ad752cf
-0104 Seat(2) Pass Seat(1) b876bb4647ffc9ae65a5e132c07ffd0eafd90c91a6a7449025ff1f238b346d16
-0104 Seat(2) Pass Seat(2) 7c251bd22261f834f5a96f2f0d21ed5cdb907579765cc0e055054935a3549679
-0104 Seat(2) Pass Seat(3) e9080f437df8881bbba30b4f3095a8de301340253cd82b6c7182494351814076
-0104 Seat(2) Pass Spectator 48ca1012ac0e47c97a24b6d1c33738832abf6d82794acb59a3f90ee9201e278e
-0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(0) 83b286fbfbe85cfc50609e07301384252d260508352b6025194358f27de66788
-0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(1) 6b51b3e30d20f1d59d9b0f59e442d23ffe16cba5a9e86d95cd8ff876e4ef01b3
-0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(2) 39afd5de65e2be5ef9fbef28999a811271b17e78c560098ca93d4fe947752238
-0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(3) 47ac6a5e7e632a61ac0e1fe4a05c5a253289f94921e510f2bc0bb24f76f8c55c
-0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Spectator 92c6081af43520c09ba1e811df7ae6e7a661e7c16d6f6d9a42ed129c6332cb17
-0106 Seat(0) Pass Seat(0) bbfd0793db0344012f95e98a29400e03f1c7441d68b5c608add7d1fa46cfcbfc
-0106 Seat(0) Pass Seat(1) e338545435b5ecf8332d7a3915f3e36684e450ac9d2676bba7d0f215798deb24
-0106 Seat(0) Pass Seat(2) bd064b3b5d1e3feb4c0b8915ba5c22924ca39676c0f44192cfcef47aab16ff9e
-0106 Seat(0) Pass Seat(3) 4f96b37d617c394c8cf66b45165e345176ad8c5edff5394d90765c7e07d2578a
-0106 Seat(0) Pass Spectator 53f04e4b890ca0833a73d7d55057189b6bfa2a33b866b8767e4a4673d27d589c
-0107 Seat(1) Pass Seat(0) 0ce9e06971bd7c4401107a177b02d1cb07b29a15a0fa90f60c5f7c2927c623de
-0107 Seat(1) Pass Seat(1) 78eaae63d267bac5b670e6fc35851690772d9b73d769b282ea0f5a5c68f99816
-0107 Seat(1) Pass Seat(2) f5f1c26ed4a1b5bae9945431b202679f65d8d2279ece099db20c539cd3784891
-0107 Seat(1) Pass Seat(3) 803837d51bb595e0ffbd6beca06bc7b37fed93902b495726140f937b36861f6a
-0107 Seat(1) Pass Spectator 05b4e287993b8ca83a99f59a0649498804bf491c69ef604b331d784fcb489a48
-0108 Seat(2) Coinche Seat(0) 41954bf203d13e710df94a053703f37f6cc5802fddae7efcace5485a23a4fdec
-0108 Seat(2) Coinche Seat(1) ca5d635b2425b80c2f230d20cfec5548636b0dcd44b0035c2c626e957655ab7a
-0108 Seat(2) Coinche Seat(2) d047cb0fbc743a31c7cc3796db282b8dbd33ee0a1975955d25e80f94130e6e71
-0108 Seat(2) Coinche Seat(3) 743b0b942d64f97d2600868762eea8d5f2ae3ec0b45ecac97039d2e4f64faf6c
-0108 Seat(2) Coinche Spectator bf4a8a8a9bdf7e927a66a40667878f34b1c7e5598b95566c078657800789b8f9
-0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(0) c531e6f9c81490b13cdf97f647e4a9c3acf5c17e5d486003d11d50445dd67e78
-0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(1) ae577a620225a0133c175df03851532618ef06eda5ff6e4db066b90a74661a7a
-0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(2) f0928d0c654a4e7746b1714c16a28d5ddc93e60f11ff4a53019237af02d8e919
-0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(3) 42c9bf05e42443bacb62699c4758212e814c11c07048876085a7a99837190297
-0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Spectator f6fd4451c2d7ddd1787a30887b940b965e4c5e856d79ac19fd5f275658bebd28
-0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(0) cb11ba2a3747c7e7034ffa19a55f3feee8e922edcbacb5f3bfe157ff8debc08d
-0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(1) 0b1cc22adc591857a7cedab418e6d390aa5990425d533c5a2768e5a07658d032
-0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(2) 7029f0e2af21541cecdff59b8c56c80c1a688f0bc8665f5b39c724285f885aae
-0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(3) fa1ee927c75109dffd637d192f62ad6e911594658839f8792a1bec762ddc022a
-0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Spectator 860bda834c79600111315e6ab7fc5005f72c860af83916d5f6817c31967c0ab8
-0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(0) c5dba524b040451f647a140210d86414d086f17c607a799ea06fab53013850ca
-0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(1) e37d529992408d813326645f05e132312db32e3409d78ebdc76ccb185d9b3969
-0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(2) 0dfa8782599405ad890346d9d280691d9325374f7d4ff2dbf971c67b0356cc53
-0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(3) 497946636b0164c5ae1f70867dff5319dc754dcdf5ce9230e9330aa5b4d5fca6
-0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Spectator 96043e97bb743969168ae30be5e4fd75be256c15749a52b9088ad0af65cbef01
-0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(0) ce93bebf92d191e6ccbd4d2da7c232e5a2f1b4fc83a4cd8cd23afbb67ce6ef00
-0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(1) c457d40060f5019de11b22c34da752e5c5b23087c82b3cd83d33cec973286e7b
-0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(2) cfc3201a3b7d4d6e9318f8b095b7dc0d379874e8b4f056c32eb41b6cda629969
-0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(3) 2956f3f21ee637043a772d1bdf357247afbef18712cec608e391561d6402e152
-0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Spectator d1673647b167734acb4be9401b086c818bc164beabdedee4e63361a82f159cf3
-0113 Seat(0) ContinueTrick Seat(0) b678f89d31bdae462aea80da4571565c36a5c12c8f73a3c2d862b571d2d2dbff
-0113 Seat(0) ContinueTrick Seat(1) 25d5659d770ded91196da2aa759f803a8c45fd931fea89c5900ab1b760a8428b
-0113 Seat(0) ContinueTrick Seat(2) a9e0153d9dde80fbef13c9c126b3904009f0b5f45271783203fa916a9a645902
-0113 Seat(0) ContinueTrick Seat(3) 83e53f3ba165ef3add39536c0ce25da2b96eabd569dba532b817db932e52c681
-0113 Seat(0) ContinueTrick Spectator 3883736157021aa27a2a2efe36a0c5bc87961bf338da5b3cbf451f16b59491e6
-0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) 322ca387a51cec4e967dc846268874cea5fe820e19519d159c5d4c75ecaaad91
-0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) 878433b4a59dd3de202cf53e2134c675102c6de0830fcc2e77ed932965f2c64d
-0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) 9133c708db5c4d0cf448a64043488d8abdd67a10514928f62abcb2725de52473
-0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) 3903e4a86ddd4c2c4701ede738677e325e46b60a44e1c8a62ddb311da9199ce9
-0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator 91f5565dd96a09673b4e1806f2ee9e7c828d9aeece48992d584e536e3f5f6066
-0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(0) 54f82954c7c8b4ea9f3a7416c43e02f6c2867b952b233997a4aaba006eeda093
-0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(1) a99d6105ab5e2b5659ad1232b40b6e955eb86f8d1ddcfdd0c315ab3b9bfb0b70
-0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(2) 63bb7432b2e3eddb9f2bce83a1f006c8b067e9d8f2c13ec4bd0fab82cc19c4be
-0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(3) d6fcecada8e2eddbb28e8a23c4b4d7f9d93f5d7a58dad775f7fe93ab1f78929d
-0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Spectator 86a41f853b31bcb912c32548ac3a354684657efe826176a4a64ebef686ff8e42
-0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) dd09cf876157461f73ea60bc02bcd1d57062e955c9e8206cc154c75c9e19fb0c
-0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) 466135768ea59b36b708f181663a34e920fb08f039fab36a5f8b130f20847b92
-0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) 1dfea9ed6fee477756f2f2f4af03390c01efa3b9796e0703f046d3457fc5f2ab
-0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) f0e406d992e1278a0854ecd1e5b1dfc0750a795c00dff88e32f5c1af37504fc6
-0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator 6d4993e36ac04c308d496f9b3c9b77fd720f9ccfe1eb0c9ca4b379036d6023e3
-0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) 7964b86695f9c2fa1aab606b559de0ac20e6eb9c51338fc6ab2ae9847e9d9dea
-0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) 6cfa8de265b7ca6d42cd8781120d0123ebfaa43eb1d3a288ecf516c5c671ce4d
-0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) fcccffd5770564c3ee2db207b703634585b1539dd74af0b9c4adca735bd0ec68
-0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) 13d6ca703fcb36804b02bfb17ac409fbd87016bf95af2c6012600dcac9750b09
-0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator 54eecd813d782c2adf6be326aca1c3fb15dc4dfb00636af41ce66a9ae2a1a34c
-0118 Seat(0) ContinueTrick Seat(0) b8ea212368967f53f49c3495049c69c482d2317e52cf4f107f5327f4287da6d4
-0118 Seat(0) ContinueTrick Seat(1) 561119934911553883c155289672b72722b5f078b6200dc27d6aea82a8546720
-0118 Seat(0) ContinueTrick Seat(2) 070c83053481301f6b268215d040430032249c06dd2dc62ea96eae7a00252abc
-0118 Seat(0) ContinueTrick Seat(3) 23be532864da84eaf044a4ea348ab69b5f10d0825507115171591e65eb702518
-0118 Seat(0) ContinueTrick Spectator ea0cfaa325c61dd1b03938fcc2abbb4ca01faa6ff9b4f6200e2f9c49e56284bd
-0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(0) c900aab407e9b0403d1dcb27d5ac5069da75786de1229a8f7e2594c7906cf034
-0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(1) 59ad7bc84c45fcf81a52e4b48b60efa16e9163581d5acda145eeaea77101f37d
-0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(2) ea9094d91ba3119aa713f5496a8830d0a09a5209c2b48a60afcf56838f4519b6
-0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(3) 548724b53de84dbd956f0f252ea8baa1ebb3c860c157baf718f99c5ceace1f8b
-0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Spectator a73f3a25e028f206c91396ab82b6cbdcc8aedd1708a0148453d1a9e5388ce665
-0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) d5bb850af1041244b8d43348699c013839aa8eea00ed037b3ac4f10cb4d4bf83
-0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) 1e0922e4c4ffa47c94ee3f74392880ae8d43ee1a959513922c19214511e15efb
-0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) 3da872f2e189dd83a81f0467ca38337a458a01b91d7d98544489a1c5a8568a3a
-0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) 44183daec758fff3838880a218edb1b457cd80bd4568de982edd7b802d7254c4
-0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator a53684915f17cfb71a0ddd0f696b1372967f304ea6925839b1ea7ad7138fc891
-0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) c3d64d01f29fe738709c82577301a1ed2803f465e6904ee9910010695099832c
-0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) ba9128448be0dac3a01a7a3531df83d8e8a86fa0cd7a68decaf40ebed746a473
-0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) 9468a76b2468f1665ce9b150e8ca7bc9913ab3f49b8ac4c27fcd78eee999d6ec
-0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) aa54f9ecc171f379ec1efd77314d48cc2a6c2d89d95dbf1697dbc2e476e6c864
-0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator 63eb6ff2fb3e59838ac84540f11d1759b7648c60858bd2f6ecd59d7cd0c15cb9
-0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(0) 45ca6d7f6d5202a3eaaf8f9998b7c442f097312e6d58d43a73b412be82de0957
-0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(1) 23d18ce7517bb7d676e3abbf61156f79d964a327b612dac719304ed96b91ba29
-0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(2) 5b449088df2496d3d77833ca9465a91f7796234d708d810f3c05a66df1326730
-0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(3) bfc606d7dce03eacf9a23ef7a22da6760d1048b990b805b10ed032f55da97a06
-0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Spectator 557e3d0d80b0629ca5f4cac6d5e40245062fd77cfe7470791a609f82b50dd07e
-0123 Seat(0) ContinueTrick Seat(0) f6c540b2a8cc83ddbf25ff8e37fde1aebe96a562f037024b7f9594c2e7ec5762
-0123 Seat(0) ContinueTrick Seat(1) f1594ec78d51cd2d38b504af917752f9e94c856f5adcb96ca6ce7f2beb260121
-0123 Seat(0) ContinueTrick Seat(2) 2595e4ede07dd527571cba279e2270e71caa995d1af75972a7a9419252400f67
-0123 Seat(0) ContinueTrick Seat(3) 681b128902f8669d5d90b973c8764c141ce37140e9c0125e252e68603a927c95
-0123 Seat(0) ContinueTrick Spectator 17dd7ab93f072b09cfaf8ae7956bf0dbb07767e899c6d071211502e3874508fc
-0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(0) 4aca7fd4b2a40895fe86890459dd9c8b1d5baa9a59365b30da001e268b7c39e0
-0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(1) 666af57869a7eba62b0ec4186c7540a34527b4868c09bca1caba8cc77a6764f4
-0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(2) 8e0f86f73a1945295d3982b7b0526492ba4cfdab21b3e93b9dbd522abf24bff7
-0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(3) a24186b714809bbc596d05b73f11a9ba35eae51a6268704a6eebd6e5805e1d08
-0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Spectator 6140e287ec4be6d916984e32bf06a750838889f6d8b9fad068d43a04a411c71e
-0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(0) 2baf0e7ca499b7a013fba1e62f667a7cde7919ba57cb7a24a1310e5dffcde775
-0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(1) b636624bcad3a2b36b1597f6652c4706e7648a0e341a73ec6db7e03811f1b4a4
-0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(2) 9c2db32107009467344ca7335320413757ce3051a34c6cf7a23803cbd55478fe
-0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(3) f5a15fd376d2ad91ace35f203de884a556784ef3ebe933a8a15f63357503dfaf
-0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Spectator 2fe9ccf4d3767b1bc7af73d8e6d9d3d7a346c735c4e1392c4cc69bb38058cba8
-0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(0) bd2c5e0adada6397921c05f9831a9ae6cfcd7d9b9d11984472fec3faef41259c
-0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(1) c3ee458f069119de1850f5eb9129b00ab4d884d4b9a18188623783ad279ea6b4
-0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(2) 26a7ef0883f69af331a2bd5322b713a2aea2d083a8e1a451b7f9ee5ad215dc97
-0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(3) 679492dd528681f4a40c4c02cc73211c0384d3d73a0f8bfdc80b0dbb6f5dfdce
-0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Spectator 019ff77020dda735b8457ca5a5dc013240b322a4a5d41de6a9a79c689dd3ac22
-0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(0) d30bd84f647a5ea57fff640550a0cebc2e0e581c202b6cf70a698575dab640e9
-0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(1) c068130b85c801d81ccce2dfb2574633e2795d7ef68c7c6011d7e02b64122c83
-0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(2) dce76584e11efa229efde39e4fc7349923317f4d471e7e7b30291217dabf93c8
-0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(3) 4b012b54a7bdbaf7b12f684629b8e71a8b11f66408ecf3f28d8825ed856e7f53
-0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Spectator ce6c02b93c02ba2e07c5ff07b3bf2694f95f1228dcc78b5f8761950c596af922
-0128 Seat(0) ContinueTrick Seat(0) 91beb0f85d89226c9f0524c6a3b22eac4ee146f0dc8855600fce1a6b30040bf5
-0128 Seat(0) ContinueTrick Seat(1) fb3de25e9fac74ef0b47a72d31bab953350e7cc0466cdfe61b9bb053dc739fab
-0128 Seat(0) ContinueTrick Seat(2) 5e72f6318bdd699f2607d07c0c9f96b3ed5fdb5d7b7efeb31413fb531a86d8e6
-0128 Seat(0) ContinueTrick Seat(3) b1b902e02a803a1922c7f7fb11a9f101786750bf575f00eaf5e7a9fbbe397e02
-0128 Seat(0) ContinueTrick Spectator 30556ee89863d8ea72bce12c32b54ba062b831c8e5250d2efaa52b6bfa039ce7
-0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(0) 61a5f3e41654204d73889cc90cb9891ecc98b087f066ef9a6d5d21ce739c34d9
-0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(1) a8c21d1f62a1834541cdd84964d60ace4259443c26f95da84b2e16ac28e110c1
-0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(2) 3e653be5d40171297b9f0a165f6488b5f7c94a8d899a25d4558c7cce66e99e20
-0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(3) 6100884bcd02a0fdcb6fea6005e7961cd27e75618f9256ad4460c3e71cb801b7
-0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Spectator b01e2359cc188885ba7cbebcc13e09c890ef84e46c1c4e9cecf64b9375365ddd
-0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) 1a781425917176e2a116ac6f0b1fc3858415754bf7ea7b62c52c139b63d737be
-0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) 52ac1cbf6218ce11a49be621cba6a62ed6bdf1c1ee0a20579ce4f2e354b87b1a
-0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) 6e4417050b610ba6f5ef9d61bde693e42e784b9c5b6a90992ea3e619f20dcd3f
-0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) 5015d23f8755f732454b0f5ef2bf368b06400ef4ff46702fad2d7131a8a5dd39
-0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator f9882a7427853c44ada2a710bd53a4652ca102dc529c565890f085826a326931
-0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(0) f2ce6f62db8049408ce6f123c8bc4cb37aa0c13fb0cda30d4c4a61cbfa0a6ce2
-0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(1) 674f7f331915b2bc70386f9438cbb9fd25af1c673188bcf6687279cbe3f4a645
-0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(2) 5b9f4961e3f2a26ceb5d8775a78960c0a1d7f724b7463afb6035674f7a6ea80b
-0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(3) dc1dfade01080d526dbb24e47d72466376cc422dde6ad25ee2802953d8a7cdc7
-0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Spectator a2365c925a91426a6448b49cc90fef54088e2599ecf0a8a95c196cdc3a3f8e97
-0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(0) 84f22e081d39a7204dac7f7c8d1f4cbe92bd78754778b1c583c57ad3177b93d5
-0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(1) ce0c9e997204b86729f7a2e3294052bdcc06127cfa50df2cdd4a04ec26e5af56
-0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(2) 0a1caff5c348f41443bb2f8a251356a45c2d2c4443fe3ec2e896772b765e53f0
-0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(3) 6ea57fdade6806ddce6125b0e52616dfd8e56a74300fefe73229d0e3e04d3136
-0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Spectator 94af578ca86ede458b1a33c59483f8d4beceed517dd9cc5c23f4c87ea47d1a76
-0133 Seat(0) ContinueTrick Seat(0) fc7a3a2abeb270408150a65138663912f0949f2ef8f2ff073bce64b91d831443
-0133 Seat(0) ContinueTrick Seat(1) 7ee816e5f78348f409c505a9715123ebecf312f81ce492be219b7ec40f4bbc12
-0133 Seat(0) ContinueTrick Seat(2) 78ace86d9eef153e7c9a0ce92fbb527c1b7d35860f7b3157768e606ee54e52d0
-0133 Seat(0) ContinueTrick Seat(3) e1c45d23d3f372b9efea337327e63596453e4c2ed333f1cc82f4f658f4c85902
-0133 Seat(0) ContinueTrick Spectator 409b185007dbdd84ce424107e8636a72369da1521ab8c0826c57bc9acee9c062
-0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(0) c9e508da6461ac30fb5c950c2e10dd4ab92a2b215efd2ed656df7b837ce92f72
-0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(1) f3a1b8f6fb4a38e683d8e3e2caa46d0dd6eaec52b6e32c633f550e55628f1823
-0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(2) fa2670a863eaf5f91843666da2a0874312dd8c882d0f9bb5b9df36d2fc090121
-0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(3) 6a90e54e4c394cedb05e85bf7fdf0032020911d8772efc3bbc434135d2971d12
-0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Spectator 88a1183ac3b982696a26d451376ad3775ede200f07730593e5db3bb95c38b1ed
-0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(0) 674fbb0cfa053b08ef7332862a33d32971222d6d1995cd569ae84143865019dc
-0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(1) 833ad5d86b978b965baef247a82bc9fe59c1fd70a385125598cf15c2eb67325a
-0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(2) f3e25785ac8cd6b69e796844b8d86861c6332cdee037cc2572d2b878ef11f1e7
-0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(3) 9898fc7b9e03a6c26b29a8784638fff8d27df9c70b3a52f8d2aa3afa9a2dd013
-0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Spectator 9a31eaf855a48226e2cd4ed113cf889c2675b9741433cfef1f75e772af846220
-0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(0) bafb2913c9f6ce7a7958f3992bb74cbeb756e7bbd7611217add97b9daac31d8e
-0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(1) dbba6bc2f906a684a1971ee987afad90e305af03ec0e0d8ed057c8404c1d1ec6
-0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(2) dd434e90492f71605cdee7f5c96dfcd17931d9e27e7ca25dd4207b90a54d1bbd
-0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(3) ef56f12d9d8c63abe744f82d0ed3081f82c228e9905bcb155c7583ffbeff11db
-0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Spectator 0003c46b1011b5525229cc3495fa6e84d53b901d4afdacb5618db4f5e51be934
-0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(0) 440c4907ae816735d2a31affd1925b6907f2ce5bc74413a695ce88f7bcbb3b8f
-0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(1) 4d98edae6b56c969d960f2ea8e8f1b79e98bd18406d0819b1885e23974317720
-0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(2) d62c28c01b607746c593849c199676e92ac2565e5c2e262073732d987f9ba909
-0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(3) dba10e65604fd51aded27bba875e8fe2cac2d9280674c1082678e90680c2d5ba
-0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Spectator 38ee711f2492945cc0fda67d860c09c76332c2310af4e94fe46484e8e6e04ef8
-0138 Seat(0) ContinueTrick Seat(0) 0f6aa677787b36f5fb82b9c3d2509d947fe660f150081df57c4d87a8460bd63f
-0138 Seat(0) ContinueTrick Seat(1) 06496e07baa084dcae4d10f12ce9ae7a303f7ad4d92f9a03e8b5b5ad09e0f140
-0138 Seat(0) ContinueTrick Seat(2) cd2e0a445f3c00e41ba3692e78c6232107149af42ab143cd6b89fbc4f30e386f
-0138 Seat(0) ContinueTrick Seat(3) 0e7ac505a28471ca360587a443b7594be5d8f4ab059b799aac59988504ce87ad
-0138 Seat(0) ContinueTrick Spectator b78773419e0bf7dd49e71e051533244873ef6511498448feda5beea82ad46900
-0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) 64fb1063786f30826b3c1d0c839c93c2f4d117fc86ffbe40359a3bb52ab8e29b
-0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) d920fcfa1768affcbb0aa27a0cb52768a540133984b9d1d221b9f963fb1a7fa3
-0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 31275b9f722d611533023ce0c65886331a14048ce58d59885e3d72fbddf1d551
-0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) c65a37989d6017f36cf1818da33287bd12a90f271d531d1eadc95f862a250e20
-0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator 6fe8a466f60dc82b2bb3e60bf1406516a9fcf32834a0e90c4dc7cc3ebb9e6a90
-0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) 4d1505199ddff233d2ddbad828ccc5c7e8c411ab7e5141659e9bed7a28612206
-0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) 518c48f43f1bff8bc6d2bd4acbecb4edf500c093d1ef1373400ce65b265ca44f
-0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) 491475f4e72acf5aa35b13a75e2518d1ddcd9db9fff1a6859397a6344fe51f50
-0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) c806f5a9d00d1e6a6bb5e393827d74dcac204837db58a349e4854776af2afb8a
-0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator 64a848c34626de118968f76cddd9131a13241aa8681db93f1a7d07953a9bf276
-0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(0) 6862c17640170f2e428d888c5f87075d99b2abab29fac5f279aa7e81460dad84
-0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(1) 45dd9e6a25473a6309e396a0dea2eee8e3fcc4ff7cac4bea5f88ec83b13c35a0
-0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(2) da32584c874f974556206c7c55f846d87e3557706756eb1e93a2e9c4853c8a11
-0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(3) 6f7bcd6c431bcc1fdd3fd6907f1fb2cdf83928a1587cf7f5946756fde43a0aa4
-0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Spectator 234f6683a7b0d76718782447c37bab693fd19f033abdb784281721800e720111
-0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(0) 23526e8bfcf7a5e01f9c676c23756bf1db20d5f092117992f6b4945915720b73
-0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(1) 9db0800a4a492fcd65d0123f15290e5c102318327259b903f8f8b18b09c69c8d
-0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(2) 216cf6d01ebcf961b95adbef51f550ee865336e7a55a912bfea10837a6e2054a
-0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(3) 065b393d3cc407e0626f368e833cec79a4b8d9e1e9680385837fdfb7893fc52e
-0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Spectator 47bc1974219f37dabf4bf81c4802dbacb958f2a36b0e2731b0bb07d5e4fdeca0
-0143 Seat(0) ContinueTrick Seat(0) 819c33d2cdd8eabbba23d8e7986a8782b25fa00478240ad1f70af0bed7034637
-0143 Seat(0) ContinueTrick Seat(1) 870108827c336c58543ce4fb354dffc8962bebb9bb64062552e1b9341ab51db4
-0143 Seat(0) ContinueTrick Seat(2) 3cc661c45220b7dc9af78c18b24329f7d32aa603783f3d72317570763232f71e
-0143 Seat(0) ContinueTrick Seat(3) 7925ca1a77f74998ef2a9bf30fb5d8e3ada4eff1a1face26dbb2d9079c956aca
-0143 Seat(0) ContinueTrick Spectator 40dad648cf208fd740cdc33605e3fb76ef0eefeff76784b57357453fc3392ff5
+0001 start Seat(0) 80562f940558c54d7afe9f4197d22087cc61df8dfed889a1174820d646cbea8d
+0001 start Seat(1) 7fdfde57ace8195747cb51d2877848e0b2cb11d8d8b4e8a881f25b83039c9fd4
+0001 start Seat(2) 7fdfde57ace8195747cb51d2877848e0b2cb11d8d8b4e8a881f25b83039c9fd4
+0001 start Seat(3) 7fdfde57ace8195747cb51d2877848e0b2cb11d8d8b4e8a881f25b83039c9fd4
+0001 start Spectator 7fdfde57ace8195747cb51d2877848e0b2cb11d8d8b4e8a881f25b83039c9fd4
+0002 join Ben Seat(0) 9fdc428e2fe7cd854dab30444127155a6d48265375ccc71b27489b325b1f47e7
+0002 join Ben Seat(1) 72ca53261067f37884bdd91e2b221e314667002d5b734a228b70ab13662eb668
+0002 join Ben Seat(2) 50a4a8fe260d79a456c642b35347bafb01d59ebf229cf0d7ab703afab7eba0a1
+0002 join Ben Seat(3) 50a4a8fe260d79a456c642b35347bafb01d59ebf229cf0d7ab703afab7eba0a1
+0002 join Ben Spectator 50a4a8fe260d79a456c642b35347bafb01d59ebf229cf0d7ab703afab7eba0a1
+0003 join Cleo Seat(0) 5719136bb070e06774130da8dd64665afcc52cdff9d9c82b4d796a0d6902b7dc
+0003 join Cleo Seat(1) bf66c1d4ae3ab371f66305d411c6f04938e48a193134435b204b6ac5a1762ff0
+0003 join Cleo Seat(2) 137f32dc3e0916fbc8e8c86241733dd1e7e9c6df4398cd535cbd8d1e5cd77a04
+0003 join Cleo Seat(3) ed54e4c46539b985833573d3b5186c862b046f17f886799a3b448a61415dde65
+0003 join Cleo Spectator ed54e4c46539b985833573d3b5186c862b046f17f886799a3b448a61415dde65
+0004 Seat(1) Seat { position: 3 } Seat(0) e4e12a9b71c733a77d75c35cef16eac9b2077adb0745960eff5187886eb4e25c
+0004 Seat(1) Seat { position: 3 } Seat(1) 06ac2eabcf0dfb61fce829de28702c0372538875dbb1f83ffcf8155672d14469
+0004 Seat(1) Seat { position: 3 } Seat(2) 233468bf6bd0bce587474631e86c4503ee8004ede676e6eecb680abe3d755aae
+0004 Seat(1) Seat { position: 3 } Seat(3) c8024b136470fb2923a2394d1b52660912aff3a5786037ec5273c33004a3fbc3
+0004 Seat(1) Seat { position: 3 } Spectator 06ac2eabcf0dfb61fce829de28702c0372538875dbb1f83ffcf8155672d14469
+0005 join Dan Seat(0) f06738651ba3a3f8efe8a9cae972cae84bc889f5ace09a39ebfc40c92144b0f6
+0005 join Dan Seat(1) c20ec2c0a4371ed5b8a5411f7a89fe1df3946eddd8323276ed084992e25ef058
+0005 join Dan Seat(2) 9df0a447ce613109c4fa3f2caf2c9564a87336198368fed64e349410a7873e46
+0005 join Dan Seat(3) 44d3544ea0138aa97ffb33f2799685640445b8b65c657a5a2f89f5afc62f2eae
+0005 join Dan Spectator 7a79ffbd22e85baaf797360558a1ab3500bd477fbce46b347c44b7159a4a192f
+0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(0) c90fce71c02f24c00f94b553cb355fb941f6a74c1a02e2fdf3b858de49f72af9
+0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(1) 80d00fe61517271598ca89563dcb0a3a21a612349e04dbec5d1758b02217d374
+0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(2) d473bfd04c53d9e0b6518662863e6e1c44df11097a7e7fc0bf4c4d510095576b
+0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Seat(3) 9d738e60fd29db9fa47abfffb9b95115bf65fa4a6399e37186baf5213bcadb28
+0006 Seat(0) Settings { announcements: Some(false), all_trumps: Some(false), klaverjas_rules: None, pilotta_rules: None, schieber_rules: None, differenzler_players: None, classic_rules: None, turn_timer: Some(30), target: Some(500) } Spectator b3077f0ecb1429694008475e17ddfd8f8c0869367ef99ea72ef58309c4e31288
+0007 Seat(0) Spectators { allowed: true } Seat(0) 2652089f506e3d267737a819f793e9655ae00377e761cee194099cac4c22e088
+0007 Seat(0) Spectators { allowed: true } Seat(1) b66c72ab79ba1b701040c74165c63055a397194345e46385bd59af8910e050e6
+0007 Seat(0) Spectators { allowed: true } Seat(2) e3bfa163326d7a8be0f1f763ee0e18a53142a0c5468550c747ee67ffa3004726
+0007 Seat(0) Spectators { allowed: true } Seat(3) 38177bd209955557b46b579b26967adb1c031234fc71bdb33d093c405cb77b2f
+0007 Seat(0) Spectators { allowed: true } Spectator 7f3035601f41faa6745c9f8e676a6385e3a02d27b3f43569c7cd3a6c9d724c42
+0008 Seat(0) Ready { ready: true } Seat(0) 47c1df8235472eabd48d23ef787ffb4032dc1d5cd0425a04ac5edf7b6e9a23a8
+0008 Seat(0) Ready { ready: true } Seat(1) 25e291a2c21f807a17593551ea62ba490b7227a4b2d97733c5c581483a83afc0
+0008 Seat(0) Ready { ready: true } Seat(2) 2d521154ebe875e032536ecf5336e482be871f4d5e8f50ca67350f810b31d911
+0008 Seat(0) Ready { ready: true } Seat(3) 5d9cad66139fc1782c9c9e0529e6097b2719149dc4cf89e1c0eb54c5cbca52de
+0008 Seat(0) Ready { ready: true } Spectator ba4a8828b5c296ba79fd5cbb1072050e2a06bfeeeb769bb15d06253acec71872
+0009 Seat(1) Ready { ready: true } Seat(0) abe8d603bef986d8f4875bd72e4ec62dd92d37a67c9db41037ea63ee6881980f
+0009 Seat(1) Ready { ready: true } Seat(1) e48026b6446331da9c1200132da5e8653e84e2754d10c29f7ec24198299776d6
+0009 Seat(1) Ready { ready: true } Seat(2) db2de31b78287d8e5d796b0307c51b88514f487d94f7d2ccd874d88015567b31
+0009 Seat(1) Ready { ready: true } Seat(3) cfb12f086d5b4c1fd4d73d712c92bc7b4b753e22c31999b7fc22ff53aedaaff1
+0009 Seat(1) Ready { ready: true } Spectator dba8e711158f375c76c9636da911dd5e64c2fdd50a6d4325c11f8be6bd25f80e
+0010 Seat(2) Ready { ready: true } Seat(0) c41afa776b743efe4d6fea6a1f83134ced25a5799a5c71d5ee3f80b3db783c77
+0010 Seat(2) Ready { ready: true } Seat(1) bd0a8065b3dda30f2d0e3712758b919c845fa647f060530128b1e9be93afd289
+0010 Seat(2) Ready { ready: true } Seat(2) 08b4771faee2602b2bc9ff9c47cc3d6a53b3043520a1fe71348819310dcdcb06
+0010 Seat(2) Ready { ready: true } Seat(3) 30f86eada176c3002f6d91813ff7bec9b852551636b4dbb325453cc6a7d45ed8
+0010 Seat(2) Ready { ready: true } Spectator ad93ef089a49816912130a0a95c8591f00dfd1b15dc4314a80936b7c808c7735
+0011 Seat(3) Ready { ready: true } Seat(0) 9dac63a2374e5d2a269123ad8ab4690eb5362704009cd4df467d8728600d6c22
+0011 Seat(3) Ready { ready: true } Seat(1) 24bb62c29676e386c767e933d75d2dc360bb71c8cc3082b291a2466ebf0118cf
+0011 Seat(3) Ready { ready: true } Seat(2) f8d6c72dd74b9cdf7a55ffe10dc41aad779996debc3b6aca655c9dc93fc904b0
+0011 Seat(3) Ready { ready: true } Seat(3) 151fbff43719aac72eea0e26ec372789eb0d7451d6953f2274a5b7c08ac2ae29
+0011 Seat(3) Ready { ready: true } Spectator d272f613f0aa7f3e806118f1320ecf95bc0acd87db00d312b305dc7cedff2c6d
+0012 Seat(0) Start { fill_with_bots: false } Seat(0) f1edd3a065ece36f4f59cf37f2e18c1cab9941225c61438b9987c00ff7c9f510
+0012 Seat(0) Start { fill_with_bots: false } Seat(1) eb4c5a5b66bfc5ba4a83465ea41ca5c0967dc2b8e14bb44abacce5b14d89d46d
+0012 Seat(0) Start { fill_with_bots: false } Seat(2) 192af90f68f68d8415d0201d56098aa9f0550fbb58c73e9e12e3af5b281bc879
+0012 Seat(0) Start { fill_with_bots: false } Seat(3) 5b17631d483f4100889a77c0ad753726a8817f5c42f82bcc6ef830fc23c3bc19
+0012 Seat(0) Start { fill_with_bots: false } Spectator 63b4e1a9a5cfebafba9567beaa9e6bad2c9911c6c34db244632df52d7abde5a5
+0013 Seat(2) React { reaction: WellPlayed } Seat(0) e95fdbeb4a5d26fccde90a0cf206e5bfe939ce52e777722f14e41a502c7767b1
+0013 Seat(2) React { reaction: WellPlayed } Seat(1) d697b7eca76e09bdc77034a389414f1729919c64d649bafc1db86b280ea58da8
+0013 Seat(2) React { reaction: WellPlayed } Seat(2) 3c9db134ac122eba8d5ddc10248bad80af1b85a3d4a4f9fad34ac73fc0c9dbb8
+0013 Seat(2) React { reaction: WellPlayed } Seat(3) fa34d53d81d3822a5a76e3259420ab1d0041c1c545c16d927e21b872c7e29163
+0013 Seat(2) React { reaction: WellPlayed } Spectator c1788e971e9d25052b0330e1952eb2ff88c364b8a0c349a68ded37469764ba56
+0014 disconnect 1 Seat(0) 3c7391116f3ee04e3af5df65928e27f758862715ebac485d4d7e59f380f5521b
+0014 disconnect 1 Seat(1) 2a9562b42a78b1441d55db38db2faa657bae6ae63224bccb7584c3ff00dc5ef5
+0014 disconnect 1 Seat(2) 5dc8dba9aead728ede7f56cc751db0bf95f69a2db7a62ae9b98c363e372d7c44
+0014 disconnect 1 Seat(3) 05b24230488104c5158834492495d309bf035423f67dee7bfff5a7443a493086
+0014 disconnect 1 Spectator bcf789c599246455b5c439cdf4b94d34b87bd92d4496c06e4f607a6e5973df77
+0015 reconnect 1 Seat(0) 8a8e192c7479b0f13a57aaf43d328ca7de3e5b3c4ec324d5d29cfb3fa5f48369
+0015 reconnect 1 Seat(1) 7769f83bcdd4110ccc8dc42a95f2427c49d9645a15512f05afbc1885dda4f140
+0015 reconnect 1 Seat(2) 1ed3d48540b838925781a60d6a67edaf7a5e77bb90372ff09cb86992e171d2b7
+0015 reconnect 1 Seat(3) 0f09360af694da97f16f96d8d4cb43d654d3c4d387e3ca6a4f3c0cae7c851585
+0015 reconnect 1 Spectator b0f1dcb68e230e6efe06bf3fd12d8ca467120c11b3915d6f1ff7fae00cfa9279
+0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(0) f7f6b39272bed0dd43e0d5a32c9e7c7151dc08d5181edaaa480a4ab3b8b68dcf
+0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(1) a9ca7851f595bf94c423ef6d2013b64434151562e37cfedc709242bef6431eea
+0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(2) 564c1f6712db288885f17ef59da150e65b2b8fbfdf1343b2e04bf390d9c32de4
+0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Seat(3) 3d46b5c9e2e2cbb0794a4bca7fb6629f7b29ca7081ec1ab858bd30a2a3e956a8
+0016 Seat(3) Contract { value: 80, suit: Some(Clubs) } Spectator abe4993ec3e28f4412c96d95801b16c0bdc3b110fd08852b3924dd7b319823e8
+0017 Seat(0) Pass Seat(0) 9fcf99ef716f72aea6ffa6472013c04593d8a8b2393606e0339cdbcf1d47e67c
+0017 Seat(0) Pass Seat(1) 214cb802f187f1f810311119ed08c2e70a3289cdfba1e47341daf7fca55494cb
+0017 Seat(0) Pass Seat(2) 18b8b5d47853c8f4f9bd2431890957ccd2a9ffc3e8b1ad4bc941e531ba7dc608
+0017 Seat(0) Pass Seat(3) b08fb940ca054390268a181b92e4f71192b9fc969a59411be6de9f6d827a4431
+0017 Seat(0) Pass Spectator ed080cbfd5987a7650806293d8b44737c14db2b88ee35816ff443d629f7e710c
+0018 Seat(1) Pass Seat(0) 9769d1f56b49ef76525b5df3311ac9a3e0862ab316f5410ae64ebeb20d00b58d
+0018 Seat(1) Pass Seat(1) b483faae7b827416885b7c4807f4a24aa8ceb61df689689490fb23fa9def3deb
+0018 Seat(1) Pass Seat(2) 386ed0ff63d3ae047bc3e29362c160576eb8598256b5674bf175a280905f45ed
+0018 Seat(1) Pass Seat(3) 16e1e4b796658261a342429d860d9a1aa763f06fe5452fcbdd4b3aa67563ba1b
+0018 Seat(1) Pass Spectator a58c938fe1911cea7d877bdfb506ad70525dce993e780f6853130e0db222e23e
+0019 Seat(2) Coinche Seat(0) 35c1b5b6592198665378a10f16d81e44142a9be6ddd7a8b113ca44d31f27da36
+0019 Seat(2) Coinche Seat(1) d4278a6174a533f1b7e6ba3c363bb402c8bdb751cb087352e6cae6e68e0ad10f
+0019 Seat(2) Coinche Seat(2) e65ae51516eaffb67fd1b9bc98566624f4ca941fc5adc2cbeeb93e63f06eab34
+0019 Seat(2) Coinche Seat(3) 072fe2db473c5a35400ef1202a14eb78422535ba38c7d9cf6fa3a2b033c3ac0e
+0019 Seat(2) Coinche Spectator 162976cb70bc07468c7f8adfc44a1f15269b39d141b03d141255ec7ebc493d9b
+0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) b62e18bf17b66018e52036dedca0b02e3cd5a31f7eeb7de978d40b04be3aa31d
+0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) 977307369a1fed9a47032af9f0fa6d0b5d700b1ff9da585f3d447799dfb93047
+0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) 6dc8673ebee0c44f5ac956fb53327a31cfe1cb096abd10928d9125840fcb67fe
+0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) 3ffede717aa7c12bd0e3e4bc3d1ccfd1f7145a8aa8f682430e522317f46b596a
+0020 Seat(3) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator fcbdc8ea0e3c1016e8b4f9ebe166978304bc9d3298f06c1a64784034285d1227
+0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(0) f22614aa59cab28b5b96e19621b2e8304b7a0aa633b04c67410bb77da47923f4
+0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(1) c633b3e0a8dd03dcc92178d48bbc3859619e760c9f7ae237fd630f1faf6907e1
+0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(2) 93bdae567fdbf002c60a0c7d99df1246336d699d66bae8293e1feb51f02856c6
+0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Seat(3) c79449a1d97ad0d8b5a7f6375d7e224fb2ffba2a9737787c8fa2ccfe28640927
+0021 Seat(0) Card { rank: "8", suit: Spades, declare: Some(true) } Spectator bf3b895270ebfc5891690dffe98f9fb7086c92cf5d2970ac6e71c0ff6530315b
+0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) d9d23ab585bbf8df9fd69ecc925b4a4bd01df952cbb7733a14fa08457486bc36
+0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) 6205159cd61fb11506ee643b67bdb44fd5090f99b582ec511ca54ba9d8c39848
+0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) 0691b4121863e08a37d00ca0650aa2b3a7004364c4d4a5801cc69e8305dde7b1
+0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) 929a82f21f321747970f16f1fd9f432dc3e66adf8458e299939a7e95873b695e
+0022 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator 47d82731c2706ffb5eb893c170a7cfa153e1d3bfb819c986a9ee0291623b5505
+0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) 1e3c190f308786ae51c19fb39ac6dbe7c49ff895d1f77dc213dfbb678c6d0cc2
+0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) b185b049236e9a678ad734169594c51980da14cb3043b49149c12d1134cc35f3
+0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) a6e008e5c8ee1be6dc03a3682c0b66117fad63b7cff8d0167f17fc33a70f8862
+0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) eec65bcc733d7202557df1ddcb90aba7dfa13718bdb2327516831f883e484f5a
+0023 Seat(2) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator 0063df9e5a15e85d315bfa75a7f829542a3923080da4f83eb4af7875744026c9
+0024 Seat(0) ContinueTrick Seat(0) d4d341ad0f48ceffc5b2850f7bd80144e2c75334c873ae26cf4e2237fe3d22f1
+0024 Seat(0) ContinueTrick Seat(1) 0280eee1bc9ae12eae5e1399bb430f725a66fc440f5bf926653b579efca09a26
+0024 Seat(0) ContinueTrick Seat(2) 5750e8998783a8f8dd8a8d9318253a4349d4662115ddb805ef17f0668f4ecf25
+0024 Seat(0) ContinueTrick Seat(3) fc7beb5031b91ed033f1ba0c6907c583ed5cbd8fa303fc391d92fb7584e1b952
+0024 Seat(0) ContinueTrick Spectator a7d5a308a2dd7cf00b021e02579d2471419c717635ab9977a0b8dd08e6b9d3c3
+0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(0) 4846cf52663c312b70bc7bb2a71ea2000f8c87cbf2517a617df0926aff46298f
+0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(1) 6952c57c15d2ab7fb9fa033c70f1659f0b46ff504aa5c9422e7753450eb42ce4
+0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(2) d07a050edf3d3c480692ec186fe81f43139792772da8950947d7ea5f9d946b44
+0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(3) 84a301c7fa4197af5d0c1b019cf8d9933e8dd9a9d405a8f7a85e83d8670f3d4f
+0025 Seat(2) Card { rank: "Q", suit: Hearts, declare: Some(false) } Spectator 301599970850474b9cc7c1da686a20fc19bcbfe6670e4b13569813dd86fb19d4
+0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(0) 72cf081be748f797a6bd77af46e116f77d8c0c0ad9accf161210f7428aca2e2c
+0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(1) 21d0b92139b654b3d06c10e4ee8b3b915bd007f58d4181dbf84e4bea9ac6e8e4
+0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(2) 398348ac7514e1d3addf3b882f9dc1a2821d7fba86d739e425f90d29e1fe06e4
+0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Seat(3) 6ced55a8325d474c7eb7180ee840282a31d89e11f2ac77a34d1e6f8e0c2c4438
+0026 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(true) } Spectator c7908e6d01f1b54c0010c2554c2f0d37d6f8db75ab68adc2319b9fbc935b1b46
+0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(0) 6ca83a5dc46549b3a59a454ec31cbe3bc07942459633801cf087b2e3d33c7ac8
+0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(1) fc3c777d3c6d0757b466998c01ae751d0f390ca9b4091c8d1cc2bd8a316c300a
+0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(2) 32428508d7da236ec71a4fd934648362a01b7ea0866c04934e64f8c0ca09732e
+0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(3) 59160053508be90f0279ea21f2df495e70efcdd5e87856d390a06a0d916b6fb0
+0027 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(false) } Spectator 7dd6a850884c852509001c9a4fe875941578d82e1fc9245b8852527df85665f3
+0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) 1011b0aee37e8b6b1d0e5a56219e6b67c8a5cbb975f025c25b51878ec6f03d37
+0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) 1a88b7329a211792172c4660cad93332cf9e766fe46815e201bbb885f560b236
+0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) 57832f3326989dfa2807ef0accd99ea3b02717c5ff3061e2af593bee250a4aa9
+0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) 85dd288bc40c4ddfa024713f106248617e1759926aaaac798613e56bf1142765
+0028 Seat(1) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator b14f19d480bc35236737d8e6e0e793e497f812f54864eea5149ceb10bd878eda
+0029 Seat(0) ContinueTrick Seat(0) c94537088b133473b9b9bb51fd28a7e0e130c3eae83ed6c8428c1d516afbc080
+0029 Seat(0) ContinueTrick Seat(1) 0c04547d9eac36444c6cc8c5fb6daaf37ab06a98e6a80a79d0d186d3de926cc1
+0029 Seat(0) ContinueTrick Seat(2) 4184b6c7e48369f25cfc75fb3bac89f2d3737d72c660eebd07d9f4db75cb375f
+0029 Seat(0) ContinueTrick Seat(3) 2b88e47feaffdd3d1ffe0635377e2c62301ea5afc384c5688cd17eb214f0057c
+0029 Seat(0) ContinueTrick Spectator 5cdf55c1754ab51f7c60f7c3be4dedeb2dc5572b8e43793c4ac6017deda2dd61
+0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(0) d0dfcf1afe229640a345dcd0f0ef4a9b6c6f08f548ba2967a44edd5983b2c87d
+0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(1) 97df528b971526d2a09ed974796d400b58b39448979aee170d121c267d585be1
+0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(2) 634a93793d49f5690edf6ebd1a767a23cf1aedf004efc267e7d3931fa735c154
+0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Seat(3) ac2566189fed961b91b2c517ebd5cc63f19a0de33dc545f62c383d852620c9a2
+0030 Seat(1) Card { rank: "9", suit: Clubs, declare: Some(false) } Spectator 04fd330a5a632ed0b2beac63ddb77faf7c8b04634a33ffe416dfa3d5a19ff367
+0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(0) 290289e5963b7216d6135e0596d019b19f239829dba88958c1a0760479cb291e
+0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(1) 2e228876dcd940c8d73c2c2dc39cc1c431956bcbb1d8e10b0ade3ebc6abc1636
+0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(2) 821d58c47a7532a6d715d05bd712b34985d6e9ebcc1684da06503535e271fc80
+0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(3) 1e9651d941c4985205e367fc2bcd1e8a10cf3b428bb2ac299873ef7fb0dac860
+0031 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Spectator be42dcac12d4e162fd7f6fa5673d2392d893cc5f4f559015c3f3f88f117ba135
+0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(0) 768349af8d90eec6408c00e0d04bc84496136d22a147e7ad3099d2b301ee837e
+0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(1) f6601679a0d370d90c8e39b23a773f032179a465a5134f9a4e3f988b8764ba41
+0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(2) f1eede03b722aec2f7b387f654f22fcc1a07c9c761032f021d01ae7a9672d9a9
+0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(3) 88b8b3453013e3360277b89da69eac48d38969178c6625a443b92d8706463ed3
+0032 Seat(3) Card { rank: "10", suit: Clubs, declare: Some(false) } Spectator 0914b2d2f9af4beac73e02905f7e1e02ba06b6469f811022080e9169576e0e6e
+0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) 26b5d5457b55098dafa5e20ebfbd663e5c1fffd8f5f99d711e55235342f7edc7
+0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) b9d8fc0bb2a970e487c1aedebc8af83daafba43250678adb4063c31c3f01e9b6
+0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) 25747a0a7c8d0995cb16b2d80e819bb2c10ba9faaa68265de02055503b98b8d5
+0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) 2573c81d1562858148dd80563003fb6b1bf771a8e554f402a58ca4123f187511
+0033 Seat(0) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator c75cb5546eb95afc25782b6df457001807e230e63ca3997b128a86061744c89e
+0034 Seat(0) ContinueTrick Seat(0) e07372f5f3d594cc3e2bc823d9a80e30ed9f045300ed97bea9bc58956248681e
+0034 Seat(0) ContinueTrick Seat(1) df48f3f08508d6ebda2b0c5cb931340ad8725dc869b62f6cca1e086bf0e5364b
+0034 Seat(0) ContinueTrick Seat(2) 35ed366ef5fa427dcdaa123adc9fa8d6e9fbefe894b5443af0c50ad6dbbb7efd
+0034 Seat(0) ContinueTrick Seat(3) 385e05313a9f76ba7c82efb1c6086bd8024896012a8c18265c5a1783dc975582
+0034 Seat(0) ContinueTrick Spectator bdf1f201d37d0cf9d5758de2d2b6294635cee68acd8e2b96f293c7b226e9ea5b
+0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(0) db41e685bd67323122a8b858cc2b720d12f1254ab3ffc74aa427144e93db4e34
+0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(1) d054c0c4ac0aff9f14fa15e8215849a2e9f1451adba84c9d8a110994777ee994
+0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(2) 379a0248f8cba0f87aa94ba966ad986c7b0e1aeb5dc0540fa13da8b2e4594fce
+0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(3) ba9dd39ff58eb124fd5f41383396e68cad6c0cf5330899834fafa0b75cbe20ab
+0035 Seat(1) Card { rank: "K", suit: Diamonds, declare: Some(false) } Spectator 1e6c97007d9c13d1e93a60e85884332ed82d4e6260bf1d0dea4cb97b239c81ed
+0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(0) 51e9ad387312c2acc30b5eccc48f40b5f714b14a4317010566afe9b2421cb7a4
+0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(1) 1a416800410667b651746895fe4c3919b42dd0c15e1a7760d2bead738e322453
+0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(2) 483c2e6dc1f145d19b2dd22e79ce9cafbfc7e4bed804424ea27f343e45d5e2d0
+0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Seat(3) bdd84f93a4b19f3b15e12f0cd4d578ab6faa2b2a15b684294c355edd77a357ac
+0036 Seat(2) Card { rank: "7", suit: Diamonds, declare: Some(true) } Spectator 58014d9eb2dec4705e075caab58564e427657691fb89ef9131fbdc8fcc982452
+0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(0) 6644e2363ebcc1e8124730027e92fde44693e838b527da780f8721dcd7351971
+0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(1) aa66fa9990d879491c244e027b8974d8a4baaccea433c8884d887128eadf1da3
+0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(2) 2573b52d0b51af25590947164aa233be5ea998381724c86d7ee713b90ec72764
+0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(3) 2c19bc2b3409267c568e157514ed2f6e94d74d4bdbf48b80cb78cb534fe08ef2
+0037 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(false) } Spectator 43d65b095d74ca867b95f077c2182d9ff21a9c1fef584af10b7ee887261e03f3
+0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(0) 8d678caa409b59359ab8ee2b438111a5c4c6abdd1a5468cd0f9fdad73720ae43
+0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(1) 14d795dfd311f9a41044d3f88411d779929d4f9e353a13b943bd75531cb91bb2
+0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(2) 3167370c43021321f2d3ea0addc8d49bd168171138d801a2bdfea1abd49a9ee6
+0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(3) 59ca9ad5b21217faf03c6d8c3e9725b8c079743c9ba8c6fc82c94e4c02e26be0
+0038 Seat(0) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Spectator 270ec7d53598a49ca1c8f484391fad1eb0ae66f2bc0dd3888c6c51554b022aec
+0039 Seat(0) ContinueTrick Seat(0) a0365eec0ab222fd8e715507809217f701d6654540c315d785007eb642f6143c
+0039 Seat(0) ContinueTrick Seat(1) fab511c94e62d87e9b99f064d3bedccee4ea36ff6cd2b74737659994bd5675e8
+0039 Seat(0) ContinueTrick Seat(2) abc0e1c06f8e617959a8d775d26a9c2a1260448d49b34e893d2bd44caadee620
+0039 Seat(0) ContinueTrick Seat(3) d32f5de541f8c133870f9fcc9db90c21b989563132bceee8e39c1f3741ddd04e
+0039 Seat(0) ContinueTrick Spectator af4373968fff67602099ce221ad1b09b61955a09ddfa0bbaa02b58eae2364207
+0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(0) f6823f3b475ad69bb49822e705c96e38aa9e808dd8dbe0e525d09a69627dd03f
+0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(1) 0ebba44945a105853ad707d507218c2b9d0730246fa1e9689d96f98f0a3b1e2f
+0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(2) 687e8f764a6ab8f8a331d37ad9ace5429d74bb2aa7aa32017e60da3fa6b54185
+0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Seat(3) 355682119c40c947d39fc1d033db8c68122d6f8ba72c358a8c0ac24a1a83dbb8
+0040 Seat(1) Card { rank: "8", suit: Clubs, declare: Some(false) } Spectator 6c1e925848f0e275c5b88def8cec60cfe026c586fd65b22db9c724dcabf021e6
+0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(0) 08d72e3cbb34f70abcdf113e7a7b506f813226fa006b40ab36c7308c409c6834
+0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(1) 54348d858c690dbaeb2705eaaf1057a19bb04fe8ffa13b9f1f1345fd586986aa
+0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(2) cc71b7c9997cc12cc26f3178b6dcc2cf2136146efb16c898bb3da000c6b07ddc
+0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(3) 225087b8a8fcc28bb33f8cdf2d356c0a639598db99f4cdab0d0f07f8b808729a
+0041 Seat(2) Card { rank: "7", suit: Clubs, declare: Some(true) } Spectator 4416e00f6b2c655ecf0b9a891a6d06687f535f9a6e4cea82f62c8a99c8bbbdba
+0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(0) b8cae392032f52118a8222292f47931956bd56418100950ff6f8b1dafc1aabd4
+0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(1) 5dacd8479d490ec214e6284851e3e0c23c8a8d4049c8cf17431b73684ff27a7c
+0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(2) 75dca19702b25f49e0adc58d2fe957473f599845b4f3a700812edcddbbdeaa5a
+0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Seat(3) 3a6fcb93175e81587487042923a94cc71fe4989cd7771ecf126bccb1820940bc
+0042 Seat(3) Card { rank: "Q", suit: Clubs, declare: Some(false) } Spectator 8bce8c2ab4cdf4ac92390e369cd457a4fc43c89d7a66a621aca3122818b41ca8
+0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(0) ae75d9994ebd6d4b223583e24b913be6baffe4492ef3c08236fe270fbd37b8d9
+0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(1) 0b8bd615fe7d43f11412b9c7916ce7ef1686f38e48454353d9368b255c19da54
+0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(2) 6921f41ce0a790cfc0984c32726c90e4024610a34907645729a8aaec630059b3
+0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(3) 2c407844315dbc6fa29db44dcb5c62c55a480a086d0bba2101376142ea0a792f
+0043 Seat(0) Card { rank: "A", suit: Hearts, declare: Some(true) } Spectator cab61396c4f03563d77f1704bc88bd13e4c6776cd22f95f92b4b0db59c783255
+0044 Seat(0) ContinueTrick Seat(0) 2bd79ecb30cff0f8b08ae117026b89fc1537718cdd52cc138a15d84438654d79
+0044 Seat(0) ContinueTrick Seat(1) 945042be73fc6ef8cf88052e9fbf0a0479ccf6a151903b545138de7c24593635
+0044 Seat(0) ContinueTrick Seat(2) d4ec5603b9a0b47e199f3580aa1bb940f7612fcb4b808b552ec1962a9c317a88
+0044 Seat(0) ContinueTrick Seat(3) 0da8fb6e17b0ca8705b4b1e55ec1785a677729c746cb7a1f893b20a54d44478a
+0044 Seat(0) ContinueTrick Spectator fa60f469dfde690f0754c46345d5fa2956489ff37516da84f7f246bd14898c7e
+0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) 958d101a3f1fddacf7210780cbf972077d8e7f2666963b195e2c79f1a57a02ab
+0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) 944f015138c4e4bd3a5d161971a366ae168f5ef0e5ab7f9c7959f0f17507b879
+0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) 0d0f224584ddf7838780f8539d7649da8875064981f9a92066bbf331e49e93c9
+0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) dc0cb6c8a7c8794af4ffebdce6bba0e556d6fe5f40215e7a9b04487b1c95c64e
+0045 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator dfdc69d78ef5cfe626a8a24b8c205d5093146a9cdec6a8d927edf2084b996407
+0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(0) dfed20580106ab5e0b9b51dfbccc505f81c17d2cc9f9a427a7a9b97d43f82506
+0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(1) 5327e2a15f1dd35e772bf08b3a49d8e14fe74d41d7b1eca4d049975f79757dde
+0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(2) abdd91aebb590c20c1681acbc7a803709628d9333b7ce558eaf6fcb1454f3939
+0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(3) ac6d0b4e9733a5004d4849597391c491ee07d217d25867087033a24f0d32fd45
+0046 Seat(0) Card { rank: "J", suit: Spades, declare: Some(true) } Spectator 6cf176de10f3a8dd7aae223f354b2b27ebea3e90938370cf3cbceaa29ed564cb
+0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) ffd3007b1e0a75192bf20356c1fc618c0b54145ce0aec9cb2446ec9d84237db1
+0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) d080efce718244886b6a026b0018b59660341cba141e03ae66d7eb6500ea08de
+0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 32c5c000553bc916ed4b3cc9e1d4bfcacdde67ac367acff897855f683407ce9d
+0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) 611ae9877bca889e57503f38b9f719b87465538c6da74754a0f165d562d6cf16
+0047 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator 6252c8e6ee67c7f5599037327197f8f76ddaae37ba25487989a55eab41feb6c2
+0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) 9b5ab7d6386ea8279e1012614654e5ddbde4e008c9096a5119173eb793583534
+0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) aa9c5aabe40ba56541b307aa67257524bea5832807cec2260204e1008b487116
+0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) 8f55e8c6b8c76b590126e7572948e4fcdf12b8190e6e20aaabe51d082fcb1a13
+0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) 8251af426fb820140e2c24288b3e4018221828e68771217c6eb0e8840686e89a
+0048 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator 8d912d803c06679d686e6f5b41e9c37b5f6df935d43c71f1d4635961ac045238
+0049 Seat(0) ContinueTrick Seat(0) ccc052f3dc0f8a2baabd547fa32a2dd66dd4041cad2782b7b05cd1ede28c12db
+0049 Seat(0) ContinueTrick Seat(1) 38d401c410b1cfa8d44e6970b60154d0a3570b1b37f813cb6e56788a49073247
+0049 Seat(0) ContinueTrick Seat(2) fae1750f835e15c3d82bb6aee87bc068f0aea434b77e762d3eaf751258cd6c17
+0049 Seat(0) ContinueTrick Seat(3) e1ce3dfbfaf758f8e9c028fb5b3ee0e08f691210d214f2418dbde0ca3381188d
+0049 Seat(0) ContinueTrick Spectator ffde4199e31a043d1cb278d0c39f936ba29e8130471a8fb6c1b90b5390dfc250
+0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(0) 1ca6018419f2eaeec467fef979f23b4634b9fe42164424d52162dd7bd129afb7
+0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(1) 59176063e058f4c8d1390e07ee8afe31bd0454142c4bcfa479ee2b234f1322db
+0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(2) b0fa0e201ac1539fdea32b60bf229f7098042f74eee2fcd04b04595a41bd432a
+0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(3) 71f3ee10bd92df32a2a39c2da825807d77fa4b59d09e69e43dcfbbb1d96e95e1
+0050 Seat(1) Card { rank: "10", suit: Diamonds, declare: Some(false) } Spectator 6053cb9dd94526fcf226e29544135480b469d5ba607c7525439a61438bd02f21
+0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(0) 70d5739d7602ad5e9c1cb98597c9cd9f8a9a1b8618493fced9a6e255e064305c
+0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(1) f77c3110ef54545549204055a4000645244a59f569879ce3150979a465e45d7e
+0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(2) dfe66b8d209e322d12da2102f46b7bcaa68fbf8efc5041e0bac634477191e28c
+0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(3) dce0dc13a5d879af61aefa25df35d67cf07c4bfad6c1ea536a635679893b03e0
+0051 Seat(2) Card { rank: "A", suit: Diamonds, declare: Some(true) } Spectator 4dbb45f1457d527ca9b9f5c14e379d4933d779c04c7bda16924f5792ad744d2c
+0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(0) d15eb25fe452d4d0fedcaff6a038545dcd9c0cf7400ab874e8ba940691bbaefc
+0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(1) 29befcbb0f638cc4caed009fb25dd1d8b2b17a6c82c2f5e621f17bce4e7f3919
+0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(2) 16acba41744f0d8712b6ce4b4eb4de7e6a2dacf9cbd9724f52eee6a914abafc1
+0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(3) 0373082cb79bafbd2de89605b8cb1a035497e7fb1caabc50cc7cb19e9db381ed
+0052 Seat(3) Card { rank: "A", suit: Clubs, declare: Some(false) } Spectator b174725a5469b69a7706fac79fb9afdbd5f8cfd7bf8c527cf1f5a5269065c329
+0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(0) 4cc5ad044a88ab422b48e7c3d49a7a30bd307baf40d3f24ff8fade8f59856c0f
+0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(1) 6e3d2254ed4f8a3313e3816be77e67ef035301deafc19f1dc7258b030ee3d184
+0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(2) 39e605609a0cc72f32ead79a8eb1a5eeff90ffb2cf56b7855dea643b8c271dc1
+0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(3) 89680575f9107e8d4319c169b9313a82f741d662e8137ee4fb5521f3adaa0356
+0053 Seat(0) Card { rank: "J", suit: Hearts, declare: Some(true) } Spectator 8f1a52425daa5d90c7a6a2d1943e72114793ee3b378bf092a15b1397f57ae2b8
+0054 Seat(0) ContinueTrick Seat(0) e0d997c05f8aaf9c9213c239432c2ed18fc28e653d9053a8892015941f2c23c4
+0054 Seat(0) ContinueTrick Seat(1) ac431104ef069f4039479d4f4f8a6a155c0496c96546870b42cd3fbf1ac6ee6b
+0054 Seat(0) ContinueTrick Seat(2) af69847b90518f1cc37c84eeab775319dd833c7e53732735bc7d5733bd12f275
+0054 Seat(0) ContinueTrick Seat(3) 5fc716c9ea5b0c24c25cb075b5c8e843ace492ddc006aafac8be8bbad14e65a4
+0054 Seat(0) ContinueTrick Spectator fc301f41e3e79a39ee1d31cfb3b4bc7d94c14a06cda264b66fe0381a880ec5a7
+0055 Seat(0) NextRound Seat(0) 14a447a280ccaa865742a3a2148b0bb268a9ba75052a2d94b7e97a0ef0e6c350
+0055 Seat(0) NextRound Seat(1) 4cfb72ae59edc28f5773dd7572712f1131146b9f8ec7af5416ba414cc7ff8c41
+0055 Seat(0) NextRound Seat(2) 94a888e15a1f32c775d879bb86254e41b382cd8180dad50c87115ffada80e247
+0055 Seat(0) NextRound Seat(3) 35148e3874d901948d4ef32cd9c59ea9c454125f1449c9e03f777c167f036df3
+0055 Seat(0) NextRound Spectator fb6c4ab526bfb9e28d7497d9f51cb2868a3b12f92b1802b1471749cdf6139fc4
+0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(0) 7b684162037e25261910c11102616f0630308df4c666836b52cc8db17728640e
+0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(1) 4b40c5654fd059c7113842746a4ef9ee4c938819c73aad30b69cace522c1eb3c
+0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(2) b80d97be9cc9f1f1a08d849dbaf423aff131e11c7c1c42110c1cb01ecb52370d
+0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Seat(3) 93b4b31e5c2561d6ce7f4cec8061bf18dc649c89085ced48c52bed4e7cc336c7
+0056 Seat(0) Contract { value: 160, suit: Some(Clubs) } Spectator 5c1260ddb4c018503d34ad85149e2c6843ba7d40482a94cef5298a668474ff8f
+0057 Seat(1) Pass Seat(0) 44a7e1ec265f8b02f54f294440f10cb1d6539df09715133d817cf2addeaa20ac
+0057 Seat(1) Pass Seat(1) 021475a8720d34cd3adc17f2d593f952d7f8f770495bc65a40abdfbdb29c5b36
+0057 Seat(1) Pass Seat(2) 5aef0dcbd9870f13fface26be20736e010567d5f73636f2b69ca7dd3c2335b71
+0057 Seat(1) Pass Seat(3) 36dd98b935d3a9b3401368b89ff2a8e4cbcf297c4dec48111bf27751fc1b47bc
+0057 Seat(1) Pass Spectator fab0576a63e984ab8184dc46e63c9e8c5f9777bb7b2f2cc93ffb13c0512486d4
+0058 Seat(2) Pass Seat(0) 70a1125b28cc801b7f38ab514ae2e45265e25cfeba23c4b9c34b3721cbd30cc7
+0058 Seat(2) Pass Seat(1) f3f2b30206a86ff9aaf647884f903f7b2f1d8563bf8a129e1630db9a98d05c8c
+0058 Seat(2) Pass Seat(2) f22c6ffce6b201fc7185c8b8c74e3bae1d1c8f7d9e9b39320632c52076ac2b18
+0058 Seat(2) Pass Seat(3) aadb5b92f5f1b3a4c8ffad669b762c08cf2bb17ad9f5ea6750f965f08b3ab5cb
+0058 Seat(2) Pass Spectator e6103accf449358987cf18d4d93d6924654de04a1b88479c4def20c2a5f63d31
+0059 Seat(3) Pass Seat(0) 461c01ee29b6b2ce5c93465c39c7f0ac651f3fe905d534a025f27a6bd5b8341e
+0059 Seat(3) Pass Seat(1) 4a1ae3b6c18ea02dabd88cd03e521eda68609b966f6c5e3fffe0ccdbdb86efa6
+0059 Seat(3) Pass Seat(2) 98e7bbc33c6e957d29853c0695e60661de0222032b3da6eaeb45c100753349d6
+0059 Seat(3) Pass Seat(3) 1b6393171aec96b5fd7c43177548de5a8217d8bdd03ebf8c234eb287b1d8dbcb
+0059 Seat(3) Pass Spectator 05cd389ce76650c52f826e3f4b3246d977e21b3b686e60aec1a2d022969d90a5
+0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(0) 3541036a5956c080080b2732e93373b2c130147acc6657fdc5183acf012e8c99
+0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(1) 8ee8f623eebc4f91a3ba4781fc7f714a2a7c652a72bb8b076ff699c09c453470
+0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(2) 6cbb5ddf01a4521f3610652dd523bf1f34a1324247c1c4b7ca336922c4371c24
+0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Seat(3) ec4685f32d756fb80e761405b66040d9b564fb89d8b38ac9fcd81c56d51be158
+0060 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(false) } Spectator 65addfee66589d0f1fb638d9eb1b4fb4e2fe8e3d8ae1118276e175ec5d55504d
+0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(0) 5e2b6386a78b5c89ad756bb1d1507d7bf031a97a549688b41327930853410446
+0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(1) 7549c434eae6701fd0544581bb246dffc87d7f5a94ef37f6813736fe6315e6f8
+0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(2) 073c839a926083ae85f166602e89cfaadfd2c23f6e9b41c40cfcf62f1c8c29d6
+0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(3) 130c27e31facc9e702e3a7a1561b3a6c18c35767732b5dbf58e00c590a18c0bb
+0061 Seat(1) Card { rank: "Q", suit: Clubs, declare: Some(true) } Spectator e5d054d380247a2b252ace641ab015700bd8d8a1362a1ed072dbbe548011bff2
+0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) 96ba0f06ae574801eaaaea81b0fa9c3978ddccbf828c9f17aacd2a7eb400f64f
+0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) 33a9fdb2cefe586b138d2693f0bb126e204cb2537b4f00921945f85136a62d7a
+0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 4b85e661aa1eb01df22e67584a730dec4243bfa18b5c1e9ef5f73ce8441f9dbb
+0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) c42c28f48bf1c3d9c4cacc89c48374c17eb75380b11425d4da0dbd5b654735b0
+0062 Seat(2) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator 66d28bd498aff66058bfabc87300fa3580c2c5dec3d85d3e26295d889827102e
+0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(0) b082856194e125bfed818259e46d0d7a2fbe98c581590fc200448b5e7ada6259
+0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(1) ee3ca9a8d3b6ce9db196c35bf292fc89758ff0900847776ebc4cbf6f3e4a4715
+0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(2) 837a12f46fc984ef8a6171e3406be25d04b46fba99072fe18847ca7081c0ddd4
+0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Seat(3) 5d9247f181cf67ad45c119372858f061ddce580ca3f9d4b8ed1cfd14696afd88
+0063 Seat(3) Card { rank: "9", suit: Clubs, declare: Some(true) } Spectator a4edfa83dd3f938cbc0eab848d642e99bcd959dec89893a1cf3a8db64521ceaf
+0064 Seat(0) ContinueTrick Seat(0) 57fb116ad025cb6e7edfaff21ab45be0eb315eb2cca9224c7680d2063d03a298
+0064 Seat(0) ContinueTrick Seat(1) b0477075058d55950858c561340408d140e08cbebb75c5a4c204deb4adb27337
+0064 Seat(0) ContinueTrick Seat(2) dbc1029273b44b221726b4997b33d2b6db33c5b4cac4dd61b74fdc907ce222c0
+0064 Seat(0) ContinueTrick Seat(3) 86da2d31cd852dd1738be94db416f75f34e2c9d28145888a9a107d6ac5116222
+0064 Seat(0) ContinueTrick Spectator f7f1fe90590e95384f8a16606c06c007ffe6bba37fe8f3ec130ad61e804c8e8f
+0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) e8c404826f975fa8f41c8d17bd3e27c5a0e8fc55ef199e2260daca4a9435051b
+0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) 2e5b7a058ddf5d83a2291e7dbffb4818475286858facc40dc7ecbc8de77686ba
+0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) 5a6d6dfbce397e2106f3bf14ca932192f6c6b11a1b7da8d0e17866e999aed8b2
+0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) 9ae8e528f6147d8470e36bc55c640586e936c13fdde352670095deed45f15f17
+0065 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator cd61d08f64ffa23c04d498a2262378839f906d75a44ba4558f2bcf05ba36e183
+0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(0) ca395e8c1d46794a911ee8c6953b5e8d0cc2c9f143819f997f4a56c2d4909c27
+0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(1) 867dfd4c18f9c7b8800eb773b7bfc70729d890d81e281fc893c90fc2cd0f4f0c
+0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(2) 4ef7ed34b396539cda061096f571ca17510454e6d84212eb67bcbf5eb2ee1b26
+0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Seat(3) c8d89664d11a79ed05a099571ac42cdcb5e6c07bc34effab733715a19c306e17
+0066 Seat(3) Card { rank: "J", suit: Spades, declare: Some(true) } Spectator 7abb111d08815a9eda54db418a8ceb8af28fe21dbbd3da3262add3a121f143eb
+0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(0) 7f16ee38853c23b9759a40e1be72a969acc152f265e5d21a7d781e7be5edf737
+0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(1) 910576d9e78abf3bf3a61e3317af3c344fa87e0bc0b3b72ab5aa1abbc33ce875
+0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(2) b141748cb9ba96601b0e1b3f1f6920ad94ee778d667bf11d1b35cb38682bcefc
+0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(3) dfd3ff78d487cabe2ad8404fed2b291114f3ae463bcfdc26fcf04b3a00c2e459
+0067 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Spectator 51794dcaab3f76e1415db97887e010bda36bae1f9d3e6c8ff02be8457bde6f44
+0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) 7a2493eb02e888766e82b4aca459b6f835b4c9d710db8cd33e39368e6fd72059
+0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) 3865b70859ea0f7e470b63726f7830320d63f329b62085d96be475acd25d6e44
+0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) 9fbab1d14588f8f20229bf452c07bebdba6c5aa6ac14a9d962957c9750d5a0a9
+0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) 4876c76fa5326e78e0b86df73e33b62024d68a23e88cb2446bbc2147f992313b
+0068 Seat(1) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator 17bc6b60b30e77a4c5ed66edc03635f02970e99bf92b8ace525ed5540ce02d6f
+0069 Seat(0) ContinueTrick Seat(0) bc99d9dc3b1be53da95f7e5acaf0c6c605f193aaf9eee0c07aa5f4ed7457fccb
+0069 Seat(0) ContinueTrick Seat(1) ef94606e45dd003ef2d4bbc25ed52e851aed350e1c1f72d8787feac58dea8cbf
+0069 Seat(0) ContinueTrick Seat(2) 85a9329704cf046848a057b297d26e02c759ec3a7673f109556937eef1f7109f
+0069 Seat(0) ContinueTrick Seat(3) fa3b9ffb20e258437602506fe4bbd233a17e3a361e61ad6217d6e85c84e92a18
+0069 Seat(0) ContinueTrick Spectator 8a373b82ddd1eb49988c0c1a89aefdcf8f425c1df3fb50b8fb8b0ad6d494ca49
+0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) fda5cf60baa9f600ee514cae9dc10da69a6a6cec09e2b170ae0ad1d45d366767
+0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) 86cd66747f8bd79ebbfbb3a0f7dc0adae8862fc6b79cd894e960b0d35a0bbc30
+0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) d2057aee52ef2835aaa97fa3504aa55a1d275e60e9e53df4cb5541409a3f0727
+0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) a770691c3a6d7963ad7b981da33a1cf748af6507ef69b13439bb378cec7722dc
+0070 Seat(1) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator aff02c10838c01bfc340e251a6dd014d8afedfb8f9624ead1189386f603c8bd6
+0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) 974dbd307979c3011eae3246ddcd950274ddfec5ada9c888f6a46708d20d63e8
+0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) 14664c7dc0945418f3293dcecfaf23857f58b8164bf307af6c644a52d64da6af
+0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) a195b46f21961d9387471c23cbd6c5a32b16f5676007bdf7dceb97adc0bac546
+0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) 6bd728071bd302ec5ac05e5e35ceb602de46a9f62e2a02a833a6590b99baf2e9
+0071 Seat(2) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator ad2389a030c1791493713714c37d654450acf652ca3abda6c2cf92cf8b5df0fd
+0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) d1c6a66cdef7df5e759b11f2b301b98ab0ad58e65b36641fca68157d1be11b43
+0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) d1b4f6ac6a693eae0b55306e28c5d237e937be3269071cae211f706719a69aab
+0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) 110a92f23bb983a85b45b541330ac486eeddf9ba51d3509d64ac57d2eaba2afd
+0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) 7667eb88e74d8f1ca3c52c6a83254845f144fd1499fe52c80dc1dc54d16a24a9
+0072 Seat(3) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator 149934b78a2d7a1578bd283bee5979501a4b536b067fea87bbd14fe3b90e90e4
+0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(0) cf2a6e50b96dfa7f35c61e42687259345d4d261017da2deb62b8d659cea57c19
+0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(1) 6ae9d531c9c43e52c7016ea328c9ac6e84758bc5d094f83efb37aadb919b8187
+0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(2) 9f690815914d29b14252cae402bc0217fb5ecd6f05c2fab724e0a8cae35f76e9
+0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Seat(3) 62ae38ed4957b5d9a859cf3fa801c892dd4ea59326f816c91a0c6bd5a5ffe4c1
+0073 Seat(0) Card { rank: "A", suit: Diamonds, declare: Some(true) } Spectator cb4bc70b433c815bad221501af5fee03cbca03643ee7c1df5be739d8aa50e9b0
+0074 Seat(0) ContinueTrick Seat(0) 9c18655a8f8a2182c39ac81bd9e10b91a1339b46fe6eb617f67046b884b892b2
+0074 Seat(0) ContinueTrick Seat(1) 1e7f1dc9458103e02a91ba195045fb993a33a41dcebc97ecd5c4dba51e38f179
+0074 Seat(0) ContinueTrick Seat(2) 0ca354eab7e35a9404a673944e45031553fbc17e5d8a3bebcd678c12789da7e5
+0074 Seat(0) ContinueTrick Seat(3) f5bb5ad90f6479c3ad50f991680be60b6ca960826b32d7a5b757b926bc1fcabc
+0074 Seat(0) ContinueTrick Spectator 23608400fda6cccbbd4c291b32b318b43800a9eefdda1f11fdddfb8e1006c893
+0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(0) 2502e7a2d070316730a6c576a0ede8a9f62514e80c450f54124efe130e38301a
+0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(1) d9cb6acfef4019bde2ee6584462d74f3f7eec680ac6ca23db717395753ca9ceb
+0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(2) 3517eb2a53e430d03135df50bd0bf9883e7c6bea10d7eb95322e41f98e2735b4
+0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(3) 8b60e278ffb8fb286dab3cd02a93d13ec047b4d83c7d1138fbc611a8df3ada48
+0075 Seat(1) Card { rank: "8", suit: Spades, declare: Some(false) } Spectator 33089bc53726300fdbd05b0da05269867c1ca556bb84a8f18d90efb1b5e566eb
+0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(0) a6930873d3c79275336e18dd1933973c0ec6083b6f12d6effb9ea13c8d82125d
+0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(1) 201be63809ecdd6ba65532737df86827f12d1cf044016abfe684b1ad59bc9100
+0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(2) 7cf1ec059dd2f91af810fc96ebf29f0b8e275e05b7ae11ee6b3f6d6bd65cf11f
+0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Seat(3) 89bb056697aa57457ba0ec036ac1e4c5cf18a93e5a7031b0fa5005035b034784
+0076 Seat(2) Card { rank: "10", suit: Clubs, declare: Some(true) } Spectator d390e575ad1154d41f99bce23c9dcdbbdcaf0d8aecd588b2ad5aacd19f8eda3e
+0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(0) 67155e0fd477c280eb2811fd9663c2d7b1c44a5f3c65abe3980a1cbe87b6dc12
+0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(1) ef08e2d67d9e6960375e2b3da2cccbc1bd56712a06988f63aa88dea92d5e3703
+0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(2) c0f85e8154cbe50d091c68251128339f74447918e7ee4f57dbed5eef0d797e29
+0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(3) 3175e488eed4316cd7997271e94015279bfb0e109543e08b9a92ecf4dcbb9f9e
+0077 Seat(3) Card { rank: "9", suit: Hearts, declare: Some(false) } Spectator ef93bae4224bf8c6b2a53b065a7c0fb18b106ef152ec73dbf136cd16582ec5ac
+0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(0) 7726ed05707172b1aa3e9f21f2d5521112def84e5f21238eb1cbab6254b2c171
+0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(1) a19d51cd39a0d288614a56150192cf75dc5692b5782a03dd27b11e37b3c5b4b6
+0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(2) e06b9c71612e2b3f24224df60078b956e8577cd8b9f1a6606e0db055a1c6900e
+0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Seat(3) 1ad5bc251696533bd4cbbd93d7a8fda19118dd3e0c92550f76a890ee5fd18fad
+0078 Seat(0) Card { rank: "10", suit: Diamonds, declare: Some(true) } Spectator 0127fc45367bd94ee878f988585f8225019b9254c9a2e6ae377f44022f76579c
+0079 Seat(0) ContinueTrick Seat(0) d015ff85d22218cddd714c185fae2738743d01333d0648fb29a08ba1a310171d
+0079 Seat(0) ContinueTrick Seat(1) 0b3e5cefbd16c643bb02fcef0ea1e7ccd2fab12f187156e2a7334551515629e0
+0079 Seat(0) ContinueTrick Seat(2) 2e8d8b0df463d2d59d6d97728e601887bef3f2d3fd8199e44c33830a0559c39b
+0079 Seat(0) ContinueTrick Seat(3) 81f662808e413f58fe3ce7441b6431102814b988ae2634d7f2fe0d3eec81d81f
+0079 Seat(0) ContinueTrick Spectator 6c53d27b19df3cd2530cef625ca17c8c99736e2db173ce27ca415e492108ed90
+0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(0) d0c26dbf008e0ea63d5b123863be33e14e61362b5083d79f194b64ac2c1dcdd2
+0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(1) 5d4b91dc5de3c20da716515731ffcc1b2b6f56c84b38ffa2dfb27a58417addbb
+0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(2) 6db0959d32a9b01cfac8fdb8e9782b8cc1d84853d801cc5c8be67bfebc442b9c
+0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Seat(3) 9a5a2c7d1733b619c80b4db4c263c7a990b9cd4db2c58882358399e525fb7bc8
+0080 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(false) } Spectator fb5b65a260fd3dd0a88ab897d800bd08cf2a87df59fa70aa73b6ff50f5bbfa3b
+0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(0) 6c68afbddd702604b03f05cf7780954c2a9fc5ff9f1243a87b5c10d67ea6d119
+0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(1) e851531b5e1121ae6e153e5dafd4fa72c1b0139760bbc5b12354bf1cbe71cc0e
+0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(2) 8894c680de06fc58b599bcbeca63d02f36c1fb799e699db685cf0b63a06c3f19
+0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Seat(3) 683d528cc43afd6f883d5b8dd9250bbb8673d747e3531601d3437446b7a096b5
+0081 Seat(3) Card { rank: "Q", suit: Diamonds, declare: Some(true) } Spectator 1a578025920ea515d2e1e2e05bf97f2a4aeb75d483d11a9901097c8feb8c4f02
+0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(0) 9f60e864aedabbe5f502f271f49a9eb60547c36808b76f55dbfa126536ad14be
+0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(1) 2558a07de640cc5bf6a938d2deaafdfb4b178576562f3751649db22cd7da35ca
+0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(2) 49ae0f33492c189dbc9fc45a05e0f0b00d963bda5a35ab04b7e9e452e9a4dcf1
+0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Seat(3) 63803faa83a359760790123648ee1812ad6da0721fbeeba577a7d1f65eb12bb7
+0082 Seat(0) Card { rank: "7", suit: Diamonds, declare: Some(false) } Spectator 81797bab12bbbcc10c32829ea777b8abbf2bf63decff3b1068cee5aee13d9049
+0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) a9feaa4ebe052948eead605a468db528298c5840fb4548bba0fe186d77856765
+0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) 4a7250e620b1364e4980448541fb15939a2fbd311c183dd3be33639ce0a093f0
+0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) 515bc8f20083d25c775e5e61be9bc1ca93a9127f499527597865a5c2839fa066
+0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) e06176c9116c67a1639202235f0663e059cba76ab86153e8198cbdd1f516611c
+0083 Seat(1) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator f86b5db48b04aa81a16ccf43528f460a07cf68cae2271798207abc9686cdf891
+0084 Seat(0) ContinueTrick Seat(0) eab5116004b8bda57a170b71c9484b953ed0273b3ab7e4c5d1a59bd44b9483f3
+0084 Seat(0) ContinueTrick Seat(1) a824bd2d672ff5697319a6d477d3c900606fa2c7c4748bec315cb992983baa44
+0084 Seat(0) ContinueTrick Seat(2) 1f14251fe7d0095da33bd8eee84b01d37136d0328d4c40f30ab665a4454d3d13
+0084 Seat(0) ContinueTrick Seat(3) f769e918321a908e9aafd4c31da6dd651ddc478ba55bff19799f4c1b21c8824e
+0084 Seat(0) ContinueTrick Spectator 516ad60f51adfa3bb85e2d7e1a3b056a78e455ce38b4b25144435efde1e9210e
+0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(0) 982f4ba0f0a2997227e25309919a1e44781bd9f013a8ba2490c9b5c5d62624fb
+0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(1) 6e5fb0a5320266aeb5863985fd7287abae9344d8c4f1df0a233cea1c4da99019
+0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(2) ad0906f1f07b63e5a53d6127a360ef9f883412398f3fdea82a70566672272cb6
+0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(3) 407a350c106defaa0e554f1b76fd11173b2e994f042f028ca424d13623f5fe2c
+0085 Seat(3) Card { rank: "8", suit: Hearts, declare: Some(false) } Spectator 0d258c479f00ae64c327b02c031061a2cadbc17d0ff66b420c9bb43ad966564a
+0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(0) 54fab92f418b596b0550dc0b0c09da462dd1dd15d3fb3ca52de53033fff0a7f8
+0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(1) 5eed7559fc0f0659c39207eee52057a51ed8e817e3f68ff2a1609e33d18f2849
+0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(2) c507961b37eadee53c31310823d12eb7275dffb06b9f1730c015985b088a5619
+0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Seat(3) cfb3f90e2cb25e4b43557f1102ac56726f313bde851d4448cadf0bf9b1c56660
+0086 Seat(0) Card { rank: "7", suit: Hearts, declare: Some(true) } Spectator 5e2ee9a62075fc29a641ba5bd90290ee3b23e308bca9a576391337ab70e4e9df
+0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(0) 2dc61a2fbde8552afce58b278c691c4056e1e856f5b15ebe305040d1031001d5
+0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(1) cd88061884d4011881024d9b783abe835deedce8df8e6faa24a61f1fd43bc734
+0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(2) 673ae7dfaed33aaf7882b59695d9346c6f511ec5a8265285f378d7a1fecb6825
+0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Seat(3) 98bea9f691267e001ae7ea174e16d590bd57330477c1b2b74a3ebb03ec664215
+0087 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(false) } Spectator c1ee2dd73b080a41d048ef1b071a06aebc46afe3728b6290270ae57fe347e9eb
+0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(0) 334ef7c4dc3491a7e98b837c2939ccde98711b5c9c31b827773eae4950689657
+0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(1) 162d9fbaca89fdf54a627446fd082a5017de0f2ce9916686a6c5d3a1da2f716b
+0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(2) 351be283b84d93022a887b5ead53d65c75b15955b3e4d1766e78266b9760a97c
+0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Seat(3) a7e7d90b5870141827e29cb1ad493e8a3a8499d7c26c95d71af9dc45638bd3a5
+0088 Seat(2) Card { rank: "K", suit: Clubs, declare: Some(true) } Spectator ee18602f75b42536b355bd40c7e315cd5a2ad56f558c70ddca73d4292e3fafdc
+0089 Seat(0) ContinueTrick Seat(0) 8e39ab2760faf8ffa351fc9f46fbfc7f4a4f7a644653a0fd2111078d2ae50d26
+0089 Seat(0) ContinueTrick Seat(1) f1b8eb9aeb48ce84211c1da2c0b4fadc6270078ee126a9114e8187e4ad439ff0
+0089 Seat(0) ContinueTrick Seat(2) 609c9ce820ee888660aaac00b3374f29bc62ea888b6c457eb99de9fc3264a637
+0089 Seat(0) ContinueTrick Seat(3) 2e2f28d3d1168f8f136ea74a79779ef623279b0a34418bc842d59e40aef952da
+0089 Seat(0) ContinueTrick Spectator c1485e9fed8e00850607b4e8245adae5026eb42f5a6774aa0571a70ad702dccc
+0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(0) ec7e026d776b86365893c19df4ff896f590122f544f7540842f0871ff6b01eb8
+0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(1) dfa0f3235c48375cdc42f2dc666ef4abd9467447e6237f6b10a34fc3cc3a64b2
+0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(2) 4464c79ee425d711babee9bc6c86523f1cdede7c594afedda38362efa79dba02
+0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Seat(3) 09905654275da1151a8d5e33958361b69d45c06391c7b235c142556562b39746
+0090 Seat(2) Card { rank: "8", suit: Diamonds, declare: Some(false) } Spectator b4d442c0b55779c96f72d9be74961c2e8f0ab986c0efd959d8761f11a70979a2
+0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) 927edbfbcb568e84b35bc993a4e8aa62e42da6713846bf5dc3f960354f874d0e
+0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) 46d93385b9b9701522d4ba0b5cba77f7409858e868183b49be745b111db345c1
+0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) 34200af19afb3bf935b2a1ce7110518f422d1ee87bfc5da2656ff3f1ff99daf6
+0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) 3106b0b14ea52cab22b54163ffaa5280ef0eb33017298710afd75cee8cf07890
+0091 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator 213fd52600486246562f670956994578657ff40cfdf548ef2992d3048b835bf6
+0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(0) 9c12819959d8547fe0294ed71f6ce1aaa0c0008be671b8c21ce4bc52438f6cc9
+0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(1) 5a4ec410c563ca218b2bd9a11dc6c4aa53d53b0b98e17ed54c10390f62435642
+0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(2) eed7347f6f6d30ba7ffae340b8ea1ccb77368813b2a3d73eda8f1d47984da78a
+0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Seat(3) f1a9c5a6a576551abfb813477b925e496903a6ec85fb921bccf811c24e3cf1c9
+0092 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(false) } Spectator 4778df583662cd9cfe580eeb1cc2b3c542a507915b3cfbecce913772287559c3
+0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(0) c430ea8fac90343ead058f2cc2e8fe2cd54e978345526abc84071c8f7723566b
+0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(1) 240bcd3d6588fcefbe08d6e26188b540a596f9afcb57c1f56cc5fd35aa065606
+0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(2) fc1cfcfc2f138d6d98bdedf06b259dc93f55e4751f0df8f40d16ee9353171bdd
+0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Seat(3) 2a2d9e9e7fb5c3dd45dcd3714069e8e022086705c462004e2ff8acff346c60e9
+0093 Seat(1) Card { rank: "7", suit: Clubs, declare: Some(true) } Spectator 9423e15621b0d1e5f2b3ac11eb57f57a532c5dd5d2fc78b885bb7420292e46f9
+0094 Seat(0) ContinueTrick Seat(0) 34e3d0e8b1efd408dc080ba7778505aad160336ca9617cdbf5771ac81c4953cc
+0094 Seat(0) ContinueTrick Seat(1) ea45d81b00c62f15edbe5b32d8e1ed9ca7b50bf57518ca83d80cd88773b18316
+0094 Seat(0) ContinueTrick Seat(2) 66167226638bfd7f46332ed12809c0db0989e4e5ee37825ad876568844ed0c81
+0094 Seat(0) ContinueTrick Seat(3) 8c3b6af00f1ba0280c6cc87bdb23265f129b7ae2f891b9e0807809612d494630
+0094 Seat(0) ContinueTrick Spectator 60626cc878d2306c7647ee4a33a1bb148aa832f54c78d53970bfb5571a7c96d5
+0095 Seat(0) Rematch Seat(0) a692b2d5786b22c3ecc451759fd9a52a669e8a55a4713adf4ea6359f4df18754
+0095 Seat(0) Rematch Seat(1) 01322cfe91697b804aad8a630392207ac309cf1e19396202ee39ae3289db98d3
+0095 Seat(0) Rematch Seat(2) 23acd0a9f674b323886dc4933e8639977b82130cc1a5ac74a76273a8bf2774f5
+0095 Seat(0) Rematch Seat(3) 73cda484b33150c28a059a9994e499f96e36d69b102a53325c6c378ba7328455
+0095 Seat(0) Rematch Spectator 11f085e2da3dfb204715ced3506d22c9b85eb3ecedb65861342f8ab107269bc7
+0096 Seat(1) Rematch Seat(0) c88e61abb4985d0519ac581c754a474dfb27691f06ba13d4c4b79f810c3e424b
+0096 Seat(1) Rematch Seat(1) d62bcc663782e91fadf78c381583d50c8244dce3635c04870a78bb39195c8465
+0096 Seat(1) Rematch Seat(2) 19ee733f8cf0368df976564af34ce72321e6df312aff6390df2cbe42a25f3725
+0096 Seat(1) Rematch Seat(3) a21778eb722f02972248f3e44ad3b43aecc7b7590c874b6cdd7f5854341feaa7
+0096 Seat(1) Rematch Spectator 48b8ebe05a4062cf148f7b5262aa0b518ff6e83a38444879211257d2fd502e14
+0097 Seat(2) Rematch Seat(0) 98c53329628a28eea6b95ca8ff80c35abe96720190219f9f00676314cfe5e5c4
+0097 Seat(2) Rematch Seat(1) 9a9d7a78fc9cf13f3f9ac342945e8131a535f543f44c5bd096f7b9f0b0119260
+0097 Seat(2) Rematch Seat(2) 90899cf7670d81356fbd646d90ece7805f9a62f5149ba5ce656f1c8b1ee2b8ab
+0097 Seat(2) Rematch Seat(3) 86e9cb1cc96e30ed661725af98104cbf3d25d027e6fb34c84c4b206766cd308e
+0097 Seat(2) Rematch Spectator 5748911d97283622a5e621484656b63deddac54ae955979987a85319e2ee4152
+0098 Seat(3) Rematch Seat(0) 46a64958629aedea0640ca6e5d94223014799a1ea79ac24976a959570164988c
+0098 Seat(3) Rematch Seat(1) 00a61024bc9f1f64bceb8da064e2a6da0876e8fd179fba150a90d89cf10ed859
+0098 Seat(3) Rematch Seat(2) 5ee1d0effa0637049198cabdb61a8f2c9db2bdac524d30dfccc4346a3aab87c4
+0098 Seat(3) Rematch Seat(3) 18e3451919454d9919c7063ebfeeb144951e3168d4bcf6c1f76b0a7e67c67925
+0098 Seat(3) Rematch Spectator 4704b530f44d32253dbb388ca5504e4378e30807fe50f4a358204d9649fe6eaf
+0099 Seat(1) Pass Seat(0) e3cdd0076ff4e685bd496a09e3f8b394fdce8bced28b826b0b5a9ef3a8833252
+0099 Seat(1) Pass Seat(1) 8f8d4f6444b533b6cab70c9d1493b237846d39e3b4f092b06be034b5bbde11a6
+0099 Seat(1) Pass Seat(2) f7f890909a66f13e17a1987753246fad2418a3567502dc86cb6e34d588fcd06a
+0099 Seat(1) Pass Seat(3) 1e227c59328557a477bf1d07558a39c3019aa62f6a13021c03e846ce3cbdd40b
+0099 Seat(1) Pass Spectator 73770007a08f862183ffff55dafac20c565493728e917d4dd713d699deb961a7
+0100 Seat(2) Pass Seat(0) e6631cb99e00cfa3a144482f9ab5e0d8663bd4de9316409ade45ffc6a856bd88
+0100 Seat(2) Pass Seat(1) f2609f19956a7a4f820a52825e5374b250d12c7fddd95300ead2a0acf82f1618
+0100 Seat(2) Pass Seat(2) 61fac9a11b44fdde2a2301f32ba9cb528b41015cfb40e7e8b4ba3d1aa2f824a5
+0100 Seat(2) Pass Seat(3) c6f21f83acd8699142d6c9fa4266aa9cfa15109695afbd1e7dd420153bc12d0b
+0100 Seat(2) Pass Spectator 07375e82077ba4db158558794bafc5289775c43ac9b3bb09b6fa3a65f3b098a1
+0101 Seat(3) Pass Seat(0) 07435c9c31a5d6e187a5419847273169640d6cfbbd91ec265a0a884b0fc1c839
+0101 Seat(3) Pass Seat(1) bfb0805406b641062602a0033745e0b112ec9c92c7c3be51882dcd74bd5c448d
+0101 Seat(3) Pass Seat(2) 62ae3d6dc271744d4bb1daa269b372b4367e171c3e6e083d4f7d87fe4a429d5f
+0101 Seat(3) Pass Seat(3) 74f582bd93f6abdce85a35641fea5d280db55d90f8401c24a469c6d270dd4db6
+0101 Seat(3) Pass Spectator fb4b956eeb756443a6375c94a02e8dd9e79c062753fbe4a083ab1f86d3dba912
+0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(0) 948b37a65a037ad8f9aa05759214c9be6a5a6a997d0b44800e0cd3f98ea33459
+0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(1) e534eb9068b857634c61c18f3128e9ee9303c8761b3b5f0bdf6c01ac3e844c61
+0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(2) 2e36a0d565e8d6ff8c7dd5ed063a9442f0d7448129a4a0516525415ac396fa0f
+0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Seat(3) fca20a023445573f052250511ab602c097c7f2265562a43cb89b1a15c76895b2
+0102 Seat(0) Contract { value: 150, suit: Some(Spades) } Spectator 14e09d813c57c5a61b7779b2876e3e3cd15e4da6d5103e22b4bf7a2d25fe2ec7
+0103 Seat(1) Pass Seat(0) e2e30dbeb89dbf54991a09e5659c42f13e1894fa94ca7b5b953df8675e986932
+0103 Seat(1) Pass Seat(1) 84d7853ebf5f206442b445b0f56601a2e01312df170e9388f8b603968a52c1b6
+0103 Seat(1) Pass Seat(2) 5f78983e29d69bfe97c7248f4be6e9cab5672ae676a262612a074b9d19140da1
+0103 Seat(1) Pass Seat(3) 7a599b6d470c05638c060c6add6cec8daf68bf595e3d7dee835a881dd82ce513
+0103 Seat(1) Pass Spectator beb0895e23bbaa908169fcaf0268713ea096a9b55c06ff4a285f689d4d5e2435
+0104 Seat(2) Pass Seat(0) 13bef9bddbbe5cf3f4165940d6669f95ccdc71f062211542dc0fbc016317f253
+0104 Seat(2) Pass Seat(1) 665711ffd2f352e8e3df6f8d1746c951b3835bde4ff8693c10714b1d36b760b4
+0104 Seat(2) Pass Seat(2) 1900335e901b6a440db372d77c331c62693d22519eb9d2a8a06841e161ddb375
+0104 Seat(2) Pass Seat(3) 269f2e7271ed979de2a717c348d2dff4255ec0fbb516def0a511b1ea74e4b713
+0104 Seat(2) Pass Spectator 81f90593bc01c61a79210c76bc1210939d0652bf92c095de1ef83be57067b2d8
+0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(0) 3e55db4d446fde2cdc1af97ce921d92a07f628618be1a4d2fb4a779b214cd004
+0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(1) 5e5810059bfa5990a9e1761e8ca40a5d4be23dc4c4f19440d8e6780a315a7afd
+0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(2) c1565c77a9e7dd029be1dd4a89d22e0d85f714c854022d9fde9e770eaec52d57
+0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Seat(3) 661a8c13f6686d75d37226eaa8939501536689df572a7e00a93b615fd03fbdf1
+0105 Seat(3) Contract { value: 160, suit: Some(Hearts) } Spectator 423af0e5baa80455af6d5fd9b6bf512cb589d7fd110a473d49e4081b9788abec
+0106 Seat(0) Pass Seat(0) dcdeb2455b6947bc1956444477763c58fd5445c508b3dc8847c7231ea1192803
+0106 Seat(0) Pass Seat(1) bc125f8edc159d80495a22f089c4bad5d7e4f1eeebd78950682774a19d7db5c5
+0106 Seat(0) Pass Seat(2) 12ac575a3e95a67ef2bfd7ba06a10da90e53ef28b75ba2327c9605acd9fe6db7
+0106 Seat(0) Pass Seat(3) 428054c96439e6d20fd9ba8bfa7b143be24436f82d99eb1c4513ba05e3df0096
+0106 Seat(0) Pass Spectator 8ffcbdd226a539310bc2c12097ea10f4ca7fc9db3096496880937a0d47214120
+0107 Seat(1) Pass Seat(0) 75df66168647b920ccfc5f0d4735211c252b89119918548ca72a90995b4f832e
+0107 Seat(1) Pass Seat(1) 0771c4a8fd58f7c4c63a19db6775e6c1aac9cd40867dab161c86026ba229d5e3
+0107 Seat(1) Pass Seat(2) 676a7bbebdd8c38a685a7dc9ae04924c67a6d0f9e8fe40043e1e9e774f718e46
+0107 Seat(1) Pass Seat(3) 5a9f9b8a4ea564432beb3117552601739d99e86d2f783076e23b10cecac0dc6a
+0107 Seat(1) Pass Spectator fc9bd0b453475881863dafcaa594c2b0c4252b958736269b5272d561b59ca04d
+0108 Seat(2) Coinche Seat(0) 3ff2d96a1c3330f24429c8950a0b196569b96de3f3a24adc466879c8e1c0d049
+0108 Seat(2) Coinche Seat(1) 739c762207e6c6eaa50ecf049d1c7cc2ec6d86b5217209da7167efa6e4a8f20f
+0108 Seat(2) Coinche Seat(2) 7be4a7d58f17e8851778a81662db6c0ee468cb12ada248eb2abb71172f60c841
+0108 Seat(2) Coinche Seat(3) b559705f4e090ade4ac4ef2b44b0094fcb404569057ce0046a5e07885c80f2de
+0108 Seat(2) Coinche Spectator d8a6b033f2e764ca0b48d8536f81dc1099e966ea982f3b80d125841b8cba05fe
+0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(0) 8b8a7a9aac5953a0f0ab06207e954b15060ffed44354680e27f7248180a8064f
+0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(1) 3965a0b45288bf28953130bda09d89391879585e3034de9dada178e419453d9f
+0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(2) 73bad486eefe23c7844bc19b2f571bfbeea2cc75eb37922a77a6043f2253f9b1
+0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Seat(3) f8aab48c7261bd1b63f7dbd9f33280332a79d2b758c86e9f5eb455d1c37a624c
+0109 Seat(1) Card { rank: "9", suit: Hearts, declare: Some(false) } Spectator 3fa665d89e8d652752a423767a6f8915e4289d86eff53587c523cf9bb56b654b
+0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(0) 051eac0b8dbb77a7d13a267c8f8cfba5e81c567f1adfff4d1d0a9bf530632bc7
+0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(1) c04c29e537f69980ff0bdccdd25f4c7ae9e06712498daa4110597e45e1abd648
+0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(2) 7a5252933be182c0a53d36ba26df9f8300483373a65236a3ec306e4ca10a44a7
+0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Seat(3) 825ea2ba6c0fb2b958eb926786539fc8cac34c7c2e03e33bb1f698c129e4120a
+0110 Seat(2) Card { rank: "J", suit: Hearts, declare: Some(true) } Spectator 8b6ce51f51e136c98d5e6c062eb19ddb1ec2f793e68cdad794bcd55d18bf80d1
+0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(0) eb8ca5e30ba2391ce77740fc39cc5b48b49da869ae60230729190bf0295f0878
+0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(1) 5be753dded0e8dbf1857b9378b74eda1a5d90d967f85c8ff2f8ba81906e4358e
+0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(2) d3813e6eb26548917bc315ea7942415607269a2123727676c9a4f5f6410c259c
+0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Seat(3) fa4c99cad39f9fe6ac0a0e2b6e78863d831b44be1a9899a537636b2911104f45
+0111 Seat(3) Card { rank: "K", suit: Hearts, declare: Some(false) } Spectator b40f271f35288984ad69e89fa07aec296cf5433e3b1cf0415ab80a41398230d7
+0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(0) 1bc6e3c556f5a732417e7b85713e2ad6177898049ee457ff9386ba769adff552
+0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(1) c55532daf441344f1ea527f56cb63ec6a52b4ffc7e320b113978bd122b87df52
+0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(2) 364dcae61248d0deead0a2903c1f37164c0067273fd1fb9eefc68a045b87f465
+0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Seat(3) 2165c4e497bac59d9c8595e669c168cdf1e94fc14f03b277f2a2021e0938d71e
+0112 Seat(0) Card { rank: "8", suit: Clubs, declare: Some(true) } Spectator 0ebb2585f10860d1136fd27e02962a1be94f429c864758c538a5956d5a43e0f7
+0113 Seat(0) ContinueTrick Seat(0) ccdcea7276db5040dc81585af8ed98e16ebbc662fecb0871f0cd1d4eba200381
+0113 Seat(0) ContinueTrick Seat(1) 1febb582ffd35fb35c72703de584d9cf1eeaeba8c2b36bb584e4b0eaab51fe52
+0113 Seat(0) ContinueTrick Seat(2) 648da5c0649c7842d32e653b04f4e6c015c4d4b30f78087a9fe56a4737e2ab0c
+0113 Seat(0) ContinueTrick Seat(3) 16dae3880be1456475babb02fd42a311ee98815cba9208221bd3d1dbb649a9da
+0113 Seat(0) ContinueTrick Spectator c603ed76ba791d0cd614cb2682021b8f087b242bf13d25af7fe172f68b670ef2
+0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(0) 22e3bc365caaf71cb7972709eb811d9f1819dcbe3bf2920c022a5d6c6121a206
+0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(1) 4b6db3053749c9dc2d93f0c7d78a8871275bdf6923533044b9e5981ba7bbc4f9
+0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(2) 3a53dc531b1ab7ca7a6f743a1016aabda0a669caa6ee48ab9a60b3b71cd53562
+0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Seat(3) eb934e64cd7972e46cf85c6516eb5aad7d97b77be0bdd0dffead93ab3db440ad
+0114 Seat(2) Card { rank: "K", suit: Spades, declare: Some(false) } Spectator 28319bdab6889de6a6407063b827e3052f75f280f3a045c2d04c32792e4ac812
+0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(0) 9a7d7f829b37d7406dfe4ac61213fe3d80d8e6c064a3d22d14ada3d83aab34f4
+0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(1) 423dddb3bbea385a1596abd640d5cde72312ece9d0415e6d797dbab2ca5ab237
+0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(2) 0571974365d3a24ee68b9e776159568fe1b3d8781b87688c381ae1222ec5d3fd
+0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Seat(3) 2ac831c1b36356ba380ec09bd4e288d9fbce8b6897dab90c84b8e80a87699bbe
+0115 Seat(3) Card { rank: "Q", suit: Spades, declare: Some(true) } Spectator 7775a92a1a66602f097373120bbc55715b7dfd6dd56e9549f4983fb7ae80d49d
+0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(0) 0b101adc3b1fe5ad585434e3cf17c901541d52dc9d1cc7f5826bea8ebf457419
+0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(1) 52173a4e0e2c0456ca222af6aa1d133be0c9b8cbef7728e216ad0e5bc01954f1
+0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(2) 638b50c1621ee509fa685d9c4bcac1e1c732018499bb3653e9344b2c9573b77d
+0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Seat(3) 9fc091fcb5cb1d859abd338d8209966cfa141403897effb37a30d1c3d1a12f3e
+0116 Seat(0) Card { rank: "7", suit: Spades, declare: Some(false) } Spectator 09b59311e5eb7b2f9fe5dda2d61b302d16aa80b6b56881a225d35f4f52b0360f
+0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(0) 2859d071d041de2cf6b061e835be717da2f94d50f7678d6d1f9ffa4c177903ad
+0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(1) 92ffca075f4988035d0d05c37ca53ee7ee127bcd0ad42d4b9addd752acbddf29
+0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(2) 0ce6c0c182e9337b35dd31005ce67451d6488e192d22b0c66ac6666ec6cb9da0
+0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Seat(3) f54a9e65d4dc420c7325fada7d006aa3b50312bb7e91b5652d5d9d7f8ea61736
+0117 Seat(1) Card { rank: "9", suit: Spades, declare: Some(true) } Spectator f41679c467f75f3459c79941b9e5aa077970a6384e2068c48b94e4905f13da38
+0118 Seat(0) ContinueTrick Seat(0) 557d7916c427583cabc8c787245999cc480d32f21a2801b24cfc5840805980f7
+0118 Seat(0) ContinueTrick Seat(1) 70b06fbc5e0f9d273d959ae50b6a8a9249cb370a03ab92c48116fb7c3937abf7
+0118 Seat(0) ContinueTrick Seat(2) f7d61389dc8a9e3b066d4643b360fb1d37617844d6d954934ab2bab2afacfea7
+0118 Seat(0) ContinueTrick Seat(3) c52748ab8abd945a4b246020b58d70d5ea1f52a5663822a6d06fdf44201f627d
+0118 Seat(0) ContinueTrick Spectator 462a1c27e49c9acd00d45a91b4a17483a104de24c362cc2a8e5abadcf653df98
+0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(0) 8773e07d5e5f57924c73809f9ac005c876698ca253fdc99d2c71963ae8ed24b6
+0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(1) d7c911599d793c7cfe834c3a1610f5d065ac97911986f9c96f6d4a5d7f73a2da
+0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(2) d057f1cde725890c15262dafa4bc57c8257151f91983b5497d6d2f8d259a7bcb
+0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Seat(3) f15521c695e5920676073c657f6b2e0e3c64d625ed2c6a9b6e469e68d083bf32
+0119 Seat(2) Card { rank: "J", suit: Spades, declare: Some(false) } Spectator 65c6e0df73291a94aae1b33f57de912a04c4570a6d54f1b6f48a6209557bfde5
+0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(0) 2a7bfad2ef0997ac223b4cd0e082fe0cf09873fed5d7027ea633c575bb0de193
+0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(1) fcad07fb6a0fd2cc7d0c9c4c2fb1e8cbce964d0ebf1ace5ad726436638f2714a
+0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(2) 1ea02f87caa733445b48b5ef4a20f1680b10e276fa19e8ff17e09581d385273e
+0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Seat(3) 4ced2c2ef717875c7395c123285e56421ef031e1c60d519147b5898eaf93c73e
+0120 Seat(3) Card { rank: "A", suit: Spades, declare: Some(true) } Spectator 5f2b6747e1041176f981fd29c23ec3dfa03f66577a31bc37af8c5cb726f99294
+0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(0) 4a0c4878f8476398d4b84bb494617fb4026ed967d76f55b632d966cde87d075f
+0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(1) 19def5a2dd0de668a96e2b9b147003d2d58d3ee128dc14cb92ec17264c88dc55
+0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(2) ff6b490b5af4c58811c789c71c9445797ac568d6644fab3bf16d21f673e25572
+0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Seat(3) d77ef91cd22e4442c3ff82a618be6897d73d62db106cef2c11ee83b0fccebbae
+0121 Seat(0) Card { rank: "10", suit: Spades, declare: Some(false) } Spectator 8e4d459db73344ec8278e557b40bd4ea848eb388380537140e1ba2b12acdc389
+0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(0) 24ad6e4bf5b016f741f78ff3694a1324deff809085280c04e8a2e044c62690e3
+0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(1) aa1f6f0ecc89edcf811e5bb41561de3305cfd26f8f474ad2c0863daa6397b95f
+0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(2) d5584fc79fcbb96226fbb6248e4d3f6c220a5148930aaffd028f180eb131e742
+0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(3) f9732051e755d6e8318df45ad859a09684748b28dc537868389aa15a3e58bb0a
+0122 Seat(1) Card { rank: "Q", suit: Hearts, declare: Some(true) } Spectator a9ca39f9a71d024021484489c5057562c706b098973dd5a58a62c1d66b6511c3
+0123 Seat(0) ContinueTrick Seat(0) a81ffa09e89fcd3d93e34bffe2fd2efc6ec7cffc4b71a5ceb16c4cb61223ccc8
+0123 Seat(0) ContinueTrick Seat(1) 8a22b5cc870348e7897b07d314de7d7087d01d8d47644d858a75e576619eb2f5
+0123 Seat(0) ContinueTrick Seat(2) e08dafa8f803414ff2fd57b6bf4d97c1a39dce1d0cc3295c54784a2eb90a64e7
+0123 Seat(0) ContinueTrick Seat(3) 7496c9340dc4285422130bd198b07c26a4a92c85246f7013b9f9f69e674548c5
+0123 Seat(0) ContinueTrick Spectator 94b7fb86ef6b7d0c932099f5baf92b02af48246e03a22ff4b4c44169094ff288
+0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(0) 856cabc95a910b6059c4f526ab231c17c8a20bee5fcffa7d279d04a605af64a9
+0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(1) 56caa391e71f5e4df4acc7b617fd6a3b02dfc0eab2e00116bf9647aba96507a2
+0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(2) 7ca86fdff7c085c7a7c54f3ee55f310c79bec07c8c079f58b99e44c3f8e2b0e4
+0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Seat(3) 831680c8a1b9abade53c767dbe369061096758823e96035af25632cfe64f368e
+0124 Seat(1) Card { rank: "8", suit: Hearts, declare: Some(false) } Spectator b119240634e6f4bdda633de87ffa36a849759b0d74647517af9ec83cc07c22ba
+0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(0) 3ad85451bb811b39df251828427477de0ba186ac5c256b5e4edc2773117517be
+0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(1) a4ca0525413ab5d4139a7d7d0f651bd4d7349c6edfe07c3f590126d84bca8a2e
+0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(2) 50c044d4b8205679df1b8cee3188ea5225f44cb1cf639fcb1808357841f57632
+0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Seat(3) 7b174a8a475d116bb9b57039f081dddf8abb5c4f6d5d4082db3968ad7b70fd61
+0125 Seat(2) Card { rank: "A", suit: Hearts, declare: Some(true) } Spectator 044e5c6a27bd43d35351a69b7f66b0c0197727cc25e247add62ff82fafb61858
+0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(0) 344bca554562d2f9bcd1fef73fde81519199100e0f940e30f89986c22a4a6dfa
+0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(1) fb50d6755f7548910663fb340d72526cef28a463a2c1ac1672a3993759681d2f
+0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(2) 72c29ad1c2c15ae20633b51de3dcefa09448092ff7f050097f8c960cf7053baa
+0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Seat(3) dafdfea26234a11d7e2775170a26625edbd6afe135305cb0a00a390d548a2457
+0126 Seat(3) Card { rank: "7", suit: Hearts, declare: Some(false) } Spectator bb79daaeee21eef3eb9b3a643c4d95330dd244cdf613f273c9620d2707b9a851
+0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(0) 108dc3e30aa7c8000a3a21ad4646c3852a7b53b23b029f35d76ad69461bc9b5f
+0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(1) b50ee549bc27d6349dbb18291c516844ed7c801ec32793ba4479b0ecd5efed74
+0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(2) e2ba7534bfc889faf46a5bfca5212b6138dd68facf7051f96a26894dd6d39c7a
+0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Seat(3) b8a2f2513c3640176d459658a7741c53c651096ebb6cdf210b57633692ff4495
+0127 Seat(0) Card { rank: "K", suit: Diamonds, declare: Some(true) } Spectator 91c2a420b8183a41157d2cdebcf2e297b65d5655bf49989da4797f0daa4167ff
+0128 Seat(0) ContinueTrick Seat(0) de39539f7bfd6b7a0fd20cb46b459b14f56cbe109235f55342a40562b1d1063b
+0128 Seat(0) ContinueTrick Seat(1) 3653453d54b1be42bc74f24154d6e2e2960e92bdb01036cf485a08ba7bfd7611
+0128 Seat(0) ContinueTrick Seat(2) 9e7b179cfd658bccf1e4126586547e03d4d89c92fd6e32e33cb20993cd312723
+0128 Seat(0) ContinueTrick Seat(3) 908d4918272155205900da378f84740ef17d180ea677dcbcfc936bd907d05b27
+0128 Seat(0) ContinueTrick Spectator 2872764a253047a86356815080ff501df8c5992c43c838d4dbc534c127b1f867
+0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(0) f46d8330d5d44071cf8025b64ccc0f747f8ed0d0eb5598c783af786d658e7490
+0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(1) fa85a77cacff15f2268829e98fbb1f754886a3e70e28cbe18081148df153b35f
+0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(2) 58360d8bad3dd5cf4d3abfd1ef82e32fa4f57df49a0ffb9dbebfcabd23ae626f
+0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Seat(3) a477eae79e85302659526b7af8e4612c27f54300f96b5d1d2f4dc4dbfbf2aa49
+0129 Seat(2) Card { rank: "8", suit: Spades, declare: Some(false) } Spectator 9fbfaec3cde0bfc1ec5ec77aed9cf09c79f08d53e25a64c1330dea13ba3d624e
+0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(0) 6959dfb9e80bbde53b0ad2b6476cb4a9a370e66bef06f9a6a3de9fbcc8916a45
+0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(1) 171548b0433c6ec71b471b867463c8f2ac783889f0f6c23a76a9a019d0578f99
+0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(2) c032d70d50c1f1180cb8b613dc36a698a381114f53fe6bf775275841b187a4c9
+0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Seat(3) 5d04169446e0d045ce0cfdd34c7f10c047c81290343dd5e8d36036f320701eca
+0130 Seat(3) Card { rank: "10", suit: Hearts, declare: Some(true) } Spectator 1d1690fa0883750792aacb232ffca62113cb7f2a904df32e8e96325bbf724b0e
+0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(0) bf6921e6e11472996da05428b28fde98191a276cb7b465a230c000d8018b38fe
+0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(1) e0f7e5a3157b6e90874ee0e12a38fc1cd51eb9ad7bddbe665d6ebeddf2bcc844
+0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(2) 144bae31eca610a11082cbb75f9d53fa972b23d9fe8afcee523a7a1e87747ad2
+0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Seat(3) 71faa33a7b5e6497c2ad3b6a203b3b2212ab15e95c78da5501ae852889418d28
+0131 Seat(0) Card { rank: "10", suit: Clubs, declare: Some(false) } Spectator be5065b135ce23db75c6f10726a9082fda869e2d365ccd0148564ac1bd5c353e
+0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(0) 0cc78e43b0debbda2437fec67fc9fa1fb78d1c264ccd5883758363c894af2b52
+0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(1) ccf5914d99d7f14d94e24db1f187b2a6c27a0997386e480e101ec54fbe7bb704
+0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(2) f769531a6a79bdf22cd3810cff49502e3f164b9ba79678b1afd11313fa4b7b75
+0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Seat(3) 33e1818aafa7b8fc43291f60eaf5cda25189ae935964dcbe45dcef2fb8bcf7d6
+0132 Seat(1) Card { rank: "8", suit: Diamonds, declare: Some(true) } Spectator 408009470da65fa5b083cc8572e6b72ece19a829abbd8c76cb9426874a4ffbba
+0133 Seat(0) ContinueTrick Seat(0) 7fd4b334f3aa48a7094e577f897ab450aef9ccd7d086c71a4839103f060736a5
+0133 Seat(0) ContinueTrick Seat(1) fb7ec1e1c73ea70612dea3c702c48bed3c3d04378031ff2cce8d159364455f5d
+0133 Seat(0) ContinueTrick Seat(2) 5f1fcbabc36f2150bda1549e913559fdbc75f29eaa4b9c42374da781db8e4563
+0133 Seat(0) ContinueTrick Seat(3) fe371b32c580c357d08a8943417e07d9bf0936aa9ad6519ec0301ad85051fbb7
+0133 Seat(0) ContinueTrick Spectator 73827528a9c125b0b7d47fc93fa9043d11cab1389df5c3189fc684bb0b3764a1
+0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(0) 00cfb8213341b4cbf75e88f4d7be0fdc38db9fb472393f15b000988188659fd9
+0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(1) 9f5a1c19da51553efb18b2809351544bde8c881c53100d89d2fe6096fb316ae2
+0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(2) f70d63dd16f33dd6500359cebe652d7bfe2087114ca7d400ae69187cde9e10b9
+0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Seat(3) 99a786488e3e54f6698f4078fd67a3727fbfef41602786377fde699983ca5466
+0134 Seat(3) Card { rank: "10", suit: Diamonds, declare: Some(false) } Spectator 4ac880d7faf99fe28d9da96f829469402775beeeaa9e3f95a1956a568a3d6982
+0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(0) b22011c58168d2551527c24e425d37aac21da64eec86442b29e4253a79abf32d
+0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(1) be43d311b9b5d5423e55b9d92db4e9a06b0b0a107e4c89ad69db627890846c55
+0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(2) 0a5fe5f87547299f088e29e7148b9f179a767ecf4d2252e624569aadb8cf2ddc
+0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Seat(3) a79f716df6f57695d56f6ac88fa0d038870da1568353890361a62bb520e6fc6d
+0135 Seat(0) Card { rank: "Q", suit: Clubs, declare: Some(true) } Spectator 25d00077f9c799eecfdcf5ad605aa3adf69153d9add6f0beca5c025da2bacb79
+0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(0) be9ee178029b8401f7ba47c8f5f067e6eaa5d6eac8f9674dbfb511cd34570016
+0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(1) 744b25680c0e9a2070f94c4d192889a5dac4acfe8bb3ad7a803922d93c98226b
+0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(2) 8bcf9615f5ff030b2180a7003c43c316b12675d67ec7448d843b72a7e35fb10c
+0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Seat(3) 7cef9b629fa41d6f92a9dd146d5f95cadb3b2ae92f2217aa39800b68c0b6a867
+0136 Seat(1) Card { rank: "A", suit: Diamonds, declare: Some(false) } Spectator 6dfd3d52fa125e878809e4a57c56d117745dd2864a3ced97013e3e38939bd16b
+0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(0) 15d0c0305a748287ab8d2e8f6c3e14caf4a99d388f386b39a795fb82d70b7970
+0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(1) 78a60f4f6c7cda3b8fbfab0bb07d17420776dc6f289b4f035685d0eb058417d1
+0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(2) 82f411ddc175bffa97654cac47a19707c4f9b7435af8eb2b8b36dfae94f2dde9
+0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Seat(3) 45bcdf83a725c32e5b27cfd428c8c4c53b442194f0dd338ec1794069c37e5732
+0137 Seat(2) Card { rank: "9", suit: Diamonds, declare: Some(true) } Spectator fabc506c0fb7b1c0d3d8ef873e9ab688ddb10b2d1c5969eed5438518e3a4d679
+0138 Seat(0) ContinueTrick Seat(0) 83b8a550f671d5bca5be205c7a39f33d7a6a4a0087d96575238a0d310104d8db
+0138 Seat(0) ContinueTrick Seat(1) 4d06294aedf1fc8d3e1954f8c5de4907b7e3c09b47fd11f1de2f63b38d635ee6
+0138 Seat(0) ContinueTrick Seat(2) a5d4dbcfcd5abee3dfa269044da6952a435a544161d4ff3575aad5769c759935
+0138 Seat(0) ContinueTrick Seat(3) 50352bad20d0b7fdb165160292984f7424ed71ad947fcec89e136f2ede8dad21
+0138 Seat(0) ContinueTrick Spectator 948dd3b5402429ef0ab1612ec01d4f9ab9eb6b2b2db08d2682698cd43918824d
+0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(0) 4818a8ab3e273b4f53a08f4c3d7ed26cbf763697fc5b1a9f6588a4ccacc50603
+0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(1) aad9756b5c157a073e457e603ab73f53e128a287530af0fc2803f6fdae20a0c9
+0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(2) 73288305eedf2f0d850daedda0a02448dd77b1b042f56e397ce8fc88ad031d84
+0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Seat(3) a26f39560c583e9c06c3bfd164fee0bb053af7e4dfcddb2edcd47a4d0b32088d
+0139 Seat(1) Card { rank: "J", suit: Clubs, declare: Some(false) } Spectator a88f00e0b58d8459f85e4206b050252593c1e457709cc06317a28b6d349fa226
+0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(0) 263d458efd1ff653d51010483540ed144265ee5c82d62f5389847bfebd39620e
+0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(1) 6feb28273bac8eedb93b9195ce859c92ab05d890b1484bad84610216b1f279f9
+0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(2) ab2624d7938eeba534bcb02bfadba5b3f64f2d971b4cf2c617d70382ea49f7d2
+0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Seat(3) ad2c0ddee157f22583b5891818d989ea4b3f925851c58d3738d179605a7dd0e3
+0140 Seat(2) Card { rank: "J", suit: Diamonds, declare: Some(true) } Spectator 673e4430cdf462cfc5eed3ac4eba958dce9e72506b897aeb442b28ac51487759
+0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(0) 6d0a5889fc9fc68fdcf3a3f38c31c4b2952c687a3faed7999436928b132d0395
+0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(1) 596f19ad0622f5a789b9c34ed06ede03c742ddfe698cfc9ffc7f792414a859fc
+0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(2) 33f864f412a3a34ef60826521b0fd350dbc402759075ead40e077ff403b60c4a
+0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(3) b0964c5c707bff33267f47c4795ac9e3f641a7b3db60f531ee68d0dc576a0028
+0141 Seat(3) Card { rank: "7", suit: Clubs, declare: Some(false) } Spectator b5b5cc5daee4e8d9b9d33a5539e0828f1b5c8f53bf575e302d84b16a5dbb3c0d
+0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(0) 15b91510ec4155c147acc89e5c2158eccf2ca815ce0d2406f6c7b7be306b63d2
+0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(1) ab7387850133a5bb1e2a051e5e56a9801fe5f97050ea30316790588786201964
+0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(2) 4a80ade0c672493fb59d94b335290017ad543c20f013cd3252116ef13597fcce
+0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Seat(3) fc6a4600834053e6b20ce53f846e47b9047f713c1dea2199b050a26a8b4bb611
+0142 Seat(0) Card { rank: "A", suit: Clubs, declare: Some(true) } Spectator a8b12efa8c2320dd396d74687fcd42268c1b5fe74c06fbef4402640e5a4dfb18
+0143 Seat(0) ContinueTrick Seat(0) dce7b82c31c35d355ee93dcf47c806f09dc2dfe1ec3e21dc75e4307bcf9974d5
+0143 Seat(0) ContinueTrick Seat(1) 751d02fbf19f961ca154a731da7391c9bcd9864f5c2ad18bb048a3c847b66697
+0143 Seat(0) ContinueTrick Seat(2) 95c402d492843f379fd0797825e4ee1aa673a581966a300bb1df55c6d36cad83
+0143 Seat(0) ContinueTrick Seat(3) d8be70e733621c6c6a3d0e167d96af90ea547a87fc93fbd63f650ed15d41b2a0
+0143 Seat(0) ContinueTrick Spectator a6235c9ad996737bb3ccf3a83c612ee1b07898029cfb0fa0f5f51e6ff395708e

@@ -363,6 +363,9 @@ export const el: Dictionary = {
   "Ready": "Έτοιμος",
   "Waiting": "Αναμονή",
   "Bot takeover": "Ανάληψη από μποτ",
+  "{0}'s seat went to a bot.": "Η θέση του/της {0} πέρασε σε ένα μποτ.",
+  "{0} took their seat back from the bot.": "Ο/Η {0} πήρε πίσω τη θέση του/της από το μποτ.",
+  "A bot plays your seat until the next trick.": "Ένα μποτ παίζει στη θέση σου μέχρι την επόμενη λήψη.",
   "Disconnected": "Αποσυνδέθηκε",
   "Connected": "Συνδεδεμένος",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":
