@@ -11,7 +11,7 @@ permissions:
 jobs:
   debug:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,13 +19,28 @@ jobs:
       - uses: ./.github/actions/setup-rust
         with:
           cache-key: clippy
-      - name: What rustfmt would change
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: Capture each lint step
         run: |
-          cargo fmt --check > /tmp/fmt.txt 2>&1 || true
-          cargo fmt
-          git diff --no-color > /tmp/fmt.diff || true
-      - name: What clippy says
-        run: cargo clippy --all-targets -- -D warnings > /tmp/clippy.txt 2>&1 || true
+          : > /tmp/steps.txt
+          run_step() {
+            echo "===== $* =====" >> /tmp/steps.txt
+            "$@" >> /tmp/steps.txt 2>&1 && echo "EXIT=0" >> /tmp/steps.txt || echo "EXIT=$?" >> /tmp/steps.txt
+          }
+          run_step .github/scripts/check-no-build-leftovers.sh
+          run_step .github/scripts/test-auto-update.sh
+          run_step .github/scripts/test-pr-title.sh
+          run_step .github/scripts/test-collect-release-packages.sh
+          run_step cargo fmt --check
+          run_step cargo clippy --all-targets -- -D warnings
+          run_step node --test crates/beelot-server/frontend-tests/*.cjs
+          run_step node --test lighthouse/tests/*.test.mjs
+          run_step node --test real-devices/tests/*.test.mjs
+          run_step docker run --rm -v "$PWD":/w -w /w fedora:42 .github/scripts/test-rpm-repo.sh
+          run_step docker run --rm -v "$PWD":/repo -w /repo rhysd/actionlint:1.7.12 -color
+          echo done
       - name: Post the logs as a PR comment
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -37,12 +52,7 @@ jobs:
           const body = [
             '### debug-lint (temporary)',
             '```',
-            '--- cargo fmt --check ---',
-            fs.readFileSync('/tmp/fmt.txt', 'utf8').slice(-40000),
-            '--- cargo fmt diff ---',
-            fs.readFileSync('/tmp/fmt.diff', 'utf8').slice(-40000),
-            '--- cargo clippy --all-targets -- -D warnings ---',
-            fs.readFileSync('/tmp/clippy.txt', 'utf8').slice(-40000),
+            fs.readFileSync('/tmp/steps.txt', 'utf8').slice(-30000),
             '```'
           ].join('\n');
           fetch(`https://api.github.com/repos/${process.env.REPO}/issues/${process.env.PR_NUMBER}/comments`, {
