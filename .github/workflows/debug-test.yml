@@ -23,18 +23,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: ./.github/actions/setup-rust
         with:
-          components: llvm-tools-preview
-          cache-key: coverage
+          cache-key: test
       - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a
         with:
-          tool: cargo-llvm-cov,cargo-nextest
-      - name: Run the workspace tests and keep the log
-        run: cargo llvm-cov nextest --workspace --retries 1 -E 'not binary(table_save_cost)' > debug-clubs-log.txt 2>&1 || true
-      - name: Commit the log to the branch
+          tool: cargo-nextest
+      - name: Run the server tests and keep the log
+        continue-on-error: true
+        run: cargo nextest run -p beelot-server --retries 1 > debug-clubs-log.txt 2>&1 || true
+      - name: Commit the log to a side branch
         run: |
           git config user.name "Emile de Weerd"
           git config user.email "emile@deweerd.fr"
           git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           git add debug-clubs-log.txt
-          git commit -m "debug: workspace test log" || true
-          git push origin "HEAD:feat/us-232-clubs"
+          git commit -m "debug: server test log" || true
+          git push origin "HEAD:refs/heads/debug-us232-log"
