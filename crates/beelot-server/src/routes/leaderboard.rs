@@ -1,4 +1,5 @@
-//! `GET /api/leaderboard`: the best-rated players of a variant, and the signed-in player's own place.
+//! `GET /api/leaderboard`: the best-rated players of a variant, all-time or in a season (US-230), and the signed-in player's
+//! own place.
 //! `GET` and `PUT /api/leaderboard/visibility`: whether the signed-in player is hidden from it (US-069).
 
 use axum::extract::{Query, State};
@@ -11,6 +12,7 @@ use crate::app::AppState;
 use crate::auth::MaybeSession;
 use crate::db::ratings::{self, LEADERBOARD_SIZE, MIN_MATCHES};
 use crate::error::AppError;
+use crate::season::Season;
 use crate::tables::messages as msg;
 
 pub fn routes() -> Router<AppState> {
@@ -25,6 +27,31 @@ pub fn routes() -> Router<AppState> {
 #[derive(Debug, Deserialize)]
 struct VariantQuery {
     variant: Option<String>,
+    /// `all` (the default), `current` or a season's name such as `2026-Q4`.
+    season: Option<String>,
+}
+
+/// A season the page can show: its name and the instants between which its matches ended.
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SeasonInfo {
+    id: String,
+    #[serde(with = "time::serde::rfc3339")]
+    starts_at: time::OffsetDateTime,
+    #[serde(with = "time::serde::rfc3339")]
+    ends_at: time::OffsetDateTime,
+    current: bool,
+}
+
+impl SeasonInfo {
+    fn new(season: Season, now: Season) -> Self {
+        Self {
+            id: season.to_string(),
+            starts_at: season.start(),
+            ends_at: season.end(),
+            current: season == now,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -52,6 +79,10 @@ struct Leaderboard {
     variant: String,
     size: i64,
     min_matches: i32,
+    /// The season the rows are of; none for the all-time ranking.
+    season: Option<SeasonInfo>,
+    /// The seasons to choose from, the current one first.
+    seasons: Vec<SeasonInfo>,
     rows: Vec<Row>,
     mine: Option<Mine>,
 }
@@ -73,16 +104,43 @@ async fn leaderboard(
         Some("SCHIEBER") => "SCHIEBER",
         Some(_) => return Err(AppError::BadRequest),
     };
-    let entries = state
-        .leaderboards
-        .get(variant, {
+    let now = Season::of(state.clock.now());
+    let season = match query.season.as_deref() {
+        None | Some("all") => None,
+        Some("current") => Some(now),
+        Some(name) => match Season::parse(name) {
+            // A season that has not begun has no matches: it is not a place to look.
+            Some(season) if season <= now => Some(season),
+            _ => return Err(AppError::BadRequest),
+        },
+    };
+    let entries = match season {
+        // The all-time top and the current season's change with every match: they are cached. A past season is final and
+        // is read from its index.
+        None => {
             let pool = state.pool.clone();
-            move || {
-                let pool = pool.clone();
-                async move { ratings::top(&pool, variant).await }
-            }
-        })
-        .await?;
+            state
+                .leaderboards
+                .get(variant, move || {
+                    let pool = pool.clone();
+                    async move { ratings::top(&pool, variant).await }
+                })
+                .await?
+        }
+        Some(season) if season == now => {
+            let pool = state.pool.clone();
+            state
+                .leaderboards
+                .get(&format!("{season}/{variant}"), move || {
+                    let pool = pool.clone();
+                    async move { ratings::top_in_season(&pool, variant, season).await }
+                })
+                .await?
+        }
+        Some(season) => {
+            std::sync::Arc::new(ratings::top_in_season(&state.pool, variant, season).await?)
+        }
+    };
     let mut rows: Vec<Row> = Vec::with_capacity(entries.len());
     for (index, entry) in entries.iter().enumerate() {
         // Equal ratings share a rank.
@@ -100,14 +158,38 @@ async fn leaderboard(
             matches: entry.matches,
         });
     }
+    // The current season, then the past ones that rated a match, newest first.
+    let mut seasons: Vec<Season> = ratings::seasons(&state.pool)
+        .await?
+        .into_iter()
+        .filter(|listed| *listed != now)
+        .collect();
+    seasons.push(now);
+    let seasons: Vec<SeasonInfo> = seasons
+        .into_iter()
+        .rev()
+        .map(|season| SeasonInfo::new(season, now))
+        .collect();
     let mut mine = None;
     if let Some(account) = session.account()
-        && let Some(own) = ratings::of_variant(&state.pool, account, variant).await?
+        && let Some(own) = match season {
+            None => ratings::of_variant(&state.pool, account, variant).await?,
+            Some(season) => {
+                ratings::of_variant_in_season(&state.pool, account, variant, season).await?
+            }
+        }
     {
         let hidden = ratings::is_hidden(&state.pool, account).await?;
         let listed = !hidden && own.matches >= MIN_MATCHES;
         let rank = if listed {
-            Some(ratings::listed_above(&state.pool, variant, own.glicko.rating).await? + 1)
+            let above = match season {
+                None => ratings::listed_above(&state.pool, variant, own.glicko.rating).await?,
+                Some(season) => {
+                    ratings::listed_above_in_season(&state.pool, variant, season, own.glicko.rating)
+                        .await?
+                }
+            };
+            Some(above + 1)
         } else {
             None
         };
@@ -122,6 +204,8 @@ async fn leaderboard(
         variant: variant.to_string(),
         size: LEADERBOARD_SIZE,
         min_matches: MIN_MATCHES,
+        season: season.map(|season| SeasonInfo::new(season, now)),
+        seasons,
         rows,
         mine,
     }))
@@ -169,6 +253,9 @@ async fn set_visibility(
         "SCHIEBER",
     ] {
         state.leaderboards.invalidate(variant);
+        state
+            .leaderboards
+            .invalidate(&format!("{}/{variant}", Season::of(state.clock.now())));
     }
     Ok(Json(body))
 }

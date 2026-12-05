@@ -340,7 +340,13 @@ test.describe("the pages", () => {
     await serveApi(page, {
       account: signedIn,
       routes: {
-        "/api/leaderboard?variant=CLASSIC": { rows, mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 }, minMatches: 10 },
+        "/api/leaderboard?variant=CLASSIC": {
+          rows,
+          mine: { rank: 4, name: "Manon", rating: 1680, matches: 37 },
+          minMatches: 10,
+          season: null,
+          seasons: ["2026-Q4", "2026-Q3", "2026-Q2", "2026-Q1", "2025-Q4", "2025-Q3"].map((id, index) => ({ id, current: index === 0 }))
+        },
         "/api/daily?day=today": {
           day: "2026-11-24",
           variant: "CLASSIC",

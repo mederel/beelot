@@ -441,6 +441,11 @@ export const el: Dictionary = {
     "Το όνομα που βλέπουν οι άλλοι παίκτες στα τραπέζια, στο ιστορικό σου και στον πίνακα κατάταξης.",
   "Save name": "Αποθήκευση ονόματος",
   "Name saved.": "Το όνομα αποθηκεύτηκε.",
+  "Ranking": "Κατάταξη",
+  "All time": "Όλων των εποχών",
+  "{0} (current season)": "{0} (τρέχουσα σεζόν)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Η σεζόν είναι ημερολογιακό τρίμηνο (UTC): οι βαθμολογίες ξεκινούν από την αρχή την 1η Ιανουαρίου, 1η Απριλίου, 1η Ιουλίου και 1η Οκτωβρίου, από τους αγώνες που ολοκληρώθηκαν μέσα στη σεζόν.",
   "Compare yourself": "Σύγκρινε τον εαυτό σου",
   "Leaderboard": "Πίνακας κατάταξης",
   "#": "#",

@@ -36,7 +36,7 @@ Beelot is free, has no account and no tracking. Growth is mostly about discovery
 ## 2. Improve the gaming experience
 
 - **Ranked and casual play.** A rating per player (Elo or Glicko), seasonal leaderboards, and a
-  penalty for leaving a public table so public games stay pleasant. *Done: rating and leaderboard (US-068, US-069), leave penalty (US-231). Seasons: US-230.*
+  penalty for leaving a public table so public games stay pleasant. *Done: rating and leaderboard (US-068, US-069), seasons (US-230), leave penalty (US-231).*
 - **Tournaments and clubs.** Scheduled brackets, private clubs with their own leaderboard. *US-232.*
 - **Social presence.** Quick emotes or preset messages (no free chat, which needs moderation). *Done: US-020.*
 - **Reliability on a bad connection.** Measure reconnect time and the share of games abandoned after a
@@ -82,4 +82,4 @@ In order of value:
 1. A bot benchmark in CI (cheap, and it makes every later bot change provable). *Done: US-211.*
 2. Share links with rich previews, and a PWA (the cheapest growth levers). *Done: US-212, US-073.*
 3. Bidding quality for the Challenging bot. *US-237, US-238.*
-4. Ranked play and leaderboards, to bring players back. *Done: US-068, US-069. Seasons: US-230.*
+4. Ranked play and leaderboards, to bring players back. *Done: US-068, US-069, US-230.*

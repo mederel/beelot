@@ -134,3 +134,38 @@ test("a leaderboard that cannot be reached shows the connection note", async () 
   await show("/leaderboard", "en");
   assert.equal(connection.trouble, true);
 });
+
+// US-230: the leaderboard has an all-time ranking and a ranking per season.
+test("the leaderboard offers its seasons and asks for the one chosen", async () => {
+  const asked: string[] = [];
+  const season = (id: string, current: boolean) => ({ id, current, startsAt: "", endsAt: "" });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (!String(url).startsWith("/api/leaderboard")) return guest(String(url));
+      asked.push(String(url));
+      const chosen = new URL(String(url), "http://beelot.test").searchParams.get("season");
+      return Response.json({
+        variant: "CLASSIC",
+        size: 50,
+        minMatches: 10,
+        season: chosen ? season(chosen, chosen === "2026-Q4") : null,
+        seasons: [season("2026-Q4", true), season("2026-Q3", false)],
+        rows: [{ rank: 1, name: "Ana", rating: 1600, matches: 20 }],
+        mine: null
+      });
+    })
+  );
+  const target = await show("/leaderboard", "en");
+  await vi.waitFor(() => assert.ok(target.querySelector('input[name="board-ranking"]')));
+  assert.deepEqual(
+    [...target.querySelectorAll('input[name="board-ranking"]')].map((input) => (input as HTMLInputElement).value),
+    ["all", "2026-Q4", "2026-Q3"]
+  );
+  assert.match(target.textContent!, /2026-Q4 \(current season\)/);
+  assert.doesNotMatch(target.textContent!, /A season is a calendar quarter/);
+  (target.querySelector('input[name="board-ranking"][value="2026-Q3"]') as HTMLInputElement).click();
+  await vi.waitFor(() => assert.ok(asked.some((url) => url.includes("season=2026-Q3"))));
+  await vi.waitFor(() => assert.match(target.textContent!, /A season is a calendar quarter/));
+  assert.ok(asked[0] && !asked[0].includes("season="), "the first request is the all-time ranking");
+});

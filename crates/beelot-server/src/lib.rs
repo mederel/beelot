@@ -17,6 +17,7 @@ pub mod metrics;
 pub mod privacy;
 pub mod rating;
 pub mod routes;
+pub mod season;
 pub mod tables;
 pub mod telemetry;
 pub mod top_cache;
