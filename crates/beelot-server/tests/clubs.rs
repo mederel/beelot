@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: a422b7372f8958aecec48a1bec976ccd55ab0538)
 //! Clubs (US-232): creating a club, joining with its code, members-only visibility, the owner's rules, and the
 //! leaderboard of the matches members played against each other.
 
