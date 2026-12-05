@@ -1,0 +1,446 @@
+    Updating crates.io index
+   Compiling beelot-game v0.1.0 (/home/runner/work/beelot/beelot/crates/beelot-game)
+   Compiling beelot-table v0.1.0 (/home/runner/work/beelot/beelot/crates/beelot-table)
+   Compiling beelot-server v0.1.0 (/home/runner/work/beelot/beelot/crates/beelot-server)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5m 00s
+────────────
+ Nextest run ID e5ad78ab-f7b7-4b43-b90d-911f7dbe5a91 with nextest profile: default
+    Starting 602 tests across 47 binaries (1 test skipped)
+        PASS [   0.006s] (  1/602) beelot-server auth::cookies::tests::the_admin_cookie_is_scoped_strict_and_secure_over_https
+        PASS [   0.006s] (  2/602) beelot-server auth::cookies::tests::clearing_the_session_clears_both_names_over_https
+        PASS [   0.006s] (  3/602) beelot-server api::snapshot::tests::the_board_view_says_why_each_unplayable_card_is_illegal
+        PASS [   0.006s] (  4/602) beelot-server api::snapshot::tests::a_seat_that_is_not_to_play_gets_no_illegal_cards
+        PASS [   0.006s] (  5/602) beelot-server auth::cookies::tests::the_csrf_cookie_is_readable_by_the_script_and_secure_over_https
+        PASS [   0.006s] (  6/602) beelot-server auth::cookies::tests::the_ceremony_cookie_and_its_clearing_have_the_same_attributes
+        PASS [   0.006s] (  7/602) beelot-server auth::cookies::tests::the_prefixed_name_wins_and_the_plain_one_is_the_fallback
+        PASS [   0.006s] (  8/602) beelot-server auth::cookies::tests::the_session_cookie_is_http_only_lax_and_prefixed_over_https
+        PASS [   0.006s] (  9/602) beelot-server auth::csrf::tests::secrets_are_equal_only_when_they_are_the_same_bytes
+        PASS [   0.005s] ( 10/602) beelot-server auth::passkeys::tests::a_counter_that_does_not_go_up_is_refused
+        PASS [   0.005s] ( 11/602) beelot-server auth::pseudonyms::tests::every_pseudonym_fits_thirty_characters
+        PASS [   0.005s] ( 12/602) beelot-server auth::passkeys::tests::a_counter_that_goes_up_or_stays_at_zero_is_allowed
+        PASS [   0.006s] ( 13/602) beelot-server auth::pseudonyms::tests::the_language_comes_from_the_form_then_from_accept_language
+        PASS [   0.006s] ( 14/602) beelot-server auth::pseudonyms::tests::picks_the_best_supported_language_of_the_accept_language_header
+        PASS [   0.006s] ( 15/602) beelot-server auth::pseudonyms::tests::names_in_the_requested_language
+        PASS [   0.006s] ( 16/602) beelot-server auth::pseudonyms::tests::numbers_run_from_ten_to_ninety_nine
+        PASS [   0.005s] ( 17/602) beelot-server auth::pseudonyms::tests::uses_english_without_a_usable_header
+        PASS [   0.005s] ( 18/602) beelot-server browser_traces::tests::a_body_with_more_fields_is_read_without_them
+        PASS [   0.006s] ( 19/602) beelot-server auth::relying_party::tests::relying_party_from_public_url
+        PASS [   0.006s] ( 20/602) beelot-server auth::sessions::tests::the_cookie_lasts_until_the_absolute_limit_and_no_longer
+        PASS [   0.005s] ( 21/602) beelot-server browser_traces::tests::a_route_is_rewritten_whatever_the_client_did
+        PASS [   0.006s] ( 22/602) beelot-server browser_traces::tests::a_missing_or_foreign_platform_is_web
+        PASS [   0.006s] ( 23/602) beelot-server browser_traces::tests::a_good_span_is_kept
+        PASS [   0.005s] ( 24/602) beelot-server browser_traces::tests::a_span_has_only_the_attributes_listed
+        PASS [   0.006s] ( 25/602) beelot-server browser_traces::tests::an_error_keeps_only_the_name_of_its_type
+        PASS [   0.006s] ( 26/602) beelot-server browser_traces::tests::the_app_platform_is_kept
+        PASS [   0.006s] ( 27/602) beelot-server browser_traces::tests::an_unknown_method_is_other_and_a_wild_status_is_zero
+        PASS [   0.006s] ( 28/602) beelot-server browser_traces::tests::a_span_with_a_wrong_field_is_dropped
+        PASS [   0.006s] ( 29/602) beelot-server browser_traces::tests::the_generator_hands_out_the_clients_identifiers_while_they_are_set
+        PASS [   0.006s] ( 30/602) beelot-server browser_traces::tests::the_flag_reads_like_the_others
+        PASS [   0.006s] ( 31/602) beelot-server clock::tests::fake_clock_moves_only_when_advanced
+        PASS [   0.006s] ( 32/602) beelot-server config::tests::invalid_values_are_refused
+        PASS [   0.005s] ( 33/602) beelot-server config::tests::the_default_android_package_is_the_apps_application_id_on_play
+        PASS [   0.005s] ( 34/602) beelot-server config::tests::variables_override_the_defaults
+        PASS [   0.006s] ( 35/602) beelot-server config::tests::unset_variables_give_the_defaults
+        PASS [   0.007s] ( 36/602) beelot-server config::tests::the_android_fingerprints_are_read_and_checked
+        PASS [   0.005s] ( 37/602) beelot-server db::passkeys::tests::a_duplicate_credential_id_is_a_taken_credential
+        PASS [   0.005s] ( 38/602) beelot-server db::matches::tests::every_trump_reads_back_as_it_was_written
+        PASS [   0.005s] ( 39/602) beelot-server db::passkeys::tests::an_error_that_is_not_the_database_s_is_not
+        PASS [   0.006s] ( 40/602) beelot-server db::passkeys::tests::another_unique_key_is_not
+        PASS [   0.005s] ( 41/602) beelot-server db::passkeys::tests::other_database_errors_are_not
+        PASS [   0.006s] ( 42/602) beelot-server db::tables::tests::a_statement_that_fails_once_is_tried_again
+        PASS [   0.005s] ( 43/602) beelot-server error::tests::a_tables_refusals_answer_the_same_statuses_codes_and_messages
+        PASS [   0.004s] ( 44/602) beelot-server error::tests::each_error_has_its_status_and_body
+        PASS [   0.010s] ( 45/602) beelot-server db::tables::tests::a_statement_that_keeps_failing_gives_up_with_its_error
+        PASS [   0.005s] ( 46/602) beelot-server error::tests::internal_errors_have_an_opaque_body
+        PASS [   0.005s] ( 47/602) beelot-server history::leavers::tests::a_repeated_leaver_waits_from_the_last_leave
+        PASS [   0.006s] ( 48/602) beelot-server history::leavers::tests::each_leave_lengthens_the_wait_up_to_the_cap
+        PASS [   0.005s] ( 49/602) beelot-server history::leavers::tests::the_first_leave_is_forgiven
+        PASS [   0.006s] ( 50/602) beelot-server history::rated::tests::differenzler_is_never_rated
+        PASS [   0.005s] ( 51/602) beelot-server history::rated::tests::only_public_matches_between_humans_are_rated
+        PASS [   0.005s] ( 52/602) beelot-server history::statistics::tests::a_player_without_matches_has_no_rates_yet
+        PASS [   0.005s] ( 53/602) beelot-server history::statistics::tests::an_individual_match_is_won_by_first_place_alone_and_counts_no_contract
+        PASS [   0.005s] ( 54/602) beelot-server history::statistics::tests::counts_contracts_coinches_capots_belotes_and_points_for_the_players_team
+        PASS [   0.005s] ( 55/602) beelot-server history::statistics::tests::counts_matches_played_won_and_lost_overall_per_variant_and_per_solo_difficulty
+        PASS [   0.005s] ( 56/602) beelot-server history::statistics::tests::keeps_the_twenty_most_recent_matches
+        PASS [   0.005s] ( 57/602) beelot-server history::statistics::tests::shows_recent_matches_from_the_players_side
+        PASS [   0.005s] ( 58/602) beelot-server history::statistics::tests::the_json_keeps_the_field_names_the_frontend_reads
+        PASS [   0.005s] ( 59/602) beelot-server limits::rate::tests::an_address_forged_by_the_client_does_not_change_its_limit
+        PASS [   0.005s] ( 60/602) beelot-server limits::rate::tests::an_ipv4_client_keeps_its_own_key_and_a_mapped_one_is_the_same_client
+        PASS [   0.005s] ( 61/602) beelot-server limits::rate::tests::an_ipv6_client_is_counted_by_its_64_prefix
+        PASS [   0.005s] ( 62/602) beelot-server limits::rate::tests::forwarded_header_is_ignored_unless_trusted
+        PASS [   0.005s] ( 63/602) beelot-server limits::rate::tests::only_the_hint_and_the_analysis_count_as_solves
+        PASS [   0.005s] ( 64/602) beelot-server limits::rate::tests::trusted_forwarded_header_gives_its_rightmost_valid_address
+        PASS [   0.005s] ( 65/602) beelot-server limits::size::tests::reads_a_streamed_body_up_to_the_limit
+        PASS [   0.005s] ( 66/602) beelot-server limits::size::tests::refuses_a_streamed_body_once_it_is_too_large
+        PASS [   0.006s] ( 67/602) beelot-server limits::size::tests::refuses_a_declared_length_over_the_limit
+        PASS [   0.005s] ( 68/602) beelot-server limits::size::tests::the_spans_route_has_its_own_limit
+        PASS [   0.005s] ( 69/602) beelot-server limits::solver::tests::solves_beyond_the_limit_are_refused_and_a_finished_one_makes_room
+        PASS [   0.005s] ( 70/602) beelot-server limits::window::tests::allows_up_to_the_limit_per_ip
+        PASS [   0.005s] ( 71/602) beelot-server limits::window::tests::another_ip_is_not_affected
+        PASS [   0.005s] ( 72/602) beelot-server limits::window::tests::consume_counts_refusals_and_says_how_long_to_wait
+        PASS [   0.005s] ( 73/602) beelot-server limits::window::tests::refused_requests_do_not_count
+        PASS [   0.006s] ( 74/602) beelot-server limits::window::tests::the_sweep_removes_expired_windows_only
+        PASS [   0.005s] ( 75/602) beelot-server limits::window::tests::window_resets_after_an_hour
+        PASS [   0.005s] ( 76/602) beelot-server logs::tests::a_long_message_is_cut
+        PASS [   0.021s] ( 77/602) beelot-server limits::window::tests::a_full_map_evicts_its_oldest_clients_instead_of_refusing_a_new_one
+        PASS [   0.005s] ( 78/602) beelot-server logs::tests::only_warnings_and_errors_of_beelot_are_kept
+        PASS [   0.005s] ( 79/602) beelot-server logs::tests::the_log_keeps_the_last_entries_newest_first
+        PASS [   0.006s] ( 80/602) beelot-server logs::tests::the_message_field_is_the_only_text_kept
+        PASS [   0.022s] ( 81/602) beelot-server limits::window::tests::consume_serves_a_new_client_when_the_map_is_full
+        PASS [   0.005s] ( 82/602) beelot-server metrics::tests::a_request_has_a_route_a_method_and_a_status_and_nothing_else
+        PASS [   0.005s] ( 83/602) beelot-server metrics::tests::only_the_standard_methods_are_named
+        PASS [   0.005s] ( 84/602) beelot-server metrics::tests::the_table_kinds_are_three_words
+        PASS [   0.006s] ( 85/602) beelot-server metrics::tests::the_tracking_middleware_leaves_the_response_alone
+        PASS [   0.005s] ( 86/602) beelot-server metrics::tests::two_tables_are_one_route
+        PASS [   0.005s] ( 87/602) beelot-server privacy::retention::tests::three_years_before_is_calendar_years
+        PASS [   0.005s] ( 88/602) beelot-server privacy::tests::a_blank_value_or_a_short_secret_does_not_start
+        PASS [   0.005s] ( 89/602) beelot-server privacy::tests::each_missing_value_is_named
+        PASS [   0.006s] ( 90/602) beelot-server privacy::tests::a_complete_configuration_starts
+        PASS [   0.005s] ( 91/602) beelot-server privacy::tests::the_policy_is_dated_and_has_every_section
+        PASS [   0.005s] ( 92/602) beelot-server privacy::tests::the_policy_states_the_retention_the_code_enforces
+        PASS [   0.005s] ( 93/602) beelot-server privacy::tokens::tests::an_address_and_its_mapped_form_share_a_token
+        PASS [   0.006s] ( 94/602) beelot-server privacy::tokens::tests::a_token_is_64_hex_digits_and_does_not_contain_the_address
+        PASS [   0.005s] ( 95/602) beelot-server privacy::tokens::tests::the_same_address_gives_the_same_token_and_another_gives_another
+        PASS [   0.005s] ( 96/602) beelot-server rating::tests::a_loss_lowers_the_rating
+        PASS [   0.006s] ( 97/602) beelot-server rating::tests::a_team_is_rated_by_its_mean
+        PASS [   0.006s] ( 98/602) beelot-server rating::tests::a_win_against_an_equal_raises_a_new_rating_and_lowers_its_deviation
+        PASS [   0.006s] ( 99/602) beelot-server rating::tests::a_win_and_a_loss_between_equal_established_players_balance
+        PASS [   0.005s] (100/602) beelot-server rating::tests::an_upset_moves_a_rating_more_than_an_expected_win
+        PASS [   0.005s] (101/602) beelot-server rating::tests::it_matches_glickmans_worked_example_for_one_opponent
+        PASS [   0.009s] (102/602) beelot-server routes::admin::router_tests::a_wrong_bearer_token_gets_no_figures
+        PASS [   0.009s] (103/602) beelot-server routes::admin::router_tests::a_wrong_token_at_the_form_is_refused
+        PASS [   0.010s] (104/602) beelot-server routes::admin::router_tests::guessing_the_token_is_limited
+        PASS [   0.009s] (105/602) beelot-server routes::admin::router_tests::the_page_is_off_without_a_token
+        PASS [   0.016s] (106/602) beelot-server routes::admin::router_tests::the_cookie_stops_opening_the_page_once_its_half_hour_is_over
+        PASS [   0.015s] (107/602) beelot-server routes::admin::router_tests::the_right_bearer_token_shows_the_page_without_personal_data
+        PASS [   0.014s] (108/602) beelot-server routes::admin::router_tests::the_right_token_at_the_form_sets_a_cookie_that_opens_the_page
+        PASS [   0.007s] (109/602) beelot-server routes::admin::tests::a_blank_token_switches_the_page_off
+        PASS [   0.009s] (110/602) beelot-server routes::admin::router_tests::without_the_token_only_the_sign_in_form_is_shown
+        PASS [   0.005s] (111/602) beelot-server routes::admin::tests::a_cookie_is_valid_until_its_expiry_and_cannot_be_extended
+        PASS [   0.006s] (112/602) beelot-server routes::admin::tests::the_cookie_is_stable_for_a_token_and_differs_between_tokens
+        PASS [   0.005s] (113/602) beelot-server routes::admin::tests::the_figures_are_escaped
+        PASS [   0.005s] (114/602) beelot-server routes::admin::tests::uptime_reads_hours_minutes_and_seconds
+        PASS [   0.005s] (115/602) beelot-server routes::assetlinks::tests::a_fingerprint_is_32_colon_separated_bytes
+        PASS [   0.005s] (116/602) beelot-server routes::assetlinks::tests::the_document_names_the_package_and_its_fingerprints
+        PASS [   0.005s] (117/602) beelot-server routes::invite::tests::only_a_code_of_the_alphabet_is_one
+        PASS [   0.006s] (118/602) beelot-server routes::assetlinks::tests::without_a_fingerprint_no_app_is_verified
+        PASS [   0.005s] (119/602) beelot-server routes::invite::tests::text_in_an_attribute_cannot_close_it
+        PASS [   0.005s] (120/602) beelot-server routes::landing::tests::a_page_has_no_script_and_no_inline_style
+        PASS [   0.005s] (121/602) beelot-server routes::landing::tests::a_page_says_what_it_is_in_its_language_and_plays_in_it
+        PASS [   0.005s] (122/602) beelot-server routes::landing::tests::a_trailing_slash_of_the_public_url_is_dropped
+        PASS [   0.005s] (123/602) beelot-server routes::landing::tests::every_language_of_the_app_has_its_page
+        PASS [   0.005s] (124/602) beelot-server routes::landing::tests::robots_names_the_sitemap
+        PASS [   0.006s] (125/602) beelot-server routes::landing::tests::every_page_has_its_play_link_and_a_complete_head
+        PASS [   0.005s] (126/602) beelot-server routes::landing::tests::text_cannot_break_out_of_an_attribute
+        PASS [   0.005s] (127/602) beelot-server routes::landing::tests::the_hreflang_links_are_absolute_complete_and_reciprocal
+        PASS [   0.005s] (128/602) beelot-server routes::landing::tests::the_sitemap_lists_every_page_with_its_alternates
+        PASS [   0.005s] (129/602) beelot-server routes::version::tests::a_dev_build_or_a_blank_repository_has_no_link
+        PASS [   0.006s] (130/602) beelot-server routes::version::tests::a_release_links_to_its_tag
+        PASS [   0.005s] (131/602) beelot-server season::tests::a_name_is_read_back_and_a_bad_one_is_refused
+        PASS [   0.005s] (132/602) beelot-server season::tests::a_season_is_a_calendar_quarter
+        PASS [   0.005s] (133/602) beelot-server season::tests::the_boundary_belongs_to_the_later_season
+        PASS [   0.005s] (134/602) beelot-server season::tests::the_instant_is_read_in_utc
+        PASS [   0.005s] (135/602) beelot-server season::tests::the_year_turns_with_the_fourth_quarter
+        PASS [   0.005s] (136/602) beelot-server tables::daily::tests::equal_scores_share_a_rank
+        PASS [   0.005s] (137/602) beelot-server tables::daily::tests::the_same_day_and_secret_give_the_same_deal
+        PASS [   0.005s] (138/602) beelot-server tables::daily::tests::the_variant_alternates_day_after_day
+        PASS [   0.005s] (139/602) beelot-server tables::daily::tests::two_days_or_two_secrets_give_two_deals
+        PASS [   0.006s] (140/602) beelot-server tables::registry::tests::a_full_command_queue_is_refused_as_busy_and_recovers
+        PASS [   0.006s] (141/602) beelot-server tables::registry::tests::a_panic_inside_a_table_closes_that_table_and_not_the_others
+        PASS [   0.005s] (142/602) beelot-server tables::registry::tests::a_pass_and_play_table_belongs_to_no_account
+        PASS [   0.006s] (143/602) beelot-server tables::registry::tests::a_player_who_leaves_loses_their_token
+        PASS [   0.006s] (144/602) beelot-server tables::registry::tests::a_released_account_loses_its_seats_and_tokens_everywhere
+        PASS [   0.006s] (145/602) beelot-server tables::registry::tests::a_shutdown_ends_every_table_task
+        PASS [   0.006s] (146/602) beelot-server tables::registry::tests::a_solo_table_belongs_to_its_account_and_a_device_token
+        PASS [   0.006s] (147/602) beelot-server tables::registry::tests::a_token_authorizes_its_seat_at_its_table_only
+        PASS [   0.005s] (148/602) beelot-server tables::registry::tests::a_token_follows_its_player_to_another_seat
+        PASS [   0.006s] (149/602) beelot-server tables::registry::tests::a_used_table_is_not_idle
+        PASS [   0.005s] (150/602) beelot-server tables::registry::tests::after_the_last_player_leaves_a_new_table_is_opened
+        PASS [   0.006s] (151/602) beelot-server tables::registry::tests::codes_are_matched_trimmed_and_upper_cased
+        PASS [   0.005s] (152/602) beelot-server tables::registry::tests::creating_and_joining_need_a_name
+        PASS [   0.006s] (153/602) beelot-server tables::registry::tests::every_change_is_published
+        PASS [   0.006s] (154/602) beelot-server tables::registry::tests::fill_after_auto_start_does_nothing
+        PASS [   0.005s] (155/602) beelot-server tables::registry::tests::first_player_opens_a_table
+        PASS [   0.006s] (156/602) beelot-server tables::registry::tests::four_quick_matches_start_one_game_and_the_fifth_opens_a_new_table
+        PASS [   0.005s] (157/602) beelot-server tables::registry::tests::invitation_codes_use_six_unambiguous_characters
+        PASS [   0.006s] (158/602) beelot-server tables::registry::tests::fourth_public_join_begins_the_match
+        PASS [   0.005s] (159/602) beelot-server tables::registry::tests::join_public_rejects_private_tables
+        PASS [   0.005s] (160/602) beelot-server tables::registry::tests::last_leave_removes_the_table
+        PASS [   0.006s] (161/602) beelot-server tables::registry::tests::leave_after_start_fails
+        PASS [   0.006s] (162/602) beelot-server tables::registry::tests::local_and_online_tables_have_separate_caps
+        PASS [   0.006s] (163/602) beelot-server tables::registry::tests::local_tables_are_capped_and_idle_tables_free_capacity
+        PASS [   0.005s] (164/602) beelot-server tables::registry::tests::online_tables_are_capped_and_idle_tables_evicted_with_their_codes
+        PASS [   0.006s] (165/602) beelot-server tables::registry::tests::open_public_creates_a_waiting_public_table
+        PASS [   0.006s] (166/602) beelot-server tables::registry::tests::owner_leaving_then_bot_fill_still_plays
+        PASS [   0.007s] (167/602) beelot-server tables::registry::tests::parallel_creations_never_pass_the_caps
+        PASS [   0.006s] (168/602) beelot-server tables::registry::tests::parallel_quick_matches_fill_tables_completely
+        PASS [   0.005s] (169/602) beelot-server tables::registry::tests::players_of_the_same_variant_share_a_table
+        PASS [   0.006s] (170/602) beelot-server tables::registry::tests::public_tables_always_play_with_announcements
+        PASS [   0.006s] (171/602) beelot-server tables::registry::tests::quick_match_prefers_fullest_table
+        PASS [   0.006s] (172/602) beelot-server tables::registry::tests::rejects_a_blank_name
+        PASS [   0.006s] (173/602) beelot-server tables::registry::tests::seated_players_react_once_the_game_has_started
+        PASS [   0.008s] (174/602) beelot-server tables::registry::tests::releasing_an_account_asks_only_the_tables_where_it_sits
+        PASS [   0.006s] (175/602) beelot-server tables::registry::tests::the_index_follows_seats_taken_and_left_and_tables_removed
+        PASS [   0.006s] (176/602) beelot-server tables::registry::tests::the_lobby_counts_the_humans_waiting_and_the_public_tables_in_play
+        PASS [   0.010s] (177/602) beelot-server tables::registry::tests::the_counters_equal_a_scan_after_many_creations_and_removals
+        PASS [   0.007s] (178/602) beelot-server tables::registry::tests::the_sweep_collects_a_trick_four_seconds_after_it_is_shown
+        PASS [   0.006s] (179/602) beelot-server tables::registry::tests::the_sweep_fills_public_tables_with_bots_once_their_wait_is_over
+        PASS [   0.006s] (180/602) beelot-server tables::registry::tests::the_sweep_hands_expired_disconnections_to_bots
+        PASS [   0.006s] (181/602) beelot-server tables::registry::tests::token_hash_only
+        PASS [   0.006s] (182/602) beelot-server tables::registry::tests::tokens_are_long_random_and_url_safe
+        PASS [   0.006s] (183/602) beelot-server tables::registry::tests::tutorial::a_lesson_shows_every_hand_and_the_coach
+        PASS [   0.006s] (184/602) beelot-server tables::registry::tests::tutorial::a_solo_table_shows_neither_the_hands_nor_a_coach
+        PASS [   0.006s] (185/602) beelot-server tables::registry::tests::tutorial::a_tutorial_is_not_saved_but_a_solo_table_is
+        PASS [   0.006s] (186/602) beelot-server tables::registry::tests::tutorial::an_unknown_lesson_is_not_found
+        PASS [   0.006s] (187/602) beelot-server tables::registry::tests::tutorial::the_coach_refuses_another_card_through_the_registry
+        PASS [   0.006s] (188/602) beelot-server tables::registry::tests::variants_are_not_mixed
+        PASS [   0.005s] (189/602) beelot-server tables::store::tests::a_change_after_a_hole_is_given_back
+        PASS [   0.005s] (190/602) beelot-server tables::store::tests::a_change_that_follows_another_is_merged_into_it
+        PASS [   0.006s] (191/602) beelot-server tables::store::tests::a_change_that_goes_back_replaces_the_events_from_there
+        PASS [   0.005s] (192/602) beelot-server tables::store::tests::a_removal_between_two_changes_keeps_them_apart
+        PASS [   0.005s] (193/602) beelot-server tables::store::tests::changes_queued_together_are_saved_together
+        PASS [   0.004s] (194/602) beelot-server telemetry::tests::a_bad_endpoint_is_refused_by_name
+        PASS [   0.004s] (195/602) beelot-server telemetry::tests::a_long_message_is_cut
+        PASS [   0.004s] (196/602) beelot-server telemetry::tests::a_warning_of_beelot_is_exported_with_its_severity_target_and_message
+        PASS [   0.011s] (197/602) beelot-server tables::store::tests::a_slow_write_holds_back_no_table_of_another_shard
+        PASS [   0.004s] (198/602) beelot-server telemetry::tests::levels_map_to_severities
+        PASS [   0.005s] (199/602) beelot-server telemetry::tests::an_endpoint_turns_the_export_on_and_the_sdk_switch_turns_it_off
+        PASS [   0.005s] (200/602) beelot-server telemetry::tests::an_event_carries_the_trace_and_span_of_the_context_it_was_written_in
+        PASS [   0.004s] (201/602) beelot-server telemetry::tests::only_the_http_protobuf_protocol_is_accepted
+        PASS [   0.005s] (202/602) beelot-server telemetry::tests::nothing_is_exported_without_an_endpoint
+        PASS [   0.005s] (203/602) beelot-server telemetry::tests::the_events_of_other_crates_are_not_exported
+        PASS [   0.004s] (204/602) beelot-server telemetry::tests::the_other_fields_of_an_event_are_never_exported
+        PASS [   0.006s] (205/602) beelot-server telemetry::tests::the_metrics_have_their_own_endpoint_and_the_sdk_switch_covers_both
+        PASS [   0.005s] (206/602) beelot-server telemetry::tests::the_traces_have_their_own_endpoint_too
+        PASS [   0.005s] (207/602) beelot-server top_cache::tests::a_failed_first_load_is_not_kept
+        PASS [   0.005s] (208/602) beelot-server top_cache::tests::keys_are_kept_apart_and_an_invalidated_one_is_loaded_again
+        PASS [   0.005s] (209/602) beelot-server top_cache::tests::an_old_value_is_served_while_one_task_renews_it
+        PASS [   0.004s] (210/602) beelot-server top_cache::tests::many_requests_read_the_source_once_in_a_lifetime
+        PASS [   0.005s] (211/602) beelot-server traces::tests::a_request_without_traceparent_has_no_parent
+        PASS [   0.005s] (212/602) beelot-server traces::tests::a_callers_trace_is_trusted_only_behind_a_trusted_proxy_or_for_the_pages_own_calls
+        PASS [   0.004s] (213/602) beelot-server traces::tests::a_span_holds_only_the_attributes_written_here
+        PASS [   0.004s] (214/602) beelot-server traces::tests::a_traceparent_header_sets_the_parent
+        PASS [   0.005s] (215/602) beelot-server traces::tests::a_span_is_named_by_its_route_template
+        PASS [   0.005s] (216/602) beelot-server traces::tests::an_untrusted_traceparent_gives_a_new_trace_and_a_trusted_one_its_parent
+        PASS [   0.005s] (217/602) beelot-server traces::tests::nothing_changes_while_the_spans_are_off
+        PASS [   0.005s] (218/602) beelot-server::api_contract belote_and_rebelote_are_announced
+        PASS [   0.005s] (219/602) beelot-server::api_contract bot_fill_deadline_is_shown_while_a_public_table_waits
+        PASS [   0.004s] (220/602) beelot-server::api_contract contree_bidding
+        PASS [   0.005s] (221/602) beelot-server::api_contract classic_auction_round_2
+        PASS [   0.005s] (222/602) beelot-server::api_contract every_player_sees_which_seat_took_the_contract
+        PASS [   0.057s] (223/602) beelot-server tables::store::tests::a_full_queue_refuses_and_counts_instead_of_growing
+        PASS [   0.005s] (224/602) beelot-server::api_contract klaberjass_auction
+        PASS [   0.006s] (225/602) beelot-server::api_contract hands_are_shown_only_to_their_player
+        PASS [   0.004s] (226/602) beelot-server::api_contract klaberjass_trick
+        PASS [   0.005s] (227/602) beelot-server::api_contract lobby_waiting
+        PASS [   0.005s] (228/602) beelot-server::api_contract messages_are_the_expected_english_text
+        PASS [   0.005s] (229/602) beelot-server::api_contract moves_count_calls_and_cards_but_not_presence
+        PASS [   0.005s] (230/602) beelot-server::api_contract round_over_with_announcements
+        PASS [   0.005s] (231/602) beelot-server::api_contract the_auction_lines_and_calls_are_also_sent_as_codes
+        PASS [   0.005s] (232/602) beelot-server::api_contract the_hand_is_also_sent_in_deal_order
+        PASS [   0.005s] (233/602) beelot-server::api_contract trick_under_review
+        PASS [   0.005s] (234/602) beelot-server::bazar_blot_table a_bazar_blot_table_gives_no_hint_and_no_analysis
+        PASS [   0.005s] (235/602) beelot-server::bazar_blot_table a_bazar_blot_table_offers_its_own_targets
+        PASS [   0.005s] (236/602) beelot-server::bazar_blot_table the_human_says_contra_and_the_bots_answer
+        PASS [   0.007s] (237/602) beelot-server::bazar_blot_table a_solo_bazar_blot_match_is_played_to_301_in_tens
+        PASS [   0.006s] (238/602) beelot-server::blocking only_what_makes_a_bot_search_uses_the_blocking_pool
+        PASS [   0.010s] (239/602) beelot-server::blocking a_panicking_bot_closes_its_table_and_not_the_others
+        PASS [   0.009s] (240/602) beelot-server::browser_traces a_batch_of_fifty_spans_is_taken_although_it_is_over_the_global_limit
+        PASS [   0.009s] (241/602) beelot-server::browser_traces a_body_over_sixty_four_kib_is_refused
+        PASS [   0.008s] (242/602) beelot-server::browser_traces seventy_kilobytes_of_spans_are_still_refused_with_traces_on
+        PASS [   0.008s] (243/602) beelot-server::browser_traces the_client_is_told_not_to_load_its_tracing_script
+        PASS [   0.008s] (244/602) beelot-server::browser_traces the_route_does_not_exist_while_the_browser_traces_are_off
+        PASS [   0.094s] (245/602) beelot-server::blocking reads_answer_while_a_bot_is_thinking
+  TRY 1 FAIL [   0.256s] (───────) beelot-server::clubs create_join_and_show_a_club
+  stdout ───
+
+    running 1 test
+    test create_join_and_show_a_club ... FAILED
+
+    failures:
+
+    failures:
+        create_join_and_show_a_club
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'create_join_and_show_a_club' (6743) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 1 FAIL [   0.255s] (───────) beelot-server::clubs only_the_owner_manages_the_club
+  stdout ───
+
+    running 1 test
+    test only_the_owner_manages_the_club ... FAILED
+
+    failures:
+
+    failures:
+        only_the_owner_manages_the_club
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.25s
+
+  stderr ───
+
+    thread 'only_the_owner_manages_the_club' (6745) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 1 FAIL [   0.264s] (───────) beelot-server::clubs clubs_need_a_sign_in
+  stdout ───
+
+    running 1 test
+    test clubs_need_a_sign_in ... FAILED
+
+    failures:
+
+    failures:
+        clubs_need_a_sign_in
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.26s
+
+  stderr ───
+
+    thread 'clubs_need_a_sign_in' (6741) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 1 FAIL [   0.364s] (───────) beelot-server::clubs the_leaderboard_counts_the_matches_between_members
+  stdout ───
+
+    running 1 test
+    test the_leaderboard_counts_the_matches_between_members ... FAILED
+
+    failures:
+
+    failures:
+        the_leaderboard_counts_the_matches_between_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.36s
+
+  stderr ───
+
+    thread 'the_leaderboard_counts_the_matches_between_members' (6748) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 2 FAIL [   1.027s] (246/602) beelot-server::clubs create_join_and_show_a_club
+  stdout ───
+
+    running 1 test
+    test create_join_and_show_a_club ... FAILED
+
+    failures:
+
+    failures:
+        create_join_and_show_a_club
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.02s
+
+  stderr ───
+
+    thread 'create_join_and_show_a_club' (6754) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  Cancelling due to test failure: 3 tests still running
+  TRY 2 FAIL [   1.023s] (247/602) beelot-server::clubs clubs_need_a_sign_in
+  stdout ───
+
+    running 1 test
+    test clubs_need_a_sign_in ... FAILED
+
+    failures:
+
+    failures:
+        clubs_need_a_sign_in
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.02s
+
+  stderr ───
+
+    thread 'clubs_need_a_sign_in' (6756) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 2 FAIL [   1.028s] (248/602) beelot-server::clubs only_the_owner_manages_the_club
+  stdout ───
+
+    running 1 test
+    test only_the_owner_manages_the_club ... FAILED
+
+    failures:
+
+    failures:
+        only_the_owner_manages_the_club
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.02s
+
+  stderr ───
+
+    thread 'only_the_owner_manages_the_club' (6753) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+  TRY 2 FAIL [   1.153s] (249/602) beelot-server::clubs the_leaderboard_counts_the_matches_between_members
+  stdout ───
+
+    running 1 test
+    test the_leaderboard_counts_the_matches_between_members ... FAILED
+
+    failures:
+
+    failures:
+        the_leaderboard_counts_the_matches_between_members
+
+    test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 1.15s
+
+  stderr ───
+
+    thread 'the_leaderboard_counts_the_matches_between_members' (6758) panicked at crates/beelot-server/tests/common/db.rs:118:45:
+    called `Result::unwrap()` on an `Err` value: while executing migrations: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+
+    Caused by:
+        0: error returned from database: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+        1: 1062 (23000): Duplicate entry '14' for key 'PRIMARY'
+    note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+────────────
+     Summary [   1.971s] 249/602 tests run: 245 passed, 4 failed, 1 skipped
+  TRY 2 FAIL [   1.027s] (246/602) beelot-server::clubs create_join_and_show_a_club
+  TRY 2 FAIL [   1.023s] (247/602) beelot-server::clubs clubs_need_a_sign_in
+  TRY 2 FAIL [   1.028s] (248/602) beelot-server::clubs only_the_owner_manages_the_club
+  TRY 2 FAIL [   1.153s] (249/602) beelot-server::clubs the_leaderboard_counts_the_matches_between_members
+warning: 353/602 tests were not run due to test failure (run with --no-fail-fast to run all tests, or run with --max-fail)
+error: test run failed
