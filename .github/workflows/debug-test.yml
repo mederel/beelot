@@ -1,0 +1,41 @@
+name: debug-test
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:13.1
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      BEELOT_TEST_MARIADB_PORT: "3306"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: coverage
+      - name: Run the clubs test
+        run: cargo test -p beelot-server --test clubs -- --nocapture > /tmp/test.txt 2>&1 || true
+      - name: Post the log as a PR comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: node -e "const fs=require('fs');fetch('https://api.github.com/repos/'+process.env.REPO+'/issues/'+process.env.PR_NUMBER+'/comments',{method:'POST',headers:{Authorization:'Bearer '+process.env.GH_TOKEN,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({body:'### debug-test (temporary)\n```\n'+fs.readFileSync('/tmp/test.txt','utf8').slice(-25000)+'\n```'})}).then(async r=>{console.log('status',r.status);console.log((await r.text()).slice(0,200))})"
