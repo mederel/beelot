@@ -283,18 +283,20 @@ async fn the_leaderboard_counts_the_matches_between_members() {
         3,
         "the outsider's matches do not count: {rows:?}"
     );
-    assert_eq!(rows[0]["name"], "Owner");
-    assert_eq!(rows[0]["matches"], 2);
-    assert_eq!(rows[0]["wins"], 2);
-    assert_eq!(rows[0]["rank"], 1);
-    assert_eq!(rows[1]["name"], "Ana");
-    assert_eq!(rows[1]["matches"], 2);
-    assert_eq!(rows[1]["wins"], 2);
-    assert_eq!(rows[1]["rank"], 1, "equal wins and matches share a rank");
-    assert_eq!(rows[2]["name"], "Ben");
-    assert_eq!(rows[2]["matches"], 2);
-    assert_eq!(rows[2]["wins"], 0);
-    assert_eq!(rows[2]["rank"], 3);
+    // Ties are ordered by name, so look the rows up instead of assuming a position.
+    let row = |name: &str| rows.iter().find(|r| r["name"] == name).unwrap().clone();
+    let owner = row("Owner");
+    assert_eq!(owner["matches"], 2);
+    assert_eq!(owner["wins"], 2);
+    assert_eq!(owner["rank"], 1);
+    let ana = row("Ana");
+    assert_eq!(ana["matches"], 2);
+    assert_eq!(ana["wins"], 2);
+    assert_eq!(ana["rank"], 1, "equal wins and matches share a rank");
+    let ben = row("Ben");
+    assert_eq!(ben["matches"], 2);
+    assert_eq!(ben["wins"], 0);
+    assert_eq!(ben["rank"], 3);
 }
 
 #[tokio::test]
