@@ -3,6 +3,7 @@
 pub mod account;
 pub mod admin;
 pub mod assetlinks;
+pub mod clubs;
 pub mod daily;
 pub mod events;
 pub mod friends;
@@ -37,6 +38,7 @@ pub fn api() -> Router<AppState> {
         .merge(lobby::routes())
         .merge(daily::routes())
         .merge(friends::routes())
+        .merge(clubs::routes())
         .merge(privacy::routes())
         .merge(version::routes())
         .merge(crate::browser_traces::routes())
