@@ -1,4 +1,4 @@
-//! The background jobs: the rate limiter's expired windows every minute, expired sessions every hour and the retention purge every night at 03:30 UTC (the tables keep
+//! The background jobs: the rate limiter's expired windows every minute, expired sessions every hour, the tournaments that are due every minute and the retention purge every night at 03:30 UTC (the tables keep
 //! their own deadlines, see `tables::task`). A failed iteration is logged and the loop goes on; every
 //! loop stops on the cancellation token.
 
@@ -15,9 +15,13 @@ use crate::privacy::retention;
 /// How often the rate limiter forgets the clients whose window has ended.
 const RATE_SWEEP_EVERY: Duration = Duration::from_secs(60);
 
+/// How often the tournaments whose start time has come are started.
+const TOURNAMENT_START_EVERY: Duration = Duration::from_secs(60);
+
 pub fn spawn_all(state: AppState, cancel: CancellationToken) -> Vec<JoinHandle<()>> {
     let expiring = state.clone();
     let sweeping = state.clone();
+    let scheduling = state.clone();
     let retaining = state;
     vec![
         every(RATE_SWEEP_EVERY, cancel.clone(), move || {
@@ -29,6 +33,16 @@ pub fn spawn_all(state: AppState, cancel: CancellationToken) -> Vec<JoinHandle<(
             async move {
                 if let Err(error) = sessions::sweep_expired(&state.pool, state.clock.now()).await {
                     tracing::warn!(%error, "could not end the expired sessions");
+                }
+            }
+        }),
+        every(TOURNAMENT_START_EVERY, cancel.clone(), move || {
+            let state = scheduling.clone();
+            async move {
+                if let Err(error) =
+                    crate::db::tournaments::start_due(&state.pool, state.clock.now()).await
+                {
+                    tracing::warn!(%error, "could not start the tournaments that are due");
                 }
             }
         }),

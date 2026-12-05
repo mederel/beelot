@@ -16,6 +16,7 @@ pub mod passkeys;
 pub mod privacy;
 pub mod statistics;
 pub mod tables;
+pub mod tournaments;
 pub mod version;
 
 use axum::Router;
@@ -39,6 +40,7 @@ pub fn api() -> Router<AppState> {
         .merge(daily::routes())
         .merge(friends::routes())
         .merge(clubs::routes())
+        .merge(tournaments::routes())
         .merge(privacy::routes())
         .merge(version::routes())
         .merge(crate::browser_traces::routes())

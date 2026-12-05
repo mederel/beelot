@@ -11,6 +11,7 @@ pub mod passkeys;
 pub mod ratings;
 pub mod sessions;
 pub mod tables;
+pub mod tournaments;
 
 use sqlx::mysql::{
     MySql, MySqlConnectOptions, MySqlPool, MySqlPoolOptions, MySqlTypeInfo, MySqlValueRef,

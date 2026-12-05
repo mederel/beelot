@@ -256,7 +256,7 @@ async fn leaderboard(
 }
 
 /// The club, once the account is known to be a member; a stranger gets the same "not found" as no club at all.
-async fn member_view(state: &AppState, club: Uuid, me: Uuid) -> Result<Club, AppError> {
+pub(super) async fn member_view(state: &AppState, club: Uuid, me: Uuid) -> Result<Club, AppError> {
     let found = clubs::find(&state.pool, club)
         .await?
         .ok_or(AppError::NotFound)?;
@@ -266,7 +266,7 @@ async fn member_view(state: &AppState, club: Uuid, me: Uuid) -> Result<Club, App
     Ok(found)
 }
 
-fn owner_only(club: &Club, me: Uuid) -> Result<(), AppError> {
+pub(super) fn owner_only(club: &Club, me: Uuid) -> Result<(), AppError> {
     if club.owner == me {
         Ok(())
     } else {

@@ -21,4 +21,5 @@ pub mod season;
 pub mod tables;
 pub mod telemetry;
 pub mod top_cache;
+pub mod tournament;
 pub mod traces;
