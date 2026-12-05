@@ -17,7 +17,6 @@ use beelot_server::db::accounts::{self, Account};
 use common::{call, state_with};
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
-use tower::ServiceExt;
 use uuid::Uuid;
 
 /// An account with a session, signed in.
@@ -110,7 +109,7 @@ async fn create_join_and_show_a_club() {
     let (state, clock) = state_with(Config::default());
     let app = router(state.with_pool(pool.clone()));
     let (owner, owner_session) = player(&pool, &clock, "Owner").await;
-    let (friend, friend_session) = player(&pool, &clock, "Friend").await;
+    let (_friend, friend_session) = player(&pool, &clock, "Friend").await;
     let (_stranger, stranger_session) = player(&pool, &clock, "Stranger").await;
 
     // A name is required, and at most 30 characters.
