@@ -8,6 +8,7 @@ pub mod hand_features;
 pub mod hints;
 pub mod klaberjass;
 pub(crate) mod memory;
+pub mod replay;
 pub mod review;
 pub mod rule_based;
 pub mod sampling;
