@@ -426,6 +426,11 @@ export const hy: Dictionary = {
     "Անունը, որը մյուս խաղացողները տեսնում են սեղանների շուրջ, քո պատմության մեջ և առաջատարների աղյուսակում։",
   "Save name": "Պահպանել անունը",
   "Name saved.": "Անունը պահպանված է։",
+  "Ranking": "Վարկանիշ",
+  "All time": "Բոլոր ժամանակների",
+  "{0} (current season)": "{0} (ընթացիկ սեզոն)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Սեզոնը օրացուցային եռամսյակ է (UTC)՝ վարկանիշները նորից սկսվում են հունվարի 1-ին, ապրիլի 1-ին, հուլիսի 1-ին և հոկտեմբերի 1-ին՝ սեզոնում ավարտված խաղերից։",
   "Compare yourself": "Համեմատիր քեզ",
   "Leaderboard": "Առաջատարներ",
   "#": "#",

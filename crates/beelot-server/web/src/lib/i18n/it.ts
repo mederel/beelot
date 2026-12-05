@@ -437,6 +437,11 @@ export const it: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "Il nome che gli altri giocatori vedono ai tavoli, nella tua cronologia e in classifica.",
   "Save name": "Salva il nome",
   "Name saved.": "Nome salvato.",
+  "Ranking": "Classifica",
+  "All time": "Di sempre",
+  "{0} (current season)": "{0} (stagione in corso)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Una stagione è un trimestre solare (UTC): le classifiche ripartono da zero il 1° gennaio, il 1° aprile, il 1° luglio e il 1° ottobre, con le partite terminate nella stagione.",
   "Compare yourself": "Confrontati",
   "Leaderboard": "Classifica",
   "#": "#",

@@ -448,6 +448,11 @@ export const nl: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "De naam die andere spelers zien aan tafel, in je geschiedenis en op de ranglijst.",
   "Save name": "Naam opslaan",
   "Name saved.": "Naam opgeslagen.",
+  "Ranking": "Klassement",
+  "All time": "Altijd",
+  "{0} (current season)": "{0} (huidig seizoen)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Een seizoen is een kalenderkwartaal (UTC): de ratings beginnen opnieuw op 1 januari, 1 april, 1 juli en 1 oktober, met de partijen die in het seizoen zijn afgelopen.",
   "Compare yourself": "Vergelijk jezelf",
   "Leaderboard": "Ranglijst",
   "#": "#",

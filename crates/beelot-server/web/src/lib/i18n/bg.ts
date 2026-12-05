@@ -437,6 +437,11 @@ export const bg: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "Името, което другите играчи виждат на масите, в историята ви и в класацията.",
   "Save name": "Запази името",
   "Name saved.": "Името е запазено.",
+  "Ranking": "Класиране",
+  "All time": "За всички времена",
+  "{0} (current season)": "{0} (текущ сезон)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "Сезонът е календарно тримесечие (UTC): рейтингите започват отначало на 1 януари, 1 април, 1 юли и 1 октомври, от мачовете, приключили през сезона.",
   "Compare yourself": "Сравнете се",
   "Leaderboard": "Класация",
   "#": "#",

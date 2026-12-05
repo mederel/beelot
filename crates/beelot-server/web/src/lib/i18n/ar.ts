@@ -448,6 +448,11 @@ export const ar: Dictionary = {
   "The name other players see at tables, in your history and on the leaderboard.": "الاسم الذي يراه اللاعبون الآخرون في الطاولات، وفي سجلك، وفي لوحة المتصدرين.",
   "Save name": "احفظ الاسم",
   "Name saved.": "حُفظ الاسم.",
+  "Ranking": "التصنيف",
+  "All time": "على مر الزمن",
+  "{0} (current season)": "{0} (الموسم الحالي)",
+  "A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.":
+    "الموسم ربع سنة تقويمي (بالتوقيت العالمي): تبدأ التصنيفات من جديد في 1 يناير و1 أبريل و1 يوليو و1 أكتوبر، من المباريات التي انتهت خلال الموسم.",
   "Compare yourself": "قارن نفسك",
   "Leaderboard": "لوحة المتصدرين",
   "#": "#",
