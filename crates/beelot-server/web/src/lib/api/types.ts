@@ -224,6 +224,15 @@ export interface TableSeat {
   ready: boolean;
   you: boolean;
   connectionState: "CONNECTED" | "DISCONNECTED" | "BOT_TAKEOVER" | string;
+  /** The player is back and gets the seat from its bot at the next trick or deal (US-233). */
+  takingBack?: boolean;
+}
+
+/** A seat that went to a bot or came back to its player, announced for 30 seconds (US-233). */
+export interface Handover {
+  position: number;
+  toBot: boolean;
+  at: string;
 }
 
 export interface TableInfo {
@@ -280,6 +289,7 @@ export interface Snapshot {
   board?: Board | null;
   match?: Match | null;
   reactions: Reaction[];
+  handovers?: Handover[];
   tutorial?: TutorialInfo;
   // Differenzler (US-222): its predictions and penalties; absent at any other table.
   differenzler?: DifferenzlerGame;

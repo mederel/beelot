@@ -45,6 +45,7 @@ pub struct Published {
     /// The snapshot each viewer gets, without reactions: those depend on the reader's clock.
     snapshots: Vec<(Viewer, Snapshot)>,
     reactions: Vec<Reaction>,
+    handovers: Vec<crate::tables::Handover>,
     local: Option<LocalReads>,
     moments: Moments,
     latest: u64,
@@ -74,6 +75,7 @@ impl Published {
             .map(|viewer| {
                 let mut view = snapshot(table, viewer, at);
                 view.reactions.clear();
+                view.handovers.clear();
                 (viewer, view)
             })
             .collect();
@@ -106,6 +108,7 @@ impl Published {
             },
             snapshots,
             reactions: table.kept_reactions(),
+            handovers: table.kept_handovers(),
             local,
             moments: Moments::default(),
             latest: 0,
@@ -175,6 +178,12 @@ impl Published {
                 position: reaction.position,
                 reaction: reaction.reaction,
             })
+            .collect();
+        view.handovers = self
+            .handovers
+            .iter()
+            .filter(|handover| handover.at > now - crate::tables::HANDOVER_KEPT_FOR)
+            .map(Into::into)
             .collect();
         Some(view)
     }

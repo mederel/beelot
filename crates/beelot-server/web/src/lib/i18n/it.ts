@@ -360,6 +360,9 @@ export const it: Dictionary = {
   "Ready": "Pronto",
   "Waiting": "In attesa",
   "Bot takeover": "Subentra un bot",
+  "{0}'s seat went to a bot.": "Il posto di {0} è passato a un bot.",
+  "{0} took their seat back from the bot.": "{0} ha ripreso il suo posto dal bot.",
+  "A bot plays your seat until the next trick.": "Un bot gioca al tuo posto fino alla prossima presa.",
   "Disconnected": "Disconnesso",
   "Connected": "Connesso",
   "Partners sit across from each other: pick an empty seat to choose yours. Four players must be ready before the table owner can start the game, or the owner can start now and bots take the empty seats.":

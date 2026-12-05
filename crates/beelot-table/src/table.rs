@@ -145,6 +145,18 @@ pub struct Leaver {
     pub at: OffsetDateTime,
 }
 
+/// A seat that went to a bot or came back to its player (US-233): the table announces it for a short while.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Handover {
+    pub position: usize,
+    /// True when a bot took the seat, false when its player took it back.
+    pub to_bot: bool,
+    pub at: OffsetDateTime,
+}
+
+/// How long a handover is announced.
+pub const HANDOVER_KEPT_FOR: time::Duration = time::Duration::seconds(30);
+
 /// What an accepted change leaves for the caller: a match to hand to the history, a daily round to score, or a table
 /// to remove.
 #[derive(Debug, Default)]
@@ -298,6 +310,10 @@ pub struct Table {
     first_dealer: Option<SeedSource>,
     strategy: &'static dyn BotStrategy,
     reactions: Reactions,
+    /// The seats that went to a bot or came back from it in the last [`HANDOVER_KEPT_FOR`] (US-233).
+    handovers: Vec<Handover>,
+    /// True while a table is rebuilt from its events: what happened before is not counted again.
+    replaying: bool,
     observer: Arc<dyn Observer>,
     pending: Outcome,
     log: Vec<Entry>,
@@ -475,6 +491,8 @@ impl Table {
             first_dealer: setup.first_dealer,
             strategy,
             reactions: Reactions::new(setup.reactions),
+            handovers: Vec::new(),
+            replaying: false,
             observer: setup.observer,
             pending: Outcome::default(),
             log: Vec::new(),
@@ -934,12 +952,14 @@ impl Table {
         table.daily = origin.daily;
         table.origin.daily = origin.daily;
         table.origin.tutorial = origin.tutorial.clone();
+        table.replaying = true;
         for entry in entries {
             table.apply_event(entry.at, &entry.event)?;
             table.log.push(entry.clone());
             table.version = entry.version;
             table.last_activity = entry.at;
         }
+        table.replaying = false;
         table.pending = Outcome::default();
         Ok(table)
     }
@@ -1038,8 +1058,10 @@ impl Table {
             Event::Disconnected { seat } => self.lobby.disconnect(*seat, at)?,
             Event::Reconnected { seat } => self.lobby.reconnect(*seat)?,
             Event::BotsTookOver { timeout_ms } => {
-                self.lobby
+                let taken = self
+                    .lobby
                     .replace_expired_disconnections(at, Duration::from_millis(*timeout_ms));
+                self.note_handovers(&taken, true, at);
             }
             Event::AccountReleased { account } => self.release_seats(*account)?,
             Event::WatcherChanged { joined } => {
@@ -1060,7 +1082,10 @@ impl Table {
                 dealer,
                 seed,
                 from_pile,
-            } => self.deal(*dealer, *seed, *from_pile),
+            } => {
+                self.deal(*dealer, *seed, *from_pile);
+                self.give_seats_back(at);
+            }
             Event::Called {
                 seat,
                 decision,
@@ -1132,6 +1157,7 @@ impl Table {
                 self.forfeit_undo();
                 self.stamp_trick_review(at);
                 self.record_round_if_complete(at);
+                self.give_seats_back(at);
             }
             Event::CardTakenBack => {
                 let point = self
@@ -1161,6 +1187,45 @@ impl Table {
         }
         self.refresh_viewer();
         Ok(())
+    }
+
+    /// Notes seats that went to a bot or came back, to announce them.
+    fn note_handovers(&mut self, positions: &[usize], to_bot: bool, at: OffsetDateTime) {
+        self.handovers
+            .retain(|handover| handover.at > at - HANDOVER_KEPT_FOR);
+        self.handovers
+            .extend(positions.iter().map(|&position| Handover {
+                position,
+                to_bot,
+                at,
+            }));
+    }
+
+    /// At a trick or a deal, a player who came back gets the seat the bot played (US-233).
+    fn give_seats_back(&mut self, at: OffsetDateTime) {
+        let back = self.lobby.take_back_seats();
+        if !back.is_empty() {
+            self.note_handovers(&back, false, at);
+            if !self.replaying {
+                for _ in &back {
+                    self.observer.seat_taken_back(self.kind);
+                }
+            }
+        }
+    }
+
+    /// Every handover the table still keeps: a reader keeps the ones of the last [`HANDOVER_KEPT_FOR`] at its own `now`.
+    pub fn kept_handovers(&self) -> Vec<Handover> {
+        self.handovers.clone()
+    }
+
+    /// The handovers announced at `now`, oldest first (US-233).
+    pub fn handovers(&self, now: OffsetDateTime) -> Vec<Handover> {
+        self.handovers
+            .iter()
+            .filter(|handover| handover.at > now - HANDOVER_KEPT_FOR)
+            .copied()
+            .collect()
     }
 
     /// Anything but a card makes the last card final (US-146).
@@ -1815,14 +1880,16 @@ impl Table {
 
     /// Marks the seat connected again; a seat already connected changes nothing.
     pub fn reconnect(&mut self, position: usize) -> Result<(), Refusal> {
-        if self
-            .lobby
-            .seat(position)
-            .is_some_and(|seat| seat.connection == Connection::Connected)
-        {
+        let seat = self.lobby.seat(position);
+        if seat.is_some_and(|seat| seat.connection == Connection::Connected || seat.takeback) {
             return Ok(());
         }
         let at = self.last_activity;
+        if let Some(Connection::Disconnected { since }) = seat.map(|seat| seat.connection) {
+            let away = (at - since).max(time::Duration::ZERO);
+            self.observer
+                .seat_reconnected(self.kind, away.unsigned_abs());
+        }
         self.emit(at, Event::Reconnected { seat: position })?;
         self.changed();
         Ok(())
@@ -1868,7 +1935,19 @@ impl Table {
                 .collect()
         });
         let timeout_ms = u64::try_from(timeout.as_millis()).unwrap_or(u64::MAX);
+        let match_in_play = self
+            .game
+            .as_ref()
+            .is_some_and(|game| !game.score.complete())
+            && self.lobby.status() == Status::InProgress;
         self.emit(now, Event::BotsTookOver { timeout_ms }).ok()?;
+        for _ in &taken {
+            self.observer.seat_taken_over(self.kind);
+        }
+        // Every human's seat is now a bot's: the match goes on without anyone, until a player comes back.
+        if match_in_play && self.lobby.occupied().all(|(_, seat)| seat.played_by_bot()) {
+            self.observer.match_abandoned(self.kind);
+        }
         if let Err(error) = self.drive_bots(now) {
             tracing::warn!(table = %self.id, %error, "the bots could not take over");
         }
