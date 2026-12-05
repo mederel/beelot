@@ -1,0 +1,80 @@
+{
+  "variables": {
+    "BEELOT_ADMIN_TOKEN": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_ANDROID_CERT_SHA256": {
+      "default": null,
+      "kind": "list"
+    },
+    "BEELOT_ANDROID_PACKAGE": {
+      "default": "fr.beelot",
+      "kind": "text"
+    },
+    "BEELOT_BACKUP_RETENTION_DAYS": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_BIND": {
+      "default": "0.0.0.0:8080",
+      "kind": "address"
+    },
+    "BEELOT_BROWSER_TRACES": {
+      "default": false,
+      "kind": "flag"
+    },
+    "BEELOT_DAILY_DEAL_SECRET": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_DATABASE_PASSWORD": {
+      "default": "beelot",
+      "kind": "text"
+    },
+    "BEELOT_DATABASE_URL": {
+      "default": "mysql://localhost:3306/beelot",
+      "kind": "text"
+    },
+    "BEELOT_DATABASE_USERNAME": {
+      "default": "beelot",
+      "kind": "text"
+    },
+    "BEELOT_HOSTING_DPA": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_HOSTING_PROVIDER": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_IP_TOKEN_SECRET": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_PRIVACY_CONTACT": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_PRIVACY_CONTROLLER": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_PUBLIC_URL": {
+      "default": "http://localhost:8080",
+      "kind": "url"
+    },
+    "BEELOT_REPOSITORY_URL": {
+      "default": "https://github.com/mederel/beelot",
+      "kind": "text"
+    },
+    "BEELOT_STATIC_DIR": {
+      "default": "the crate's static/ folder",
+      "kind": "path"
+    },
+    "BEELOT_TRUST_FORWARDED_HEADERS": {
+      "default": false,
+      "kind": "flag"
+    }
+  }
+}

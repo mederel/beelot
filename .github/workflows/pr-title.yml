@@ -2,7 +2,9 @@ name: pr-title
 
 # Pull requests are squash-merged, so the title becomes the commit on main and
 # decides the release version (see .github/scripts/next-version.sh). A title with a "!" releases a major version: it
-# needs the label `breaking` (US-226).
+# needs the label `breaking` (US-226). The title must also say what the pull request does to the contract the frontend and
+# the operators rely on (US-256): the example snapshots and the configuration variables of crates/beelot-server/tests/contract,
+# compared with the base's by .github/scripts/contract-diff.mjs.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, labeled, unlabeled]
@@ -16,6 +18,8 @@ jobs:
     steps:
       # The title and the labels are passed through the environment, never into the script's text.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - name: Check the title is a Conventional Commit, and that a "!" has the breaking label
         env:
           TITLE: ${{ github.event.pull_request.title }}
@@ -23,3 +27,19 @@ jobs:
         run: |
           mapfile -t labels <<< "$LABELS"
           .github/scripts/check-pr-title.sh "$TITLE" "${labels[@]}"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      # The contract files of the merge base against the pull request's: a removed or retyped field, a removed or changed
+      # configuration variable needs a "!" title, an added one a "feat" title. The label `contract-ok` is for a person who
+      # read the report and judged the difference harmless.
+      - name: Check that the title says what the pull request does to the contract
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, '\n') }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          dir=crates/beelot-server/tests/contract
+          mkdir -p "$RUNNER_TEMP/base-contract"
+          git archive "$(git merge-base "$BASE" HEAD)" "$dir" | tar -x -C "$RUNNER_TEMP/base-contract" --strip-components=4 || true
+          node .github/scripts/contract-diff.mjs "$RUNNER_TEMP/base-contract" "$dir" --title "$TITLE" --labels "$LABELS"
