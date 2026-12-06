@@ -5,7 +5,7 @@ use std::fs;
 use std::path::Path;
 
 /// Public async functions of `db/` that do not run a statement of their own: they set the pool up.
-const SETUP: [&str; 2] = ["db.connect", "db.migrate"];
+const SETUP: [&str; 3] = ["db.connect", "db.connect_with_retry", "db.migrate"];
 
 /// The `(name, body)` of each public async function of the file, a function ending at the next top-level closing brace.
 fn public_functions(text: &str) -> Vec<(String, String)> {
