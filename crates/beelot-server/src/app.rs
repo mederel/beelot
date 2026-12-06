@@ -214,8 +214,21 @@ pub fn router(state: AppState) -> Router {
     let mut router = routes::api()
         .merge(routes::admin::routes())
         .route("/api/{*rest}", axum::routing::any(not_found));
+    // The table's addresses also tell the browser to fetch the table's script now, not once the first script has run.
+    let table_link = crate::preload::table_link(static_dir)
+        .map(|link| SetResponseHeaderLayer::appending(header::LINK, link));
     for path in SPA_PATHS {
-        router = router.route_service(path, index.clone());
+        let is_table =
+            path.contains("/bidding/") || path.contains("/game/") || path.contains("/table/");
+        router = match (&table_link, is_table) {
+            (Some(link), true) => router.route_service(
+                path,
+                ServiceBuilder::new()
+                    .layer(link.clone())
+                    .service(index.clone()),
+            ),
+            _ => router.route_service(path, index.clone()),
+        };
     }
     let files = compression
         .layer(ServeDir::new(static_dir).not_found_service(axum::routing::any(not_found)));

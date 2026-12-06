@@ -75,6 +75,26 @@ async fn serves_index_for_spa_paths() {
 }
 
 #[tokio::test]
+async fn the_table_addresses_preload_the_table_script() {
+    for path in [
+        "/play/bot/bidding/123",
+        "/play/bot/game/123",
+        "/online/private/table/abc",
+        "/online/public/table/abc",
+    ] {
+        let response = get(path).await;
+        let link = response.headers()["link"].to_str().unwrap();
+        assert!(
+            link.contains("</assets/TableView.js>; rel=modulepreload"),
+            "{path}: {link}"
+        );
+    }
+    for path in ["/", "/play/bot", "/stats", "/hand/abc"] {
+        assert!(get(path).await.headers().get("link").is_none(), "{path}");
+    }
+}
+
+#[tokio::test]
 async fn serves_static_assets() {
     let script = app_script();
     let response = get(&script).await;
