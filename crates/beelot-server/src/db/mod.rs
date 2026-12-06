@@ -69,28 +69,43 @@ pub async fn connect_with_retry(
     }
 }
 
-/// Forgets the migrations that a stopped start left half done, so that they run again.
+/// Finishes the migrations that a stopped start left half done.
 ///
 /// MariaDB cannot roll a schema change back, so sqlx first records a migration as unfinished, runs it, then marks it done.
 /// A start that dies in between (the database restarting under an upgrade of the machine's packages, a service stopped)
-/// leaves the row unfinished, and sqlx then refuses every later start with "migration N is partially applied". Running
-/// it again is the cure when its change did not land. Write new migrations to be run again (`ADD COLUMN IF NOT EXISTS`,
-/// `CREATE TABLE IF NOT EXISTS`) so that it is also the cure when the change landed but was not recorded.
-async fn forget_unfinished_migrations(pool: &MySqlPool) -> anyhow::Result<()> {
-    // No table yet on a new database: nothing to forget.
-    let Ok(versions) =
-        sqlx::query_scalar::<_, i64>("SELECT version FROM _sqlx_migrations WHERE success = FALSE")
-            .fetch_all(pool)
-            .await
+/// leaves the row unfinished, and sqlx then refuses every later start with "migration N is partially applied". Each such
+/// migration is run again: when it fails only because its change is already there (a duplicate column, key or table), the
+/// change had landed and only the record was missing, so it is marked done. Any other failure stops the start.
+async fn finish_unfinished_migrations(pool: &MySqlPool) -> anyhow::Result<()> {
+    // No table yet on a new database: nothing to finish.
+    let Ok(versions) = sqlx::query_scalar::<_, i64>(
+        "SELECT version FROM _sqlx_migrations WHERE success = FALSE ORDER BY version",
+    )
+    .fetch_all(pool)
+    .await
     else {
         return Ok(());
     };
+    let migrator = sqlx::migrate!();
     for version in versions {
+        let Some(migration) = migrator.iter().find(|m| m.version == version) else {
+            continue;
+        };
         tracing::warn!(
             version,
             "migration was left half done by a stopped start, running it again"
         );
-        sqlx::query("DELETE FROM _sqlx_migrations WHERE version = ? AND success = FALSE")
+        match sqlx::raw_sql(migration.sql.clone()).execute(pool).await {
+            Ok(_) => {}
+            // 1060 duplicate column, 1061 duplicate key, 1050 table exists.
+            Err(sqlx::Error::Database(error))
+                if matches!(error.code().as_deref(), Some("1060" | "1061" | "1050")) =>
+            {
+                tracing::warn!(version, %error, "its change was already there, marking it done");
+            }
+            Err(error) => return Err(error.into()),
+        }
+        sqlx::query("UPDATE _sqlx_migrations SET success = TRUE WHERE version = ?")
             .bind(version)
             .execute(pool)
             .await?;
@@ -99,7 +114,7 @@ async fn forget_unfinished_migrations(pool: &MySqlPool) -> anyhow::Result<()> {
 }
 
 pub async fn migrate(pool: &MySqlPool) -> anyhow::Result<()> {
-    forget_unfinished_migrations(pool).await?;
+    finish_unfinished_migrations(pool).await?;
     sqlx::migrate!().run(pool).await?;
     Ok(())
 }

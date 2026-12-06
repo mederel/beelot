@@ -25,6 +25,23 @@ async fn a_migration_left_half_done_by_a_stopped_start_runs_again() {
 }
 
 #[tokio::test]
+async fn a_migration_whose_change_landed_but_was_not_recorded_is_marked_done() {
+    let pool = db::test_pool().await;
+    // The columns are there, as on a server whose start was stopped just before the record was finished.
+    sqlx::query("UPDATE _sqlx_migrations SET success = FALSE WHERE version = (SELECT MAX(version) FROM (SELECT version FROM _sqlx_migrations) AS m)")
+        .execute(&pool)
+        .await
+        .unwrap();
+    beelot_server::db::migrate(&pool).await.unwrap();
+    let unfinished: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM _sqlx_migrations WHERE success = FALSE")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(unfinished, 0);
+}
+
+#[tokio::test]
 async fn migrations_apply_and_account_round_trips() {
     let pool = db::test_pool().await;
     let created = datetime!(2026-10-24 12:00:00.123456 UTC);
