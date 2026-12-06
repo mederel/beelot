@@ -174,6 +174,7 @@ pub fn play_reasons(
                 players: 4,
                 predictions: Vec::new(),
                 direction: Direction::Clockwise,
+                auction: Vec::new(),
             };
             let reason = card_reason(&view, played.card);
             if reason != CardReason::BestForRound {

@@ -87,6 +87,10 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
             name: "challenging",
             strategy: challenging,
         }),
+        "no-inference" => Box::new(ChallengingBot {
+            name: "no-inference",
+            strategy: challenging.with_inference(false),
+        }),
         "challenging-rule-bidding" => Box::new(ChallengingBot {
             name: "challenging-rule-bidding",
             strategy: challenging.with_bid_samples(0),

@@ -293,6 +293,7 @@ mod tests {
             players: 4,
             predictions: Vec::new(),
             direction: Direction::Clockwise,
+            auction: Vec::new(),
         })
     }
 

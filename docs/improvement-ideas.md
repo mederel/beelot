@@ -56,7 +56,7 @@ In order of value:
 2. **Bidding.** Often the weakest part of a card-game bot. Tune bid thresholds, partner signalling and
    the coinche decision, or estimate the expected score of each bid by rolling out sampled hands. *Done for the Contrée bid: US-237. Partner signalling and the coinche decision are still the rules'.*
 3. **Partner and opponent modelling.** Infer holdings from the auction, from discards and from shown
-   voids, and bias the sampler (`sampling.rs`) toward those hands. *Voids are tracked for play (`memory.rs`); the sampler is not yet biased: US-238.*
+   voids, and bias the sampler (`sampling.rs`) toward those hands. *Voids are tracked for play (`memory.rs`); the sampler is biased by the auction and the discards: US-238.*
 4. **Playing styles.** Cautious and aggressive bots, so the four bots do not all feel the same. *US-239.*
 5. **Human-like mistakes at lower levels.** Relaxed bots should err in plausible, explainable ways,
    not at random, so players learn from them. *US-240.*
