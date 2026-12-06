@@ -191,7 +191,7 @@ jobs:
         with:
           components: llvm-tools-preview
           cache-key: coverage
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-llvm-cov,cargo-nextest
       # llvm-cov skips doctests: rust-doc runs them.
@@ -637,7 +637,7 @@ jobs:
       # cargo-deb reads the package's metadata with cargo: the toolchain, without a build or its cache.
       - name: Install the Rust toolchain of rust-toolchain.toml
         run: rustup toolchain install --profile minimal
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-deb@3.8.0
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq dpkg-dev lintian
