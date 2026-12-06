@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::announcements::{self, Declared};
+use crate::bidding::SeatCall;
 use crate::card::{
     Card, ClassicRules, Direction, KlaverjasRules, Rank, SchieberRules, Seat, Suit, Team, Trump,
     Variant,
@@ -65,6 +66,10 @@ pub struct PlayView {
     /// The direction the seats play in (US-225); clockwise in fixtures recorded before.
     #[serde(default)]
     pub direction: Direction,
+    /// The calls of the auction that chose the contract, for the bots that read them (US-238);
+    /// empty when the round was set up without an auction.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub auction: Vec<SeatCall>,
 }
 
 impl PlayView {
@@ -194,6 +199,7 @@ pub struct GameBoard {
     round_result: Option<RoundResult>,
     declared: Vec<Declared>,
     revealed: Vec<Declaration>,
+    auction: Vec<SeatCall>,
     north_south_announcements: i32,
     east_west_announcements: i32,
     /// Klaverjas: the roem of each trick of `tricks`, scored by its winner's team.
@@ -568,6 +574,7 @@ impl GameBoard {
             round_result: None,
             declared: Vec::new(),
             revealed: Vec::new(),
+            auction: Vec::new(),
             north_south_announcements: 0,
             east_west_announcements: 0,
             trick_roem: Vec::new(),
@@ -807,7 +814,14 @@ impl GameBoard {
             players: self.seats(),
             predictions: self.predictions().to_vec(),
             direction: self.direction(),
+            auction: self.auction.clone(),
         }
+    }
+
+    /// Records the calls of the auction that led to this round (US-238).
+    pub fn with_auction(mut self, auction: Vec<SeatCall>) -> Self {
+        self.auction = auction;
+        self
     }
 
     /// The tricks played so far, in order, each with its winner.

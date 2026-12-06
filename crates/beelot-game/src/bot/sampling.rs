@@ -14,6 +14,7 @@ use std::time::{Duration, Instant};
 use super::BotStrategy;
 use super::bid_rollout;
 use super::memory::CardMemory;
+use super::prior::Prior;
 use super::rule_based::RuleBasedStrategy;
 use super::solver::{DoubleDummySolver, Position};
 use crate::bidding::{AuctionDecision, AuctionView};
@@ -39,6 +40,8 @@ pub struct SamplingStrategy {
     first_searched_trick: usize,
     /// How many sampled deals a Contrée bid is rolled out on; 0 bids by the rules.
     bid_samples: usize,
+    /// Whether the samples follow what the auction and the discards reveal (US-238).
+    inference: bool,
     solvers: Mutex<Vec<DoubleDummySolver>>,
 }
 
@@ -69,12 +72,21 @@ impl SamplingStrategy {
             budget,
             first_searched_trick,
             bid_samples: DEFAULT_BID_SAMPLES,
+            inference: true,
             solvers: Mutex::new(Vec::new()),
         }
     }
 
     /// The same strategy with the given number of sampled deals per Contrée bid; 0 bids by the
     /// rules, as the Challenging bot did before US-237.
+    /// Whether the samples are biased toward the hands the auction and the discards imply; on by
+    /// default. Off, they are only consistent with the cards played and the voids shown, which is
+    /// how the arena's `no-inference` bot measures the bias.
+    pub fn with_inference(mut self, inference: bool) -> Self {
+        self.inference = inference;
+        self
+    }
+
     pub fn with_bid_samples(mut self, bid_samples: usize) -> Self {
         self.bid_samples = bid_samples;
         self
@@ -116,10 +128,15 @@ impl SamplingStrategy {
         let in_time = || deadline.is_none_or(|deadline| Instant::now() < deadline);
         let memory = CardMemory::new(view);
         let mut random = SplitMix64::new(self.seed ^ fingerprint(view));
+        let prior = if self.inference {
+            Prior::new(view)
+        } else {
+            Prior::neutral()
+        };
         let mut totals = vec![0i64; legal.len()];
         let mut solved = 0;
         while solved < self.samples && in_time() {
-            let Some(hands) = deal(view, &memory, &mut random) else {
+            let Some(hands) = deal_with(view, &memory, &prior, &mut random) else {
                 break;
             };
             let mut scores = vec![0i64; legal.len()];
@@ -189,9 +206,20 @@ impl BotStrategy for SamplingStrategy {
 /// with its announcements and still holds, then as many more cards as it still holds, and no card
 /// of a suit it has shown to be void in. The most constrained cards are dealt first. Returns
 /// `None` when no consistent deal is found.
+#[cfg(test)]
 pub(crate) fn deal(
     view: &PlayView,
     memory: &CardMemory,
+    random: &mut SplitMix64,
+) -> Option<[Vec<Card>; 4]> {
+    deal_with(view, memory, &Prior::new(view), random)
+}
+
+/// The same, biased by the given prior.
+fn deal_with(
+    view: &PlayView,
+    memory: &CardMemory,
+    prior: &Prior,
     random: &mut SplitMix64,
 ) -> Option<[Vec<Card>; 4]> {
     let mut capacity = [8i32; 4];
@@ -205,12 +233,14 @@ pub(crate) fn deal(
     }
     let mut unseen = memory.unseen_cards();
     unseen.retain(|card| !known.iter().any(|cards| cards.contains(card)));
-    (0..DEAL_ATTEMPTS).find_map(|_| try_deal(view, memory, &known, &unseen, capacity, random))
+    (0..DEAL_ATTEMPTS)
+        .find_map(|_| try_deal(view, memory, prior, &known, &unseen, capacity, random))
 }
 
 fn try_deal(
     view: &PlayView,
     memory: &CardMemory,
+    prior: &Prior,
     known: &[Vec<Card>; 4],
     unseen: &[Card],
     mut capacity: [i32; 4],
@@ -229,9 +259,10 @@ fn try_deal(
     // A stable sort.
     cards.sort_by_key(|&card| allowed_seats(card, view, memory));
     for card in cards {
+        let share = |seat: Seat| capacity[seat] * prior.weight(seat, card) as i32;
         let total: i32 = (0..4)
             .filter(|&seat| allows(seat, card, view, memory))
-            .map(|seat| capacity[seat])
+            .map(share)
             .sum();
         if total == 0 {
             return None;
@@ -241,7 +272,7 @@ fn try_deal(
             if !allows(seat, card, view, memory) {
                 continue;
             }
-            pick -= capacity[seat];
+            pick -= share(seat);
             if pick < 0 {
                 hands[seat].push(card);
                 capacity[seat] -= 1;
@@ -585,6 +616,7 @@ mod tests {
             players: 4,
             predictions: Vec::new(),
             direction: Direction::Clockwise,
+            auction: Vec::new(),
         }
     }
 
@@ -610,6 +642,48 @@ mod tests {
             );
             assert!(hands.iter().all(|hand| hand.len() == 6), "{hands:?}");
         }
+    }
+
+    #[test]
+    fn a_bid_moves_the_strong_trumps_to_the_bidder_without_making_any_hand_impossible() {
+        use crate::bidding::{CallType, SeatCall};
+        let tricks = vec![seat_cards(1, "7S 8S 9S 10S")];
+        let mut with_bid = view(
+            0,
+            cards("AC KC 10C AD AH KH 7C"),
+            Variant::Contree,
+            80,
+            tricks,
+            false,
+            Vec::new(),
+        );
+        with_bid.auction = vec![SeatCall {
+            seat: 1,
+            r#type: CallType::Bid,
+            value: 100,
+            trump: Some(Trump::Hearts),
+        }];
+        let mut without = with_bid.clone();
+        without.auction = Vec::new();
+        let jack = card("JH");
+        let holders = |view: &PlayView| {
+            let memory = CardMemory::new(view);
+            let mut held = [0usize; 4];
+            for sample in 0..2000 {
+                let hands = deal(view, &memory, &mut SplitMix64::new(sample)).expect("a deal");
+                for (seat, hand) in hands.iter().enumerate() {
+                    held[seat] += usize::from(hand.contains(&jack));
+                }
+            }
+            held
+        };
+
+        let plain = holders(&without);
+        let biased = holders(&with_bid);
+
+        assert!(biased[1] > plain[1] + 300, "{plain:?} {biased:?}");
+        assert!(biased[2] > 0 && biased[3] > 0, "{biased:?}");
+        assert_eq!(biased.iter().sum::<usize>(), 2000 - biased[0]);
     }
 
     const NO_HANDS: [Vec<Card>; 4] = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];

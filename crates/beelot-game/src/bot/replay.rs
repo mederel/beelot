@@ -237,6 +237,7 @@ impl HandRecord {
                         players: SEATS,
                         predictions: Vec::new(),
                         direction: self.direction,
+                        auction: Vec::new(),
                     };
                     strategy.choose_card(&view)
                 }

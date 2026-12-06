@@ -658,7 +658,8 @@ impl BiddingState {
         }
         self.completed_board = Some(
             GameBoard::from_bidding(hands, trump, self.active, self.dealer, self.announcements)
-                .with_classic_rules(self.classic_rules),
+                .with_classic_rules(self.classic_rules)
+                .with_auction(self.auction.clone()),
         );
         Ok(())
     }
@@ -672,7 +673,10 @@ impl BiddingState {
             let dealt = (self.dealer + offset) % 4;
             hands[dealt].extend(self.remaining_deck.drain(..2));
         }
-        self.completed_board = Some(GameBoard::from_bela(hands, trump, seat, self.dealer));
+        self.completed_board = Some(
+            GameBoard::from_bela(hands, trump, seat, self.dealer)
+                .with_auction(self.auction.clone()),
+        );
         Ok(())
     }
 
@@ -680,13 +684,16 @@ impl BiddingState {
     fn name_klaverjas_trump(&mut self, seat: Seat, trump: Suit) -> Result<(), GameError> {
         self.require_active(seat)?;
         self.record_call(seat, CallType::Trump, 0, Some(trump.into()));
-        self.completed_board = Some(GameBoard::from_klaverjas(
-            self.hands.clone(),
-            trump,
-            seat,
-            self.dealer,
-            self.klaverjas_rules,
-        ));
+        self.completed_board = Some(
+            GameBoard::from_klaverjas(
+                self.hands.clone(),
+                trump,
+                seat,
+                self.dealer,
+                self.klaverjas_rules,
+            )
+            .with_auction(self.auction.clone()),
+        );
         Ok(())
     }
 
@@ -1222,6 +1229,13 @@ impl BiddingState {
     }
 
     fn complete_contree_auction(&mut self) {
+        self.build_contree_board();
+        if let Some(board) = self.completed_board.take() {
+            self.completed_board = Some(board.with_auction(self.auction.clone()));
+        }
+    }
+
+    fn build_contree_board(&mut self) {
         let (Some(trump), Some(declarer)) = (self.highest_bid_suit, self.highest_bidder) else {
             return;
         };
