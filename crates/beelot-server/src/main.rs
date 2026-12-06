@@ -48,7 +48,7 @@ async fn main() -> anyhow::Result<()> {
     }
     // A URL that does not parse stops the start here, with the variable's name, before any connection.
     beelot_server::db::options(&config)?;
-    let pool = beelot_server::db::connect(&config)
+    let pool = beelot_server::db::connect_with_retry(&config, beelot_server::db::CONNECT_PATIENCE)
         .await
         .context("cannot reach the database: is `docker compose up -d --wait` running?")?;
     let history = Arc::new(HistoryRecorder::new(pool.clone()));

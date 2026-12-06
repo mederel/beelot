@@ -10,6 +10,21 @@ use time::macros::datetime;
 use uuid::Uuid;
 
 #[tokio::test]
+async fn a_migration_left_half_done_by_a_stopped_start_runs_again() {
+    let pool = db::test_pool().await;
+    // What a start killed between the record and the end of the migration leaves behind.
+    sqlx::query("UPDATE _sqlx_migrations SET success = FALSE WHERE version = (SELECT MAX(version) FROM (SELECT version FROM _sqlx_migrations) AS m)")
+        .execute(&pool)
+        .await
+        .unwrap();
+    sqlx::query("ALTER TABLE account DROP COLUMN avatar, DROP COLUMN card_faces")
+        .execute(&pool)
+        .await
+        .unwrap();
+    beelot_server::db::migrate(&pool).await.unwrap();
+}
+
+#[tokio::test]
 async fn migrations_apply_and_account_round_trips() {
     let pool = db::test_pool().await;
     let created = datetime!(2026-10-24 12:00:00.123456 UTC);
