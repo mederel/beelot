@@ -8,30 +8,22 @@ const rc = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.u
 const assertions = rc.ci.assert.assertions;
 const limit = (name) => assertions[name][1];
 
-test("the budgets are the story's: score 85, LCP 3 s at most (2.5 s asked), TBT 300 ms, CLS 0.1, and a size for the script and the style", () => {
+test("the budgets are the story's: score 85, LCP 3 s at most (2.5 s asked), TBT 300 ms, CLS 0.1; sizes are not judged here (the web tests do)", () => {
   assert.equal(limit("categories:performance").minScore, 0.85);
   // The story says 2.5 s; the measured 2.6 s made the budget 3 s (see `_measured.note`), and it must not drift further.
   assert.ok(limit("largest-contentful-paint").maxNumericValue <= 3000);
   assert.equal(limit("total-blocking-time").maxNumericValue, 300);
   assert.equal(limit("cumulative-layout-shift").maxNumericValue, 0.1);
-  assert.ok(limit("resource-summary:script:size").maxNumericValue > 0);
-  assert.ok(limit("resource-summary:stylesheet:size").maxNumericValue > 0);
+  // A size is exact, so it is checked on the built files (web/tests/bundle-budget.test.ts), in seconds and without a retry: a
+  // size budget here failed the job on every run once the bundle crossed it, however many times Lighthouse measured it.
+  assert.deepEqual(Object.keys(assertions).filter((name) => name.startsWith("resource-summary")), []);
   for (const [name, [level]] of Object.entries(assertions)) assert.equal(level, "error", `${name} fails the job`);
   assert.equal(rc.ci.assert.aggregationMethod, "median-run", "one noisy run does not decide");
 });
 
-test("the sizes are the measured ones plus 15%, rounded up, and the file says what they were taken from", () => {
-  const measured = rc._measured;
-  assert.ok(measured, "lighthouserc.json lists its measurements");
-  for (const [type, name] of [
-    ["script", "resource-summary:script:size"],
-    ["stylesheet", "resource-summary:stylesheet:size"]
-  ]) {
-    const bytes = measured.transferBytes[type];
-    assert.ok(limit(name).maxNumericValue >= Math.round(bytes * 1.15), `${type}: ${bytes} bytes plus 15%`);
-    assert.ok(limit(name).maxNumericValue <= bytes * 1.15 * 1.1, `${type}: rounded up a little, not a lot`);
-  }
-  assert.match(measured.how, /Lighthouse/);
+test("the file says what the budgets were taken from", () => {
+  assert.match(rc._measured.how, /Lighthouse/);
+  assert.ok(rc._measured.pages["/play/bot/bidding/:table"], "lighthouserc.json lists its measurements");
 });
 
 test("the profile is Lighthouse's mobile one: a 4× slower CPU and slow 4G, simulated", () => {
@@ -51,7 +43,7 @@ test("the configuration keeps the budgets and adds the pages, the browser and th
   const config = configure(rc, { urls: ["http://h/"], chromePath: "/usr/bin/chrome", outputDir: "/out" });
   assert.deepEqual(config.ci.assert, rc.ci.assert);
   assert.deepEqual(config.ci.collect.url, ["http://h/"]);
-  assert.equal(config.ci.collect.numberOfRuns, 3);
+  assert.equal(config.ci.collect.numberOfRuns, 5, "the median of five runs: two noisy ones do not decide");
   assert.equal(config.ci.collect.puppeteerLaunchOptions.executablePath, "/usr/bin/chrome");
   assert.ok(config.ci.collect.puppeteerLaunchOptions.args.includes("--no-sandbox"));
   assert.equal(config.ci.collect.settings.throttling.cpuSlowdownMultiplier, 4);
