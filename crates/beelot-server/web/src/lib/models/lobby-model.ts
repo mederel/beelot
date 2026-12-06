@@ -16,6 +16,8 @@ export interface LobbySeat {
   ready: boolean;
   connection: "bot" | "disconnected" | "connected" | null;
   canSit: boolean;
+  /** The avatar the player chose (US-235), or null for the initial. */
+  avatar: string | null;
 }
 
 function connectionOf(seat: { connectionState: string }): LobbySeat["connection"] {
@@ -63,7 +65,8 @@ export function lobbyModel(
       type: seat ? seat.type : null,
       ready: Boolean(seat?.ready),
       connection: seat ? connectionOf(seat) : null,
-      canSit: !seat && waiting && !isPublic && Boolean(you)
+      canSit: !seat && waiting && !isPublic && Boolean(you),
+      avatar: seat?.avatar ?? null
     };
   });
   const seated = seats.filter((seat) => !seat.empty);

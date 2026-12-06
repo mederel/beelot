@@ -672,3 +672,34 @@ fn public_tables_take_no_spectators() {
     let mut table = public_table();
     assert!(refusal(table.set_spectators(0, true)).contains("Public tables"));
 }
+
+#[test]
+fn a_player_wears_a_known_avatar_and_takes_it_off() {
+    let mut table = private_table();
+    assert_eq!(table.seat(0).unwrap().avatar, None);
+    table.set_avatar(0, Some("fox")).unwrap();
+    assert_eq!(table.seat(0).unwrap().avatar.as_deref(), Some("fox"));
+    assert!(matches!(
+        table.set_avatar(0, Some("dragon")),
+        Err(Refusal::NotFound)
+    ));
+    assert_eq!(table.seat(0).unwrap().avatar.as_deref(), Some("fox"));
+    table.set_avatar(0, None).unwrap();
+    assert_eq!(table.seat(0).unwrap().avatar, None);
+    assert!(matches!(
+        table.set_avatar(2, Some("bee")),
+        Err(Refusal::Conflict { .. })
+    ));
+}
+
+#[test]
+fn every_avatar_is_known_once() {
+    for avatar in AVATARS {
+        assert_eq!(known_avatar(avatar), Some(avatar));
+    }
+    assert_eq!(known_avatar(""), None);
+    let mut sorted = AVATARS.to_vec();
+    sorted.sort_unstable();
+    sorted.dedup();
+    assert_eq!(sorted.len(), AVATARS.len());
+}

@@ -63,6 +63,11 @@ pub enum Event {
         turn_timer: Option<u32>,
         target: Option<i32>,
     },
+    /// A player chose an avatar, or took it off (US-235).
+    AvatarSet {
+        seat: usize,
+        avatar: Option<String>,
+    },
     SpectatorsSet {
         seat: usize,
         allowed: bool,

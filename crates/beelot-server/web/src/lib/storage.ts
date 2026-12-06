@@ -19,8 +19,10 @@ export const KEYS = {
   pace: "beelot.pace",
   // The size of the text of the whole interface (US-236): normal, large or extra large.
   textSize: "beelot.text-size",
-  // The faces of the cards in a Jass game (US-220): French or Swiss.
+  // The faces of the cards (US-220, US-235): French, Belgian, Spanish or Swiss (Swiss in a Jass game only).
   cardFaces: "beelot.card-faces",
+  // The avatar the player's seat wears (US-235); absent shows the initial.
+  avatar: "beelot.avatar",
   reactionsEnabled: "beelot.reactions-enabled",
   botComments: "beelot.bot-comments",
   // Opt-in browser notifications (US-228): off until the player turns them on in Settings.

@@ -74,3 +74,37 @@ const SWISS_OF: Record<SuitKey, SwissKey> = { hearts: "bells", diamonds: "shield
 export function swissKey(suit: string): SwissKey {
   return SWISS_OF[suitKey(suit)];
 }
+
+// The Spanish suits (US-235), on the same 100 x 100 box: the cup (copas) stands for hearts, the coin (oros) for diamonds,
+// the sword (espadas) for spades and the baton (bastos) for clubs. The coin is a ring about a round heart, a hole cut by
+// a path that runs the other way; the sword has a pointed blade, a guard, a grip and a round pommel; the baton is a
+// tapered club with two knots.
+export type SpanishKey = "cups" | "coins" | "swords" | "batons";
+
+export const SPANISH_SHAPES: Record<SpanishKey, SuitShape> = {
+  cups: {
+    lobes: [],
+    path: "M12 6h76c0 30-12 48-36 54v22h22v12H26V82h22V60C24 54 12 36 12 6z"
+  },
+  coins: {
+    lobes: [],
+    path: "M50 4a46 46 0 1 0 0 92a46 46 0 1 0 0-92zM50 18a32 32 0 1 1 0 64a32 32 0 1 1 0-64zM50 36a14 14 0 1 0 0 28a14 14 0 1 0 0-28z"
+  },
+  swords: {
+    lobes: [[50, 92, 7]],
+    path: "M50 2L61 20V64H39V20zM20 64h60v11H20zM43 75h14v15H43z"
+  },
+  batons: {
+    lobes: [
+      [30, 34, 10],
+      [70, 58, 10]
+    ],
+    path: "M38 4h24c4 0 6 3 5 7L58 96H42L33 11c-1-4 1-7 5-7z"
+  }
+};
+
+const SPANISH_OF: Record<SuitKey, SpanishKey> = { hearts: "cups", diamonds: "coins", spades: "swords", clubs: "batons" };
+
+export function spanishKey(suit: string): SpanishKey {
+  return SPANISH_OF[suitKey(suit)];
+}

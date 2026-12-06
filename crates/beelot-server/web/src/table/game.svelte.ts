@@ -121,6 +121,8 @@ export interface SeatView {
   callFresh: number;
   stale: boolean;
   thinking: boolean;
+  /** The avatar a human player chose (US-235), or null for their initial. */
+  avatar: string | null;
 }
 
 export interface HandCard {
@@ -548,6 +550,18 @@ export class TableGame {
     else this.loadSolo();
   }
 
+  private avatarSent: string | null | undefined = undefined;
+
+  /** Tells the table the avatar this device wears (US-235), once for each avatar, when the seat shows another. */
+  private shareAvatar(mine: { avatar?: string } | undefined): void {
+    const wanted = settings.avatar;
+    if (!mine || this.avatarSent === wanted || (mine.avatar ?? null) === wanted) return;
+    this.avatarSent = wanted;
+    api.act(this.id, { type: "avatar", avatar: wanted }).catch(() => {
+      this.avatarSent = undefined;
+    });
+  }
+
   private shown(): boolean {
     const current = route();
     return this.alive && current.view === "table" && current.params.id === this.id;
@@ -625,6 +639,7 @@ export class TableGame {
       this.leaveKind = "online";
       this.matchComplete = Boolean(snapshot.match?.complete);
       const mine = table.seats.find((seat) => seat.you);
+      this.shareAvatar(mine);
       this.watchers = !mine
         ? t("You are watching this table.")
         : table.spectators > 0
@@ -695,6 +710,7 @@ export class TableGame {
         callFresh: previous?.callFresh ?? 0,
         stale: false,
         thinking: false,
+        avatar: this.info?.seats.find((item) => item.position === index)?.avatar ?? null,
         ...fields(index)
       };
     });
@@ -1711,7 +1727,19 @@ export class TableGame {
     this.viewer = you?.position ?? 0;
     this.seats = [0, 1, 2, 3].map((index) => {
       const seat = table.seats.find((item) => item.position === index);
-      return { index, name: seat?.name ?? "", team: TEAMS[index % 2], cardCount: 0, active: false, dealer: false, call: null, callFresh: 0, stale: false, thinking: false };
+      return {
+        index,
+        name: seat?.name ?? "",
+        team: TEAMS[index % 2],
+        cardCount: 0,
+        active: false,
+        dealer: false,
+        call: null,
+        callFresh: 0,
+        stale: false,
+        thinking: false,
+        avatar: null
+      };
     });
     this.setStatus(t(table.publicTable ? "Public table" : "Private table"));
     const model = lobbyModel(table);

@@ -10,15 +10,31 @@
   import { checkDisplayName } from "$lib/models/small";
   import { requestNotifications } from "$lib/notifications";
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
-  import { account, loadAccount, saveDisplayName, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
+  import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setAvatar, setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
   import Switch from "$lib/ui/Switch.svelte";
   import CardBack from "$lib/cards/CardBack.svelte";
+  import Avatar from "$lib/avatars/Avatar.svelte";
+  import { AVATARS } from "$lib/avatars/avatars";
+  import { FACE_SETS, type FaceSet } from "$lib/cards/faces.svelte";
+  import Suit from "$lib/cards/Suit.svelte";
   import SignInPanel from "./SignInPanel.svelte";
+
+  const SUITS = ["HEARTS", "DIAMONDS", "SPADES", "CLUBS"];
+  const faceLabels: Record<FaceSet, string> = $derived({ french: t("French suits"), belgian: t("Belgian suits"), spanish: t("Spanish suits"), swiss: t("Swiss suits") });
+  // The ink of a suit on each deck, as the cards draw it (PlayingCard.svelte).
+  const INKS: Record<FaceSet, Record<string, string>> = {
+    french: { HEARTS: "--color-card-red", DIAMONDS: "--color-card-red", SPADES: "--color-card-black", CLUBS: "--color-card-black" },
+    belgian: { HEARTS: "--color-suit-hearts", DIAMONDS: "--color-suit-diamonds", SPADES: "--color-card-black", CLUBS: "--color-suit-clubs" },
+    spanish: { HEARTS: "--color-suit-hearts", DIAMONDS: "--color-suit-coins", SPADES: "--color-suit-swords", CLUBS: "--color-suit-clubs" },
+    swiss: { HEARTS: "--color-swiss-bells", DIAMONDS: "--color-swiss-shields", SPADES: "--color-swiss-acorns", CLUBS: "--color-swiss-roses" }
+  };
+  const inkOf = (faces: FaceSet, suit: string) => `var(${INKS[faces][suit]})`;
+  const avatarNames = { bee: "Bee", fox: "Fox", owl: "Owl", cat: "Cat", bear: "Bear", frog: "Frog", penguin: "Penguin", crown: "Crown" } as const;
 
   let signInOpen = $state(signInRequest.open);
   let signUpWarning = $state(signInRequest.signUp);
@@ -192,8 +208,20 @@
     <small class="hint">{t("Choose how fast the bots play and the table moves.")}</small>
     <Segmented name="text-size" label={t("Text size")} value={settings.textSize} onchange={setTextSize} options={[{ value: "normal", label: t("Normal") }, { value: "large", label: t("Large") }, { value: "extra-large", label: t("Extra large") }]} />
     <small class="hint">{t("Make the text of the whole game bigger. Normal follows your device's text size.")}</small>
-    <Segmented name="card-faces" label={t("Cards in Jass")} value={settings.cardFaces} onchange={setCardFaces} options={[{ value: "french", label: t("French suits") }, { value: "swiss", label: t("Swiss suits") }]} />
-    <small class="hint">{t("In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.")}</small>
+    <Segmented name="card-faces" label={t("Card suits")} value={settings.cardFaces} onchange={(faces) => { setCardFaces(faces); void saveLook(); }} options={FACE_SETS.map((faces) => ({ value: faces, label: faceLabels[faces] }))}>
+      {#snippet option(item)}
+        <span class="faces-preview" aria-hidden="true">{#each SUITS as suit (suit)}<span style:color={inkOf(item.value as FaceSet, suit)}><Suit {suit} faces={item.value as FaceSet} /></span>{/each}</span>
+        <span>{item.label}</span>
+      {/snippet}
+    </Segmented>
+    <small class="hint">{t("Hearts, diamonds, spades and clubs in Belgian colours, or as cups, coins, swords and batons, or (in Jass games) as bells, shields, acorns and roses.")}</small>
+    <Segmented name="avatar" label={t("Avatar")} value={settings.avatar ?? ""} onchange={(avatar) => { setAvatar(avatar || null); void saveLook(); }} options={[{ value: "", label: t("Your initial") }, ...AVATARS.map((avatar) => ({ value: avatar, label: t(avatarNames[avatar]) }))]}>
+      {#snippet option(item)}
+        <Avatar name={account.name ?? "?"} avatar={item.value || null} size="2.2rem" />
+        <span class="visually-hidden">{item.label}</span>
+      {/snippet}
+    </Segmented>
+    <small class="hint">{t("The other players see your avatar at your seat in place of your initial.")}</small>
   </section>
 
   <section class="card glass">
@@ -377,6 +405,11 @@
     color: var(--color-faint);
     font-size: 0.68rem;
     line-height: 1.2;
+  }
+  .faces-preview {
+    display: inline-flex;
+    gap: 0.15rem;
+    font-size: 1.05rem;
   }
   .danger {
     display: grid;

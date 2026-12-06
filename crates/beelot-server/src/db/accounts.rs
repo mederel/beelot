@@ -12,7 +12,14 @@ pub struct Account {
     pub display_name: String,
     pub created_at: OffsetDateTime,
     pub last_sign_in_at: OffsetDateTime,
+    /// The avatar the account chose (US-235), one of `beelot_table::seats::AVATARS`.
+    pub avatar: Option<String>,
+    /// The faces of the cards the account chose (US-235), one of `CARD_FACES`.
+    pub card_faces: Option<String>,
 }
+
+/// The card faces the page draws (US-235).
+pub const CARD_FACES: [&str; 4] = ["french", "belgian", "spanish", "swiss"];
 
 impl Account {
     /// A new account, signed in now.
@@ -22,6 +29,8 @@ impl Account {
             display_name,
             created_at: now,
             last_sign_in_at: now,
+            avatar: None,
+            card_faces: None,
         }
     }
 }
@@ -32,6 +41,8 @@ struct Row {
     display_name: String,
     created_at: PrimitiveDateTime,
     last_sign_in_at: PrimitiveDateTime,
+    avatar: Option<String>,
+    card_faces: Option<String>,
 }
 
 impl From<Row> for Account {
@@ -41,6 +52,8 @@ impl From<Row> for Account {
             display_name: row.display_name,
             created_at: from_utc(row.created_at),
             last_sign_in_at: from_utc(row.last_sign_in_at),
+            avatar: row.avatar,
+            card_faces: row.card_faces,
         }
     }
 }
@@ -70,7 +83,8 @@ pub async fn find<'c>(
 ) -> sqlx::Result<Option<Account>> {
     crate::traces::db("accounts.find", async move {
         let row: Option<Row> = sqlx::query_as(
-            "SELECT id, display_name, created_at, last_sign_in_at FROM account WHERE id = ?",
+            "SELECT id, display_name, created_at, last_sign_in_at, avatar, card_faces \
+             FROM account WHERE id = ?",
         )
         .bind(id(account))
         .fetch_optional(db)
@@ -110,6 +124,25 @@ pub async fn rename<'c>(
             .execute(db)
             .await?;
         Ok(renamed.rows_affected() > 0)
+    })
+    .await
+}
+
+/// The look of the account (US-235): its avatar and the faces of its cards, each null for the default.
+pub async fn set_look<'c>(
+    db: impl Executor<'c, Database = MySql>,
+    account: Uuid,
+    avatar: Option<&str>,
+    card_faces: Option<&str>,
+) -> sqlx::Result<bool> {
+    crate::traces::db("accounts.set_look", async move {
+        let updated = sqlx::query("UPDATE account SET avatar = ?, card_faces = ? WHERE id = ?")
+            .bind(avatar)
+            .bind(card_faces)
+            .bind(id(account))
+            .execute(db)
+            .await?;
+        Ok(updated.rows_affected() > 0)
     })
     .await
 }

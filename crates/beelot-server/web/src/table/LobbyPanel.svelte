@@ -108,7 +108,7 @@
             <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
           {/if}
         {:else}
-          <Avatar name={seat.name} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
+          <Avatar name={seat.name} avatar={seat.avatar ?? (seat.you ? settings.avatar : null)} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
           <strong>{seat.you ? t("{0} (you)", playerName(seat.name)) : playerName(seat.name)}</strong>
           <span class="state" class:ready={seat.ready || seat.type === "BOT"}>
             {#if seat.type === "BOT"}<Bot size={12} aria-hidden="true" />{t("Ready")}{:else}

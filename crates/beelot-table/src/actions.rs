@@ -48,6 +48,10 @@ pub enum Action {
     Spectators {
         allowed: bool,
     },
+    /// Chooses the avatar of the player's seat, or takes it off with `null` (US-235).
+    Avatar {
+        avatar: Option<String>,
+    },
     Pass,
     Trump {
         suit: Suit,

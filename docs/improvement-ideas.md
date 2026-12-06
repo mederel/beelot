@@ -43,7 +43,7 @@ Beelot is free, has no account and no tracking. Growth is mostly about discovery
   disconnect, and make the handover to a bot, and back to the player, seamless. *Done: reconnecting (US-141, US-142, US-163) and the bot takeover. Metrics and taking the seat back: US-233.*
 - **Replays and sharing.** Event-sourced tables (ADR 006) make replays cheap: "replay this hand",
   shareable hand links, "what if I had played X". *Done: events (US-166), round review (US-066). Replay, links, what if: US-234.*
-- **Cosmetics.** Card decks (French, Belgian, Spanish suits), table themes, avatars. *Done: table themes (US-087, US-148), bot avatars (US-088), French and Swiss suits. More decks and player avatars: US-235.*
+- **Cosmetics.** Card decks (French, Belgian, Spanish suits), table themes, avatars. *Done: table themes (US-087, US-148), bot avatars (US-088), French and Swiss suits, Belgian and Spanish suits and player avatars (US-235).*
 - **Accessibility.** Colour-blind-friendly suits, screen-reader announcements, large-text mode.
   Belote skews older, so this also widens the audience. *Done: colour and symbol on every suit (US-095), keyboard and screen reader (US-074). Large-text mode: US-236.*
 
