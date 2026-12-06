@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeAll, describe, test } from "vitest";
-import { ar, arMessages } from "$lib/i18n/ar";
+import { arMessages } from "$lib/i18n/ar";
 import { fr, frMessages } from "$lib/i18n/fr";
 import { hrMessages } from "$lib/i18n/hr";
 import { loadLanguage, localized, renderMessage, setLanguage } from "$lib/i18n/i18n.svelte";

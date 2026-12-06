@@ -292,7 +292,12 @@ test.describe("the pages", () => {
 
   test("a shared hand, with the answer of a what if", async ({ page }) => {
     const hand = sharedHand();
-    await serveApi(page, { routes: { "/api/hands/abcdefghijklmnopqrstuv": hand, "/api/hands/abcdefghijklmnopqrstuv/what-if": { tricks: hand.tricks, points: { northSouth: 92, eastWest: 70 }, original: hand.points, announcements: false } } });
+    await serveApi(page, {
+      routes: {
+        "/api/hands/abcdefghijklmnopqrstuv": hand,
+        "/api/hands/abcdefghijklmnopqrstuv/what-if": { tricks: hand.tricks, points: { northSouth: 92, eastWest: 70 }, original: hand.points, announcements: false }
+      }
+    });
     await page.goto("/hand/abcdefghijklmnopqrstuv", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { name: "Shared hand" })).toBeVisible();
     await page.locator("button.try").first().click();

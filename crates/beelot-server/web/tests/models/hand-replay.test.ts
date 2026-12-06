@@ -10,8 +10,24 @@ const hand: SharedHand = {
   declarer: 0,
   points: { northSouth: 80, eastWest: 82 },
   tricks: [
-    { winner: 1, cards: [{ seat: 0, card: "7H" }, { seat: 1, card: "AH" }, { seat: 2, card: "8H" }, { seat: 3, card: "9H" }] },
-    { winner: 0, cards: [{ seat: 1, card: "10S" }, { seat: 2, card: "7S" }, { seat: 3, card: "8S" }, { seat: 0, card: "JS" }] }
+    {
+      winner: 1,
+      cards: [
+        { seat: 0, card: "7H" },
+        { seat: 1, card: "AH" },
+        { seat: 2, card: "8H" },
+        { seat: 3, card: "9H" }
+      ]
+    },
+    {
+      winner: 0,
+      cards: [
+        { seat: 1, card: "10S" },
+        { seat: 2, card: "7S" },
+        { seat: 3, card: "8S" },
+        { seat: 0, card: "JS" }
+      ]
+    }
   ]
 };
 
@@ -22,7 +38,10 @@ test("a card's text is its rank then its suit's initial", () => {
 
 test("the deal shows every hand and the seat that leads", () => {
   const dealt = stepOf(hand, 0);
-  assert.deepEqual(dealt.hands.map((cards) => cards.length), [2, 2, 2, 2]);
+  assert.deepEqual(
+    dealt.hands.map((cards) => cards.length),
+    [2, 2, 2, 2]
+  );
   assert.equal(dealt.trickNumber, 0);
   assert.equal(dealt.next, 0);
   assert.deepEqual(dealt.place, { trick: 0, position: 0 });
@@ -30,8 +49,14 @@ test("the deal shows every hand and the seat that leads", () => {
 
 test("each card played leaves its hand and joins the trick", () => {
   const two = stepOf(hand, 2);
-  assert.deepEqual(two.hands.map((cards) => cards.length), [1, 1, 2, 2]);
-  assert.deepEqual(two.trick.map((entry) => entry.seat), [0, 1]);
+  assert.deepEqual(
+    two.hands.map((cards) => cards.length),
+    [1, 1, 2, 2]
+  );
+  assert.deepEqual(
+    two.trick.map((entry) => entry.seat),
+    [0, 1]
+  );
   assert.equal(two.next, 2);
 });
 
