@@ -1,27 +1,31 @@
 // Lighthouse CI against the built page served by a running Beelot server (US-208).
 //
-//   node run.mjs                 the budgets of lighthouserc.json on the home page, the setup sheet and a solo table
-//   node run.mjs --sabotage      the same through a proxy that adds a large script: it must FAIL the budgets, and the exit is 0 only then
+//   node run.mjs                 the home page, the setup sheet and a solo table, measured and judged
+//   node run.mjs --sabotage      the same through a proxy that adds a large script: it must FAIL, and the exit is 0 only then
 //
 // The server is at BEELOT_URL (default http://localhost:8080); the browser is CHROME_PATH (default: Lighthouse CI finds Chrome).
-// A budget blocks only when it fails twice in a row (the budgets are rounded up on purpose, and a runner is noisy). The reports are
-// in .lighthouseci/reports and the medians are printed, and written to the job's summary when GitHub gives one.
+// With BEELOT_BASELINE_URL, a server of the same binary serving main's built page, the job measures main's pages and the change's
+// in turn and fails only on a regression: a timing worse than main's by more than its margin (lib.mjs, MARGINS); the budgets of
+// lighthouserc.json are then reported, not enforced. Without it, the budgets decide. Either blocks only when it fails twice in a
+// row. The reports are in reports/change and reports/main; the medians are printed, and written to the job's summary.
 import { spawn } from "node:child_process";
-import { appendFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, request } from "node:http";
 import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
-import { configure, failures, pages, readJson, sabotage, sabotageScript, SOLO_TABLE, summarize, withAttempts } from "./lib.mjs";
+import { comparison, configure, failures, medians, pages, readJson, regressions, sabotage, sabotageScript, SOLO_TABLE, summarize, withAttempts } from "./lib.mjs";
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const server = (process.env.BEELOT_URL ?? "http://localhost:8080").replace(/\/$/, "");
+const baseline = process.env.BEELOT_BASELINE_URL?.replace(/\/$/, "") || null;
 const sabotaged = process.argv.includes("--sabotage");
 const work = here(".lighthouseci");
+const reportsDir = here("reports");
 const PROXY_PORT = 8099;
 
 /** A solo table of the server, as the setup sheet makes one: its id and the token of the player who sits at it. */
-async function makeTable() {
-  const response = await fetch(`${server}/api/tables`, {
+async function makeTable(at) {
+  const response = await fetch(`${at}/api/tables`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Forwarded-For": "10.208.0.1" },
     body: JSON.stringify(SOLO_TABLE)
@@ -69,21 +73,22 @@ const lhci = (config) =>
     child.on("close", (code) => resolve(code ?? 1));
   });
 
-const table = await makeTable();
-process.env.BEELOT_LH_TABLE_ID = table.tableId;
-process.env.BEELOT_LH_TABLE_TOKEN = table.playerToken;
 const proxy = sabotaged ? await sabotageProxy() : null;
-const base = sabotaged ? `http://127.0.0.1:${PROXY_PORT}` : server;
-
 const rc = readJson(here("lighthouserc.json"));
-const outputDir = `${work}/reports`;
-const config = `${work}/rc.json`;
+rmSync(reportsDir, { recursive: true, force: true });
 
-const outcomes = await withAttempts(async (attempt) => {
+/** One Lighthouse CI run of the three pages of `target` (whose API is `api`): the reports, and the budgets that failed. */
+async function measure(label, target, api) {
+  const table = await makeTable(api);
+  process.env.BEELOT_LH_TABLE_ID = table.tableId;
+  process.env.BEELOT_LH_TABLE_TOKEN = table.playerToken;
+  const outputDir = `${reportsDir}/${label}`;
   rmSync(work, { recursive: true, force: true });
+  rmSync(outputDir, { recursive: true, force: true });
   mkdirSync(work, { recursive: true });
-  writeFileSync(config, JSON.stringify(configure(rc, { urls: pages(base, table.tableId), chromePath: process.env.CHROME_PATH, outputDir })));
-  console.log(`\n=== attempt ${attempt}${sabotaged ? " (sabotaged)" : ""} ===`);
+  const config = `${work}/rc.json`;
+  writeFileSync(config, JSON.stringify(configure(rc, { urls: pages(target, table.tableId), chromePath: process.env.CHROME_PATH, outputDir })));
+  console.log(`\n--- ${label} ---`);
   const code = await lhci(config);
   let broken = [];
   try {
@@ -91,30 +96,51 @@ const outcomes = await withAttempts(async (attempt) => {
   } catch {
     /* no assertion results: the run itself failed */
   }
-  return { passed: code === 0, broken, code };
-});
+  const reports = (existsSync(outputDir) ? readdirSync(outputDir) : [])
+    .filter((name) => /\.report\.json$/.test(name))
+    .map((name) => readJson(`${outputDir}/${name}`));
+  return { code, broken, reports };
+}
+
+const target = sabotaged ? `http://127.0.0.1:${PROXY_PORT}` : server;
+let last = null;
+const outcomes = await withAttempts(
+  async (attempt) => {
+    console.log(`\n=== attempt ${attempt}${sabotaged ? " (sabotaged)" : ""}${baseline ? ", against main" : ""} ===`);
+    const main = baseline ? await measure("main", baseline, baseline) : null;
+    const change = await measure("change", target, server);
+    last = { main, change };
+    if (!main) return { passed: change.code === 0, broken: change.broken, code: change.code };
+    if (change.reports.length === 0) return { passed: false, broken: [], code: change.code };
+    const broken = regressions(medians(change.reports), medians(main.reports));
+    if (change.broken.length > 0) console.log(`\nover the budgets of lighthouserc.json (reported, main decides):\n  ${change.broken.join("\n  ")}`);
+    return { passed: broken.length === 0, broken, code: change.code };
+  },
+  // The sabotage must fail at once: a second attempt would only take more time.
+  sabotaged ? 1 : 2
+);
 proxy?.close();
 
 try {
-  const reports = readdirSync(outputDir)
-    .filter((name) => /\.report\.json$/.test(name))
-    .map((name) => readJson(`${outputDir}/${name}`));
-  const summary = summarize(reports);
-  console.log(`\n${summary}`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Lighthouse${sabotaged ? " (sabotaged)" : ""}\n\n${summary}\n`);
+  const summary = [summarize(last.change.reports)];
+  if (last.main) summary.push(comparison(medians(last.change.reports), medians(last.main.reports)));
+  const text = summary.join("\n\n");
+  console.log(`\n${text}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Lighthouse${sabotaged ? " (sabotaged)" : ""}\n\n${text}\n`);
 } catch (error) {
   console.log(`no report to summarize: ${error.message}`);
 }
 
-const last = outcomes.at(-1);
+const final = outcomes.at(-1);
+const judged = baseline ? "main" : "the budgets";
 if (sabotaged) {
-  // The regression must have been refused by a budget, not by a failure of the run itself.
-  const refused = !last.passed && last.broken.length > 0;
-  console.log(refused ? `\nthe budgets refused the regression:\n  ${last.broken.join("\n  ")}` : "\nthe budgets let the regression through");
+  // The regression must have been refused by the judgement, not by a failure of the run itself.
+  const refused = !final.passed && final.broken.length > 0;
+  console.log(refused ? `\n${judged} refused the regression:\n  ${final.broken.join("\n  ")}` : `\n${judged} let the regression through`);
   process.exit(refused ? 0 : 1);
 }
-if (!last.passed) {
-  console.log(`\nthe budgets failed ${outcomes.length} times in a row:\n  ${last.broken.join("\n  ") || `Lighthouse CI exited with ${last.code}`}`);
+if (!final.passed) {
+  console.log(`\nfailed ${outcomes.length} times in a row against ${judged}:\n  ${final.broken.join("\n  ") || `Lighthouse CI exited with ${final.code}`}`);
   process.exit(1);
 }
-if (outcomes.length > 1) console.log(`\nthe budgets passed on the second attempt (the first: ${outcomes[0].broken.join("; ")})`);
+if (outcomes.length > 1) console.log(`\npassed on the second attempt (the first: ${outcomes[0].broken.join("; ")})`);

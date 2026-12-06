@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { configure, failures, MOBILE, pages, sabotage, sabotageScript, SOLO_TABLE, summarize, withAttempts } from "../lib.mjs";
+import { allowed, comparison, configure, failures, MARGINS, medians, MOBILE, pages, regressions, sabotage, sabotageScript, SOLO_TABLE, summarize, withAttempts } from "../lib.mjs";
 
 const rc = JSON.parse(readFileSync(new URL("../lighthouserc.json", import.meta.url), "utf8"));
 const assertions = rc.ci.assert.assertions;
@@ -96,4 +96,58 @@ test("the sabotage adds a large script that keeps the main thread busy", () => {
   const script = sabotageScript();
   assert.ok(script.length > 500_000);
   assert.match(script, /while \(Date\.now\(\) < until\)/);
+});
+
+// Against main (US-235): the job fails on a regression, not on a fixed number main itself sits just under.
+
+const report = (url, { score = 0.9, lcp = 2000, tbt = 100, cls = 0 } = {}) => ({
+  finalUrl: url,
+  categories: { performance: { score } },
+  audits: {
+    "largest-contentful-paint": { numericValue: lcp },
+    "total-blocking-time": { numericValue: tbt },
+    "cumulative-layout-shift": { numericValue: cls }
+  }
+});
+const TABLE_A = "http://h/play/bot/bidding/01234567-89ab-cdef-0123-456789abcdef";
+const TABLE_B = "http://h:8081/play/bot/bidding/fedcba98-7654-3210-fedc-ba9876543210";
+
+test("the medians are per page, and main's table and the change's are the same page", () => {
+  const change = medians([report(TABLE_A, { lcp: 3000 }), report(TABLE_A, { lcp: 9000 }), report(TABLE_A, { lcp: 3100 })]);
+  const main = medians([report(TABLE_B, { lcp: 2900 })]);
+  assert.deepEqual([...change.keys()], ["/play/bot/bidding/:table"]);
+  assert.equal(change.get("/play/bot/bidding/:table").lcp, 3100);
+  assert.deepEqual([...main.keys()], [...change.keys()]);
+});
+
+test("a margin is a share of main's value and at least a floor", () => {
+  assert.equal(allowed("lcp", 2906), 2906 + 290.6);
+  assert.equal(allowed("lcp", 1000), 1150, "the floor of a fast page");
+  assert.equal(allowed("tbt", 40), 140);
+  assert.equal(allowed("cls", 0), 0.05);
+  assert.equal(allowed("score", 94), 89);
+  for (const margin of Object.values(MARGINS)) assert.ok(margin.floor > 0, "a margin is never zero: two runs of main differ too");
+});
+
+test("the table that failed US-235 at 3,008 ms against a budget of 3,000 passes against main's 2,906 ms", () => {
+  const main = medians([report(TABLE_B, { lcp: 2906, tbt: 68, score: 0.95 })]);
+  const change = medians([report(TABLE_A, { lcp: 3008, tbt: 45, score: 0.94 })]);
+  assert.deepEqual(regressions(change, main), []);
+});
+
+test("a real regression fails and says what, by how much and the limit", () => {
+  const main = medians([report(TABLE_B, { lcp: 2906, tbt: 68, score: 0.95, cls: 0 })]);
+  const sabotaged = medians([report(TABLE_A, { lcp: 4800, tbt: 1600, score: 0.6, cls: 0.2 })]);
+  const found = regressions(sabotaged, main);
+  assert.equal(found.length, 4);
+  assert.match(found[0], /^\/play\/bot\/bidding\/:table lcp: 4800ms, main 2906ms \(at most 3197ms\)$/);
+});
+
+test("a page main does not have is not judged against it", () => {
+  assert.deepEqual(regressions(medians([report("http://h/new", { lcp: 9000 })]), medians([report(TABLE_B)])), []);
+});
+
+test("the comparison lists each page with main's value beside the change's", () => {
+  const table = comparison(medians([report(TABLE_A, { lcp: 3008 })]), medians([report(TABLE_B, { lcp: 2906 })]));
+  assert.match(table, /\| \/play\/bot\/bidding\/:table \| 90 \(main 90\) \| 3008ms \(main 2906ms\) \|/);
 });
