@@ -38,8 +38,8 @@ const classic = (o) => section("Classic Belote", o);
 const contree = (o) => section("Contrée", o);
 
 test("a stronger bot is better, a weaker one worse, a close one within the noise", () => {
-  const base = classic({ difference: 20, margin: 3 }) + "\n" + contree({ difference: 50, margin: 4 });
-  const pr = classic({ difference: 30, margin: 3 }) + "\n" + contree({ difference: 20, margin: 4 });
+  const base = `${classic({ difference: 20, margin: 3 })}\n${contree({ difference: 50, margin: 4 })}`;
+  const pr = `${classic({ difference: 30, margin: 3 })}\n${contree({ difference: 20, margin: 4 })}`;
   const { status, stdout } = run(base, pr);
   assert.equal(status, 0);
   assert.match(stdout, /Classic Belote[^\n]*\n(.*\n)*.*\*\*better\*\*/);
@@ -69,7 +69,7 @@ test("a section without matches shows n/a", () => {
 });
 
 test("a variant missing from one report, or a report that is not an arena's, fails with the reason", () => {
-  const both = classic({ difference: 1, margin: 1 }) + "\n" + contree({ difference: 1, margin: 1 });
+  const both = `${classic({ difference: 1, margin: 1 })}\n${contree({ difference: 1, margin: 1 })}`;
   const missing = run(both, classic({ difference: 1, margin: 1 }));
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /Contrée/);

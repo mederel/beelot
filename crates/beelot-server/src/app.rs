@@ -169,7 +169,7 @@ fn hand_over_one(sink: &Arc<dyn MatchSink>, pool: &MySqlPool, outcome: crate::ta
 }
 
 /// The paths of the single-page frontend, answered with `index.html`.
-const SPA_PATHS: [&str; 16] = [
+const SPA_PATHS: [&str; 17] = [
     "/play/bot",
     "/play/local",
     "/play/bot/bidding/{id}",
@@ -186,6 +186,7 @@ const SPA_PATHS: [&str; 16] = [
     "/leaderboard",
     "/friends/add/{code}",
     "/privacy",
+    "/hand/{token}",
 ];
 
 /// What the pages may load: only this origin's own files. No inline script or style, no plugin, no base override,

@@ -40,9 +40,9 @@ test("the sources never write markup or a style attribute, which the policy woul
 
 test("the routes are the single-page paths the server answers with index.html", () => {
   const app = read("../src/app.rs");
-  const paths = [...app.slice(app.indexOf("const SPA_PATHS")).matchAll(/"(\/[^"]*)"/g)].map((match) => match[1]).slice(0, 16);
-  assert.equal(paths.length, 16);
-  for (const path of paths) assert.ok(isKnownRoute(path.replace("{id}", "abc").replace("{code}", "abc")), path);
+  const paths = [...app.slice(app.indexOf("const SPA_PATHS")).matchAll(/"(\/[^"]*)"/g)].map((match) => match[1]).slice(0, 17);
+  assert.equal(paths.length, 17);
+  for (const path of paths) assert.ok(isKnownRoute(path.replace("{id}", "abc").replace("{code}", "abc").replace("{token}", "abc")), path);
   assert.equal(routeFor("/play/bot/bidding/abc").phase, "auction");
   assert.equal(routeFor("/online/public/table/abc").phase, "online");
   assert.equal(routeFor("/nowhere").view, "home");

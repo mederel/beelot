@@ -6,7 +6,7 @@ use beelot_server::app::router;
 use common::{body_bytes, body_json, test_state};
 use tower::ServiceExt;
 
-const SPA_PATHS: [&str; 16] = [
+const SPA_PATHS: [&str; 17] = [
     "/play/bot",
     "/play/local",
     "/play/bot/bidding/123",
@@ -23,6 +23,7 @@ const SPA_PATHS: [&str; 16] = [
     "/leaderboard",
     "/friends/add/abc",
     "/privacy",
+    "/hand/abc",
 ];
 
 /// The files the build wrote under `/assets`, as paths.
