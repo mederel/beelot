@@ -99,7 +99,9 @@ async fn finish_unfinished_migrations(pool: &MySqlPool) -> anyhow::Result<()> {
             Ok(_) => {}
             // 1060 duplicate column, 1061 duplicate key, 1050 table exists.
             Err(sqlx::Error::Database(error))
-                if matches!(error.code().as_deref(), Some("1060" | "1061" | "1050")) =>
+                if error
+                    .try_downcast_ref::<sqlx::mysql::MySqlDatabaseError>()
+                    .is_some_and(|error| matches!(error.number(), 1060 | 1061 | 1050)) =>
             {
                 tracing::warn!(version, %error, "its change was already there, marking it done");
             }
