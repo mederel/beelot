@@ -249,9 +249,16 @@
   /* The text size chosen in Settings (US-236): a share of the browser's own size, which every rem length follows. */
   html[data-text-size="large"] {
     font-size: 125%;
+    --text-scale: 1.25;
   }
   html[data-text-size="extra-large"] {
     font-size: 150%;
+    --text-scale: 1.5;
+  }
+  /* The table holds the cards, the trick and the reactions in a screen that does not scroll: it stops at Large (US-236). */
+  html[data-text-size="extra-large"][data-view="table"] {
+    font-size: 125%;
+    --text-scale: 1.25;
   }
   body {
     min-height: 100dvh;

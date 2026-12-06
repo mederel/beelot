@@ -82,7 +82,7 @@ Chromium size; the sweep 2.5 min, the solo round 2.2 min, the matrix 0.6 min</td
 WebKit on four Apple devices and in Firefox on two windows.</td><td>the <code>engine</code> entries of <code>e2e/devices.ts</code></td><td>WebKit
 21 min over three shards (its first shard is the slowest of the job, 5 min), Firefox 4.7 min in one</td></tr>
 <tr><td>US-204 extremes</td><td>The longest names, the largest scores, the longest lists, in English, French, Dutch, Bulgarian (Cyrillic), Armenian and Greek; a label cut or
-wrapped too far; the browser's font at 200%, the page zoomed to 200%, large text on a phone.</td><td><code>e2e/extremes.spec.ts</code>,
+wrapped too far; the browser's font at 200%, the page zoomed to 200%, large text on a phone, and the Large and Extra large text sizes of Settings (US-236), which the accessibility checks also run on every key screen.</td><td><code>e2e/extremes.spec.ts</code>,
 <code>e2e/extremes.ts</code></td><td>27.3 min, the largest layer</td></tr>
 <tr><td>US-205 screenshots</td><td>What the invariants accept but a person would not: a colour, a spacing, a font that fell back. Eight key
 screens on six sizes, plus Coiffeur's slate, Differenzler's prediction and one each in French, Dutch, Armenian, Greek, German and Italian, compared pixel for pixel with the approved images.</td><td><code>e2e/screenshots.spec.ts</code>,

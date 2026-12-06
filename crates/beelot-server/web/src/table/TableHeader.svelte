@@ -135,6 +135,14 @@
       padding-inline-end: 10rem;
     }
   }
+  /* A media query counts in the browser's rem, not the root size: with larger text (US-236) the centred header reaches the
+     corner at a wider screen, so it keeps the room for the account button at every width above a phone's. */
+  @media (min-width: 37.5rem) {
+    :global(html[data-text-size="large"]) .header,
+    :global(html[data-text-size="extra-large"]) .header {
+      padding-inline-end: 10rem;
+    }
+  }
   .menu-wrap {
     position: relative;
   }

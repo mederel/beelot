@@ -24,6 +24,14 @@ who raised the system's size keeps it.
   *Extra large*) in every language; *Normal* exists.
 - `index.html` is not touched: the attribute is set when the app starts, like `data-theme`.
 
+## Table cap and larger-text fixes
+
+At a table (`data-view="table"` on `<html>`, set by `App.svelte`) *Extra large* stops at 125%: the cards, the trick and the
+reactions share a screen that does not scroll. Three layout fixes make 125% fit everywhere: the reaction tray takes two
+columns above Normal; the table header keeps the room for the account button at every width above a phone's (media
+queries count in the browser's rem, not the root size); and on a short landscape screen the cards divide their rem sizes by
+`--text-scale`, because the screen is not higher.
+
 ## Not scaled
 
 Lengths in `px` (hairlines, borders, the 44 px touch target minimum) stay. Cards and the table scale through their `rem`
