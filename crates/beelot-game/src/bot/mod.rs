@@ -2,6 +2,7 @@
 //! hands, and strategies can be swapped without touching the rules engine.
 
 pub mod arena;
+pub(crate) mod bid_rollout;
 pub mod coiffeur;
 pub mod differenzler;
 pub mod hand_features;

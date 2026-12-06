@@ -15,9 +15,10 @@ use crate::rng::RandomSource;
 use crate::rules;
 
 /// The names of the arena bots, in the order the arena lists them.
-pub const ARENA_BOTS: [&str; 10] = [
+pub const ARENA_BOTS: [&str; 11] = [
     "current",
     "challenging",
+    "challenging-rule-bidding",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -82,7 +83,14 @@ const CHALLENGING_SEED: i64 = 1;
 fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>, UnknownBot> {
     Ok(match name {
         "current" => Box::new(CurrentBot::default()),
-        "challenging" => Box::new(ChallengingBot(challenging)),
+        "challenging" => Box::new(ChallengingBot {
+            name: "challenging",
+            strategy: challenging,
+        }),
+        "challenging-rule-bidding" => Box::new(ChallengingBot {
+            name: "challenging-rule-bidding",
+            strategy: challenging.with_bid_samples(0),
+        }),
         "baseline" => Box::new(BaselineBot::default()),
         "previous-play" => Box::new(PreviousPlayBot::default()),
         "previous-trumps" => {
@@ -121,20 +129,24 @@ impl ArenaBot for CurrentBot {
     }
 }
 
-/// The Challenging bot: it samples and solves deals before playing a card.
-struct ChallengingBot(SamplingStrategy);
+/// The Challenging bot: it rolls out sampled deals to bid, and solves them before playing a card.
+/// `challenging-rule-bidding` is the same bot bidding by the rules, as before US-237.
+struct ChallengingBot {
+    name: &'static str,
+    strategy: SamplingStrategy,
+}
 
 impl ArenaBot for ChallengingBot {
     fn name(&self) -> &'static str {
-        "challenging"
+        self.name
     }
 
     fn decide_auction(&self, view: &AuctionView, _: &mut dyn RandomSource) -> AuctionDecision {
-        self.0.decide_auction(view)
+        self.strategy.decide_auction(view)
     }
 
     fn choose_card(&self, view: &PlayView, _: &mut dyn RandomSource) -> Card {
-        self.0.choose_card(view)
+        self.strategy.choose_card(view)
     }
 }
 
@@ -462,8 +474,8 @@ mod tests {
 
         assert_eq!(
             error.to_string(),
-            "Unknown bot nobody. Available: [current, challenging, baseline, previous-play, \
-             previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+            "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, baseline, \
+             previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }

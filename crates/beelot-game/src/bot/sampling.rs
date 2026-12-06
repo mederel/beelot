@@ -12,6 +12,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::BotStrategy;
+use super::bid_rollout;
 use super::memory::CardMemory;
 use super::rule_based::RuleBasedStrategy;
 use super::solver::{DoubleDummySolver, Position};
@@ -24,6 +25,8 @@ use crate::scoring::{self, Declaration, Totals};
 pub const DEFAULT_BUDGET: Duration = Duration::from_millis(200);
 pub const DEFAULT_SAMPLES: usize = 50;
 pub const DEFAULT_FIRST_SEARCHED_TRICK: usize = 3;
+/// Samples per Contrée bid (US-237).
+pub const DEFAULT_BID_SAMPLES: usize = 400;
 const DEAL_ATTEMPTS: usize = 50;
 const GOLDEN_GAMMA: i64 = 0x9E3779B97F4A7C15_u64 as i64;
 
@@ -34,6 +37,8 @@ pub struct SamplingStrategy {
     /// `None` searches every sample, however long it takes.
     budget: Option<Duration>,
     first_searched_trick: usize,
+    /// How many sampled deals a Contrée bid is rolled out on; 0 bids by the rules.
+    bid_samples: usize,
     solvers: Mutex<Vec<DoubleDummySolver>>,
 }
 
@@ -63,7 +68,41 @@ impl SamplingStrategy {
             samples,
             budget,
             first_searched_trick,
+            bid_samples: DEFAULT_BID_SAMPLES,
             solvers: Mutex::new(Vec::new()),
+        }
+    }
+
+    /// The same strategy with the given number of sampled deals per Contrée bid; 0 bids by the
+    /// rules, as the Challenging bot did before US-237.
+    pub fn with_bid_samples(mut self, bid_samples: usize) -> Self {
+        self.bid_samples = bid_samples;
+        self
+    }
+
+    /// In Contrée, bids the contract that scores best on average over sampled deals played out
+    /// by the rules (US-237); it falls back on the rules when the time budget leaves too few
+    /// samples, and for supporting its partner and for the coinche.
+    fn bid(&self, view: &AuctionView) -> AuctionDecision {
+        let rule = self.rules.decide_auction(view);
+        if self.bid_samples == 0
+            || view.variant != Variant::Contree
+            || view.players != 4
+            || view.partner_holds_contract()
+        {
+            return rule;
+        }
+        let deadline = self
+            .budget
+            .and_then(|budget| Instant::now().checked_add(budget));
+        let mut random = SplitMix64::new(self.seed ^ auction_fingerprint(view));
+        match bid_rollout::best_bid(view, &self.rules, self.bid_samples, deadline, &mut random) {
+            Some(Some(choice)) => AuctionDecision::Bid {
+                value: choice.value,
+                trump: choice.trump,
+            },
+            Some(None) => self.rules.coinche_or_pass(view),
+            None => rule,
         }
     }
 
@@ -114,7 +153,7 @@ impl SamplingStrategy {
 
 impl BotStrategy for SamplingStrategy {
     fn decide_auction(&self, view: &AuctionView) -> AuctionDecision {
-        self.rules.decide_auction(view)
+        self.bid(view)
     }
 
     fn choose_card(&self, view: &PlayView) -> Card {
@@ -361,6 +400,22 @@ fn fingerprint(view: &PlayView) -> i64 {
             hash.wrapping_mul(7).wrapping_add(played.seat as i64),
             played.card,
         );
+    }
+    hash
+}
+
+/// The same for an auction view: the seat, the hand and the calls so far.
+fn auction_fingerprint(view: &AuctionView) -> i64 {
+    let mut hash = 31i64
+        .wrapping_mul(view.seat as i64)
+        .wrapping_add(view.auction.len() as i64);
+    for &card in &view.hand {
+        hash = mix(hash, card);
+    }
+    for call in &view.auction {
+        hash = hash
+            .wrapping_mul(7)
+            .wrapping_add(call.seat as i64 * 1000 + i64::from(call.value));
     }
     hash
 }
