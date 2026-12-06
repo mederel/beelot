@@ -4,7 +4,7 @@
   // their team's colour, or the avatar they chose (US-235), drawn flat on a colour of its own.
   import { botCharacter } from "$lib/models/bots";
   import { playerName } from "$lib/i18n/i18n.svelte";
-  import { resolveAvatar } from "./avatars";
+  import { AVATAR_COLOURS, resolveAvatar } from "./avatars";
 
   let { name, expression = "neutral", team = 0, size = "3rem", avatar = null }: { name: string; expression?: string; team?: number; size?: string; avatar?: string | null } = $props();
 
@@ -15,7 +15,6 @@
   $effect(() => {
     if (chosen && !art) void import("./avatar-art").then((module) => (art = module.ART));
   });
-  const BACKGROUNDS: Record<string, string> = { bee: "#ffd23f", fox: "#ffa45c", owl: "#9b87ea", cat: "#7ee0c8", bear: "#ffb3c1", frog: "#a5e88f", penguin: "#86cbff", crown: "#43377a" };
 
   const character = $derived(botCharacter(name)?.key ?? null);
   const initial = $derived(playerName(name).trim().slice(0, 1).toUpperCase() || "?");
@@ -31,7 +30,7 @@
 
 {#if chosen}
   <svg class="avatar" viewBox="0 0 64 64" style:--size={size} aria-hidden="true" data-avatar={chosen}>
-    <rect width="64" height="64" fill={BACKGROUNDS[chosen]} />
+    <rect width="64" height="64" fill={AVATAR_COLOURS[chosen]} />
     {#each art?.[chosen] ?? [] as [tag, attributes], index (index)}<svelte:element this={tag} {...attributes} />{/each}
   </svg>
 {:else if character && look}

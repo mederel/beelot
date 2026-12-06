@@ -6,11 +6,10 @@
 // with a hash of its content), and the copy kept here is only the fallback when offline. A new version is seen on the next
 // load, and never a new page with old scripts. The cache's name changes with the content of the files, so a new build throws
 // the old copies away.
-const CACHE = "beelot-shell-877c46d3facb";
+const CACHE = "beelot-shell-802a9d1f7c2f";
 const FILES = [
   "/",
   "/apple-touch-icon.png",
-  "/assets/Avatar.js",
   "/assets/Bee.js",
   "/assets/Button.js",
   "/assets/CardBack.js",
@@ -27,7 +26,6 @@ const FILES = [
   "/assets/Sheet.js",
   "/assets/SignInPanel.js",
   "/assets/Stats.js",
-  "/assets/Suit.js",
   "/assets/SuitText.js",
   "/assets/TableView.js",
   "/assets/Tutorial.js",

@@ -7,3 +7,15 @@ export type AvatarId = (typeof AVATARS)[number];
 export function resolveAvatar(value: string | null | undefined): AvatarId | null {
   return AVATARS.find((avatar) => avatar === value) ?? null;
 }
+
+/** The colour behind each avatar's drawing, there at once while the drawings load (`avatar-art.ts`). */
+export const AVATAR_COLOURS: Record<AvatarId, string> = {
+  bee: "#ffd23f",
+  fox: "#ffa45c",
+  owl: "#9b87ea",
+  cat: "#7ee0c8",
+  bear: "#ffb3c1",
+  frog: "#a5e88f",
+  penguin: "#86cbff",
+  crown: "#43377a"
+};
