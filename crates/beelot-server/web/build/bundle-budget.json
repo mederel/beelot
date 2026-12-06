@@ -1,0 +1,6 @@
+{
+  "_how": "Gzipped bytes of the built files (build/bundle-size.ts), about 10% above what was measured on 6 December 2026: initial 77362, table 129921, style 23831. A change that grows a page past its budget raises it here, with the reason in the pull request; a budget is never raised to the exact size, so that the next feature does not need to touch it.",
+  "initial": 85000,
+  "table": 143000,
+  "style": 26000
+}

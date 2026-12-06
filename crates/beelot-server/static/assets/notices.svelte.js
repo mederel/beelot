@@ -1,0 +1,1 @@
+import{Wt as e}from"./client.js";var t=e({path:``,text:``}),n={set(e,n){t.path=e,t.text=n},take(e){if(t.path!==e)return``;let n=t.text;return t.path=``,t.text=``,n}};export{n as t};

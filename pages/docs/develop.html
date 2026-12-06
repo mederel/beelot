@@ -122,10 +122,12 @@ server's log in <code>browser-failure-&lt;engine&gt;-&lt;shard&gt;</code>.</p>
 <h3 id="lighthouse">How the page loads on a slow phone</h3>
 <p>The <code>lighthouse</code> job runs <a href="https://github.com/GoogleChrome/lighthouse-ci">Lighthouse CI</a> against the
 release server with the mobile profile (a 4&times; slower CPU, slow 4G) on the home page, the setup sheet and a solo table that the run
-makes, three runs a page. The budgets are in <code>lighthouse/lighthouserc.json</code>, with the measurements they were taken from: a
+makes, five runs a page, the median judged. The budgets are in <code>lighthouse/lighthouserc.json</code>, with the measurements they were taken from: a
 Performance score of at least 85, a largest contentful paint under 3&nbsp;s (the goal is 2.5&nbsp;s), a total blocking time under 300&nbsp;ms, a
-cumulative layout shift under 0.1, and a script and a style transfer of the measured size plus 15%. A budget blocks only when
-it fails twice in a row. The server sends the page's own files gzipped, which is most of what the score rests on. The job's summary
+cumulative layout shift under 0.1. A budget blocks only when
+it fails twice in a row. The weight of the page is not judged there: a size is exact, so <code>npm test</code> in <code>web/</code> checks the
+gzipped scripts every page loads, the table's and the style against <code>web/build/bundle-budget.json</code> (about 10% above the
+measured size), and says which one grew. The server sends the page's own files gzipped, which is most of what the score rests on. The job's summary
 lists the median of each page, the report of every run is the <code>lighthouse-report</code> artifact, and a second run adds a large
 script on purpose, which must fail the budgets. The layout shift of the table is also a browser test
 (<code>e2e/layout-shift.spec.ts</code>): opening a table, playing a card, opening a sheet and changing the language move nothing under a finger.</p>

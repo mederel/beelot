@@ -13,19 +13,12 @@
   import AccountButton from "./shell/AccountButton.svelte";
   import Banners from "./shell/Banners.svelte";
   import Nav from "./shell/Nav.svelte";
-  import HandReplay from "./pages/HandReplay.svelte";
   import Home from "./pages/Home.svelte";
-  import Crew from "./pages/Crew.svelte";
-  import Public from "./pages/Public.svelte";
-  import Tutorial from "./pages/Tutorial.svelte";
-  import Stats from "./pages/Stats.svelte";
-  import Leaderboard from "./pages/Leaderboard.svelte";
-  import Settings from "./pages/Settings.svelte";
-  import Privacy from "./pages/Privacy.svelte";
   import SetupSheet from "./pages/SetupSheet.svelte";
   import HelpSheet from "./pages/HelpSheet.svelte";
-  import TableView from "./table/TableView.svelte";
 
+  // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
+  // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
   applySettings();
 
   const current = $derived(route());
@@ -97,24 +90,42 @@
     {#if current.view === "home"}
       <Home />
     {:else if current.view === "private"}
-      <Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />
+      {#await import("./pages/Crew.svelte") then { default: Crew }}
+        <Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />
+      {/await}
     {:else if current.view === "hand"}
-      <HandReplay token={current.params.id ?? ""} />
+      {#await import("./pages/HandReplay.svelte") then { default: HandReplay }}
+        <HandReplay token={current.params.id ?? ""} />
+      {/await}
     {:else if current.view === "public"}
-      <Public />
+      {#await import("./pages/Public.svelte") then { default: Public }}
+        <Public />
+      {/await}
     {:else if current.view === "tutorial"}
-      <Tutorial />
+      {#await import("./pages/Tutorial.svelte") then { default: Tutorial }}
+        <Tutorial />
+      {/await}
     {:else if current.view === "stats"}
-      <Stats />
+      {#await import("./pages/Stats.svelte") then { default: Stats }}
+        <Stats />
+      {/await}
     {:else if current.view === "leaderboard"}
-      <Leaderboard />
+      {#await import("./pages/Leaderboard.svelte") then { default: Leaderboard }}
+        <Leaderboard />
+      {/await}
     {:else if current.view === "settings"}
-      <Settings />
+      {#await import("./pages/Settings.svelte") then { default: Settings }}
+        <Settings />
+      {/await}
     {:else if current.view === "privacy"}
-      <Privacy />
+      {#await import("./pages/Privacy.svelte") then { default: Privacy }}
+        <Privacy />
+      {/await}
     {:else if current.view === "table" && current.params.id}
       {#key current.params.id}
-        <TableView id={current.params.id} phase={current.phase} />
+        {#await import("./table/TableView.svelte") then { default: TableView }}
+          <TableView id={current.params.id} phase={current.phase} />
+        {/await}
       {/key}
     {/if}
   </main>
