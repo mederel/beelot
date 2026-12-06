@@ -116,3 +116,87 @@ fn sampling_without_budget_is_repeatable() {
     assert!(view.legal_cards.contains(&first));
     assert_eq!(first, second);
 }
+
+mod bidding {
+    //! The Challenging bot's Contrée bidding by rolling out sampled deals (US-237).
+
+    use std::time::{Duration, Instant};
+
+    use beelot_game::bidding::{AuctionDecision, BiddingState};
+    use beelot_game::bot::BotStrategy;
+    use beelot_game::bot::hints::auction_hint;
+    use beelot_game::bot::sampling::SamplingStrategy;
+    use beelot_game::bot::turns::take_auction_turn;
+    use beelot_game::card::Variant;
+    use beelot_game::rng::SplitMix64;
+
+    fn opening(seed: i64) -> BiddingState {
+        BiddingState::new(Variant::Contree, 0, Box::new(SplitMix64::new(seed)))
+    }
+
+    #[test]
+    fn the_same_view_gives_the_same_call_without_a_budget() {
+        let strategy = SamplingStrategy::with_settings(1, 50, None, 3);
+        for seed in 1..6 {
+            let bidding = opening(seed);
+            let view = bidding.auction_view(bidding.active_seat());
+            assert_eq!(
+                strategy.decide_auction(&view),
+                strategy.decide_auction(&view)
+            );
+        }
+    }
+
+    #[test]
+    fn every_call_is_legal_and_the_auction_ends() {
+        let strategy = SamplingStrategy::with_settings(1, 50, None, 3).with_bid_samples(40);
+        for seed in 1..8 {
+            let mut bidding = opening(seed);
+            while bidding.completed_board().is_none() && bidding.deals() == 1 {
+                take_auction_turn(&mut bidding, &strategy).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn no_bid_samples_bid_by_the_rules() {
+        let rules = beelot_game::bot::rule_based::RuleBasedStrategy::new();
+        let strategy = SamplingStrategy::new(1).with_bid_samples(0);
+        for seed in 1..20 {
+            let bidding = opening(seed);
+            let view = bidding.auction_view(bidding.active_seat());
+            assert_eq!(strategy.decide_auction(&view), rules.decide_auction(&view));
+        }
+    }
+
+    #[test]
+    fn a_decision_stays_within_the_time_budget() {
+        let strategy = SamplingStrategy::new(1);
+        let mut slowest = Duration::ZERO;
+        for seed in 1..15 {
+            let bidding = opening(seed);
+            let view = bidding.auction_view(bidding.active_seat());
+            let start = Instant::now();
+            strategy.decide_auction(&view);
+            slowest = slowest.max(start.elapsed());
+        }
+        // The 200 ms budget, with room for a slow machine finishing the sample it began.
+        assert!(slowest < Duration::from_millis(600), "{slowest:?}");
+    }
+
+    #[test]
+    fn a_hint_says_why_a_rolled_out_bid_is_made() {
+        let strategy = SamplingStrategy::with_settings(1, 50, None, 3);
+        let bid = (1..40).find_map(|seed| {
+            let bidding = opening(seed);
+            let view = bidding.auction_view(bidding.active_seat());
+            matches!(strategy.decide_auction(&view), AuctionDecision::Bid { .. }).then_some(view)
+        });
+        let view = bid.expect("some opening hand is worth a bid");
+        let hint = auction_hint(&view);
+        assert_eq!(
+            hint.reason,
+            beelot_game::bot::hints::AuctionReason::BidHandValue
+        );
+    }
+}

@@ -209,6 +209,16 @@ impl RuleBasedStrategy {
         }
     }
 
+    /// What the Contrée bot does when it does not bid: coinches an opponent's contract it expects
+    /// to defeat, otherwise passes.
+    pub(crate) fn coinche_or_pass(&self, view: &AuctionView) -> AuctionDecision {
+        if view.coinche_allowed && expects_to_defeat(view) {
+            AuctionDecision::Coinche
+        } else {
+            AuctionDecision::Pass
+        }
+    }
+
     fn contree_decision(&self, view: &AuctionView) -> AuctionDecision {
         if view.partner_holds_contract() {
             // Raising all trumps and no trumps lost points in the arena (US-064), so the bot
