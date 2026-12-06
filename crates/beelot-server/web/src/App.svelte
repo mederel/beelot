@@ -14,13 +14,11 @@
   import Banners from "./shell/Banners.svelte";
   import Nav from "./shell/Nav.svelte";
   import Home from "./pages/Home.svelte";
-  import TableView from "./table/TableView.svelte";
   import SetupSheet from "./pages/SetupSheet.svelte";
   import HelpSheet from "./pages/HelpSheet.svelte";
 
-  // The home page, the navigation, the sheets and the table are in the first script: the table is what a returning player lands
-  // on, and a chunk for it costs one more round trip before it draws (the largest contentful paint of a table went from 2.6 s
-  // to 3.3 s on slow 4G). The other pages are chunks that load when their address is opened.
+  // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
+  // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
   applySettings();
 
   const current = $derived(route());
@@ -125,7 +123,9 @@
       {/await}
     {:else if current.view === "table" && current.params.id}
       {#key current.params.id}
-        <TableView id={current.params.id} phase={current.phase} />
+        {#await import("./table/TableView.svelte") then { default: TableView }}
+          <TableView id={current.params.id} phase={current.phase} />
+        {/await}
       {/key}
     {/if}
   </main>

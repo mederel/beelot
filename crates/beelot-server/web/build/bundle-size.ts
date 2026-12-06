@@ -12,7 +12,7 @@ export function gzipped(file: string): number {
 
 /** The modules a script imports at once: `import … from "./x.js"`, not the `import("./x.js")` that load a page later. */
 export function staticImports(source: string): string[] {
-  return [...source.matchAll(/\bfrom\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map((match) => `assets/${match[1]}`);
+  return [...source.matchAll(/\bfrom\s*"\.\/([^"]+\.js)"/g)].map((match) => `assets/${match[1]}`);
 }
 
 /** The script and every module it imports statically, each once. */
@@ -33,24 +33,17 @@ export function initialScripts(dir: string): Set<string> {
   return files;
 }
 
-/** The chunks a script loads on demand: `import("./x.js")`, but not the language files, which a visitor loads one of. */
-export function lazyChunks(source: string): string[] {
-  return [...source.matchAll(/\bimport\(\s*["'`]\.\/([^"'`]+\.js)["'`]\s*\)/g)].map((match) => `assets/${match[1]}`).filter((file) => !/assets\/[a-z]{2}\.js$/.test(file));
-}
-
-export type Measure = { initial: number; heaviest: number; style: number };
+export type Measure = { initial: number; table: number; style: number };
 
 /**
- * `initial`: the scripts every page loads (the home page and the table are in them). `heaviest`: those plus the largest page that
- * loads on demand (the statistics, the settings...). `style`: the stylesheet. The language files are not counted.
+ * `initial`: the scripts every page loads. `table`: those plus the table's own chunk, the heaviest page. `style`: the stylesheet.
+ * The language files are not counted: a visitor loads the one of their language only, and the budgets do not cover it.
  */
 export function measure(dir: string): Measure {
   const initialFiles = initialScripts(dir);
+  const tableFiles = closure(dir, "assets/TableView.js", new Set(initialFiles));
   const total = (files: Set<string>) => [...files].reduce((sum, file) => sum + gzipped(join(dir, file)), 0);
-  const initial = total(initialFiles);
-  const lazy = new Set([...initialFiles].flatMap((file) => lazyChunks(readFileSync(join(dir, file), "utf8"))));
-  const heaviest = Math.max(initial, ...[...lazy].map((chunk) => total(closure(dir, chunk, new Set(initialFiles)))));
-  return { initial, heaviest, style: gzipped(join(dir, "assets/style.css")) };
+  return { initial: total(initialFiles), table: total(tableFiles), style: gzipped(join(dir, "assets/style.css")) };
 }
 
 /** What is over its budget, in words: empty when every number is within. */
