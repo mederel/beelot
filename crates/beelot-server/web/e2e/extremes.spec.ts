@@ -410,4 +410,37 @@ test.describe("larger text", () => {
       await context.close();
     }
   });
+
+  // The text size chosen in Settings (US-236), at its largest, on a phone and on a laptop.
+  for (const [label, viewport] of [
+    ["a phone", { width: 375, height: 667 }],
+    ["a laptop", { width: 1280, height: 800 }]
+  ] as const) {
+    test(`the extra large text size of Settings on ${label}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale: "en-US" });
+      try {
+        await context.addInitScript(() => {
+          try {
+            localStorage.setItem("beelot.language", "en");
+            localStorage.setItem("beelot.pace", "quick");
+            localStorage.setItem("beelot.text-size", "extra-large");
+          } catch {
+            /* storage is blocked: the defaults apply */
+          }
+        });
+        const page = await context.newPage();
+        await serveApi(page, { account: signedIn });
+        for (const [path, step] of screens) {
+          await page.goto(path, { waitUntil: "networkidle" });
+          expect(await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize)), "the setting reaches the page").toBe(24);
+          await expectReachable(page, `${step}, extra large text size`);
+        }
+        await serveApi(page, { table: worstCase("classic_auction_round_2") });
+        await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
+        await expectReachable(page, "the auction, extra large text size", TABLE);
+      } finally {
+        await context.close();
+      }
+    });
+  }
 });

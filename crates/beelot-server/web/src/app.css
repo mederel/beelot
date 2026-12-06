@@ -246,6 +246,13 @@
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
+  /* The text size chosen in Settings (US-236): a share of the browser's own size, which every rem length follows. */
+  html[data-text-size="large"] {
+    font-size: 125%;
+  }
+  html[data-text-size="extra-large"] {
+    font-size: 150%;
+  }
   body {
     min-height: 100dvh;
     background: var(--color-night-900);

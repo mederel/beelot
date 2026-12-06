@@ -394,6 +394,11 @@ export const it: Dictionary = {
   "Why?": "Perché?",
   "Hide reason": "Nascondi il motivo",
   "Pace": "Ritmo",
+  "Text size": "Dimensione del testo",
+  "Large": "Grande",
+  "Extra large": "Molto grande",
+  "Make the text of the whole game bigger. Normal follows your device's text size.":
+    "Ingrandisce il testo di tutto il gioco. Normale segue la dimensione del testo del dispositivo.",
   "Choose how fast the bots play and the table moves.": "Scegli quanto velocemente giocano i bot e procede il tavolo.",
   "Cards in Jass": "Carte nel Jass",
   "French suits": "Semi francesi",

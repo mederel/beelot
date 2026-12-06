@@ -397,6 +397,11 @@ export const el: Dictionary = {
   "Why?": "Γιατί;",
   "Hide reason": "Απόκρυψη αιτίας",
   "Pace": "Ρυθμός",
+  "Text size": "Μέγεθος κειμένου",
+  "Large": "Μεγάλο",
+  "Extra large": "Πολύ μεγάλο",
+  "Make the text of the whole game bigger. Normal follows your device's text size.":
+    "Μεγαλώνει το κείμενο όλου του παιχνιδιού. Το Κανονικό ακολουθεί το μέγεθος κειμένου της συσκευής σας.",
   "Choose how fast the bots play and the table moves.": "Διάλεξε πόσο γρήγορα παίζουν τα μποτ και κινείται το τραπέζι.",
   "Cards in Jass": "Τράπουλα στο τζας",
   "French suits": "Γαλλικά χρώματα",

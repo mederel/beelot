@@ -12,7 +12,7 @@
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
@@ -190,6 +190,8 @@
     <Segmented name="effects" label={t("Effects")} value={settings.effects} onchange={setEffects} options={[{ value: "full", label: t("Full") }, { value: "reduced", label: t("Reduced") }, { value: "off", label: t("No effects") }]} />
     <Segmented name="pace" label={t("Pace")} value={settings.pace} onchange={setPace} options={[{ value: "relaxed", label: t("Relaxed") }, { value: "normal", label: t("Normal") }, { value: "quick", label: t("Quick") }]} />
     <small class="hint">{t("Choose how fast the bots play and the table moves.")}</small>
+    <Segmented name="text-size" label={t("Text size")} value={settings.textSize} onchange={setTextSize} options={[{ value: "normal", label: t("Normal") }, { value: "large", label: t("Large") }, { value: "extra-large", label: t("Extra large") }]} />
+    <small class="hint">{t("Make the text of the whole game bigger. Normal follows your device's text size.")}</small>
     <Segmented name="card-faces" label={t("Cards in Jass")} value={settings.cardFaces} onchange={setCardFaces} options={[{ value: "french", label: t("French suits") }, { value: "swiss", label: t("Swiss suits") }]} />
     <small class="hint">{t("In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.")}</small>
   </section>
