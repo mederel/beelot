@@ -57,6 +57,16 @@ test("applySettings mirrors the look on the root element", async () => {
   assert.equal(document.documentElement.dataset.theme, "midnight");
 });
 
+test("the text size is normal by default and a stored size is applied at start", async () => {
+  const fresh = await load({});
+  fresh.applySettings();
+  assert.equal(fresh.settings.textSize, "normal");
+  assert.equal(document.documentElement.dataset.textSize, "normal");
+  const stored = await load({ "beelot.text-size": "large" });
+  stored.applySettings();
+  assert.equal(document.documentElement.dataset.textSize, "large");
+});
+
 test("each setter updates the store, the storage and the root element", async () => {
   const s = await load({ "beelot.reduced-motion": "true" });
   s.setEffects("off");
@@ -67,6 +77,9 @@ test("each setter updates the store, the storage and the root element", async ()
   s.setPace("quick");
   assert.equal(localStorage.getItem("beelot.pace"), "quick");
   assert.equal(document.documentElement.dataset.pace, "quick");
+  s.setTextSize("extra-large");
+  assert.equal(localStorage.getItem("beelot.text-size"), "extra-large");
+  assert.equal(document.documentElement.dataset.textSize, "extra-large");
   s.setTheme("sunset");
   assert.equal(localStorage.getItem("beelot.theme"), "sunset");
   assert.equal(document.documentElement.dataset.theme, "sunset");

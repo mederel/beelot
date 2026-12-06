@@ -17,6 +17,8 @@ export const KEYS = {
   // The older "reduce motion" setting: read when no effects level is stored, removed once the level is chosen.
   reducedMotion: "beelot.reduced-motion",
   pace: "beelot.pace",
+  // The size of the text of the whole interface (US-236): normal, large or extra large.
+  textSize: "beelot.text-size",
   // The faces of the cards in a Jass game (US-220): French or Swiss.
   cardFaces: "beelot.card-faces",
   reactionsEnabled: "beelot.reactions-enabled",

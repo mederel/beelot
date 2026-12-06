@@ -98,6 +98,11 @@
       grid-template-columns: 1fr 1fr;
     }
   }
+  /* Larger text makes every row taller, and six of them reach the account button (US-236): two columns, as on a short screen. */
+  :global(html[data-text-size="large"]) .tray,
+  :global(html[data-text-size="extra-large"]) .tray {
+    grid-template-columns: 1fr 1fr;
+  }
   .tray button {
     min-height: 2.75rem; /* 44 px: the smallest target on a touch screen */
     padding: 0 0.8rem;

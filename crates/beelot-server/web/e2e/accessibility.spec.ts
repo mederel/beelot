@@ -78,6 +78,31 @@ test.describe("axe, WCAG 2.2 level AA", () => {
   });
 });
 
+// The text size of Settings (US-236): the layout invariants and axe on every key screen at each size above normal.
+test.describe("text size of Settings", () => {
+  for (const textSize of ["large", "extra-large"]) {
+    test.describe(textSize, () => {
+      test.beforeEach(async ({ page }) => {
+        await page.addInitScript((value) => {
+          try {
+            localStorage.setItem("beelot.text-size", value);
+          } catch {
+            /* storage is blocked: the default applies */
+          }
+        }, textSize);
+      });
+      for (const screen of SCREENS) {
+        test(`the ${screen.replace("-", " ")}`, async ({ page }) => {
+          await SHOW[screen](page);
+          expect(await page.evaluate(() => document.documentElement.dataset.textSize)).toBe(textSize);
+          await expectLayout(page, `the ${screen} at the ${textSize} text size`, layoutOf(screen));
+          expect(await violationsOf(page), `the ${screen} at ${size(page)}, ${textSize} text`).toEqual([]);
+        });
+      }
+    });
+  }
+});
+
 // --------------------------------------------------------------------------------------------------------------- keyboard
 
 interface Stop {

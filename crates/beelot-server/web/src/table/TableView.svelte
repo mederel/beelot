@@ -240,8 +240,9 @@
   }
   @media (max-height: 640px) and (orientation: landscape) {
     .table-screen {
-      --hand-cw: clamp(3.2rem, 9dvh, 4.6rem);
-      --trick-cw: clamp(3rem, 12dvh, 4.2rem);
+      /* The screen is as high as it was: larger text (--text-scale, US-236) must not make the cards bigger in it. */
+      --hand-cw: clamp(3.2rem / var(--text-scale, 1), 9dvh, 4.6rem / var(--text-scale, 1));
+      --trick-cw: clamp(3rem / var(--text-scale, 1), 12dvh, 4.2rem / var(--text-scale, 1));
     }
   }
   /* Until the table has arrived, the header has no status row, the bottom has no hand and no bids, and the felt takes all the room they

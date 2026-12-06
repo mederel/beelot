@@ -5,7 +5,17 @@ import { sfx } from "$lib/audio/sfx";
 import { KEYS, local } from "$lib/storage";
 import { MUSIC_KEY, MUSIC_VOLUME_KEY, musicEnabled, musicVolumeLevel, type MusicVolume } from "$lib/audio/music";
 import { setVibration, vibrationEnabled } from "$lib/fx/haptics";
-import { readUnlockedThemes, resolveEffectsLevel, resolvePace, resolveTheme, saveUnlockedThemes, type EffectsLevel, type Pace } from "$lib/models/prefs";
+import {
+  readUnlockedThemes,
+  resolveEffectsLevel,
+  resolvePace,
+  resolveTextSize,
+  resolveTheme,
+  saveUnlockedThemes,
+  type EffectsLevel,
+  type Pace,
+  type TextSize
+} from "$lib/models/prefs";
 import { paceDelay, type DelayName } from "$lib/models/prefs";
 import { resolveFaceSet, type FaceSet } from "$lib/cards/faces.svelte";
 
@@ -22,6 +32,7 @@ function systemReducesMotion(): boolean {
 export const settings = $state({
   effects: resolveEffectsLevel(read(KEYS.effects), read(KEYS.reducedMotion), systemReducesMotion()) as EffectsLevel,
   pace: resolvePace(read(KEYS.pace)) as Pace,
+  textSize: resolveTextSize(read(KEYS.textSize)) as TextSize,
   cardFaces: resolveFaceSet(read(KEYS.cardFaces)) as FaceSet,
   theme: resolveTheme(read(KEYS.theme), unlocked),
   unlocked,
@@ -40,6 +51,7 @@ export function applySettings(): void {
   root.dataset.effects = settings.effects;
   root.dataset.pace = settings.pace;
   root.dataset.theme = settings.theme;
+  root.dataset.textSize = settings.textSize;
 }
 
 export function setEffects(level: EffectsLevel): void {
@@ -56,6 +68,13 @@ export function setEffects(level: EffectsLevel): void {
 export function setPace(pace: Pace): void {
   settings.pace = pace;
   write(KEYS.pace, pace);
+  applySettings();
+}
+
+/** The text size of the whole interface (US-236). */
+export function setTextSize(size: TextSize): void {
+  settings.textSize = resolveTextSize(size);
+  write(KEYS.textSize, settings.textSize);
   applySettings();
 }
 

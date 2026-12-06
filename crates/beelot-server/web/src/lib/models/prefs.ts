@@ -30,6 +30,15 @@ export function paceDelay(name: DelayName, pace: string | null | undefined): num
   return Math.round(BASE_DELAYS[name] * PACES[resolvePace(pace)]);
 }
 
+// The text size of the interface (US-236): a multiple of the browser's own font size, so "normal" is the system's size.
+export const TEXT_SIZES = { normal: 1, large: 1.25, "extra-large": 1.5 } as const;
+export type TextSize = keyof typeof TEXT_SIZES;
+export const DEFAULT_TEXT_SIZE: TextSize = "normal";
+
+export function resolveTextSize(stored: string | null | undefined): TextSize {
+  return stored && Object.hasOwn(TEXT_SIZES, stored) ? (stored as TextSize) : DEFAULT_TEXT_SIZE;
+}
+
 export const EFFECT_LEVELS = ["full", "reduced", "off"] as const;
 export type EffectsLevel = (typeof EFFECT_LEVELS)[number];
 

@@ -34,6 +34,11 @@
     privacy: "Privacy policy"
   };
 
+  // The root says which view is shown, so that the stylesheet can cap the text size at a table (US-236).
+  $effect(() => {
+    document.documentElement.dataset.view = current.view;
+  });
+
   $effect(() => {
     const view = current.view;
     document.title = view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
