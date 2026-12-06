@@ -116,6 +116,13 @@
   --color-swiss-bells: #8a5300;
   --color-swiss-acorns: #2f5a1c;
   --color-swiss-shields: #17142e;
+  /* The inks of the Belgian and Spanish suits (US-235), dark enough to read on the ivory card: hearts and cups red, diamonds
+     and coins amber, clubs and batons green, swords blue (the Belgian spades are black). */
+  --color-suit-hearts: #c0182f;
+  --color-suit-diamonds: #8a5300;
+  --color-suit-coins: #8a5300;
+  --color-suit-clubs: #2f5a1c;
+  --color-suit-swords: #1b3f8f;
   --color-suit-red-dark: #ff7a92;
   --color-suit-red-on-honey: #9f0e24;
 

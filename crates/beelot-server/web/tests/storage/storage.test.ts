@@ -36,6 +36,7 @@ test("every key is a unique beelot.* name, and the names players already have ar
     Object.values(KEYS).sort(),
     [
       "beelot.account-offer",
+      "beelot.avatar",
       "beelot.bot-comments",
       "beelot.bot-game",
       "beelot.effects",

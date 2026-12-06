@@ -110,6 +110,10 @@ test("text keeps a contrast of at least 4.5:1 on the night colours and on honey"
   assert.ok(contrast(token("card-red"), token("card")) >= 4.5, "red suits on the card");
   assert.ok(contrast(token("card-black"), token("card")) >= 4.5, "black suits on the card");
   assert.ok(contrast("#ffffff", token("violet-600")) >= 4.5, "white on violet");
+  // The inks of the Swiss, Belgian and Spanish suits (US-220, US-235) on the ivory card, one by one.
+  for (const ink of ["swiss-roses", "swiss-bells", "swiss-acorns", "swiss-shields", "suit-hearts", "suit-diamonds", "suit-coins", "suit-clubs", "suit-swords"]) {
+    assert.ok(contrast(token(ink), token("card")) >= 4.5, `${ink} on the card: ${contrast(token(ink), token("card")).toFixed(2)}`);
+  }
 });
 
 test("the round result's panel is opaque, so the last trick behind it does not show through its text", () => {

@@ -248,6 +248,9 @@ pub struct SeatView {
     pub r#type: &'static str,
     /// The player is back and gets the seat from its bot at the next trick or deal (US-233).
     pub taking_back: bool,
+    /// The avatar the player chose (US-235); absent shows the initial of the name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
 }
 
 /// A card of the viewer's hand that cannot be played now, and why (`MUST_FOLLOW` carries the suit led).
@@ -680,6 +683,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
                     SeatKind::Bot => "BOT",
                 },
                 taking_back: seat.takeback,
+                avatar: seat.avatar.clone(),
             })
             .collect(),
         public_table: public,

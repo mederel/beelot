@@ -49,6 +49,9 @@ pub struct Seat {
     /// The player is gone for good (a deleted account): the seat cannot be taken back.
     #[serde(default)]
     pub gone: bool,
+    /// The avatar the player chose (US-235), one of `AVATARS`; none shows the initial of the name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub avatar: Option<String>,
 }
 
 impl Seat {
@@ -61,6 +64,7 @@ impl Seat {
             account,
             takeback: false,
             gone: false,
+            avatar: None,
         }
     }
 
@@ -73,6 +77,7 @@ impl Seat {
             account: None,
             takeback: false,
             gone: false,
+            avatar: None,
         }
     }
 
@@ -93,6 +98,16 @@ const DIFFERENZLER_PLAYERS: [usize; 2] = [3, 4];
 
 fn four_players() -> usize {
     4
+}
+
+/// The avatars a human seat may wear (US-235); the page draws each one.
+pub const AVATARS: [&str; 8] = [
+    "bee", "fox", "owl", "cat", "bear", "frog", "penguin", "crown",
+];
+
+/// The avatar `value` names, or none for an empty or unknown name.
+pub fn known_avatar(value: &str) -> Option<&'static str> {
+    AVATARS.into_iter().find(|avatar| *avatar == value)
 }
 
 /// The bots of online tables.
@@ -493,6 +508,16 @@ impl Lobby {
     pub fn set_ready(&mut self, position: usize, ready: bool) -> Result<(), Refusal> {
         self.waiting()?;
         self.seated_mut(position)?.ready = ready;
+        Ok(())
+    }
+
+    /// A player's avatar (US-235), at any time of the table: `None` takes it off. An unknown name is refused.
+    pub fn set_avatar(&mut self, position: usize, avatar: Option<&str>) -> Result<(), Refusal> {
+        let avatar = match avatar {
+            None => None,
+            Some(name) => Some(known_avatar(name).ok_or(Refusal::NotFound)?.to_owned()),
+        };
+        self.seated_mut(position)?.avatar = avatar;
         Ok(())
     }
 

@@ -549,3 +549,65 @@ async fn a_request_and_the_sweep_ending_the_same_session_record_one_expiry() {
     assert_eq!(world.session_count().await, 0);
     assert_eq!(world.events("SESSION_EXPIRED").await, 1);
 }
+
+// The look of an account (US-235)
+
+fn put_look(session: Option<&str>, body: serde_json::Value) -> Request<Body> {
+    let mut cookies = Vec::new();
+    if let Some(token) = session {
+        cookies.push(format!("BEELOT_SESSION={token}"));
+    }
+    cookies.push(format!("XSRF-TOKEN={CSRF}"));
+    Request::put("/api/account/look")
+        .header(header::CONTENT_TYPE, "application/json")
+        .header("X-XSRF-TOKEN", CSRF)
+        .header(header::COOKIE, cookies.join("; "))
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn an_account_keeps_its_avatar_and_card_faces() {
+    let world = world().await;
+    let (_, token) = world.signed_in("Lucky Otter").await;
+    let account = world.account(Some(&token)).await;
+    assert!(account.get("avatar").is_none() && account.get("cardFaces").is_none());
+
+    let response = world
+        .send(put_look(
+            Some(&token),
+            json!({"avatar": "fox", "cardFaces": "spanish"}),
+        ))
+        .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let account = world.account(Some(&token)).await;
+    assert_eq!(account["avatar"], "fox");
+    assert_eq!(account["cardFaces"], "spanish");
+
+    let response = world
+        .send(put_look(
+            Some(&token),
+            json!({"avatar": null, "cardFaces": null}),
+        ))
+        .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    let account = world.account(Some(&token)).await;
+    assert!(account.get("avatar").is_none() && account.get("cardFaces").is_none());
+}
+
+#[tokio::test]
+async fn an_unknown_avatar_or_card_faces_is_refused_and_a_guest_cannot_choose() {
+    let world = world().await;
+    let (_, token) = world.signed_in("Lucky Otter").await;
+    for body in [
+        json!({"avatar": "dragon", "cardFaces": null}),
+        json!({"avatar": null, "cardFaces": "tarot"}),
+    ] {
+        let response = world.send(put_look(Some(&token), body)).await;
+        assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    }
+    let response = world
+        .send(put_look(None, json!({"avatar": "fox", "cardFaces": null})))
+        .await;
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+}

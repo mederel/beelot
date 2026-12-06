@@ -226,6 +226,8 @@ export interface TableSeat {
   connectionState: "CONNECTED" | "DISCONNECTED" | "BOT_TAKEOVER" | string;
   /** The player is back and gets the seat from its bot at the next trick or deal (US-233). */
   takingBack?: boolean;
+  /** The avatar the player chose (US-235); absent shows the initial. */
+  avatar?: string;
 }
 
 /** A seat that went to a bot or came back to its player, announced for 30 seconds (US-233). */
@@ -317,6 +319,7 @@ export interface Access {
 
 export type Action =
   | { type: "ready"; ready: boolean }
+  | { type: "avatar"; avatar: string | null }
   | { type: "seat"; position: number }
   | { type: "start"; fillWithBots: boolean }
   | {

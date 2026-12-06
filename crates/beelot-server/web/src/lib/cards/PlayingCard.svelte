@@ -5,13 +5,19 @@
   import type { Card } from "$lib/api/types";
   import { cardName, rankLabel } from "$lib/i18n/i18n.svelte";
   import { activeFaces } from "./faces.svelte";
-  import { swissKey } from "./suit-shapes";
+  import { spanishKey, swissKey } from "./suit-shapes";
   import Suit from "./Suit.svelte";
 
   let { card, label = true, class: extra = "" }: { card: Pick<Card, "rank" | "suit">; label?: boolean; class?: string } = $props();
 
-  // The Swiss faces (US-220) give each suit its own ink; the French ones are red or black.
-  const swiss = $derived(activeFaces() === "swiss" ? `swiss-${swissKey(card.suit)}` : "");
+  // The Swiss, Belgian and Spanish faces (US-220, US-235) give each suit its own ink; the French ones are red or black.
+  const swiss = $derived.by(() => {
+    const faces = activeFaces();
+    if (faces === "swiss") return `swiss-${swissKey(card.suit)}`;
+    if (faces === "spanish") return `spanish-${spanishKey(card.suit)}`;
+    if (faces === "belgian") return `belgian-${String(card.suit).toLowerCase()}`;
+    return "";
+  });
   const red = $derived(!swiss && (card.suit === "HEARTS" || card.suit === "DIAMONDS"));
   const court = $derived(card.rank === "J" || card.rank === "Q" || card.rank === "K");
   const shown = $derived(rankLabel(card.rank));
@@ -76,6 +82,26 @@
   }
   .swiss-shields {
     --ink: var(--color-swiss-shields);
+  }
+  .spanish-cups,
+  .belgian-hearts {
+    --ink: var(--color-suit-hearts);
+  }
+  .spanish-coins {
+    --ink: var(--color-suit-coins);
+  }
+  .belgian-diamonds {
+    --ink: var(--color-suit-diamonds);
+  }
+  .spanish-swords {
+    --ink: var(--color-suit-swords);
+  }
+  .belgian-spades {
+    --ink: var(--color-card-black);
+  }
+  .spanish-batons,
+  .belgian-clubs {
+    --ink: var(--color-suit-clubs);
   }
   .index {
     position: absolute;

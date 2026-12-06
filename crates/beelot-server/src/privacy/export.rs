@@ -76,6 +76,9 @@ pub struct Account {
     pub created_at: OffsetDateTime,
     #[serde(with = "instant")]
     pub last_sign_in_at: OffsetDateTime,
+    /// The look the account chose (US-235): null for the default.
+    pub avatar: Option<String>,
+    pub card_faces: Option<String>,
     pub passkey: Option<Passkey>,
 }
 
@@ -203,6 +206,8 @@ pub async fn export(
             display_name: account.display_name,
             created_at: account.created_at,
             last_sign_in_at: account.last_sign_in_at,
+            avatar: account.avatar,
+            card_faces: account.card_faces,
             passkey: passkey.map(|(created_at, last_used_at)| Passkey {
                 created_at,
                 last_used_at,

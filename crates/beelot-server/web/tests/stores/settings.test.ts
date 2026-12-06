@@ -149,3 +149,22 @@ test("notifications are opt-in: off by default, and the choice is kept under bee
   assert.equal(reloaded.settings.notifications, false);
   assert.equal(localStorage.getItem("beelot.notifications"), "false");
 });
+
+test("the avatar and the card faces are chosen, kept on the device and read back (US-235)", async () => {
+  const first = await load();
+  assert.equal(first.settings.avatar, null);
+  assert.equal(first.settings.cardFaces, "french");
+  first.setAvatar("fox");
+  first.setCardFaces("spanish");
+  assert.equal(localStorage.getItem("beelot.avatar"), "fox");
+  assert.equal(localStorage.getItem("beelot.card-faces"), "spanish");
+  const again = await load({ "beelot.avatar": "fox", "beelot.card-faces": "belgian" });
+  assert.equal(again.settings.avatar, "fox");
+  assert.equal(again.settings.cardFaces, "belgian");
+  again.setAvatar("dragon");
+  assert.equal(again.settings.avatar, null, "an unknown avatar is none");
+  assert.equal(localStorage.getItem("beelot.avatar"), null);
+  const unknown = await load({ "beelot.avatar": "dragon", "beelot.card-faces": "tarot" });
+  assert.equal(unknown.settings.avatar, null);
+  assert.equal(unknown.settings.cardFaces, "french");
+});

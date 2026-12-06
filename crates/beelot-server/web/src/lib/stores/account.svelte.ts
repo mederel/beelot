@@ -3,6 +3,9 @@
 import { local } from "$lib/storage";
 import { apiJson, apiResponse, jsonBody } from "$lib/api/client";
 import { language, t } from "$lib/i18n/i18n.svelte";
+import { setAvatar, setCardFaces, settings } from "$lib/stores/settings.svelte";
+import { resolveAvatar } from "$lib/avatars/avatars";
+import { resolveFaceSet } from "$lib/cards/faces.svelte";
 import { shouldShowTutorialBanner, tutorialSeen } from "$lib/models/prefs";
 import { startFriendsPolling } from "./friends.svelte";
 import { loadGoals } from "./goals.svelte";
@@ -23,7 +26,7 @@ export function refreshTutorialBanner(): void {
 }
 
 export async function loadAccount(): Promise<void> {
-  let info: { signedIn: boolean; name?: string };
+  let info: { signedIn: boolean; name?: string; avatar?: string; cardFaces?: string };
   try {
     info = await apiJson("/api/account");
   } catch {
@@ -35,6 +38,7 @@ export async function loadAccount(): Promise<void> {
   account.signedIn = info.signedIn;
   account.name = info.signedIn ? (info.name ?? null) : null;
   account.loaded = true;
+  if (info.signedIn) adoptLook(info);
   refreshTutorialBanner();
   loadGoals(info.signedIn);
   startFriendsPolling(info.signedIn);
@@ -44,6 +48,30 @@ export async function loadAccount(): Promise<void> {
       (answer) => (account.boardVisible = !answer.hidden),
       () => (account.boardVisible = null)
     );
+  }
+}
+
+// The look kept with the account (US-235) follows the player to every device: a signed-in player's choice replaces the
+// device's. An account with no choice yet takes what this device holds, so a guest's choice survives signing in.
+function adoptLook(info: { avatar?: string; cardFaces?: string }): void {
+  if (info.avatar || info.cardFaces) {
+    setAvatar(info.avatar ?? null);
+    setCardFaces(resolveFaceSet(info.cardFaces));
+  } else if (settings.avatar || settings.cardFaces !== "french") {
+    void saveLook();
+  }
+}
+
+/** Keeps the avatar and the card faces chosen in Settings with the account of a signed-in player; a guest keeps them on the device. */
+export async function saveLook(): Promise<void> {
+  if (!account.signedIn) return;
+  try {
+    await apiJson("/api/account/look", {
+      method: "PUT",
+      ...jsonBody({ avatar: resolveAvatar(settings.avatar), cardFaces: settings.cardFaces === "french" ? null : settings.cardFaces })
+    });
+  } catch {
+    /* the choice stays on the device and is kept at the next change */
   }
 }
 

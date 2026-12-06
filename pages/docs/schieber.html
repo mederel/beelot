@@ -85,9 +85,9 @@ targets (<code>match_score::targets_for</code>). The choice is <code>AuctionDeci
 in <code>fixtures/deals-schieber.jsonl</code> and are replayed by <code>crates/beelot-game/tests/schieber.rs</code>; the arena plays it with
 <code>--variant schieber</code>.</p>
     <h2>Swiss cards</h2>
-    <p>In Settings, &laquo;Cards in Jass&raquo; shows a Jass game with the French suits or the Swiss ones: bells for hearts, shields for diamonds, acorns for
-spades and roses for clubs, with the Under, Ober and Banner where the jack, queen and 10 stand. The choice is kept in the browser
-(<code>beelot.card-faces</code>) and never applies to a Belote game.</p>
+    <p>In Settings, &laquo;Card suits&raquo; shows the cards with the French suits, the Belgian or Spanish ones, or the Swiss ones: bells for hearts, shields for diamonds,
+acorns for spades and roses for clubs, with the Under, Ober and Banner where the jack, queen and 10 stand. The choice is kept in the browser
+(<code>beelot.card-faces</code>) and with the account of a signed-in player; the Swiss suits never apply to a Belote game, which then shows the French ones.</p>
     <h2>The German and Italian interfaces</h2>
     <p><code>web/src/lib/i18n/de.ts</code> and <code>it.ts</code> translate every text and server message. The German has no sharp s and uses the words of the
 Swiss tables (Trumpf, Stich, schieben, Weis, St&ouml;ck, Match); the Italian keeps the Swiss names of the Jass terms. <code>tests/i18n/german.test.ts</code>

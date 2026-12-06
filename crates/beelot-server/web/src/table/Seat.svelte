@@ -55,7 +55,7 @@
 <div class="seat {placement}" class:active={seat.active} class:self role="group" aria-label={label} data-team={side}>
   <div class="avatar-wrap" bind:this={avatar}>
     <span class="halo" aria-hidden="true"></span>
-    <Avatar name={seat.name} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "2.4rem" : "3rem"} />
+    <Avatar name={seat.name} avatar={seat.avatar ?? (self ? settings.avatar : null)} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "2.4rem" : "3rem"} />
     {#if seat.dealer}
       <span class="dealer hex" title={t("Dealer")} aria-label={t("Dealer")} role="img" use:dealerToken>D</span>
     {/if}

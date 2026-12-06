@@ -81,3 +81,77 @@ export function sabotage(html) {
 export function sabotageScript() {
   return `/*${"x".repeat(600_000)}*/\nconst until = Date.now() + 1500;\nwhile (Date.now() < until);\n`;
 }
+
+// Against main (US-235): a timing on a simulated slow phone moves with every feature, so a fixed budget that main itself sits just
+// under fails the first change that adds a request, however small. The job measures main's page beside the change's, on the same
+// runner and in turns, and blocks only on a regression: a timing worse than main's by more than its margin. The budgets of
+// lighthouserc.json are still reported, and still decide when there is no main to compare with.
+
+/** How much worse than main a page may be before the job fails: a share of main's value, and at least a floor. */
+export const MARGINS = {
+  lcp: { share: 0.1, floor: 150 },
+  tbt: { share: 0.25, floor: 100 },
+  cls: { share: 0, floor: 0.05 },
+  score: { share: 0, floor: 5 }
+};
+
+/** The page of a report, with the solo table's id replaced, so that main's and the change's tables compare. */
+export const pathOf = (url) => new URL(url).pathname.replace(/[0-9a-f-]{36}/, ":table");
+
+/** The median of each timing for each page, from Lighthouse's report.json files. */
+export function medians(reports) {
+  const byPath = new Map();
+  for (const report of reports) {
+    const path = pathOf(report.finalUrl ?? report.requestedUrl);
+    byPath.set(path, [...(byPath.get(path) ?? []), report]);
+  }
+  return new Map(
+    [...byPath].map(([path, runs]) => {
+      const audit = (id) => median(runs.map((r) => r.audits[id].numericValue));
+      return [
+        path,
+        {
+          score: median(runs.map((r) => r.categories.performance.score)) * 100,
+          lcp: audit("largest-contentful-paint"),
+          tbt: audit("total-blocking-time"),
+          cls: audit("cumulative-layout-shift")
+        }
+      ];
+    })
+  );
+}
+
+/** The largest value of `metric` the change may reach, given main's: main's plus its margin (the score may only fall so far). */
+export function allowed(metric, base, margins = MARGINS) {
+  const { share, floor } = margins[metric];
+  if (metric === "score") return base - floor;
+  return base + Math.max(base * share, floor);
+}
+
+const UNITS = { lcp: "ms", tbt: "ms", cls: "", score: "" };
+const shown = (metric, value) => (metric === "cls" ? value.toFixed(3) : value.toFixed(0)) + UNITS[metric];
+
+/** The timings of the change that are worse than main's by more than their margin, in words; empty when there is none. */
+export function regressions(change, base, margins = MARGINS) {
+  const found = [];
+  for (const [path, mine] of change) {
+    const theirs = base.get(path);
+    if (!theirs) continue;
+    for (const metric of Object.keys(margins)) {
+      const limit = allowed(metric, theirs[metric], margins);
+      const worse = metric === "score" ? mine[metric] < limit : mine[metric] > limit;
+      if (worse) found.push(`${path} ${metric}: ${shown(metric, mine[metric])}, main ${shown(metric, theirs[metric])} (at most ${shown(metric, limit)})`);
+    }
+  }
+  return found;
+}
+
+/** A Markdown table of the change's medians beside main's, page by page. */
+export function comparison(change, base) {
+  const rows = [...change].map(([path, mine]) => {
+    const theirs = base.get(path);
+    const cell = (metric) => (theirs ? `${shown(metric, mine[metric])} (main ${shown(metric, theirs[metric])})` : shown(metric, mine[metric]));
+    return `| ${path} | ${cell("score")} | ${cell("lcp")} | ${cell("tbt")} | ${cell("cls")} |`;
+  });
+  return ["| page | score | LCP | TBT | CLS |", "|---|---|---|---|---|", ...rows].join("\n");
+}

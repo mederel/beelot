@@ -67,6 +67,27 @@ test.describe("the table", () => {
     await expectLayout(page, "the Klaverjas auction", TABLE);
   });
 
+  // Every deck and an avatar on a trick (US-235): the same four layout invariants with the Belgian, Spanish and Swiss suits.
+  for (const faces of ["french", "belgian", "spanish", "swiss"]) {
+    test(`a trick with the ${faces} suits and an avatar at every human seat`, async ({ page }) => {
+      const table = fixture("trick_under_review");
+      Object.assign(table.table, { variant: faces === "swiss" ? "SCHIEBER" : table.table.variant });
+      if (faces === "swiss") Object.assign(table.board, { variant: "SCHIEBER" });
+      const avatars = ["bee", "fox", "owl", "crown"];
+      table.table.seats.forEach((seat: { type: string; avatar?: string }, index: number) => {
+        if (seat.type === "HUMAN") seat.avatar = avatars[index];
+      });
+      await page.addInitScript((value) => {
+        localStorage.setItem("beelot.card-faces", value);
+        localStorage.setItem("beelot.avatar", "bee");
+      }, faces);
+      await openTable(page, table, `/online/private/table/${TABLE_ID}`);
+      await expect(page.locator(".hand")).toBeVisible();
+      await expect(page.locator(".trick")).toBeVisible();
+      await expectLayout(page, `a trick with the ${faces} suits`, TABLE);
+    });
+  }
+
   test("the Schieber choice, with the six modes and their multipliers, and Schieben", async ({ page }) => {
     const table = fixture("classic_auction_round_2");
     // Forehand chooses the trump, Obenabe or Undenufe, or pushes the choice to the partner (US-220); with the Swiss cards.

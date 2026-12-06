@@ -490,13 +490,15 @@ jobs:
         uses: ./.github/actions/stop-run
 
   # How the page loads on a slow phone (US-208): Lighthouse CI with the mobile profile (a 4x slower CPU, slow 4G) on the home page,
-  # the setup and a solo table of the release server, against the budgets of lighthouse/lighthouserc.json. A budget blocks only
-  # when it fails twice in a row. The report is the artifact lighthouse-report; the medians are in the job's summary.
+  # the setup and a solo table of the release server. The same binary also serves main's built page (the base of a pull request,
+  # the commit before a push to main) on port 8081, and the job fails only when a page's timing is worse than main's by more than
+  # its margin (lighthouse/lib.mjs, MARGINS), twice in a row; the budgets of lighthouse/lighthouserc.json are reported. The reports
+  # are the artifact lighthouse-report; the medians, beside main's, are in the job's summary.
   lighthouse:
     needs: [changes, build]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.pkg == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       actions: write
       contents: read
@@ -547,23 +549,50 @@ jobs:
           cat server.log
           echo "::error::the server did not start"
           exit 1
+      # Main's built page, served by this binary on port 8081: the pages a change is measured against. A pull request compares with
+      # its base, a push to main with the commit before it; with neither (a first push), the budgets decide alone.
+      - name: Serve main's page beside the change's
+        id: baseline
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git fetch --depth=1 origin "$BASE"; then
+            echo "no commit to compare with: the budgets decide"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/baseline"
+          git archive FETCH_HEAD crates/beelot-server/static | tar -x -C "$RUNNER_TEMP/baseline"
+          BEELOT_BIND=0.0.0.0:8081 BEELOT_STATIC_DIR="$RUNNER_TEMP/baseline/crates/beelot-server/static" \
+            nohup target/release/beelot-server > baseline.log 2>&1 &
+          for _ in $(seq 60); do
+            if curl -fs -o /dev/null http://localhost:8081/; then
+              echo "url=http://localhost:8081" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat baseline.log
+          echo "::error::the server of main's page did not start"
+          exit 1
       - name: Measure the page
         id: measure
         working-directory: lighthouse
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          BEELOT_BASELINE_URL: ${{ steps.baseline.outputs.url }}
         run: node run.mjs
       - if: ${{ !cancelled() && steps.measure.outcome != 'skipped' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse-report
-          path: lighthouse/.lighthouseci/reports
+          path: lighthouse/reports
           retention-days: 7
       # The job must be able to fail: the same pages with a large script added must be refused by a budget.
-      - name: Check that a large script fails the budgets
+      - name: Check that a large script fails the job
         working-directory: lighthouse
         env:
           CHROME_PATH: /usr/bin/google-chrome
+          BEELOT_BASELINE_URL: ${{ steps.baseline.outputs.url }}
         run: node run.mjs --sabotage
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -571,7 +600,9 @@ jobs:
           name: lighthouse-failure
           path: |
             lighthouse/.lighthouseci
+            lighthouse/reports
             server.log
+            baseline.log
           retention-days: 7
       - if: failure() && github.event_name != 'push'
         uses: ./.github/actions/stop-run

@@ -102,6 +102,17 @@ never a <code>style</code> attribute or <code>{@html}</code>, and a test checks 
 of <code>t()</code>, translated in <code>src/lib/i18n/fr.ts</code>, <code>nl.ts</code>, <code>bg.ts</code>, <code>hy.ts</code> and <code>el.ts</code>; a test fails when a text has no French, Dutch, Bulgarian, Armenian or Greek.</p>
 <p>What each layer of the browser tests catches and costs, how to run one project or one test and read its failure, and how
 to add a screen or a device: <a href="layout-tests.html">Layout tests</a>.</p>
+<h3 id="faces-and-avatars">Card faces and avatars</h3>
+<p>Settings offers four faces for the cards (<code>web/src/lib/cards/faces.svelte.ts</code>): the French suits; the Belgian ones, the French symbols with an ink
+of their own for each suit (hearts red, diamonds amber, clubs green, spades black); the Spanish ones, drawn as cups, coins, swords and batons
+(<code>suit-shapes.ts</code>); and the Swiss ones, in a Jass game only. The Belgian and Spanish faces dress every game and change the drawing, never the name
+of a suit or a card. Their inks are tokens of <code>app.css</code>, and <code>tests/page.test.ts</code> checks each one against the ivory card at 4.5:1. A player also
+picks one of eight avatars (<code>web/src/lib/avatars/</code>) that replaces the initial of their name at their seat. A signed-in player's choice is kept with the
+account (<code>PUT /api/account/look</code>, the <code>avatar</code> and <code>card_faces</code> columns of migration 0018) and read back by <code>GET /api/account</code> on every
+device; a guest's stays in the browser (<code>beelot.card-faces</code>, <code>beelot.avatar</code>). The page tells the table its avatar with the <code>avatar</code> action
+(<code>Action::Avatar</code>, the event <code>AvatarSet</code>), so the other players see it in the snapshot's seats; the names are the list <code>AVATARS</code> of
+<code>crates/beelot-table/src/seats.rs</code>, which a test keeps equal to the page's. The layout checks of <code>e2e/key-screens.spec.ts</code> open a trick with each
+face set and an avatar at every human seat.</p>
 <p>The tests of the repository's scripts, packages and site are plain Node: <code>node --test crates/beelot-server/frontend-tests/*.cjs</code>.</p>
 <h2 id="ci">CI</h2>
 <p><code>.github/workflows/ci.yml</code> checks every pull request and every push to <code>main</code>. A first job,
@@ -122,18 +133,23 @@ server's log in <code>browser-failure-&lt;engine&gt;-&lt;shard&gt;</code>.</p>
 <h3 id="lighthouse">How the page loads on a slow phone</h3>
 <p>The <code>lighthouse</code> job runs <a href="https://github.com/GoogleChrome/lighthouse-ci">Lighthouse CI</a> against the
 release server with the mobile profile (a 4&times; slower CPU, slow 4G) on the home page, the setup sheet and a solo table that the run
-makes, five runs a page, the median judged. The budgets are in <code>lighthouse/lighthouserc.json</code>, with the measurements they were taken from: a
-Performance score of at least 85, a largest contentful paint under 3&nbsp;s (the goal is 2.5&nbsp;s), a total blocking time under 300&nbsp;ms, a
-cumulative layout shift under 0.1. A budget blocks only when
-it fails twice in a row. The weight of the page is not judged there: a size is exact, so <code>npm test</code> in <code>web/</code> checks the
+makes, five runs a page, the median judged. The same binary serves main's built page on port 8081 (the base of a pull request, the
+commit before a push to main), and the job measures main's pages and the change's in turn, on the same runner: it fails only when a page is
+worse than main's by more than a margin (<code>MARGINS</code> in <code>lighthouse/lib.mjs</code>: the largest contentful paint by 10% and at least
+150&nbsp;ms, the total blocking time by 25% and at least 100&nbsp;ms, the layout shift by 0.05, the score by 5 points). A fixed budget that main
+itself sat just under failed the first change that added a request, so the budgets of <code>lighthouse/lighthouserc.json</code> (a Performance score
+of at least 85, a largest contentful paint under 3&nbsp;s, the goal being 2.5&nbsp;s, a total blocking time under 300&nbsp;ms, a cumulative layout
+shift under 0.1) are now reported, and decide only when there is no main to compare with. Either blocks only when it fails twice in a row. The weight of the page is not judged there: a size is exact, so <code>npm test</code> in <code>web/</code> checks the
 gzipped scripts every page loads, the table's and the style against <code>web/build/bundle-budget.json</code> (about 10% above the
 measured size), and says which one grew. The server sends the page's own files gzipped, which is most of what the score rests on. The job's summary
-lists the median of each page, the report of every run is the <code>lighthouse-report</code> artifact, and a second run adds a large
-script on purpose, which must fail the budgets. The layout shift of the table is also a browser test
+lists the median of each page beside main's, the report of every run is the <code>lighthouse-report</code> artifact, and a second run adds a large
+script on purpose, which must fail the job. The layout shift of the table is also a browser test
 (<code>e2e/layout-shift.spec.ts</code>): opening a table, playing a card, opening a sheet and changing the language move nothing under a finger.</p>
 <p>To run it, start the server as for the browser tests, then, from the repository's root:</p>
 <pre><code>cd lighthouse &amp;&amp; npm ci
 CHROME_PATH=/usr/bin/google-chrome node run.mjs               # the budgets (BEELOT_URL, default http://localhost:8080)
+# against main: a second server with main's static/ (BEELOT_BIND=0.0.0.0:8081 BEELOT_STATIC_DIR=...), then
+BEELOT_BASELINE_URL=http://localhost:8081 CHROME_PATH=/usr/bin/google-chrome node run.mjs
 CHROME_PATH=/usr/bin/google-chrome node run.mjs --sabotage    # the same with a large script added: it must fail
 node --test tests/*.test.mjs                                  # the scripts' own tests, no browser needed</code></pre>
 <h3 id="screenshots">Screenshots of the key screens</h3>

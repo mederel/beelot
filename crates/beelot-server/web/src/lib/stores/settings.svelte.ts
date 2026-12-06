@@ -18,6 +18,7 @@ import {
 } from "$lib/models/prefs";
 import { paceDelay, type DelayName } from "$lib/models/prefs";
 import { resolveFaceSet, type FaceSet } from "$lib/cards/faces.svelte";
+import { resolveAvatar, type AvatarId } from "$lib/avatars/avatars";
 
 const read = (key: string): string | null => local.getItem(key);
 const write = (key: string, value: string): void => void local.setItem(key, value);
@@ -34,6 +35,7 @@ export const settings = $state({
   pace: resolvePace(read(KEYS.pace)) as Pace,
   textSize: resolveTextSize(read(KEYS.textSize)) as TextSize,
   cardFaces: resolveFaceSet(read(KEYS.cardFaces)) as FaceSet,
+  avatar: resolveAvatar(read(KEYS.avatar)) as AvatarId | null,
   theme: resolveTheme(read(KEYS.theme), unlocked),
   unlocked,
   sound: read(KEYS.soundEnabled) !== "false",
@@ -78,7 +80,19 @@ export function setTextSize(size: TextSize): void {
   applySettings();
 }
 
-/** The faces of the cards in a Jass game (US-220). */
+/** The avatar of the player's seat (US-235), or null for the initial. */
+export function setAvatar(avatar: string | null): void {
+  settings.avatar = resolveAvatar(avatar);
+  if (settings.avatar) write(KEYS.avatar, settings.avatar);
+  else
+    try {
+      local.removeItem(KEYS.avatar);
+    } catch {
+      /* nothing to remove */
+    }
+}
+
+/** The faces of the cards (US-220, US-235). */
 export function setCardFaces(faces: FaceSet): void {
   settings.cardFaces = resolveFaceSet(faces);
   write(KEYS.cardFaces, settings.cardFaces);

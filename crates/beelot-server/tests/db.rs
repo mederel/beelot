@@ -127,3 +127,27 @@ async fn a_daily_attempt_is_claimed_once_scored_once_and_ranked() {
             .is_empty()
     );
 }
+
+#[tokio::test]
+async fn the_look_of_an_account_is_kept_and_cleared() {
+    let pool = db::test_pool().await;
+    let account = Account::new(
+        Uuid::new_v4(),
+        "Lucky Otter".into(),
+        datetime!(2026-12-07 12:00:00 UTC),
+    );
+    accounts::insert(&pool, &account).await.unwrap();
+    assert!(
+        accounts::set_look(&pool, account.id, Some("owl"), Some("belgian"))
+            .await
+            .unwrap()
+    );
+    let found = accounts::find(&pool, account.id).await.unwrap().unwrap();
+    assert_eq!(found.avatar.as_deref(), Some("owl"));
+    assert_eq!(found.card_faces.as_deref(), Some("belgian"));
+    accounts::set_look(&pool, account.id, None, None)
+        .await
+        .unwrap();
+    let found = accounts::find(&pool, account.id).await.unwrap().unwrap();
+    assert_eq!((found.avatar, found.card_faces), (None, None));
+}

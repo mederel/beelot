@@ -1,11 +1,20 @@
 <script lang="ts">
   // A seat's face. A bot has its character, drawn flat for the redesign, with one of five expressions (US-088): neutral,
   // thinking, pleased, annoyed and celebrating; a change of expression bounces. A human has the initial of their name on
-  // their team's colour.
+  // their team's colour, or the avatar they chose (US-235), drawn flat on a colour of its own.
   import { botCharacter } from "$lib/models/bots";
   import { playerName } from "$lib/i18n/i18n.svelte";
+  import { AVATAR_COLOURS, resolveAvatar } from "./avatars";
 
-  let { name, expression = "neutral", team = 0, size = "3rem" }: { name: string; expression?: string; team?: number; size?: string } = $props();
+  let { name, expression = "neutral", team = 0, size = "3rem", avatar = null }: { name: string; expression?: string; team?: number; size?: string; avatar?: string | null } = $props();
+
+  // A bot keeps its character; a human wears the avatar they chose, if any.
+  const chosen = $derived(botCharacter(name) ? null : resolveAvatar(avatar));
+  // The drawings load apart (avatar-art.ts) the first time a seat wears one; the colour is there at once.
+  let art = $state<Record<string, import("./avatar-art").Part[]> | null>(null);
+  $effect(() => {
+    if (chosen && !art) void import("./avatar-art").then((module) => (art = module.ART));
+  });
 
   const character = $derived(botCharacter(name)?.key ?? null);
   const initial = $derived(playerName(name).trim().slice(0, 1).toUpperCase() || "?");
@@ -19,7 +28,12 @@
   const look = $derived(character ? LOOKS[character] : null);
 </script>
 
-{#if character && look}
+{#if chosen}
+  <svg class="avatar" viewBox="0 0 64 64" style:--size={size} aria-hidden="true" data-avatar={chosen}>
+    <rect width="64" height="64" fill={AVATAR_COLOURS[chosen]} />
+    {#each art?.[chosen] ?? [] as [tag, attributes], index (index)}<svelte:element this={tag} {...attributes} />{/each}
+  </svg>
+{:else if character && look}
   <svg class="avatar" viewBox="0 0 64 64" style:--size={size} aria-hidden="true" data-expression={expression}>
     <defs>
       <linearGradient id="bg-{character}" x1="0" y1="0" x2="1" y2="1">
@@ -92,6 +106,10 @@
 {/if}
 
 <style>
+  svg.avatar[data-avatar] {
+    border-radius: 50%;
+    overflow: hidden;
+  }
   .avatar {
     display: block;
     width: var(--size);

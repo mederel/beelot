@@ -10,15 +10,21 @@
   import { checkDisplayName } from "$lib/models/small";
   import { requestNotifications } from "$lib/notifications";
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
-  import { account, loadAccount, saveDisplayName, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
+  import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setAvatar, setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
   import Switch from "$lib/ui/Switch.svelte";
   import CardBack from "$lib/cards/CardBack.svelte";
+  import AvatarPicture from "$lib/avatars/AvatarPicture.svelte";
+  import { AVATARS, resolveAvatar } from "$lib/avatars/avatars";
+  import { FACE_SETS, type FaceSet } from "$lib/cards/faces.svelte";
   import SignInPanel from "./SignInPanel.svelte";
+
+  const faceLabels: Record<FaceSet, string> = $derived({ french: t("French suits"), belgian: t("Belgian suits"), spanish: t("Spanish suits"), swiss: t("Swiss suits") });
+  const avatarNames = { bee: "Bee", fox: "Fox", owl: "Owl", cat: "Cat", bear: "Bear", frog: "Frog", penguin: "Penguin", crown: "Crown" } as const;
 
   let signInOpen = $state(signInRequest.open);
   let signUpWarning = $state(signInRequest.signUp);
@@ -192,8 +198,15 @@
     <small class="hint">{t("Choose how fast the bots play and the table moves.")}</small>
     <Segmented name="text-size" label={t("Text size")} value={settings.textSize} onchange={setTextSize} options={[{ value: "normal", label: t("Normal") }, { value: "large", label: t("Large") }, { value: "extra-large", label: t("Extra large") }]} />
     <small class="hint">{t("Make the text of the whole game bigger. Normal follows your device's text size.")}</small>
-    <Segmented name="card-faces" label={t("Cards in Jass")} value={settings.cardFaces} onchange={setCardFaces} options={[{ value: "french", label: t("French suits") }, { value: "swiss", label: t("Swiss suits") }]} />
-    <small class="hint">{t("In Schieber, play with hearts, diamonds, spades and clubs, or with bells, shields, acorns and roses.")}</small>
+    <Segmented name="card-faces" label={t("Card suits")} value={settings.cardFaces} onchange={(faces) => { setCardFaces(faces); void saveLook(); }} options={FACE_SETS.map((faces) => ({ value: faces, label: faceLabels[faces] }))} />
+    <small class="hint">{t("Hearts, diamonds, spades and clubs in Belgian colours, or as cups, coins, swords and batons, or (in Jass games) as bells, shields, acorns and roses.")}</small>
+    <Segmented name="avatar" label={t("Avatar")} value={settings.avatar ?? ""} onchange={(avatar) => { setAvatar(avatar || null); void saveLook(); }} options={[{ value: "", label: t("Your initial") }, ...AVATARS.map((avatar) => ({ value: avatar, label: t(avatarNames[avatar]) }))]}>
+      {#snippet option(item)}
+        {#if resolveAvatar(item.value)}<AvatarPicture avatar={resolveAvatar(item.value)!} />{:else}<span class="initial" aria-hidden="true">{(account.name ?? "?").trim().slice(0, 1).toUpperCase() || "?"}</span>{/if}
+        <span class="visually-hidden">{item.label}</span>
+      {/snippet}
+    </Segmented>
+    <small class="hint">{t("The other players see your avatar at your seat in place of your initial.")}</small>
   </section>
 
   <section class="card glass">
@@ -377,6 +390,17 @@
     color: var(--color-faint);
     font-size: 0.68rem;
     line-height: 1.2;
+  }
+  .initial {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: #1b1203;
+    background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .danger {
     display: grid;

@@ -1075,6 +1075,7 @@ impl Table {
                 }
                 self.lobby = lobby;
             }
+            Event::AvatarSet { seat, avatar } => self.lobby.set_avatar(*seat, avatar.as_deref())?,
             Event::SpectatorsSet { seat, allowed } => self.lobby.set_spectators(*seat, *allowed)?,
             Event::Disconnected { seat } => self.lobby.disconnect(*seat, at)?,
             Event::Reconnected { seat } => self.lobby.reconnect(*seat)?,
@@ -1428,6 +1429,13 @@ impl Table {
                         target,
                     },
                 )?;
+            }
+            Action::Avatar { avatar } => {
+                let seat = self.seat_of(actor)?;
+                if self.lobby.seat(seat).is_some_and(|s| s.avatar == avatar) {
+                    return Ok(false);
+                }
+                self.emit(now, Event::AvatarSet { seat, avatar })?;
             }
             Action::Spectators { allowed } => {
                 let seat = self.seat_of(actor)?;
