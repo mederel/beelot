@@ -34,3 +34,13 @@ as the jack in the samples.
 
 Learning from past matches; the other variants' bots (Klaberjass, Schieber, Coiffeur, Differenzler keep the rule-based
 play); the bid rollouts of US-237, which have their own dealer.
+
+## Result
+
+No gain was measured. Challenging against `no-inference`, in point difference per deal: Contrée −1.1 ± 5.3 (600 pairs),
+Classic +1.3 ± 2.5 (600 pairs); scaling the bias 2× to 10× gave +0.5 to +2.6 on 1,200 to 3,600 pairs, each within noise.
+A stronger reading (6×, with the bidder's low trumps and outside aces and the passer's missing trumps and aces) places
+2 points more of the other seats' cards right (35.4% to 37.3%, over 7,900 rounds) but played no better: Contrée −2.2 ± 2.7,
+Classic +0.5 ± 1.4. The mild reading is kept as groundwork. Likely reasons: from the third trick the cards played and the
+voids already say most of what the auction says, and 50 samples in 200 ms rarely change the best card. A next step is to
+apply the same prior to the bid rollouts (US-237).
