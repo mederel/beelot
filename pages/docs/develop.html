@@ -126,7 +126,7 @@ makes, five runs a page, the median judged. The budgets are in <code>lighthouse/
 Performance score of at least 85, a largest contentful paint under 3&nbsp;s (the goal is 2.5&nbsp;s), a total blocking time under 300&nbsp;ms, a
 cumulative layout shift under 0.1. A budget blocks only when
 it fails twice in a row. The weight of the page is not judged there: a size is exact, so <code>npm test</code> in <code>web/</code> checks the
-gzipped scripts every page loads, the table's and the style against <code>web/build/bundle-budget.json</code> (about 10% above the
+gzipped scripts every page loads, the heaviest page's and the style against <code>web/build/bundle-budget.json</code> (about 10% above the
 measured size), and says which one grew. The server sends the page's own files gzipped, which is most of what the score rests on. The job's summary
 lists the median of each page, the report of every run is the <code>lighthouse-report</code> artifact, and a second run adds a large
 script on purpose, which must fail the budgets. The layout shift of the table is also a browser test
