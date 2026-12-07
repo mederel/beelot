@@ -477,6 +477,27 @@ fn a_won_match_is_handed_over_once_with_the_account_on_the_human_seat() {
     assert_ne!(second.id, finished.id, "a rematch is another match");
 }
 
+/// The auction id goes to every client: it must say nothing of the seed the cards are shuffled from, or a player could
+/// deal the same cards and read every hand.
+#[test]
+fn the_auction_id_is_not_made_from_the_deals_seed_and_changes_with_every_deal() {
+    let id = Uuid::new_v4();
+    let table = |seed| {
+        let seats = local_seats(None).unwrap();
+        let lobby = Lobby::local(seats, Variant::Contree, true, true, 1_000);
+        Table::local(id, Difficulty::Relaxed, lobby, setup(seed), T0)
+    };
+    let mut one = table(7);
+    let other = table(8);
+    assert_eq!(one.auction_id(), other.auction_id());
+
+    let first = one.auction_id();
+    finish_auction_at_160(&mut one, Actor::Device);
+    play_round(&mut one, Actor::Device);
+    act(&mut one, Actor::Device, Action::NextRound);
+    assert_ne!(one.auction_id(), first);
+}
+
 #[test]
 fn bots_play_the_strategy_of_the_tables_difficulty() {
     for difficulty in [Difficulty::Relaxed, Difficulty::Challenging] {

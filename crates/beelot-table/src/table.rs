@@ -294,10 +294,11 @@ pub struct Table {
     daily: Option<time::Date>,
     /// The human in charge of a local device.
     viewer: usize,
-    /// Changes with every deal, redeals included; derived from the deal's seed.
+    /// Changes with every deal, redeals included.
     auction_id: Uuid,
     auction_deals: u32,
-    deal_seed: i64,
+    /// The deals the table has made, redeals within an auction not counted.
+    dealt: u32,
     /// The completed-trick count and since when that trick has been shown, at an online table.
     trick_shown: Option<(usize, OffsetDateTime)>,
     version: u64,
@@ -481,7 +482,7 @@ impl Table {
             viewer,
             auction_id: Uuid::nil(),
             auction_deals: 0,
-            deal_seed: 0,
+            dealt: 0,
             trick_shown: None,
             version: 0,
             constructing: false,
@@ -1129,7 +1130,7 @@ impl Table {
                 self.forfeit_undo();
                 if deals != self.auction_deals {
                     self.auction_deals = deals;
-                    self.auction_id = deal_id(self.deal_seed, deals);
+                    self.auction_id = deal_id(self.id, self.dealt, deals);
                 }
                 if let Some(board) = board {
                     let Phase::Auction { bidding } =
@@ -1267,8 +1268,8 @@ impl Table {
                 .cloned()
                 .expect("a lesson's deal is ready to play");
             self.auction_deals = bidding.deals();
-            self.deal_seed = seed;
-            self.auction_id = deal_id(seed, self.auction_deals);
+            self.dealt += 1;
+            self.auction_id = deal_id(self.id, self.dealt, self.auction_deals);
             self.phase = Phase::Play { bidding, board };
             if let Some(game) = self.game.as_mut() {
                 game.round_recorded = false;
@@ -1307,8 +1308,8 @@ impl Table {
             )
         };
         self.auction_deals = bidding.deals();
-        self.deal_seed = seed;
-        self.auction_id = deal_id(seed, self.auction_deals);
+        self.dealt += 1;
+        self.auction_id = deal_id(self.id, self.dealt, self.auction_deals);
         self.phase = Phase::Auction { bidding };
         if let Some(game) = self.game.as_mut() {
             game.round_recorded = false;
@@ -2086,8 +2087,12 @@ impl Table {
     }
 }
 
-/// The id of a deal, derived from its seed and from the count of deals of the auction (a redeal after four passes is
-/// another deal), so that a table rebuilt from its events has the same ids.
-fn deal_id(seed: i64, deals: u32) -> Uuid {
-    Uuid::from_u64_pair(seed as u64, u64::from(deals))
+/// The id of a deal, from the table, the count of its deals and the count of deals of the auction (a redeal after four
+/// passes is another deal), so that a table rebuilt from its events has the same ids. Every client reads it, so it must
+/// never be made from the deal's seed, which gives every hand away.
+fn deal_id(table: Uuid, dealt: u32, deals: u32) -> Uuid {
+    Uuid::from_u64_pair(
+        table.as_u64_pair().0,
+        u64::from(dealt) << 32 | u64::from(deals),
+    )
 }
