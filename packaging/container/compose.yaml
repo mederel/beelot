@@ -87,7 +87,7 @@ services:
   # not restarted. Running it again changes nothing.
   openobserve-setup:
     profiles: [observability]
-    image: alpine:3.24
+    image: alpine:3.25
     restart: on-failure
     depends_on:
       - openobserve
