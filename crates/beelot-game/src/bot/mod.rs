@@ -17,6 +17,7 @@ pub mod sampling;
 pub mod schieber;
 pub mod solver;
 pub mod strategies;
+pub mod style;
 pub mod turns;
 
 use crate::bidding::{AuctionDecision, AuctionView};

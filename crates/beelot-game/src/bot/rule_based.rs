@@ -6,6 +6,7 @@ use std::cmp::Ordering;
 use super::BotStrategy;
 use super::hand_features::{self, Feature};
 use super::memory::CardMemory;
+use super::style::Style;
 use crate::announcements;
 use crate::bidding::{AuctionDecision, AuctionView, bulgarian_rank};
 use crate::board::{PlayView, SeatCard};
@@ -42,6 +43,7 @@ pub struct RuleBasedStrategy {
     bidding_margin: i32,
     trump_control: bool,
     all_trumps_tactics: bool,
+    style: Style,
 }
 
 impl Default for RuleBasedStrategy {
@@ -79,7 +81,16 @@ impl RuleBasedStrategy {
             bidding_margin,
             trump_control,
             all_trumps_tactics,
+            style: Style::Balanced,
         }
+    }
+
+    /// The same strategy playing the given style (US-239).
+    pub fn with_style(mut self, style: Style) -> Self {
+        self.taking_threshold = style.taking_threshold();
+        self.bidding_margin = style.bidding_margin();
+        self.style = style;
+        self
     }
 
     /// Supports its partner's suit bid once, in the same suit (US-035). Otherwise bids at the
@@ -105,7 +116,7 @@ impl RuleBasedStrategy {
             let margin = if game.suit_contract() {
                 self.bidding_margin
             } else {
-                ALL_TRUMPS_MARGIN
+                self.style.all_trumps_margin()
             };
             let value =
                 contract_estimate(&view.hand, game) + announcement_bonus(view, game) - margin;
@@ -152,7 +163,7 @@ impl RuleBasedStrategy {
                 let own = contract_estimate(&view.hand, trump) + announcement_bonus(view, trump);
                 (pilotta || view.highest_bid < KAPUT_BID) && own >= bid_points + RECONTRA_MARGIN
             } else {
-                expects_to_defeat(&scaled)
+                expects_to_defeat(&scaled, self.style.coinche_margin())
             };
             return if step {
                 AuctionDecision::Recontra
@@ -185,7 +196,7 @@ impl RuleBasedStrategy {
             let margin = if contract.suit_contract() {
                 self.bidding_margin
             } else {
-                ALL_TRUMPS_MARGIN
+                self.style.all_trumps_margin()
             };
             let value = contract_estimate(&view.hand, contract)
                 + announcement_bonus(view, contract)
@@ -202,7 +213,7 @@ impl RuleBasedStrategy {
                 trump: best,
             };
         }
-        if view.coinche_allowed && expects_to_defeat(&scaled) {
+        if view.coinche_allowed && expects_to_defeat(&scaled, self.style.coinche_margin()) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass
@@ -212,7 +223,7 @@ impl RuleBasedStrategy {
     /// What the Contrée bot does when it does not bid: coinches an opponent's contract it expects
     /// to defeat, otherwise passes.
     pub(crate) fn coinche_or_pass(&self, view: &AuctionView) -> AuctionDecision {
-        if view.coinche_allowed && expects_to_defeat(view) {
+        if view.coinche_allowed && expects_to_defeat(view, self.style.coinche_margin()) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass
@@ -247,7 +258,7 @@ impl RuleBasedStrategy {
             let margin = if contract.suit_contract() {
                 self.bidding_margin
             } else {
-                ALL_TRUMPS_MARGIN
+                self.style.all_trumps_margin()
             };
             let value = contract_estimate(&view.hand, contract)
                 + announcement_bonus(view, contract)
@@ -264,7 +275,7 @@ impl RuleBasedStrategy {
                 trump: best,
             };
         }
-        if view.coinche_allowed && expects_to_defeat(view) {
+        if view.coinche_allowed && expects_to_defeat(view, self.style.coinche_margin()) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass
@@ -363,7 +374,7 @@ impl RuleBasedStrategy {
             .copied()
             .filter(|card| rules::beats(*card, winner.card, lead, trump))
             .collect();
-        if self.trump_control && trick_points(trick, trump) < LOW_VALUE_TRICK {
+        if self.trump_control && trick_points(trick, trump) < self.style.low_value_trick() {
             winning.retain(|card| !self.trump_honour(*card, trump));
         }
         let sure = first_min(
@@ -556,13 +567,14 @@ pub(crate) fn suit_estimate(hand: &[Card], trump: Suit) -> i32 {
 }
 
 /// Whether the bot's team is expected to keep the declarers below their contract: its defensive
-/// estimate comes within 4 points of the 162 − contract points that defeat it.
-fn expects_to_defeat(view: &AuctionView) -> bool {
+/// estimate reaches the 162 − contract points that defeat it, plus the margin of its style (the
+/// balanced bot comes within 4 points).
+fn expects_to_defeat(view: &AuctionView, margin: i32) -> bool {
     let defeating_points = 162 - view.highest_bid;
     let trump = view
         .highest_bid_suit
         .expect("a contract that may be coinched has a trump");
-    defensive_estimate(&view.hand, trump, view.highest_bid) >= defeating_points + COINCHE_MARGIN
+    defensive_estimate(&view.hand, trump, view.highest_bid) >= defeating_points + margin
 }
 
 /// The share of the bot's announcements its Contrée contract estimate counts, when the round
@@ -789,6 +801,7 @@ mod tests {
     use crate::bidding::{AuctionDecision, AuctionView, BiddingState};
     use crate::bot::BotStrategy;
     use crate::bot::turns::take_auction_turn;
+    use crate::card::Direction;
     use crate::card::{Card, Seat, Suit, Variant};
     use crate::rng::SplitMix64;
 
@@ -1397,6 +1410,112 @@ mod tests {
                 "{trump:?}"
             );
         }
+    }
+
+    fn styled(style: Style) -> RuleBasedStrategy {
+        RuleBasedStrategy::new().with_style(style)
+    }
+
+    #[test]
+    fn a_style_moves_the_contree_opening() {
+        // An estimate of 124, less a margin of 20, 15 or 10.
+        let view = contree_view(0, None, None, false, "JS 9S AS 7S AH 7C 8C 7D");
+        let opening = |value| AuctionDecision::Bid {
+            value,
+            trump: Trump::Spades,
+        };
+
+        assert_eq!(styled(Style::Cautious).decide_auction(&view), opening(100));
+        assert_eq!(styled(Style::Balanced).decide_auction(&view), opening(100));
+        assert_eq!(
+            styled(Style::Aggressive).decide_auction(&view),
+            opening(110)
+        );
+    }
+
+    #[test]
+    fn a_style_moves_the_taking_threshold() {
+        let take = AuctionDecision::Trump { suit: Suit::Spades };
+        let six = classic_view(1, "7S", false, "JS 8C 7H 8H AC");
+        let five = classic_view(1, "7S", false, "JS 8C 7H 8H 9C");
+
+        assert_eq!(styled(Style::Balanced).decide_auction(&six), take);
+        assert_eq!(
+            styled(Style::Cautious).decide_auction(&six),
+            AuctionDecision::Pass
+        );
+        assert_eq!(styled(Style::Aggressive).decide_auction(&five), take);
+        assert_eq!(
+            styled(Style::Balanced).decide_auction(&five),
+            AuctionDecision::Pass
+        );
+    }
+
+    #[test]
+    fn a_style_moves_the_coinche() {
+        let coinched_bids = |style| -> Vec<i32> {
+            (80..=160)
+                .step_by(10)
+                .filter(|&bid| {
+                    let view = coinche_view(bid, false, "JH 9H AH 7H AS 10S AC 10C");
+                    styled(style).coinche_or_pass(&view) == AuctionDecision::Coinche
+                })
+                .collect()
+        };
+        let cautious = coinched_bids(Style::Cautious);
+        let balanced = coinched_bids(Style::Balanced);
+        let aggressive = coinched_bids(Style::Aggressive);
+
+        assert!(cautious.iter().all(|bid| balanced.contains(bid)));
+        assert!(balanced.iter().all(|bid| aggressive.contains(bid)));
+        assert!(cautious.len() < balanced.len(), "{cautious:?} {balanced:?}");
+        assert!(
+            balanced.len() < aggressive.len(),
+            "{balanced:?} {aggressive:?}"
+        );
+    }
+
+    /// Hearts led against the bot at seat 1, which cannot follow and may trump with the nine of
+    /// spades or discard; an opponent is winning with the ace.
+    fn trump_or_discard(first: &str) -> PlayView {
+        PlayView {
+            seat: 1,
+            hand: cards("9S 7C"),
+            legal_cards: cards("9S 7C"),
+            trump: Trump::Spades,
+            variant: Variant::Classic,
+            contract_value: 0,
+            coinched: false,
+            declaring_seat: 1,
+            tricks: Vec::new(),
+            current_trick: vec![
+                SeatCard {
+                    seat: 3,
+                    card: card(first),
+                },
+                SeatCard {
+                    seat: 0,
+                    card: card("AH"),
+                },
+            ],
+            announcements: false,
+            revealed_announcements: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
+            direction: Direction::Clockwise,
+            auction: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn a_style_moves_when_the_trump_honours_are_spent() {
+        let eleven = trump_or_discard("8H");
+        let fifteen = trump_or_discard("KH");
+
+        assert_eq!(styled(Style::Aggressive).choose_card(&eleven), card("9S"));
+        assert_eq!(styled(Style::Balanced).choose_card(&eleven), card("7C"));
+        assert_eq!(styled(Style::Balanced).choose_card(&fifteen), card("9S"));
+        assert_eq!(styled(Style::Cautious).choose_card(&fifteen), card("7C"));
     }
 
     /// Rounding goes half up, also for negative values.
