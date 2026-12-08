@@ -2,10 +2,10 @@ name: cancel-closed-pr
 
 # Cancels the ci run of a pull request that was closed, merged or not, so that it stops using runners for a change nobody
 # waits for. Only the runs of the pull_request event are touched: main's runs (push) are never cancelled here.
-# pull_request_target gives a token that can cancel runs even for a pull request from a fork; the job checks out and runs
-# no code of the pull request.
+# It runs on pull_request, not pull_request_target: GitHub blocks the latter on public repositories by default, so the
+# run failed at startup. The token of a pull request from a fork is read-only, so such a run stays until it finishes.
 on:
-  pull_request_target:
+  pull_request:
     types: [closed]
 
 permissions: {}
