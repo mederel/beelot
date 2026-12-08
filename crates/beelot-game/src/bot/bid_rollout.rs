@@ -31,6 +31,9 @@ pub(crate) struct Choice {
     pub trump: Trump,
 }
 
+/// `margin` is how much the bid must beat letting the auction go by: [`BID_MARGIN`] for a
+/// balanced bot, another value for another style (US-239).
+///
 /// `Some(Some(bid))` for the best bid, `Some(None)` when passing (or coinching) is expected to
 /// score at least as well, and `None` when the budget allowed fewer than [`MIN_SAMPLES`] samples.
 pub(crate) fn best_bid(
@@ -39,6 +42,7 @@ pub(crate) fn best_bid(
     samples: usize,
     deadline: Option<Instant>,
     random: &mut SplitMix64,
+    margin: f64,
 ) -> Option<Option<Choice>> {
     let first_level = MIN_BID.max(view.highest_bid + 10);
     if first_level > MAX_BID {
@@ -88,7 +92,7 @@ pub(crate) fn best_bid(
     }
     let passing = passing_total as f64 / done as f64;
     Some(
-        best.filter(|(mean, _)| *mean > passing + BID_MARGIN)
+        best.filter(|(mean, _)| *mean > passing + margin)
             .map(|(_, choice)| choice),
     )
 }

@@ -7,6 +7,9 @@
 //! A strategy may be shared between tables: each decision draws its samples from a generator
 //! seeded by the strategy's seed and the bot's view, so the same view gives the same card as long
 //! as the time budget does not cut the search short, and it borrows a solver from a pool.
+//!
+//! A styled bot (US-239) bids with its style's margins and ranks the cards by their average score
+//! plus its risk weight times the spread of their scores.
 
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
@@ -17,6 +20,7 @@ use super::memory::CardMemory;
 use super::prior::Prior;
 use super::rule_based::RuleBasedStrategy;
 use super::solver::{DoubleDummySolver, Position};
+use super::style::Style;
 use crate::bidding::{AuctionDecision, AuctionView};
 use crate::board::{PlayView, SeatCard};
 use crate::card::{Card, Rank, Seat, Suit, Variant};
@@ -31,8 +35,15 @@ pub const DEFAULT_BID_SAMPLES: usize = 400;
 const DEAL_ATTEMPTS: usize = 50;
 const GOLDEN_GAMMA: i64 = 0x9E3779B97F4A7C15_u64 as i64;
 
+/// Solvers not in use, shared by every strategy: each holds 12 MiB of tables.
+static SOLVERS: Mutex<Vec<DoubleDummySolver>> = Mutex::new(Vec::new());
+
 pub struct SamplingStrategy {
+    /// The bot's own calls, coinche and early play, in its style.
     rules: RuleBasedStrategy,
+    /// The players inside the bid rollouts, always balanced.
+    rollout_rules: RuleBasedStrategy,
+    style: Style,
     seed: i64,
     samples: usize,
     /// `None` searches every sample, however long it takes.
@@ -42,7 +53,6 @@ pub struct SamplingStrategy {
     bid_samples: usize,
     /// Whether the samples follow what the auction and the discards reveal (US-238).
     inference: bool,
-    solvers: Mutex<Vec<DoubleDummySolver>>,
 }
 
 impl SamplingStrategy {
@@ -67,18 +77,24 @@ impl SamplingStrategy {
         assert!(samples >= 1, "A bot needs at least one sample.");
         Self {
             rules: RuleBasedStrategy::new(),
+            rollout_rules: RuleBasedStrategy::new(),
+            style: Style::Balanced,
             seed,
             samples,
             budget,
             first_searched_trick,
             bid_samples: DEFAULT_BID_SAMPLES,
             inference: true,
-            solvers: Mutex::new(Vec::new()),
         }
     }
 
-    /// The same strategy with the given number of sampled deals per Contrée bid; 0 bids by the
-    /// rules, as the Challenging bot did before US-237.
+    /// The same strategy playing the given style (US-239).
+    pub fn with_style(mut self, style: Style) -> Self {
+        self.rules = RuleBasedStrategy::new().with_style(style);
+        self.style = style;
+        self
+    }
+
     /// Whether the samples are biased toward the hands the auction and the discards imply; on by
     /// default. Off, they are only consistent with the cards played and the voids shown, which is
     /// how the arena's `no-inference` bot measures the bias.
@@ -87,6 +103,8 @@ impl SamplingStrategy {
         self
     }
 
+    /// The same strategy with the given number of sampled deals per Contrée bid; 0 bids by the
+    /// rules, as the Challenging bot did before US-237.
     pub fn with_bid_samples(mut self, bid_samples: usize) -> Self {
         self.bid_samples = bid_samples;
         self
@@ -108,7 +126,14 @@ impl SamplingStrategy {
             .budget
             .and_then(|budget| Instant::now().checked_add(budget));
         let mut random = SplitMix64::new(self.seed ^ auction_fingerprint(view));
-        match bid_rollout::best_bid(view, &self.rules, self.bid_samples, deadline, &mut random) {
+        match bid_rollout::best_bid(
+            view,
+            &self.rollout_rules,
+            self.bid_samples,
+            deadline,
+            &mut random,
+            self.style.rollout_margin(),
+        ) {
             Some(Some(choice)) => AuctionDecision::Bid {
                 value: choice.value,
                 trump: choice.trump,
@@ -134,6 +159,7 @@ impl SamplingStrategy {
             Prior::neutral()
         };
         let mut totals = vec![0i64; legal.len()];
+        let mut squares = vec![0i128; legal.len()];
         let mut solved = 0;
         while solved < self.samples && in_time() {
             let Some(hands) = deal_with(view, &memory, &prior, &mut random) else {
@@ -150,22 +176,41 @@ impl SamplingStrategy {
             if !complete {
                 break;
             }
-            for (total, score) in totals.iter_mut().zip(&scores) {
+            for ((total, square), score) in totals.iter_mut().zip(&mut squares).zip(&scores) {
                 *total = total.wrapping_add(*score);
+                *square += i128::from(*score) * i128::from(*score);
             }
             solved += 1;
         }
         if solved == 0 {
             return self.rules.choose_card(view);
         }
-        let mut best = 0;
-        for index in 1..legal.len() {
-            if totals[index] > totals[best] {
-                best = index;
-            }
-        }
-        legal[best]
+        legal[best_index(&totals, &squares, solved, self.style.risk_weight())]
     }
+}
+
+/// The card with the best average score over the samples, plus the risk weight times the
+/// standard deviation of its scores; the first of equals.
+fn best_index(totals: &[i64], squares: &[i128], solved: usize, risk: f64) -> usize {
+    let value = |index: usize| {
+        let mean = totals[index] as f64 / solved as f64;
+        let variance = squares[index] as f64 / solved as f64 - mean * mean;
+        mean + risk * variance.max(0.0).sqrt()
+    };
+    let better = |index: usize, best: usize| {
+        if risk == 0.0 {
+            // The totals compare exactly.
+            totals[index] > totals[best]
+        } else {
+            value(index) > value(best)
+        }
+    };
+    (1..totals.len()).fold(
+        0,
+        |best, index| {
+            if better(index, best) { index } else { best }
+        },
+    )
 }
 
 impl BotStrategy for SamplingStrategy {
@@ -187,14 +232,10 @@ impl BotStrategy for SamplingStrategy {
         let deadline = self
             .budget
             .and_then(|budget| Instant::now().checked_add(budget));
-        let pooled = self
-            .solvers
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .pop();
+        let pooled = SOLVERS.lock().unwrap_or_else(PoisonError::into_inner).pop();
         let mut solver = pooled.unwrap_or_default();
         let card = self.search(view, legal, &mut solver, deadline);
-        self.solvers
+        SOLVERS
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(solver);
@@ -750,6 +791,68 @@ mod tests {
         );
 
         assert_eq!(outcome(&view, &NO_HANDS, 81, 81), -162);
+    }
+
+    /// The ranking of two cards from their scores over the samples.
+    fn ranked(first: [i64; 2], second: [i64; 2], risk: f64) -> usize {
+        let totals = [first, second].map(|samples| samples.iter().sum());
+        let squares = [first, second]
+            .map(|samples| samples.iter().map(|&score| i128::from(score * score)).sum());
+        best_index(&totals, &squares, 2, risk)
+    }
+
+    #[test]
+    fn risk_ranks_by_mean_and_spread() {
+        assert_eq!(ranked([10, 10], [-5, 25], -0.15), 0, "the steadier card");
+        assert_eq!(ranked([10, 10], [-5, 25], 0.15), 1, "the swingier card");
+        assert_eq!(ranked([10, 10], [-5, 25], 0.0), 0, "the first of equals");
+    }
+
+    #[test]
+    fn one_sample_has_no_spread() {
+        for risk in [-0.15, 0.15] {
+            assert_eq!(best_index(&[10, 20], &[100, 400], 1, risk), 1);
+        }
+    }
+
+    #[test]
+    fn a_style_moves_the_rollout_bid() {
+        let bids = |style| {
+            let strategy = SamplingStrategy::with_settings(1, 50, None, 3)
+                .with_bid_samples(60)
+                .with_style(style);
+            (0..40)
+                .filter(|&seed| {
+                    let bidding =
+                        BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+                    let view = bidding.auction_view(bidding.active_seat());
+                    matches!(strategy.decide_auction(&view), AuctionDecision::Bid { .. })
+                })
+                .count()
+        };
+        let cautious = bids(Style::Cautious);
+        let balanced = bids(Style::Balanced);
+        let aggressive = bids(Style::Aggressive);
+
+        assert!(
+            cautious < balanced && balanced < aggressive,
+            "{cautious} {balanced} {aggressive}"
+        );
+    }
+
+    #[test]
+    fn styled_bots_only_make_legal_calls() {
+        for variant in [Variant::Contree, Variant::Classic] {
+            for deal in 0..100 {
+                let bots =
+                    Style::of_seats(deal).map(|style| RuleBasedStrategy::new().with_style(style));
+                let mut bidding = BiddingState::new(variant, 0, Box::new(SplitMix64::new(deal)));
+                while bidding.completed_board().is_none() && bidding.deals() == 1 {
+                    let bot = &bots[bidding.active_seat()];
+                    take_auction_turn(&mut bidding, bot).unwrap();
+                }
+            }
+        }
     }
 
     #[test]
