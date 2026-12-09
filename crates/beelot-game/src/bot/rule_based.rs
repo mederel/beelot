@@ -41,6 +41,7 @@ pub(crate) const ANNOUNCEMENT_STEP: i32 = 50;
 pub struct RuleBasedStrategy {
     taking_threshold: i32,
     bidding_margin: i32,
+    coinche_margin: i32,
     trump_control: bool,
     all_trumps_tactics: bool,
     style: Style,
@@ -79,6 +80,7 @@ impl RuleBasedStrategy {
         Self {
             taking_threshold,
             bidding_margin,
+            coinche_margin: COINCHE_MARGIN,
             trump_control,
             all_trumps_tactics,
             style: Style::Balanced,
@@ -89,8 +91,20 @@ impl RuleBasedStrategy {
     pub fn with_style(mut self, style: Style) -> Self {
         self.taking_threshold = style.taking_threshold();
         self.bidding_margin = style.bidding_margin();
+        self.coinche_margin = style.coinche_margin();
         self.style = style;
         self
+    }
+
+    /// The same strategy with its own coinche margin, whatever its style says.
+    pub(crate) fn with_coinche_margin(mut self, margin: i32) -> Self {
+        self.coinche_margin = margin;
+        self
+    }
+
+    #[cfg(test)]
+    pub(crate) fn coinche_margin(&self) -> i32 {
+        self.coinche_margin
     }
 
     /// Supports its partner's suit bid once, in the same suit (US-035). Otherwise bids at the
@@ -163,7 +177,7 @@ impl RuleBasedStrategy {
                 let own = contract_estimate(&view.hand, trump) + announcement_bonus(view, trump);
                 (pilotta || view.highest_bid < KAPUT_BID) && own >= bid_points + RECONTRA_MARGIN
             } else {
-                expects_to_defeat(&scaled, self.style.coinche_margin())
+                expects_to_defeat(&scaled, self.coinche_margin)
             };
             return if step {
                 AuctionDecision::Recontra
@@ -213,7 +227,7 @@ impl RuleBasedStrategy {
                 trump: best,
             };
         }
-        if view.coinche_allowed && expects_to_defeat(&scaled, self.style.coinche_margin()) {
+        if view.coinche_allowed && expects_to_defeat(&scaled, self.coinche_margin) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass
@@ -223,7 +237,7 @@ impl RuleBasedStrategy {
     /// What the Contrée bot does when it does not bid: coinches an opponent's contract it expects
     /// to defeat, otherwise passes.
     pub(crate) fn coinche_or_pass(&self, view: &AuctionView) -> AuctionDecision {
-        if view.coinche_allowed && expects_to_defeat(view, self.style.coinche_margin()) {
+        if view.coinche_allowed && expects_to_defeat(view, self.coinche_margin) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass
@@ -275,7 +289,7 @@ impl RuleBasedStrategy {
                 trump: best,
             };
         }
-        if view.coinche_allowed && expects_to_defeat(view, self.style.coinche_margin()) {
+        if view.coinche_allowed && expects_to_defeat(view, self.coinche_margin) {
             AuctionDecision::Coinche
         } else {
             AuctionDecision::Pass

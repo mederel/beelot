@@ -40,18 +40,24 @@ impl Style {
 
     /// What a Contrée bot takes off its estimate of a suit contract before bidding.
     pub fn bidding_margin(self) -> i32 {
-        self.pick(20, BIDDING_MARGIN, 10)
+        self.pick(18, BIDDING_MARGIN, 10)
     }
 
     /// The same for all trumps and no trumps.
     pub fn all_trumps_margin(self) -> i32 {
-        self.pick(30, ALL_TRUMPS_MARGIN, 20)
+        self.pick(28, ALL_TRUMPS_MARGIN, 20)
     }
 
     /// How far above the points that defeat a contract the defence must expect to be to
     /// coinche it.
     pub fn coinche_margin(self) -> i32 {
-        self.pick(4, COINCHE_MARGIN, -12)
+        self.pick(4, COINCHE_MARGIN, -8)
+    }
+
+    /// The same for the Challenging bot, which bids more than the rules when aggressive and
+    /// loses points if it coinches as boldly too.
+    pub fn search_coinche_margin(self) -> i32 {
+        self.pick(self.coinche_margin(), self.coinche_margin(), -7)
     }
 
     /// The bot keeps its jack and nine of trumps rather than win a trick worth less than this.
@@ -61,7 +67,7 @@ impl Style {
 
     /// How much a rolled-out bid must beat letting the auction go by.
     pub fn rollout_margin(self) -> f64 {
-        self.pick(24.0, BID_MARGIN, 0.0)
+        self.pick(30.0, BID_MARGIN, -12.0)
     }
 
     /// The weight of a card's spread of scores in the search: negative prefers the steadier card.

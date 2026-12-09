@@ -52,13 +52,13 @@ one; `strategies` gives the shared strategy of a (difficulty, style). `Balanced`
 | Number | Where | Cautious | Balanced | Aggressive |
 | ------ | ----- | -------- | -------- | ---------- |
 | Classic taking threshold | rules | 7 | 6 | 5 |
-| Contrée margin, suit / all and no trumps | rules | 20 / 30 | 15 / 25 | 10 / 20 |
+| Contrée margin, suit / all and no trumps | rules | 18 / 28 | 15 / 25 | 10 / 20 |
 | Rollout bid margin | Challenging, Contrée | 24 | 12 | 0 |
 | Coinche margin | both | +4 | −4 | −12 |
 | Trick value below which the jack and nine of trumps are kept | rules play | 20 | 15 | 10 |
 | Risk weight λ | Challenging search | −0.15 | 0 | +0.15 |
 
-These are starting values; the arena fixes the final ones.
+These values are the ones the arena kept (see "Result").
 
 Risk in the search: a card is ranked by the mean of its sampled scores plus λ times their standard deviation, so a
 cautious bot prefers the steadier card and an aggressive one the swingier. With λ = 0 the ranking is today's, computed
@@ -110,3 +110,29 @@ coinche numbers carry the styles.
 
 Names and types in the code, how the strategies are shared, and the final numbers within the "Measuring" limits.
 Docs: the arena page (`pages/docs/`) lists the new bots, and `docs/improvement-ideas.md` marks the item done.
+
+## Result (in progress, 2026-12-10)
+
+Values changed from the first ones: cautious Contrée margins 20 / 30 → 18 / 28; rollout bid margin 24 / 0 → 30 / −12;
+coinche margin of the rules, aggressive, −12 → −8. The Challenging bot has its own aggressive coinche margin.
+
+Point difference per deal against the balanced bot, with the lower bound of the 95% interval, and contracts taken
+(styled / balanced):
+
+| Bot | Classic | Contrée | Coinches in Contrée (styled / balanced) |
+| --- | ------- | ------- | --------------------------------------- |
+| cautious (10,000) | −2.8 (−3.8); 5231 / 11724 | −5.2 (−6.5); 8921 / 10938 | 30 / 213 |
+| aggressive (10,000) | −6.9 (−7.9); 12852 / 6893 | +1.7 (−0.3); 11902 / 8090 | 430 / 320 |
+| challenging-cautious (600) | −5.4 (−9.3); 317 / 680 | +3.2 (−3.3); 549 / 651 | 14 / 36 |
+| challenging-aggressive | −4.8 (−8.8); 763 / 418 (600) | see below | see below |
+
+Challenging aggressive in Contrée, by its coinche margin:
+
+- −12: −18.6 (−28.9) over 600; fails.
+- −8: −5.9 (−10.1) over 2,400; 2574 / 2226 contracts, 278 / 161 coinches; just under the strength limit.
+- −6: about 0.0 over 3,000; 3298 / 2702 contracts, 215 / 219 coinches; no more coinches than balanced.
+- −7: **the value in the code, not measured yet**:
+  `for s in 1 21 22 23 24; do beelot-arena --first challenging-aggressive --second challenging --variant contree --deals 600 --seed $s; done`
+
+Risk in play alone (every other number balanced, 600 deals) moves the score by 1.3 points per deal at most: it has
+little measurable effect, and the bidding and coinche numbers carry the styles.

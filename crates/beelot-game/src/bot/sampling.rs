@@ -90,7 +90,9 @@ impl SamplingStrategy {
 
     /// The same strategy playing the given style (US-239).
     pub fn with_style(mut self, style: Style) -> Self {
-        self.rules = RuleBasedStrategy::new().with_style(style);
+        self.rules = RuleBasedStrategy::new()
+            .with_style(style)
+            .with_coinche_margin(style.search_coinche_margin());
         self.style = style;
         self
     }
@@ -838,6 +840,22 @@ mod tests {
             cautious < balanced && balanced < aggressive,
             "{cautious} {balanced} {aggressive}"
         );
+    }
+
+    #[test]
+    fn the_aggressive_search_bot_coinches_less_boldly_than_the_rules() {
+        let search = |style| {
+            SamplingStrategy::new(1)
+                .with_style(style)
+                .rules
+                .coinche_margin()
+        };
+
+        for style in [Style::Cautious, Style::Balanced] {
+            assert_eq!(search(style), style.coinche_margin());
+        }
+        assert!(search(Style::Aggressive) > Style::Aggressive.coinche_margin());
+        assert!(search(Style::Aggressive) < Style::Balanced.coinche_margin());
     }
 
     #[test]
