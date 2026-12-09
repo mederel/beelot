@@ -1,17 +1,19 @@
 //! The game flow at a table: solo, pass-and-play and private tables.
 
+use std::sync::Arc;
 use std::time::Duration;
 
 use beelot_game::bidding::CallType;
 use beelot_game::bot::BotStrategy;
 use beelot_game::bot::strategies;
+use beelot_game::bot::style::Style;
 use beelot_game::scoring::RoundResult;
 use beelot_game::{Card, Difficulty, Suit, Team, Trump, Variant};
 use beelot_server::tables::Refusal;
 use beelot_server::tables::finished::{DELETED_PLAYER, FinishedSeat, Mode};
 use beelot_server::tables::{
-    Action, Actor, Connection, Lobby, Outcome, SeatKind, Status, Table, TableKind, TableSetup,
-    Work, local_seats,
+    Action, Actor, Connection, Event, Lobby, Outcome, SeatKind, Status, Table, TableKind,
+    TableSetup, Work, local_seats,
 };
 use time::OffsetDateTime;
 use time::macros::{date, datetime};
@@ -2126,6 +2128,7 @@ fn daily_table(seed: i64, account: Option<Uuid>) -> Table {
         date!(2026 - 11 - 13),
         Variant::Classic,
         seed,
+        5,
         account,
         T0,
     )
@@ -2167,6 +2170,8 @@ fn the_daily_deal_gives_everyone_the_same_cards() {
         one.bidding().unwrap().hand(0),
         other.bidding().unwrap().hand(0)
     );
+    assert_styles(&one, Difficulty::Challenging, Style::of_seats(5));
+    assert_styles(&two, Difficulty::Challenging, Style::of_seats(5));
 }
 
 #[test]
@@ -2201,4 +2206,105 @@ fn a_guests_daily_round_is_not_scored() {
     finish_auction(&mut table, Actor::Device);
     let outcomes = play_round_keeping_outcomes(&mut table);
     assert!(outcomes.iter().all(|outcome| outcome.daily.is_none()));
+}
+
+// --- Playing styles (US-239) ---
+
+fn assert_styles(table: &Table, difficulty: Difficulty, styles: [Style; 4]) {
+    for (seat, &style) in styles.iter().enumerate() {
+        assert!(
+            std::ptr::addr_eq(
+                table.bot_strategy(seat),
+                strategies::styled(difficulty, style)
+            ),
+            "seat {seat} should be {style:?}"
+        );
+    }
+}
+
+/// Seeded deals, with the styles of every match drawn from the given source.
+fn styled_setup(styles: impl Fn() -> i64 + Send + Sync + 'static) -> TableSetup {
+    TableSetup::seeded(7).with_style_source(Arc::new(styles))
+}
+
+fn styled_solo(variant: Variant, setup: TableSetup) -> Table {
+    solo_with(variant, Difficulty::Relaxed, true, None, setup)
+}
+
+#[test]
+fn bots_draw_their_styles_when_a_match_begins() {
+    assert_ne!(Style::of_seats(5), [Style::Balanced; 4]);
+    let mut table = styled_solo(Variant::Contree, styled_setup(|| 5));
+    assert_styles(&table, Difficulty::Relaxed, Style::of_seats(5));
+
+    finish_auction(&mut table, Actor::Device);
+    play_round(&mut table, Actor::Device);
+    act(&mut table, Actor::Device, Action::NextRound);
+    assert_styles(&table, Difficulty::Relaxed, Style::of_seats(5));
+}
+
+#[test]
+fn a_rematch_draws_the_styles_again() {
+    assert_ne!(Style::of_seats(5), Style::of_seats(6));
+    let next = std::sync::atomic::AtomicI64::new(5);
+    let mut table = styled_solo(
+        Variant::Contree,
+        styled_setup(move || next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+    );
+    play_match(&mut table, Actor::Device);
+    assert_styles(&table, Difficulty::Relaxed, Style::of_seats(5));
+
+    act(&mut table, Actor::Device, Action::Rematch);
+    assert_styles(&table, Difficulty::Relaxed, Style::of_seats(6));
+}
+
+#[test]
+fn a_rebuilt_table_keeps_its_styles() {
+    let table = styled_solo(Variant::Classic, styled_setup(|| 5));
+    let rebuilt = Table::replay(table.origin(), TableSetup::default(), table.entries()).unwrap();
+    assert_styles(&rebuilt, Difficulty::Relaxed, Style::of_seats(5));
+}
+
+#[test]
+fn a_match_without_a_style_seed_plays_balanced() {
+    let table = styled_solo(Variant::Contree, TableSetup::seeded(7));
+    assert_styles(&table, Difficulty::Relaxed, [Style::Balanced; 4]);
+
+    for recorded in ["matchBegan", "rematched"] {
+        let event: Event = serde_json::from_value(serde_json::json!({
+            "type": recorded,
+            "matchId": Uuid::nil(),
+        }))
+        .unwrap();
+        assert!(
+            matches!(
+                event,
+                Event::MatchBegan {
+                    style_seed: None,
+                    ..
+                } | Event::Rematched {
+                    style_seed: None,
+                    ..
+                }
+            ),
+            "{event:?}"
+        );
+    }
+}
+
+#[test]
+fn styles_stay_out_of_other_variants() {
+    for variant in [Variant::Pilotta, Variant::BazarBlot, Variant::Bulgarian] {
+        let table = styled_solo(variant, styled_setup(|| 5));
+        assert_styles(&table, Difficulty::Relaxed, [Style::Balanced; 4]);
+    }
+}
+
+#[test]
+fn a_given_strategy_wins_over_the_styles() {
+    let table = styled_solo(
+        Variant::Contree,
+        styled_setup(|| 5).with_strategy(relaxed()),
+    );
+    assert_styles(&table, Difficulty::Relaxed, [Style::Balanced; 4]);
 }

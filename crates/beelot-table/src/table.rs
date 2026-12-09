@@ -14,6 +14,7 @@ use beelot_game::bidding::BiddingState;
 use beelot_game::board::GameBoard;
 use beelot_game::bot::hints::{CardReason, WhyNot, auction_hint, card_hint, explain_card};
 use beelot_game::bot::review::{PlayReason, play_reasons};
+use beelot_game::bot::style::Style;
 use beelot_game::bot::{BotStrategy, strategies};
 use beelot_game::match_score::MatchScore;
 use beelot_game::{Card, Difficulty, GameError, RandomSource, Rank, SplitMix64, Variant};
@@ -51,6 +52,9 @@ pub struct TableSetup {
     /// Draws the first dealer of each match; without one, a match starts with `FIRST_DEALER`, so that seeded
     /// tables keep the deals the tests replay.
     first_dealer: Option<SeedSource>,
+    /// Draws the bots' playing styles of each match (US-239), apart from the deals; without one, every bot plays
+    /// balanced.
+    style_seeds: Option<SeedSource>,
     strategy: Option<&'static dyn BotStrategy>,
     reactions: Arc<AtomicU64>,
     observer: Arc<dyn Observer>,
@@ -61,6 +65,7 @@ impl Default for TableSetup {
         Self {
             seeds: Arc::new(os_seed),
             first_dealer: Some(Arc::new(os_seed)),
+            style_seeds: Some(Arc::new(os_seed)),
             strategy: None,
             reactions: Arc::default(),
             observer: Arc::new(NoObserver),
@@ -78,6 +83,7 @@ impl TableSetup {
                 seed.wrapping_mul(1_000_003).wrapping_add(deal)
             }),
             first_dealer: None,
+            style_seeds: None,
             strategy: None,
             reactions: Arc::default(),
             observer: Arc::new(NoObserver),
@@ -104,6 +110,12 @@ impl TableSetup {
     /// Each match's first dealer is drawn from a seed of `seeds`.
     pub fn with_first_dealer_source(mut self, seeds: SeedSource) -> Self {
         self.first_dealer = Some(seeds);
+        self
+    }
+
+    /// The bots' styles of each match are drawn from a seed of `seeds`.
+    pub fn with_style_source(mut self, seeds: SeedSource) -> Self {
+        self.style_seeds = Some(seeds);
         self
     }
 
@@ -207,6 +219,8 @@ enum Phase {
 struct MatchState {
     score: MatchScore,
     id: Uuid,
+    /// The playing style of each seat's bot (US-239).
+    styles: [Style; 4],
     /// The seats that asked for a rematch of the finished match (US-114); empty once a new match is dealt.
     rematch_votes: Vec<usize>,
     round_recorded: bool,
@@ -216,10 +230,11 @@ struct MatchState {
 }
 
 impl MatchState {
-    fn new(score: MatchScore, id: Uuid) -> Self {
+    fn new(score: MatchScore, id: Uuid, style_seed: Option<i64>) -> Self {
         Self {
             score,
             id,
+            styles: style_seed.map_or([Style::Balanced; 4], Style::of_seats),
             rematch_votes: Vec::new(),
             round_recorded: false,
             undo: None,
@@ -309,7 +324,10 @@ pub struct Table {
     last_activity: OffsetDateTime,
     seeds: SeedSource,
     first_dealer: Option<SeedSource>,
+    style_seeds: Option<SeedSource>,
     strategy: &'static dyn BotStrategy,
+    /// Whether the setup gave the strategy, which then plays every seat whatever its style.
+    given_strategy: bool,
     reactions: Reactions,
     /// The seats that went to a bot or came back from it in the last [`HANDOVER_KEPT_FOR`] (US-233).
     handovers: Vec<Handover>,
@@ -490,7 +508,9 @@ impl Table {
             last_activity: now,
             seeds: setup.seeds,
             first_dealer: setup.first_dealer,
+            style_seeds: setup.style_seeds,
             strategy,
+            given_strategy: setup.strategy.is_some(),
             reactions: Reactions::new(setup.reactions),
             handovers: Vec::new(),
             replaying: false,
@@ -544,6 +564,7 @@ impl Table {
         day: time::Date,
         variant: beelot_game::Variant,
         seed: i64,
+        style_seed: i64,
         account: Option<Uuid>,
         now: OffsetDateTime,
     ) -> Self {
@@ -553,7 +574,9 @@ impl Table {
             id,
             Difficulty::Challenging,
             Lobby::local(seats, variant, true, true, 1_000),
-            TableSetup::seeded(seed).with_seeded_first_dealer(seed),
+            TableSetup::seeded(seed)
+                .with_seeded_first_dealer(seed)
+                .with_style_source(Arc::new(move || style_seed)),
             now,
         );
         table.daily = Some(day);
@@ -768,8 +791,25 @@ impl Table {
         self.reactions.kept()
     }
 
+    /// The strategy of the table's difficulty, or the one its setup gave.
     pub fn strategy(&self) -> &'static dyn BotStrategy {
         self.strategy
+    }
+
+    /// The strategy that plays the seat's bot: in Classic Belote and Contrée, the difficulty's in the style the seat
+    /// has for this match (US-239). Players are never told the style.
+    pub fn bot_strategy(&self, seat: usize) -> &'static dyn BotStrategy {
+        if self.given_strategy
+            || !matches!(self.lobby.variant(), Variant::Classic | Variant::Contree)
+        {
+            return self.strategy;
+        }
+        let style = self
+            .game
+            .as_ref()
+            .and_then(|game| game.styles.get(seat).copied())
+            .unwrap_or_default();
+        strategies::styled(self.difficulty.unwrap_or(Difficulty::Challenging), style)
     }
 
     /// Whether several humans share the device of a local table.
@@ -1094,12 +1134,26 @@ impl Table {
                     self.watching.saturating_sub(1)
                 };
             }
-            Event::MatchBegan { match_id } => {
-                self.game = Some(MatchState::new(self.new_match_score(), *match_id));
+            Event::MatchBegan {
+                match_id,
+                style_seed,
+            } => {
+                self.game = Some(MatchState::new(
+                    self.new_match_score(),
+                    *match_id,
+                    *style_seed,
+                ));
                 self.observer.match_started(self.kind);
             }
-            Event::Rematched { match_id } => {
-                self.game = Some(MatchState::new(self.new_match_score(), *match_id));
+            Event::Rematched {
+                match_id,
+                style_seed,
+            } => {
+                self.game = Some(MatchState::new(
+                    self.new_match_score(),
+                    *match_id,
+                    *style_seed,
+                ));
             }
             Event::Dealt {
                 dealer,
@@ -1555,6 +1609,7 @@ impl Table {
                     now,
                     Event::Rematched {
                         match_id: Uuid::new_v4(),
+                        style_seed: self.draw_style_seed(),
                     },
                 )?;
                 self.deal_next_round(now, false)?;
@@ -1628,11 +1683,16 @@ impl Table {
         MatchScore::to(self.lobby.target()).expect("the lobby holds a valid target")
     }
 
+    fn draw_style_seed(&self) -> Option<i64> {
+        self.style_seeds.as_ref().map(|draw| draw())
+    }
+
     fn begin_match(&mut self, now: OffsetDateTime) -> Result<(), Refusal> {
         self.emit(
             now,
             Event::MatchBegan {
                 match_id: Uuid::new_v4(),
+                style_seed: self.draw_style_seed(),
             },
         )?;
         // Anyone can open a match: the first dealer is drawn, the seat to their left speaks first (US-139).
@@ -1699,7 +1759,9 @@ impl Table {
             {
                 break;
             }
-            let decision = self.strategy.decide_auction(&bidding.auction_view(seat));
+            let decision = self
+                .bot_strategy(seat)
+                .decide_auction(&bidding.auction_view(seat));
             self.emit(
                 now,
                 Event::Called {
@@ -1721,7 +1783,7 @@ impl Table {
             if view.legal_cards.is_empty() {
                 return Err(bot_failed(GameError::IllegalCard));
             }
-            let card = self.strategy.choose_card(&view);
+            let card = self.bot_strategy(seat).choose_card(&view);
             // Bots always declare their announcements (US-060).
             self.emit(
                 now,
