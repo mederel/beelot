@@ -771,6 +771,8 @@ export const hy: Dictionary = {
   "The first team to reach the match target (1,000 points in Classic Belote and 2,000 in Contrée, unless the players choose 500, 1,000, 1,500 or 2,000) wins the match. When both teams reach it in the same round, the higher score wins; an exact tie is settled by another round.":
     "Խաղի նպատակին առաջինը հասնող թիմը (Դասական բլոտում 1000 միավոր, Կոնտրեում 2000, եթե խաղացողները չընտրեն 500, 1000, 1500 կամ 2000) հաղթում է խաղը։ Երբ երկու թիմերն էլ հասնում են դրան նույն խաղարկությունում, հաղթում է բարձր հաշիվը․ ճշգրիտ հավասարությունը լուծվում է ևս մեկ խաղարկությամբ։",
   "Capot! {0} take every trick and score 250.": "Կապուտ։ {0}-ը վերցնում են բոլոր կաշառքները և ստանում 250։",
+  "Contract failed: {0} lose their points, {1} take all 162.": "Պայմանագիրը ձախողվեց՝ {0}-ը կորցնում է իր միավորները, {1}-ը վերցնում է բոլոր 162-ը։",
+  "Coinche: {0} made the contract and take all 162 points.": "Կուանշ՝ {0}-ը կատարեց պայմանագիրը և վերցնում է բոլոր 162 միավորը։",
   "Bid: {0} points go to {1}.": "Հայտ՝ {0} միավորը գնում է {1}-ին։",
   "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.":
     "Հյուսիս–Հարավ՝ {0} քարտի միավոր + {1} վերջին կաշառք + {2} Բլոտ = {3}։ Արևելք–Արևմուտք՝ {4} քարտի միավոր + {5} վերջին կաշառք + {6} Բլոտ = {7}։",

@@ -76,6 +76,17 @@ test("a round's score text lists each team's card points, dix de der and belote"
   assert.match(text, /East–West: \d+ card points/);
 });
 
+test("a failed contract's score text says who lost it and who takes all 162 points", () => {
+  const { roundResult, ...board } = read("round_over_with_announcements").board;
+  const declared = { ...board, declaringTeam: "North–South" };
+  const failed = module.roundScoreText({ ...roundResult, contractMade: false, capotTeam: null }, { ...declared, coinched: true });
+  assert.match(failed, /Contract failed: North–South lose their points, East–West take all 162\. North–South: /);
+  const coinched = module.roundScoreText({ ...roundResult, contractMade: true, capotTeam: null }, { ...declared, coinched: true });
+  assert.match(coinched, /Coinche: North–South made the contract and take all 162 points\./);
+  const plain = module.roundScoreText({ ...roundResult, contractMade: true, capotTeam: null }, { ...declared, coinched: false });
+  assert.doesNotMatch(plain, /take all 162/);
+});
+
 test("a Klaverjas round's score text counts the roem, and says nat or pit (US-213)", () => {
   const { roundResult, ...board } = read("round_over_with_announcements").board;
   const klaverjas = { ...board, variant: "KLAVERJAS", declaringTeam: "North–South" };

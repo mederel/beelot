@@ -788,6 +788,8 @@ export const el: Dictionary = {
   "The first team to reach the match target (1,000 points in Classic Belote and 2,000 in Contrée, unless the players choose 500, 1,000, 1,500 or 2,000) wins the match. When both teams reach it in the same round, the higher score wins; an exact tie is settled by another round.":
     "Η πρώτη ομάδα που φτάνει τον στόχο της παρτίδας (1.000 πόντοι στην Κλασική Μπελότ και 2.000 στην Contrée, εκτός αν οι παίκτες διαλέξουν 500, 1.000, 1.500 ή 2.000) κερδίζει την παρτίδα. Όταν και οι δύο ομάδες τον φτάσουν στον ίδιο γύρο, κερδίζει το μεγαλύτερο σκορ· μια απόλυτη ισοπαλία λύνεται με άλλον έναν γύρο.",
   "Capot! {0} take every trick and score 250.": "Καπό! Οι {0} παίρνουν όλες τις μπάζες και γράφουν 250.",
+  "Contract failed: {0} lose their points, {1} take all 162.": "Το συμβόλαιο έπεσε: οι {0} χάνουν τους πόντους τους, οι {1} παίρνουν και τους 162.",
+  "Coinche: {0} made the contract and take all 162 points.": "Coinche: οι {0} έκαναν το συμβόλαιο και παίρνουν και τους 162 πόντους.",
   "Bid: {0} points go to {1}.": "Δήλωση: {0} πόντοι πάνε στους {1}.",
   "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.":
     "Βορράς–Νότος: {0} πόντοι φύλλων + {1} Dix de der + {2} Μπελότ = {3}. Ανατολή–Δύση: {4} πόντοι φύλλων + {5} Dix de der + {6} Μπελότ = {7}.",
