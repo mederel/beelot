@@ -796,6 +796,8 @@ export const bg: Dictionary = {
   "The first team to reach the match target (1,000 points in Classic Belote and 2,000 in Contrée, unless the players choose 500, 1,000, 1,500 or 2,000) wins the match. When both teams reach it in the same round, the higher score wins; an exact tie is settled by another round.":
     "Първият отбор, който достигне целта на партията (1000 точки в класическия белот и 2000 в контре, освен ако играчите изберат 500, 1000, 1500 или 2000), печели партията. Ако двата отбора я достигнат в една и съща игра, печели по-високият резултат; при точно равенство се играе още една игра.",
   "Capot! {0} take every trick and score 250.": "Капо! {0} вземат всички ръце и записват 250.",
+  "Contract failed: {0} lose their points, {1} take all 162.": "Договорът пада: {0} губи точките си, {1} взима всичките 162.",
+  "Coinche: {0} made the contract and take all 162 points.": "Контра: {0} изпълнява договора и взима всичките 162 точки.",
   "Bid: {0} points go to {1}.": "Обява: {0} точки за {1}.",
   "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.":
     "Север–Юг: {0} точки от карти + {1} за последната ръка + {2} белот = {3}. Изток–Запад: {4} точки от карти + {5} за последната ръка + {6} белот = {7}.",

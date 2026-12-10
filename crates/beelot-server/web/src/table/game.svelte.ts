@@ -316,6 +316,16 @@ export function coiffeurRoundTitle(round: any, board: Pick<Board, "declaringTeam
   return t("{0} in {1}", formatNumber(score), name);
 }
 
+// Who takes every point when the cards alone do not tell it: a failed contract hands all 162 to the defence, and a coinched
+// contract that was made keeps them all for the declarers. Without it the lines below read "75 + 10 + 0 = 0".
+function allPointsLine(round: any, board: Board): string {
+  if (round.capotTeam || !board.declaringTeam) return "";
+  const declarers = board.declaringTeam === "North–South" ? "North–South" : "East–West";
+  const defence = declarers === "North–South" ? "East–West" : "North–South";
+  if (!round.contractMade) return `${t("Contract failed: {0} lose their points, {1} take all 162.", t(declarers), t(defence))} `;
+  return board.coinched ? `${t("Coinche: {0} made the contract and take all 162 points.", t(declarers))} ` : "";
+}
+
 export function roundScoreText(round: any, board: Board): string {
   if (board.variant === "COIFFEUR") return coiffeurScoreText(round, board);
   if (board.variant === "SCHIEBER") return schieberScoreText(round, board);
@@ -325,6 +335,7 @@ export function roundScoreText(round: any, board: Board): string {
   const capot = !round.capotTeam ? "" : `${t("Capot! {0} take every trick and score 250.", t(round.capotTeam))} `;
   const detail =
     capot +
+    allPointsLine(round, board) +
     t(
       "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.",
       round.northSouthCardPoints,

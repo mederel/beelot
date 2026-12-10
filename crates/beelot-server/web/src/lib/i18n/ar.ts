@@ -804,6 +804,8 @@ export const ar: Dictionary = {
   "The first team to reach the match target (1,000 points in Classic Belote and 2,000 in Contrée, unless the players choose 500, 1,000, 1,500 or 2,000) wins the match. When both teams reach it in the same round, the higher score wins; an exact tie is settled by another round.":
     "الفريق الأول الذي يبلغ هدف المباراة (1,000 نقطة في البلوت الكلاسيكية و2,000 في الكونتريه، ما لم يختر اللاعبون 500 أو 1,000 أو 1,500 أو 2,000) يفوز بالمباراة. حين يبلغ الفريقان الهدف في الجولة نفسها، يفوز الأعلى مجموعًا؛ وإن تعادلا تمامًا، تُحسم بجولة إضافية.",
   "Capot! {0} take every trick and score 250.": "كابو! {0} يربحون كل الأكات ويسجلون 250.",
+  "Contract failed: {0} lose their points, {1} take all 162.": "سقط العقد: {0} يخسر نقاطه و{1} يأخذ كل الـ162.",
+  "Coinche: {0} made the contract and take all 162 points.": "الكونش: {0} حقق العقد ويأخذ كل الـ162 نقطة.",
   "Bid: {0} points go to {1}.": "المزايدة: {0} نقطة إلى {1}.",
   "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.":
     "شمال–جنوب: {0} نقاط بطاقات + {1} ديكس دير + {2} بلوت = {3}. شرق–غرب: {4} نقاط بطاقات + {5} ديكس دير + {6} بلوت = {7}.",

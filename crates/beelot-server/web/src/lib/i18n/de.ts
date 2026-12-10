@@ -784,6 +784,8 @@ export const de: Dictionary = {
   "The first team to reach the match target (1,000 points in Classic Belote and 2,000 in Contrée, unless the players choose 500, 1,000, 1,500 or 2,000) wins the match. When both teams reach it in the same round, the higher score wins; an exact tie is settled by another round.":
     "Das erste Team, das das Ziel der Partie erreicht (1000 Punkte im klassischen Belote und 2000 in der Contrée, ausser die Spieler wählen 500, 1000, 1500 oder 2000), gewinnt die Partie. Erreichen beide Teams es in derselben Runde, gewinnt die höhere Punktzahl; bei genauem Gleichstand entscheidet eine weitere Runde.",
   "Capot! {0} take every trick and score 250.": "Capot! {0} machen alle Stiche und erhalten 250.",
+  "Contract failed: {0} lose their points, {1} take all 162.": "Kontrakt gescheitert: {0} verliert seine Punkte, {1} erhält alle 162.",
+  "Coinche: {0} made the contract and take all 162 points.": "Coinche: {0} hat das Kontrakt erfüllt und erhält alle 162 Punkte.",
   "Bid: {0} points go to {1}.": "Gebot: {0} Punkte gehen an {1}.",
   "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.":
     "Nord–Süd: {0} Kartenpunkte + {1} Dix de der + {2} Belote = {3}. Ost–West: {4} Kartenpunkte + {5} Dix de der + {6} Belote = {7}.",
