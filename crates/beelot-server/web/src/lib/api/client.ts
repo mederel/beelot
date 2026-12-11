@@ -5,6 +5,7 @@ import { localized, t } from "$lib/i18n/i18n.svelte";
 import { readOnlineResumes, readResume } from "$lib/models/home-status";
 import { showConnectionTrouble } from "$lib/stores/connection.svelte";
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
+import { fileNameOf } from "$lib/models/download";
 import { csrfToken } from "./csrf";
 import type { Access, Action, Hint, Snapshot } from "./types";
 
@@ -179,6 +180,12 @@ export const api = {
   shareHand: (tableId: string) => apiJson<{ token: string; path: string }>(`/api/tables/${tableId}/share-hand`, tableRequest("POST", {}, tableId)),
   sharedHand: (token: string) => apiJson<any>(`/api/hands/${token}`),
   whatIf: (token: string, body: { trick: number; position: number; card: string }) => apiJson<any>(`/api/hands/${token}/what-if`, tableRequest("POST", body)),
+  // Everything about a table as one file, for debugging it offline (US-262): the file and the name the server gives it.
+  async debugFile(tableId: string): Promise<{ blob: Blob; name: string }> {
+    const response = await apiResponse(`/api/tables/${tableId}/debug-file`, tableRequest("GET", undefined, tableId));
+    if (!response.ok) throw new ApiError(t("The game file could not be downloaded. Please try again."), { status: response.status });
+    return { blob: await response.blob(), name: fileNameOf(response.headers.get("Content-Disposition")) };
+  },
   analysis: (tableId: string) => apiJson<any>(`/api/tables/${tableId}/analysis`, tableRequest("GET", undefined, tableId)),
   streamTicket: (tableId: string) => apiJson<{ ticket: string }>(`/api/tables/${tableId}/stream-ticket`, tableRequest("POST", undefined, tableId)),
   async act(tableId: string, action: Action): Promise<Snapshot> {

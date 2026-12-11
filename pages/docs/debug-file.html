@@ -56,6 +56,7 @@
 whoever debugs it. The file is enough to replay the game offline, move by move, with no server and no database.</p>
 
 <h2 id="download">Downloading it</h2>
+<p>In the page, the table menu has a <strong>Download game file</strong> entry from the moment the table exists, and the end of the match has the same button, so a bug can be saved while it happens or afterwards. The page asks for the file with the player's token and saves it through a temporary link; if the server refuses, a short message says so.</p>
 <p><code>GET /api/tables/{id}/debug-file</code> with the player's token (<code>Authorization: Bearer &hellip;</code>), like the other table
 routes. A spectator, a stranger and a missing token get <code>401</code>; an unknown table <code>404</code>. The general
 per-client rate limit of the API applies. The answer is an attachment named <code>beelot-game-&lt;variant&gt;-&lt;date&gt;.json</code>,
