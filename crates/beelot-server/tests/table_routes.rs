@@ -1191,3 +1191,111 @@ async fn a_coiffeur_table_is_created_without_a_target_and_refuses_one() {
     let (owner, _) = private(&app, "Ana", "COIFFEUR").await;
     assert_eq!(snapshot(&app, &owner).await["table"]["target"], 0);
 }
+
+// --- The Relaxed bots' mistakes in the round review (US-240) ---
+
+async fn mistakes(app: &Router, player: &Player) -> (StatusCode, Value) {
+    let uri = format!("/api/tables/{}/mistakes", player.table);
+    call(app, get_request(&uri, Some(&player.token))).await
+}
+
+/// Plays a Contrée round to its end, taking the whole auction as the human.
+async fn finish_round(app: &Router, player: &Player) {
+    let mut view = into_card_play(app, player).await;
+    for _ in 0..64 {
+        if view["board"]["roundResult"].is_object() {
+            return;
+        }
+        let action = if view["board"]["reviewingCompletedTrick"] == true {
+            json!({"type": "continueTrick"})
+        } else {
+            let card = view["board"]["legalCards"][0].clone();
+            json!({"type": "card", "rank": card["rank"], "suit": card["suit"], "declare": true})
+        };
+        view = accepted(app, player, action).await;
+    }
+    panic!("the round did not finish");
+}
+
+/// An app whose tables are the server's own: Relaxed bots with a style seed, so they make mistakes.
+fn app_of_the_server() -> Router {
+    let tables = std::sync::atomic::AtomicI64::new(0);
+    let state = AppState::new(
+        beelot_server::config::Config::default(),
+        std::sync::Arc::new(beelot_server::clock::FakeClock::new(
+            time::macros::datetime!(2026-12-11 12:00 UTC),
+        )),
+    )
+    .expect("a valid database URL")
+    .with_table_setup(move || {
+        let table = tables.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        beelot_server::tables::TableSetup::seeded(table)
+            .with_style_source(std::sync::Arc::new(move || table * 7 + 1))
+    });
+    router(state)
+}
+
+#[tokio::test]
+async fn the_mistakes_of_a_finished_round_are_listed_by_code_seat_and_place() {
+    let app = app_of_the_server();
+    let mut listed = 0;
+    for _ in 0..12 {
+        let player = solo(&app, "CLASSIC").await;
+        let view = snapshot(&app, &player).await;
+        let suit = view["bidding"]["upturnedCard"]["suit"].clone();
+        accepted(&app, &player, json!({"type": "trump", "suit": suit})).await;
+        let mut view = snapshot(&app, &player).await;
+        for _ in 0..64 {
+            if view["board"]["roundResult"].is_object() {
+                break;
+            }
+            let action = if view["board"]["reviewingCompletedTrick"] == true {
+                json!({"type": "continueTrick"})
+            } else {
+                let card = view["board"]["legalCards"][0].clone();
+                json!({"type": "card", "rank": card["rank"], "suit": card["suit"], "declare": true})
+            };
+            view = accepted(&app, &player, action).await;
+        }
+        let (status, found) = mistakes(&app, &player).await;
+        assert_eq!(status, StatusCode::OK, "{found}");
+        for mistake in found.as_array().unwrap() {
+            assert!(
+                [
+                    "FORGOT_TRUMP_COUNT",
+                    "TRUMPED_PARTNER",
+                    "UNPROTECTED_TEN",
+                    "HELD_BACK_POINTS",
+                    "BID_TOO_HIGH"
+                ]
+                .contains(&mistake["code"].as_str().unwrap()),
+                "{mistake}"
+            );
+            assert_ne!(mistake["seat"], 0, "the human is not listed");
+            assert!(
+                mistake["trick"].is_u64() == mistake["position"].is_u64(),
+                "a card has both, a bid neither: {mistake}"
+            );
+            listed += 1;
+        }
+    }
+    assert!(listed > 0, "no mistake in twelve rounds");
+}
+
+#[tokio::test]
+async fn no_mistakes_before_the_round_is_over_or_at_other_tables() {
+    let (app, _) = app();
+    let player = solo(&app, "CONTREE").await;
+    let (status, error) = mistakes(&app, &player).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{error}");
+    assert_eq!(error["error"], "no-review");
+
+    finish_round(&app, &player).await;
+    let (status, found) = mistakes(&app, &player).await;
+    assert_eq!(status, StatusCode::OK, "{found}");
+    assert!(found.is_array());
+
+    let (host, _) = private(&app, "Ana", "CLASSIC").await;
+    let (status, _) = mistakes(&app, &host).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}

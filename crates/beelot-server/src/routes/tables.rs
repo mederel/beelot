@@ -8,6 +8,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use beelot_game::bot::hints::CardReason;
+use beelot_game::bot::mistake::Mistake;
 use beelot_game::bot::review::costly_cards;
 use beelot_game::match_score::default_target_for;
 use beelot_game::{ClassicRules, Difficulty, KlaverjasRules, PilottaRules, SchieberRules, Variant};
@@ -22,6 +23,7 @@ use crate::auth::MaybeSession;
 use crate::error::AppError;
 use crate::tables::registry::LocalOptions;
 use crate::tables::{Access, Action, Actor, Hint, Tutorial};
+use beelot_table::MistakeStep;
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -36,6 +38,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/tables/{id}/hint", get(hint))
         .route("/api/tables/{id}/analysis", get(analysis))
         .route("/api/tables/{id}/explanations", get(explanations))
+        .route("/api/tables/{id}/mistakes", get(mistakes))
         .route("/api/tables/{id}/debug-file", get(debug_file))
 }
 
@@ -365,6 +368,50 @@ async fn explanations(
                 position: found.position,
                 seat: found.seat,
                 reason: found.reason,
+            })
+            .collect(),
+    ))
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MistakeView {
+    code: Mistake,
+    seat: usize,
+    /// Where a card was played in the round's tricks; absent for a bid.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    trick: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    position: Option<usize>,
+}
+
+/// The mistakes the Relaxed bots made in the finished round (US-240), as they were recorded with the moves: the
+/// codes the client translates. Cheap, so it is answered at once.
+async fn mistakes(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<MistakeView>>, AppError> {
+    let token = bearer(&headers)
+        .ok_or_else(AppError::table_unauthorized)?
+        .to_owned();
+    let id = table_id(&id)?;
+    let (handle, _) = state.registry.authorize(id, &token)?;
+    let found = handle.published().review_input()?.mistakes;
+    Ok(Json(
+        found
+            .into_iter()
+            .map(|found| {
+                let (trick, position) = match found.step {
+                    MistakeStep::Bid => (None, None),
+                    MistakeStep::Card { trick, position } => (Some(trick), Some(position)),
+                };
+                MistakeView {
+                    code: found.mistake,
+                    seat: found.seat,
+                    trick,
+                    position,
+                }
             })
             .collect(),
     ))
