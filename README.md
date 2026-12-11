@@ -118,6 +118,7 @@ The reference lives on the site, one page per topic:
 | [Differenzler](https://mederel.github.io/beelot/docs/differenzler.html) | the individual Swiss Jass: predict your points, pay the difference |
 | [Moroccan Belote](https://mederel.github.io/beelot/docs/moroccan-belote.html) | the Belote of Morocco's cafés as options of Classic Belote: counter-clockwise, capot 252, the forced jack |
 | [Layout tests](https://mederel.github.io/beelot/docs/layout-tests.html) | the checks that every screen fits every device |
+| [Game debug file](https://mederel.github.io/beelot/docs/debug-file.html) | download a game as one file and replay it offline |
 | [Release build](https://mederel.github.io/beelot/docs/release.html) | releases and publishing the apt repository |
 | [Bot arena](https://mederel.github.io/beelot/docs/arena.html) | pit the bots against each other |
 | [Solver benchmark](https://mederel.github.io/beelot/docs/benchmark.html) | time the double-dummy solver |

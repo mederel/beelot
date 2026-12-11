@@ -57,9 +57,9 @@ A test fails when the file holds a UUID that is not the table's or a match's own
 - **Administrators**: the admin session is scoped to `/admin` (`cookies::ADMIN`) and the table routes know only table
   tokens, so no admin path is added: an administrator who needs a game asks the player for the file. The story's
   "or an administrator" is therefore dropped; the issue is updated.
-- Rate limit: the **export** class of limits, per client IP, as the account export (`routes/privacy.rs`), but without
-  the one-hour interval (a player may download again after more moves). A hundred-odd KB file at most (about 400 events
-  of a Contrée match).
+- Rate limit: the general per-client limit that the rate-limit middleware applies to every API route; no extra limit,
+  because the answer is a clone of the log, with no search (a hundred-odd KB at most, about 400 events of a Contrée
+  match). The account export's one-hour interval is not used: a player may download again after more moves.
 - Headers: `Content-Disposition: attachment; filename="beelot-game-<variant>-<yyyy-mm-dd>.json"`, `Cache-Control:
   no-store`, `X-Robots-Tag: noindex`.
 
@@ -84,8 +84,8 @@ that is busy answers after its current command. No new lock, no change to what i
 
 ### Replaying the file offline
 
-A new binary `beelot-arena replay <file>` (in `beelot-arena`, which already depends on `beelot-game` and
-`beelot-table`) reads the file, refuses another `format`, rebuilds the table with `Table::replay`, and prints, deal by
+A new binary `replay` of the `beelot-arena` package (`cargo run -p beelot-arena --bin replay -- <file>`; the arena's own
+command line has no subcommands, and `fit-estimates` is already a second binary) reads the file, refuses another `format`, rebuilds the table with `Table::replay`, and prints, deal by
 deal, the bids, each trick's cards and winner, and the scores: the same numbers as `summary`, recomputed. With
 `--until <version>` it stops at a version; with `--check` it exits non-zero when the recomputed scores differ from the
 file's `summary` (a bug in the file or a change of rules since). That makes the file a regression fixture: it can be
@@ -113,7 +113,7 @@ to the developers"). The button is 44 px high, and the key screens (the menu and
 ## Documentation
 
 `pages/docs/debug-file.html`: what the file holds, what it leaves out, how to read it and how to replay it with
-`beelot-arena replay`; linked from `pages/docs/develop.html`.
+`replay`; linked from `pages/docs/develop.html`.
 
 ## Out of scope
 

@@ -391,7 +391,11 @@ name = "beelot-arena"
 version = "0.1.0"
 dependencies = [
  "beelot-game",
+ "beelot-table",
  "clap",
+ "serde_json",
+ "time",
+ "uuid",
 ]
 
 [[package]]

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game debug file - Beelot docs</title>
+<meta name="description" content="The file a player downloads to debug a game offline: what it holds, what it leaves out, and how to replay it.">
+<link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="../"><img src="../images/logo.svg" alt="" width="40" height="40"><span>Beelot</span></a>
+    <nav aria-label="Site" class="top-links">
+      <a href="./">Docs</a>
+      <a href="https://github.com/mederel/beelot">Source</a>
+      <a class="pill" href="{{PLAY_URL}}/" data-play>Play now</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap doc-layout">
+  <nav class="doc-nav" aria-label="Documentation">
+    <ul>
+      <li><a href="index.html" aria-current="page">Overview</a></li>
+      <li><a href="install.html">Install</a></li>
+      <li><a href="configuration.html">Configuration</a></li>
+      <li><a href="https.html">HTTPS</a></li>
+      <li><a href="opentelemetry.html">OpenTelemetry</a></li>
+      <li><a href="openobserve.html">OpenObserve</a></li>
+      <li><a href="backup.html">Back up and restore</a></li>
+      <li><a href="android.html">Android app</a></li>
+      <li><a href="music.html">Table music</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
+      <li><a href="bela.html">Bela</a></li>
+      <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
+      <li><a href="klaberjass.html">Klaberjass</a></li>
+      <li><a href="klaverjas.html">Klaverjas</a></li>
+      <li><a href="pilotta.html">Pilotta</a></li>
+      <li><a href="schieber.html">Schieber</a></li>
+      <li><a href="coiffeur.html">Coiffeur</a></li>
+      <li><a href="differenzler.html">Differenzler</a></li>
+      <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+      <li><a href="develop.html">Develop and verify</a></li>
+      <li><a href="layout-tests.html">Layout tests</a></li>
+      <li><a href="debug-file.html">Game debug file</a></li>
+      <li><a href="release.html">Release build</a></li>
+      <li><a href="arena.html">Bot arena</a></li>
+      <li><a href="benchmark.html">Solver benchmark</a></li>
+    </ul>
+  </nav>
+  <main id="main" class="doc">
+    <h1 id="debug-file">Game debug file</h1>
+<p>A player of a table can download everything the server knows about the game as one JSON file (US-262), to send it to
+whoever debugs it. The file is enough to replay the game offline, move by move, with no server and no database.</p>
+
+<h2 id="download">Downloading it</h2>
+<p><code>GET /api/tables/{id}/debug-file</code> with the player's token (<code>Authorization: Bearer &hellip;</code>), like the other table
+routes. A spectator, a stranger and a missing token get <code>401</code>; an unknown table <code>404</code>. The general
+per-client rate limit of the API applies. The answer is an attachment named <code>beelot-game-&lt;variant&gt;-&lt;date&gt;.json</code>,
+never cached. The file exists as long as the table does: a table is removed after 2 hours without activity, and the match history keeps scores, not events.</p>
+
+<h2 id="content">What it holds</h2>
+<pre><code>{
+  "format": "beelot-debug-1",
+  "exportedAt": "2026-12-11T10:00:00Z",
+  "server": { "version": "1.42.0" },
+  "table":  { "id", "kind", "variant", "difficulty", "finished", "version" },
+  "seats":  [ { "seat", "name", "bot", "you" } ],
+  "origin": { ... },
+  "entries": [ { "version", "at", "event" } ],
+  "summary": { "deals": [ ... ], "scores": { ... } }
+}</code></pre>
+<p><code>origin</code> and <code>entries</code> are what a table is made of (ADR-006): the table before its first event, and
+every event since, with the seed of each deal, each bid and each card. <code>summary</code> tells the same deals bid by bid and
+card by card, and the match score, to be read without replaying; a replay ignores it and compares with it. The format number
+changes only when the origin or the events change in a way an older reader cannot follow.</p>
+
+<h2 id="privacy">What it leaves out</h2>
+<ul>
+<li>Every account id (replaced by the nil id), the invitation code, and anything of an email, a passkey, a session or an IP address: the server never reads them to make the file.</li>
+<li>The names of the other humans of an online table, replaced by <code>Player 2</code>, <code>Player 3</code>&hellip; in the order they appear. The downloader's name and the bots' names stay; the table of one device (solo or pass-and-play) keeps every name.</li>
+<li>Spectators, except that they came and went.</li>
+</ul>
+
+<h2 id="replay">Replaying it</h2>
+<pre><code>cargo run -p beelot-arena --bin replay -- game.json
+cargo run -p beelot-arena --bin replay -- game.json --until 12
+cargo run -p beelot-arena --bin replay -- game.json --check</code></pre>
+<p>The command rebuilds the table from the origin and the events and prints the seats, then each deal with its dealer, seed,
+bids and tricks, and the score. <code>--until</code> stops at a version of the table. <code>--check</code> exits with an error
+when the replay does not give the deals and the score of the summary: the file is damaged, or the rules changed since it was
+made. A file of another format is refused. In Rust, <code>beelot_table::DebugFile</code> reads the file and
+<code>replay()</code> returns the <code>Table</code>, to step through it in a test; a file that shows a bug can be kept in <code>fixtures/</code>, with its source in <code>fixtures/SOURCE</code>.</p>
+  </main>
+</div>
+<footer>
+  <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
+</footer>
+</body>
+</html>
