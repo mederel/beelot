@@ -9,6 +9,7 @@ pub mod hand_features;
 pub mod hints;
 pub mod klaberjass;
 pub(crate) mod memory;
+pub mod mistake;
 pub(crate) mod prior;
 pub mod replay;
 pub mod review;
