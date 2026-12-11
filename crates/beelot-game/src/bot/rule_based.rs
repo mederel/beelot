@@ -48,6 +48,8 @@ pub struct RuleBasedStrategy {
     style: Style,
     /// The mistake of US-240 this move makes: the rule it names is skipped. Never stored in a shared strategy.
     mistake: Option<Mistake>,
+    /// The points under its estimate a bid mistake bids at (US-240); 0 otherwise.
+    bid_shortfall: i32,
 }
 
 impl Default for RuleBasedStrategy {
@@ -88,6 +90,7 @@ impl RuleBasedStrategy {
             all_trumps_tactics,
             style: Style::Balanced,
             mistake: None,
+            bid_shortfall: 0,
         }
     }
 
@@ -97,6 +100,15 @@ impl RuleBasedStrategy {
         self.bidding_margin = style.bidding_margin();
         self.coinche_margin = style.coinche_margin();
         self.style = style;
+        self
+    }
+
+    /// The same strategy bidding or taking on a hand worth `shortfall` points less than the rules ask (US-240): the
+    /// Classic threshold drops a point for each ten of them.
+    pub(crate) fn with_bid_shortfall(mut self, shortfall: i32) -> Self {
+        self.taking_threshold -= shortfall / 10;
+        self.bidding_margin -= shortfall;
+        self.bid_shortfall = shortfall;
         self
     }
 
@@ -140,7 +152,7 @@ impl RuleBasedStrategy {
             let margin = if game.suit_contract() {
                 self.bidding_margin
             } else {
-                self.style.all_trumps_margin()
+                self.style.all_trumps_margin() - self.bid_shortfall
             };
             let value =
                 contract_estimate(&view.hand, game) + announcement_bonus(view, game) - margin;

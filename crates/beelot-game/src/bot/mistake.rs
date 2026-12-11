@@ -114,6 +114,29 @@ impl BotStrategy for MistakeStrategy {
         self.base.choose_card(view)
     }
 
+    fn decide_auction_noted(
+        &self,
+        view: &AuctionView,
+        draw: &Draw,
+    ) -> (AuctionDecision, Option<Mistake>) {
+        let right = self.base.decide_auction(view);
+        if !errs_in(view.variant) || view.players != 4 {
+            return (right, None);
+        }
+        let wrong = self
+            .base
+            .with_bid_shortfall(draw.bid_shortfall())
+            .decide_auction(view);
+        let bids = matches!(
+            wrong,
+            AuctionDecision::Bid { .. } | AuctionDecision::Trump { .. }
+        );
+        if wrong == right || !bids || !draw.errs() {
+            return (right, None);
+        }
+        (wrong, Some(Mistake::BidTooHigh))
+    }
+
     fn choose_card_noted(&self, view: &PlayView, draw: &Draw) -> (Card, Option<Mistake>) {
         let right = self.base.choose_card(view);
         if !errs_in(view.variant) || view.players != 4 {
@@ -150,7 +173,7 @@ mod tests {
     use crate::bot::strategies;
     use crate::bot::style::Style;
     use crate::bot::turns::take_auction_turn;
-    use crate::card::{Card, Difficulty, Direction, Seat, Trump, Variant};
+    use crate::card::{Card, Difficulty, Direction, Seat, Suit, Trump, Variant};
     use crate::rng::SplitMix64;
     use crate::rules;
 
@@ -238,6 +261,71 @@ mod tests {
         let (card_played, mistake) = relaxed().choose_card_noted(&view, &Draw::always());
         assert_ne!(card_played, card("JH"));
         assert_eq!(mistake, Some(Mistake::ForgotTrumpCount));
+    }
+
+    fn classic_view(round: i32, upturned: &str, hand: &str) -> AuctionView {
+        let bidding = BiddingState::new(Variant::Classic, 3, Box::new(SplitMix64::new(1)));
+        let mut view = bidding.auction_view(bidding.active_seat());
+        view.hand = cards(hand);
+        view.upturned_card = Some(card(upturned));
+        view.round = round;
+        view
+    }
+
+    #[test]
+    fn bid_too_high_takes_a_hand_below_the_threshold() {
+        let view = classic_view(1, "7S", "JS 8C 7H 8H 9C");
+        assert_eq!(relaxed().decide_auction(&view), AuctionDecision::Pass);
+        assert_eq!(
+            relaxed().decide_auction_noted(&view, &Draw::always()),
+            (
+                AuctionDecision::Trump { suit: Suit::Spades },
+                Some(Mistake::BidTooHigh)
+            )
+        );
+    }
+
+    #[test]
+    fn bid_too_high_bids_above_the_estimate() {
+        let mut found = 0;
+        for seed in 0..200 {
+            let bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+            let view = bidding.auction_view(bidding.active_seat());
+            let right = relaxed().decide_auction(&view);
+            let (decision, mistake) = relaxed().decide_auction_noted(&view, &Draw::always());
+            if mistake.is_none() {
+                assert_eq!(decision, right, "seed {seed}");
+                continue;
+            }
+            found += 1;
+            assert_eq!(mistake, Some(Mistake::BidTooHigh));
+            let AuctionDecision::Bid { value, .. } = decision else {
+                panic!("seed {seed}: {decision:?}");
+            };
+            assert!(value >= 80 && value > view.highest_bid, "seed {seed}");
+            if let AuctionDecision::Bid {
+                value: right_value, ..
+            } = right
+            {
+                assert!(value > right_value, "seed {seed}");
+            }
+        }
+        assert!(found > 10, "{found}");
+    }
+
+    #[test]
+    fn no_bid_mistake_when_the_draw_says_no_or_the_variant_has_none() {
+        let view = classic_view(1, "7S", "JS 8C 7H 8H 9C");
+        assert_eq!(
+            relaxed().decide_auction_noted(&view, &Draw::never()).1,
+            None
+        );
+        let mut other = view.clone();
+        other.variant = Variant::Bulgarian;
+        assert_eq!(
+            relaxed().decide_auction_noted(&other, &Draw::always()).1,
+            None
+        );
     }
 
     #[test]
