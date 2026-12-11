@@ -256,6 +256,7 @@ pub fn deals(entries: &[Entry]) -> Vec<Deal> {
                 seat,
                 decision,
                 by_bot,
+                ..
             } => {
                 if let Some(deal) = deals.last_mut() {
                     deal.bids.push(Bid {
@@ -270,6 +271,7 @@ pub fn deals(entries: &[Entry]) -> Vec<Deal> {
                 card,
                 declare,
                 by_bot,
+                ..
             } => trick.push(Played {
                 seat: *seat,
                 card: card.to_string(),

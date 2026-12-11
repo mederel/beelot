@@ -32,8 +32,8 @@ pub use seats::{
     valid_target_for,
 };
 pub use table::{
-    Actor, Coach, HANDOVER_KEPT_FOR, Handover, HintInput, Leaver, LessonProgress, Outcome,
-    ReviewInput, SeedSource, Table, TableSetup, Work,
+    Actor, Coach, HANDOVER_KEPT_FOR, Handover, HintInput, Leaver, LessonProgress, MistakeStep,
+    Outcome, RecordedMistake, ReviewInput, SeedSource, Table, TableSetup, Work,
 };
 pub use tutorial::Tutorial;
 

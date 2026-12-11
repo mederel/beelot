@@ -6,13 +6,13 @@
   import { fly } from "$lib/ui/motion";
   import { cardName, playerName, t } from "$lib/i18n/i18n.svelte";
   import { roundReviewModel } from "$lib/models/moments";
-  import { costlyAtStep, costlySummary, explanationsAtStep, handLinkUrl } from "$lib/models/small";
+  import { costlyAtStep, costlySummary, explanationsAtStep, handLinkUrl, mistakeIsPartners, mistakesAtStep } from "$lib/models/small";
   import { api } from "$lib/api/client";
   import { cardKey } from "$lib/models/card-physics";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { inertPage, portal } from "$lib/ui/portal";
-  import { HINT_REASONS, placementOf, type TableGame } from "./game.svelte";
+  import { HINT_REASONS, MISTAKES, placementOf, type TableGame } from "./game.svelte";
 
   let { game }: { game: TableGame } = $props();
   const board = $derived(game.snapshot!.board!);
@@ -24,6 +24,7 @@
   const reasons = $derived(explanationsAtStep(game.review?.explanations, model.step, HINT_REASONS));
   const costly = $derived(costlyAtStep(game.review?.analysis, model.step));
   const costlyKeys = $derived(new Set(costly.map((entry: any) => `${entry.position}`)));
+  const mistakes = $derived(mistakesAtStep(game.review?.mistakes, model.step, MISTAKES));
   const summary = $derived(model.step === 0 ? costlySummary(game.review?.analysis) : null);
 
   // The link of this round (US-234): a messenger shows the link, and where nothing can share it is copied.
@@ -96,6 +97,13 @@
       {#if summary}{t(summary.text, ...summary.values)}{:else}{costly.map((entry: any) => t("Your {0} cost your team {1} points; the {2} was better.", cardName(entry.played), entry.pointsLost, cardName(entry.best))).join(" ")}{/if}
     </p>
   {/if}
+  {#if mistakes.length}
+    <ul class="mistakes" aria-live="polite">
+      {#each mistakes as entry (`${entry.trick}:${entry.position}:${entry.seat}`)}
+        <li>{t(mistakeIsPartners(entry.seat, board.currentPlayerIndex) ? "Your partner made a mistake: {0}. {1}" : "An opponent made a mistake: {0}. {1}", t(MISTAKES[entry.code].name), t(MISTAKES[entry.code].why))}</li>
+      {/each}
+    </ul>
+  {/if}
   <div class="actions">
     <Button variant="secondary" disabled={model.step === 0} onclick={() => go(-1)}><ChevronLeft size={18} aria-hidden="true" />{t("Previous")}</Button>
     <Button bind:element={nextButton} disabled={model.step === model.steps} onclick={() => go(1)}>{t("Next")}<ChevronRight size={18} aria-hidden="true" /></Button>
@@ -130,6 +138,7 @@
   }
   .close {
     display: grid;
+    flex: none;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
@@ -249,6 +258,16 @@
     text-align: center;
     font-size: 0.85rem;
     color: var(--color-coral-400);
+  }
+  .mistakes {
+    display: grid;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--color-honey-300);
   }
   .actions {
     display: grid;

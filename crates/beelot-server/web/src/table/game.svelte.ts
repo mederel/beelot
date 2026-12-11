@@ -101,6 +101,30 @@ export const HINT_REASONS: Record<string, string> = {
   PASS_WEAK: "Pass: your hand is too weak"
 };
 
+// The mistakes of the Relaxed bots (US-240): the code the server records with the move, its name and what a learner should do instead.
+export const MISTAKES: Record<string, { name: string; why: string }> = {
+  FORGOT_TRUMP_COUNT: {
+    name: "Forgot the trump count",
+    why: "Count the trumps still out: lead them while your opponents hold some, and stop once they have none."
+  },
+  TRUMPED_PARTNER: {
+    name: "Trumped partner's trick",
+    why: "The trick was already your partner's: keep your trump for another trick."
+  },
+  UNPROTECTED_TEN: {
+    name: "Led an unprotected ten",
+    why: "A ten led while its ace is still out is usually lost to the ace: wait until the ace is played."
+  },
+  HELD_BACK_POINTS: {
+    name: "Held back points",
+    why: "Your partner was winning the trick: give it points instead of a worthless card."
+  },
+  BID_TOO_HIGH: {
+    name: "Bid too high",
+    why: "The hand was worth less than the bid: count your points before you bid."
+  }
+};
+
 // Preset reactions at online tables (US-020): nothing is typed, each player sees them in their own language.
 export const REACTIONS: Record<string, [string, string]> = {
   WELL_PLAYED: ["👏", "Well played!"],
@@ -406,7 +430,7 @@ export class TableGame {
   round = $state<RoundView | null>(null);
   matchEnd = $state<MatchEndModel | null>(null);
   matchEndAnimate = $state(false);
-  review = $state<{ open: boolean; analysis: any; explanations: any } | null>(null);
+  review = $state<{ open: boolean; analysis: any; explanations: any; mistakes: any } | null>(null);
   // A tutorial table (US-199): what the coach says, the card the player tapped that was not the coached one, and every hand.
   tutorial = $state<TutorialInfo | null>(null);
   coachTapped = $state<string | null>(null);
@@ -1566,7 +1590,7 @@ export class TableGame {
   // The review of the round that just ended (US-066), with the costly cards (US-067) and the bots' reasons (US-149); the
   // server refuses both where several humans share the table, and the review then shows none.
   openReview(): void {
-    this.review = { open: true, analysis: undefined, explanations: null };
+    this.review = { open: true, analysis: undefined, explanations: null, mistakes: null };
     // `$state` hands back a proxy of what is assigned: the answers are written into that one, and only while it is open.
     const opened = this.review;
     api.analysis(this.id).then(
@@ -1575,6 +1599,10 @@ export class TableGame {
     );
     api.explanations(this.id).then(
       (explanations) => this.review === opened && (opened.explanations = explanations),
+      () => {}
+    );
+    api.mistakes(this.id).then(
+      (mistakes) => this.review === opened && (opened.mistakes = mistakes),
       () => {}
     );
   }

@@ -7,6 +7,7 @@ use std::hash::{BuildHasher, Hasher};
 use std::sync::LazyLock;
 
 use super::BotStrategy;
+use super::mistake::MistakeStrategy;
 use super::rule_based::RuleBasedStrategy;
 use super::sampling::SamplingStrategy;
 use super::style::Style;
@@ -47,6 +48,15 @@ pub fn styled(difficulty: Difficulty, style: Style) -> &'static dyn BotStrategy 
         (Difficulty::Challenging, Style::Cautious) => &*CHALLENGING_CAUTIOUS,
         (Difficulty::Challenging, Style::Aggressive) => &*CHALLENGING_AGGRESSIVE,
     }
+}
+
+static MISTAKEN: LazyLock<[MistakeStrategy; 3]> =
+    LazyLock::new(|| Style::ALL.map(MistakeStrategy::new));
+
+/// The Relaxed bot in a style that makes the mistakes of US-240.
+pub fn mistaken(style: Style) -> &'static MistakeStrategy {
+    let index = Style::ALL.iter().position(|&one| one == style).unwrap_or(1);
+    &MISTAKEN[index]
 }
 
 /// Bots at private and public tables play at the Challenging level.

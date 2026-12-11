@@ -223,4 +223,17 @@ export function explanationsAtStep(explanations: any[] | null | undefined, step:
   }
   return found;
 }
+// The mistakes the Relaxed bots made on purpose (US-240), shown at the step of the review where they were made: the bids at
+// the deal, a card at the trick it was played in, in the order played. A code the client does not know is left out.
+export type BotMistake = { code: string; seat: number; trick?: number; position?: number };
+export function mistakesAtStep(mistakes: BotMistake[] | null | undefined, step: number, knownCodes: Record<string, unknown>): BotMistake[] {
+  if (!Array.isArray(mistakes)) return [];
+  return mistakes
+    .filter((entry) => Object.hasOwn(knownCodes, entry.code) && (step === 0 ? entry.trick === undefined : entry.trick === step - 1))
+    .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+}
+
+// Whether the seat is the human's partner, who sits across the table.
+export const mistakeIsPartners = (seat: number, humanSeat: number): boolean => (seat + 4 - humanSeat) % 4 === 2;
+
 export const joinedCode = (boxes: string[]) => boxes.join("");

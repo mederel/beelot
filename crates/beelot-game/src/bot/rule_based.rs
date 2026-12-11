@@ -6,6 +6,7 @@ use std::cmp::Ordering;
 use super::BotStrategy;
 use super::hand_features::{self, Feature};
 use super::memory::CardMemory;
+use super::mistake::Mistake;
 use super::style::Style;
 use crate::announcements;
 use crate::bidding::{AuctionDecision, AuctionView, bulgarian_rank};
@@ -45,6 +46,10 @@ pub struct RuleBasedStrategy {
     trump_control: bool,
     all_trumps_tactics: bool,
     style: Style,
+    /// The mistake of US-240 this move makes: the rule it names is skipped. Never stored in a shared strategy.
+    mistake: Option<Mistake>,
+    /// The points under its estimate a bid mistake bids at (US-240); 0 otherwise.
+    bid_shortfall: i32,
 }
 
 impl Default for RuleBasedStrategy {
@@ -84,6 +89,8 @@ impl RuleBasedStrategy {
             trump_control,
             all_trumps_tactics,
             style: Style::Balanced,
+            mistake: None,
+            bid_shortfall: 0,
         }
     }
 
@@ -93,6 +100,21 @@ impl RuleBasedStrategy {
         self.bidding_margin = style.bidding_margin();
         self.coinche_margin = style.coinche_margin();
         self.style = style;
+        self
+    }
+
+    /// The same strategy bidding or taking on a hand worth `shortfall` points less than the rules ask (US-240): the
+    /// Classic threshold drops a point for each ten of them.
+    pub(crate) fn with_bid_shortfall(mut self, shortfall: i32) -> Self {
+        self.taking_threshold -= shortfall / 10;
+        self.bidding_margin -= shortfall;
+        self.bid_shortfall = shortfall;
+        self
+    }
+
+    /// The same strategy making the given mistake on its move (US-240).
+    pub(crate) fn with_mistake(mut self, mistake: Mistake) -> Self {
+        self.mistake = Some(mistake);
         self
     }
 
@@ -130,7 +152,7 @@ impl RuleBasedStrategy {
             let margin = if game.suit_contract() {
                 self.bidding_margin
             } else {
-                self.style.all_trumps_margin()
+                self.style.all_trumps_margin() - self.bid_shortfall
             };
             let value =
                 contract_estimate(&view.hand, game) + announcement_bonus(view, game) - margin;
@@ -342,9 +364,18 @@ impl RuleBasedStrategy {
 
     fn lead(&self, view: &PlayView, memory: &CardMemory, candidates: &[Card]) -> Card {
         let trump = view.trump;
+        if self.mistake == Some(Mistake::UnprotectedTen)
+            && let Some(&ten) = candidates
+                .iter()
+                .find(|card| ten_without_ace(card.suit, view, memory) && card.rank == Rank::Ten)
+        {
+            return ten;
+        }
+        let may_hold_trumps = opponents_may_hold_trumps(view, memory)
+            != (self.mistake == Some(Mistake::ForgotTrumpCount));
         if self.trump_control
             && view.declaring()
-            && opponents_may_hold_trumps(view, memory)
+            && may_hold_trumps
             && let Some(&master_trump) = candidates
                 .iter()
                 .find(|card| trump.is_trump(card.suit) && memory.master(**card))
@@ -372,8 +403,12 @@ impl RuleBasedStrategy {
         let trick_cards: Vec<Card> = trick.iter().map(|played| played.card).collect();
         let winner = trick[rules::winning_index(&trick_cards, trump)];
         let players_after = 3 - trick.len();
-        let partner_wins = winner.seat % 2 == view.seat % 2;
+        let partner_wins =
+            winner.seat % 2 == view.seat % 2 && self.mistake != Some(Mistake::TrumpedPartner);
         if partner_wins && holds(winner.card, lead, players_after, view, memory) {
+            if self.mistake == Some(Mistake::HeldBackPoints) {
+                return self.lowest(candidates, trump, memory);
+            }
             return first_max(
                 candidates
                     .iter()

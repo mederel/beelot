@@ -226,6 +226,26 @@ for (const language of LANGUAGES) {
       await expectFits(page, `the match end in ${language}`, TABLE);
     });
 
+    test("the round review with a bid mistake and two card mistakes", async ({ page }) => {
+      const mistakes = [
+        { code: "BID_TOO_HIGH", seat: 1 },
+        { code: "FORGOT_TRUMP_COUNT", seat: 1, trick: 0, position: 0 },
+        { code: "HELD_BACK_POINTS", seat: 2, trick: 0, position: 1 }
+      ];
+      await serveApi(page, { table: worstCase("round_over_with_announcements"), routes: { [`/api/tables/${TABLE_ID}/mistakes`]: mistakes } });
+      await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+      await page
+        .locator("section.result button")
+        .filter({ has: page.locator(".lucide-history") })
+        .click();
+      const review = page.getByRole("dialog");
+      await expect(review.locator("ul.mistakes li")).toHaveCount(1);
+      await expectFits(page, `the review's bid mistake in ${language}`, TABLE);
+      await review.locator(".actions button").last().click();
+      await expect(review.locator("ul.mistakes li")).toHaveCount(2);
+      await expectFits(page, `the review's card mistakes in ${language}`, TABLE);
+    });
+
     test("the lobby, with a long code", async ({ page }) => {
       await serveApi(page, { table: worstCase("lobby_waiting") });
       await page.goto(`/online/private/table/${TABLE_ID}`, { waitUntil: "networkidle" });

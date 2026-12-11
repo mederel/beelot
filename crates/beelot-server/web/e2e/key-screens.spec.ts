@@ -227,6 +227,21 @@ test.describe("the table", () => {
     await expectLayout(page, "the round review", TABLE);
   });
 
+  test("the round review names a bot's mistake and explains it", async ({ page }) => {
+    const mistakes = [{ code: "TRUMPED_PARTNER", seat: 2, trick: 0, position: 1 }];
+    await serveApi(page, { table: fixture("round_over_with_announcements"), account: guest, routes: { [`/api/tables/${TABLE_ID}/mistakes`]: mistakes } });
+    await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+    await page
+      .locator("section.result")
+      .getByRole("button", { name: /review round/i })
+      .click();
+    const review = page.getByRole("dialog", { name: /review round/i });
+    await review.getByRole("button", { name: "Next" }).click();
+    await expect(review.locator("ul.mistakes")).toContainText("Trumped partner's trick");
+    await expect(review.locator("ul.mistakes")).toContainText("keep your trump for another trick");
+    await expectLayout(page, "the round review with a mistake", TABLE);
+  });
+
   test("the match end", async ({ page }) => {
     const table = fixture("round_over_with_announcements");
     table.match = {

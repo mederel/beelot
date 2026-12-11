@@ -5,6 +5,7 @@
 use std::fmt;
 
 use super::BotStrategy;
+use super::mistake::{Draw, MistakeStrategy};
 use super::rule_based::{RuleBasedStrategy, by_value, first_min, preferring, support_raise};
 use super::sampling::SamplingStrategy;
 use crate::bidding::{AuctionDecision, AuctionView};
@@ -16,7 +17,7 @@ use crate::rng::RandomSource;
 use crate::rules;
 
 /// The names of the arena bots, in the order the arena lists them.
-pub const ARENA_BOTS: [&str; 15] = [
+pub const ARENA_BOTS: [&str; 16] = [
     "current",
     "challenging",
     "challenging-rule-bidding",
@@ -24,6 +25,7 @@ pub const ARENA_BOTS: [&str; 15] = [
     "aggressive",
     "challenging-cautious",
     "challenging-aggressive",
+    "relaxed-mistakes",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -116,6 +118,7 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
             name: "challenging-aggressive",
             strategy: challenging.with_style(Style::Aggressive),
         }),
+        "relaxed-mistakes" => Box::new(MistakenBot(MistakeStrategy::new(Style::Balanced))),
         "baseline" => Box::new(BaselineBot::default()),
         "previous-play" => Box::new(PreviousPlayBot::default()),
         "previous-trumps" => {
@@ -171,6 +174,39 @@ impl ArenaBot for StyledBot {
 
     fn choose_card(&self, view: &PlayView, _: &mut dyn RandomSource) -> Card {
         self.strategy.choose_card(view)
+    }
+}
+
+/// The Relaxed bot as players meet it, making the mistakes of US-240. Each move draws its own seed from the
+/// arena's generator, so a seeded run is repeatable.
+struct MistakenBot(MistakeStrategy);
+
+impl MistakenBot {
+    fn draw(seat: usize, rng: &mut dyn RandomSource) -> Draw {
+        Draw {
+            seed: i64::from(rng.next_int(i32::MAX)),
+            seat,
+            round: 0,
+            index: 0,
+        }
+    }
+}
+
+impl ArenaBot for MistakenBot {
+    fn name(&self) -> &'static str {
+        "relaxed-mistakes"
+    }
+
+    fn decide_auction(&self, view: &AuctionView, rng: &mut dyn RandomSource) -> AuctionDecision {
+        self.0
+            .decide_auction_noted(view, &Self::draw(view.seat, rng))
+            .0
+    }
+
+    fn choose_card(&self, view: &PlayView, rng: &mut dyn RandomSource) -> Card {
+        self.0
+            .choose_card_noted(view, &Self::draw(view.seat, rng))
+            .0
     }
 }
 
@@ -514,13 +550,51 @@ mod tests {
     }
 
     #[test]
+    fn the_relaxed_bot_with_mistakes_plays_legal_cards_and_now_and_then_errs() {
+        use crate::bidding::BiddingState;
+        use crate::rng::SplitMix64;
+
+        let current = arena_bot("current").unwrap();
+        let mistaken = arena_bot("relaxed-mistakes").unwrap();
+        let (mut differing, mut moves) = (0, 0);
+        for seed in 0..60 {
+            let mut rng = SplitMix64::new(seed);
+            let mut bidding =
+                BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+            while bidding.completed_board().is_none() {
+                let seat = bidding.active_seat();
+                let decision = current.decide_auction(&bidding.auction_view(seat), &mut rng);
+                bidding.apply(seat, decision).unwrap();
+            }
+            let mut board = bidding.into_board().unwrap();
+            while board.round_result().is_none() {
+                if board.reviewing_completed_trick() {
+                    board.continue_after_trick().unwrap();
+                    continue;
+                }
+                let seat = board.active_seat();
+                let view = board.play_view(seat);
+                let played = mistaken.choose_card(&view, &mut rng);
+                assert!(view.legal_cards.contains(&played), "seed {seed}");
+                moves += 1;
+                differing += usize::from(played != current.choose_card(&view, &mut rng));
+                board.play(seat, played, true).unwrap();
+            }
+        }
+        assert!(
+            differing > 0 && differing * 4 < moves,
+            "{differing} of {moves}"
+        );
+    }
+
+    #[test]
     fn an_unknown_bot_is_refused_with_the_available_names() {
         let error = arena_bot("nobody").err().expect("an unknown bot");
 
         assert_eq!(
             error.to_string(),
             "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
-             aggressive, challenging-cautious, challenging-aggressive, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }
