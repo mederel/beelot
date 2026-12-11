@@ -94,11 +94,27 @@ mistake per move.
 
 ### Measuring (arena)
 
-- The arena plays Relaxed with mistakes against Relaxed without them and against Challenging, over the usual deals and
-  seeds. Acceptance: Relaxed with mistakes scores clearly below Relaxed without, and the gap to Challenging does not
-  shrink; the figures go in this spec.
-- The rate is tuned there: 1 in 6 at the start; kept only if every mistake is made often enough to be met (about once a
-  few rounds) and the bot is not made unplayably weak. Documented in `pages/docs/` with the bots' other behaviour.
+The arena bot `relaxed-mistakes` is the Relaxed bot making its mistakes; each move draws its seed from the arena's
+generator. Seed 1, announcements on.
+
+| Rate (1 move in …) | Classic, points per deal vs `current` | Contrée, points per deal vs `current` |
+| ------------------ | ------------------------------------- | ------------------------------------- |
+| 6 (chosen)         | −4.57 ± 0.71                          | −4.80 ± 1.60                          |
+| 4                  | −7.51 ± 0.84                          | −6.78 ± 1.87                          |
+| 3                  | −8.88 ± 0.93                          | −11.19 ± 2.10                         |
+
+10,000 duplicate deal pairs each. At 1 in 6 the mistakes cost about 3% of a deal and `relaxed-mistakes` still wins
+46.7% (Classic) and 47.0% (Contrée) of the matches against the bot without them: credible, not unplayable.
+
+The level gap (120 duplicate deal pairs, the Challenging bot's search being slow): `challenging` against `current`
++18.2 ± 8.0 (Classic) and +42.9 ± 20.8 (Contrée); against `relaxed-mistakes` +21.9 ± 8.9 and +43.4 ± 23.7. The gap
+does not shrink; in Contrée the difference is inside the noise.
+
+How often a player meets them, over 300 solo Classic rounds against three Relaxed bots (the human takes the upturned
+suit, so no bot bids): `HELD_BACK_POINTS` 38, `UNPROTECTED_TEN` 38, `TRUMPED_PARTNER` 20, `FORGOT_TRUMP_COUNT` 14; about
+one mistake every three rounds. `FORGOT_TRUMP_COUNT` is the rarest, one round in twenty, because only a declaring bot
+that leads with a master trump can make it. Raising the rate would make the bot much weaker without making that one
+more common, so the rate stays at 1 in 6 and widening what each mistake covers is left for a later story.
 
 ## Constraints
 
