@@ -10,9 +10,10 @@ use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::time::Duration;
 
 use beelot_game::bidding::AuctionDecision;
-use beelot_game::bidding::BiddingState;
-use beelot_game::board::GameBoard;
+use beelot_game::bidding::{AuctionView, BiddingState};
+use beelot_game::board::{GameBoard, PlayView};
 use beelot_game::bot::hints::{CardReason, WhyNot, auction_hint, card_hint, explain_card};
+use beelot_game::bot::mistake::{Draw, Mistake};
 use beelot_game::bot::review::{PlayReason, play_reasons};
 use beelot_game::bot::style::Style;
 use beelot_game::bot::{BotStrategy, strategies};
@@ -184,11 +185,28 @@ pub struct Outcome {
 pub const UNDO_LIMIT: u32 = 3;
 const UNDO_WINDOW: time::Duration = time::Duration::seconds(8);
 
+/// A mistake a Relaxed bot made in the round, as the review names it (US-240).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RecordedMistake {
+    pub mistake: Mistake,
+    pub seat: usize,
+    pub step: MistakeStep,
+}
+
+/// Where a mistake was made: a call of the auction, or a card at a place of the round's tricks.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MistakeStep {
+    Bid,
+    Card { trick: usize, position: usize },
+}
+
 /// The board as it was just before the solo player's last card, with the moment that card was played.
 #[derive(Debug, Clone)]
 struct UndoPoint {
     board: GameBoard,
     at: OffsetDateTime,
+    /// How many of the round's mistakes were made by then.
+    mistakes: usize,
 }
 
 /// The first dealer of a match at a table without a random draw: the seat before North, so North speaks first.
@@ -221,6 +239,8 @@ struct MatchState {
     id: Uuid,
     /// The playing style of each seat's bot (US-239).
     styles: [Style; 4],
+    /// The seed of the styles, which also draws the mistakes of the Relaxed bots (US-240).
+    style_seed: Option<i64>,
     /// The seats that asked for a rematch of the finished match (US-114); empty once a new match is dealt.
     rematch_votes: Vec<usize>,
     round_recorded: bool,
@@ -235,6 +255,7 @@ impl MatchState {
             score,
             id,
             styles: style_seed.map_or([Style::Balanced; 4], Style::of_seats),
+            style_seed,
             rematch_votes: Vec::new(),
             round_recorded: false,
             undo: None,
@@ -314,6 +335,8 @@ pub struct Table {
     auction_deals: u32,
     /// The deals the table has made, redeals within an auction not counted.
     dealt: u32,
+    /// The mistakes the Relaxed bots made in this round (US-240).
+    round_mistakes: Vec<RecordedMistake>,
     /// The completed-trick count and since when that trick has been shown, at an online table.
     trick_shown: Option<(usize, OffsetDateTime)>,
     version: u64,
@@ -404,6 +427,8 @@ pub struct ReviewInput {
     pub declarer: usize,
     /// The direction the round was played in (US-225).
     pub direction: beelot_game::Direction,
+    /// The mistakes the Relaxed bots made in the round (US-240).
+    pub mistakes: Vec<RecordedMistake>,
 }
 
 impl ReviewInput {
@@ -501,6 +526,7 @@ impl Table {
             auction_id: Uuid::nil(),
             auction_deals: 0,
             dealt: 0,
+            round_mistakes: Vec::new(),
             trick_shown: None,
             version: 0,
             constructing: false,
@@ -718,6 +744,11 @@ impl Table {
         &self.origin
     }
 
+    /// The mistakes the Relaxed bots made in the current round (US-240).
+    pub fn mistakes(&self) -> &[RecordedMistake] {
+        &self.round_mistakes
+    }
+
     /// Every change of the table so far, in order.
     pub fn entries(&self) -> &[Entry] {
         &self.log
@@ -810,6 +841,52 @@ impl Table {
             .and_then(|game| game.styles.get(seat).copied())
             .unwrap_or_default();
         strategies::styled(self.difficulty.unwrap_or(Difficulty::Challenging), style)
+    }
+
+    /// The draw of a Relaxed bot's move (US-240), when the table's bots make mistakes: its own Relaxed bots, in
+    /// Classic Belote and Contrée, in a match with a style seed. `index` counts the seat's moves of the round.
+    fn mistake_draw(&self, seat: usize, index: u32) -> Option<Draw> {
+        if self.given_strategy
+            || self.difficulty != Some(Difficulty::Relaxed)
+            || !matches!(self.lobby.variant(), Variant::Classic | Variant::Contree)
+        {
+            return None;
+        }
+        let seed = self.game.as_ref()?.style_seed?;
+        Some(Draw {
+            seed,
+            seat,
+            round: self.dealt,
+            index,
+        })
+    }
+
+    /// The seat's bot's call, with the mistake it made on purpose, if any.
+    fn bot_call(&self, seat: usize, view: &AuctionView) -> (AuctionDecision, Option<Mistake>) {
+        let calls = view.auction.iter().filter(|call| call.seat == seat).count();
+        match self.mistake_draw(seat, 16 + calls as u32) {
+            Some(draw) => {
+                strategies::mistaken(self.bot_style(seat)).decide_auction_noted(view, &draw)
+            }
+            None => (self.bot_strategy(seat).decide_auction(view), None),
+        }
+    }
+
+    /// The seat's bot's card, with the mistake it made on purpose, if any.
+    fn bot_card(&self, seat: usize, view: &PlayView) -> (Card, Option<Mistake>) {
+        let played = 8u32.saturating_sub(view.hand.len() as u32);
+        match self.mistake_draw(seat, played) {
+            Some(draw) => strategies::mistaken(self.bot_style(seat)).choose_card_noted(view, &draw),
+            None => (self.bot_strategy(seat).choose_card(view), None),
+        }
+    }
+
+    /// The playing style the seat's bot has for this match.
+    fn bot_style(&self, seat: usize) -> Style {
+        self.game
+            .as_ref()
+            .and_then(|game| game.styles.get(seat).copied())
+            .unwrap_or_default()
     }
 
     /// Whether several humans share the device of a local table.
@@ -925,6 +1002,7 @@ impl Table {
             variant: board.variant(),
             direction: board.direction(),
             declarer: board.declarer(),
+            mistakes: self.round_mistakes.clone(),
         })
     }
 
@@ -1167,6 +1245,7 @@ impl Table {
                 seat,
                 decision,
                 by_bot,
+                mistake,
             } => {
                 let Phase::Auction { bidding } = &mut self.phase else {
                     return Err(auction_error(GameError::AuctionEnded));
@@ -1182,6 +1261,13 @@ impl Table {
                 let board = bidding.completed_board().cloned();
                 self.moves += 1;
                 self.forfeit_undo();
+                if let Some(mistake) = *mistake {
+                    self.round_mistakes.push(RecordedMistake {
+                        mistake,
+                        seat: *seat,
+                        step: MistakeStep::Bid,
+                    });
+                }
                 if deals != self.auction_deals {
                     self.auction_deals = deals;
                     self.auction_id = deal_id(self.id, self.dealt, deals);
@@ -1200,12 +1286,18 @@ impl Table {
                 card,
                 declare,
                 by_bot,
+                mistake,
             } => {
                 let local_solo = self.kind == TableKind::Local && !self.pass_and_play();
                 let Phase::Play { board, .. } = &mut self.phase else {
                     return Err(conflict("auction-not-finished", msg::AUCTION_NOT_FINISHED));
                 };
                 let before = board.clone();
+                let place = mistake.map(|_| {
+                    let view = board.play_view(*seat);
+                    (view.tricks.len(), view.current_trick.len())
+                });
+                let mistakes_before = self.round_mistakes.len();
                 board.play(*seat, *card, *declare).map_err(|error| {
                     if *by_bot {
                         bot_failed(error)
@@ -1214,13 +1306,24 @@ impl Table {
                     }
                 })?;
                 self.moves += 1;
+                if let (Some(mistake), Some((trick, position))) = (*mistake, place) {
+                    self.round_mistakes.push(RecordedMistake {
+                        mistake,
+                        seat: *seat,
+                        step: MistakeStep::Card { trick, position },
+                    });
+                }
                 // A card that ends the round is final: the score is already counted.
                 let round_over = board.round_result().is_some();
                 if let Some(game) = self.game.as_mut() {
                     if round_over {
                         game.undo = None;
                     } else if !*by_bot {
-                        game.undo = local_solo.then_some(UndoPoint { board: before, at });
+                        game.undo = local_solo.then_some(UndoPoint {
+                            board: before,
+                            at,
+                            mistakes: mistakes_before,
+                        });
                     }
                 }
                 self.stamp_trick_review(at);
@@ -1246,6 +1349,7 @@ impl Table {
                     return Err(conflict("undo-unavailable", msg::UNDO_UNAVAILABLE));
                 };
                 *board = point.board;
+                self.round_mistakes.truncate(point.mistakes);
                 if let Some(game) = self.game.as_mut() {
                     game.undos_used += 1;
                 }
@@ -1315,6 +1419,7 @@ impl Table {
     /// Deals a new auction: shuffled from `seed`, or from the last round's tricks. Every deal of the table keeps its
     /// variant and its options.
     fn deal(&mut self, dealer: usize, seed: i64, from_pile: bool) {
+        self.round_mistakes.clear();
         if let Some(lesson) = self.lesson() {
             let bidding = lesson.bidding();
             let board = bidding
@@ -1547,6 +1652,7 @@ impl Table {
                         card: played,
                         declare: declare.unwrap_or(false),
                         by_bot: false,
+                        mistake: None,
                     },
                 )?;
                 self.drive_bots(now)?;
@@ -1657,6 +1763,7 @@ impl Table {
                 seat,
                 decision,
                 by_bot: false,
+                mistake: None,
             },
         )?;
         self.drive_bots(now)
@@ -1759,15 +1866,14 @@ impl Table {
             {
                 break;
             }
-            let decision = self
-                .bot_strategy(seat)
-                .decide_auction(&bidding.auction_view(seat));
+            let (decision, mistake) = self.bot_call(seat, &bidding.auction_view(seat));
             self.emit(
                 now,
                 Event::Called {
                     seat,
                     decision,
                     by_bot: true,
+                    mistake,
                 },
             )?;
         }
@@ -1783,7 +1889,7 @@ impl Table {
             if view.legal_cards.is_empty() {
                 return Err(bot_failed(GameError::IllegalCard));
             }
-            let card = self.bot_strategy(seat).choose_card(&view);
+            let (card, mistake) = self.bot_card(seat, &view);
             // Bots always declare their announcements (US-060).
             self.emit(
                 now,
@@ -1792,6 +1898,7 @@ impl Table {
                     card,
                     declare: true,
                     by_bot: true,
+                    mistake,
                 },
             )?;
         }

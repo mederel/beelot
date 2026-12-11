@@ -2,6 +2,7 @@
 //! only thing that changes a table, so a table can be rebuilt from its origin and its events.
 
 use beelot_game::bidding::AuctionDecision;
+use beelot_game::bot::mistake::Mistake;
 use beelot_game::{Card, ClassicRules, Difficulty, KlaverjasRules, PilottaRules, SchieberRules};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
@@ -108,12 +109,18 @@ pub enum Event {
         seat: usize,
         decision: AuctionDecision,
         by_bot: bool,
+        /// The mistake a Relaxed bot made on purpose (US-240); absent from the events recorded before it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mistake: Option<Mistake>,
     },
     CardPlayed {
         seat: usize,
         card: Card,
         declare: bool,
         by_bot: bool,
+        /// The mistake a Relaxed bot made on purpose (US-240); absent from the events recorded before it.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        mistake: Option<Mistake>,
     },
     TrickCollected,
     /// The solo player took their last card back.
