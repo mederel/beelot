@@ -176,6 +176,8 @@ export const api = {
   },
   hint: (tableId: string) => apiJson<Hint>(`/api/tables/${tableId}/hint`, tableRequest("GET", undefined, tableId)),
   explanations: (tableId: string) => apiJson<any[]>(`/api/tables/${tableId}/explanations`, tableRequest("GET", undefined, tableId)),
+  // The mistakes the Relaxed bots made in the finished round (US-240).
+  mistakes: (tableId: string) => apiJson<any[]>(`/api/tables/${tableId}/mistakes`, tableRequest("GET", undefined, tableId)),
   // A finished round shared by a link (US-234): the link's token, the hand it opens and the "what if" of one of its cards.
   shareHand: (tableId: string) => apiJson<{ token: string; path: string }>(`/api/tables/${tableId}/share-hand`, tableRequest("POST", {}, tableId)),
   sharedHand: (token: string) => apiJson<any>(`/api/hands/${token}`),

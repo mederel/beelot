@@ -19,7 +19,7 @@ import { LESSONS, WHY, WHY_NOT } from "$lib/models/coach";
 import { MOMENTS } from "$lib/models/moments";
 import { LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
 import { submitLabel } from "$lib/models/setup-form";
-import { HINT_REASONS, REACTIONS } from "../../src/table/game.svelte";
+import { HINT_REASONS, MISTAKES, REACTIONS } from "../../src/table/game.svelte";
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -83,6 +83,7 @@ test("the texts of the tables the page translates have a text in every language"
     ...Object.values(LOCKED_THEMES).map((theme) => theme.hint),
     ...Object.values(MOMENTS).map((moment) => moment.text),
     ...Object.values(HINT_REASONS),
+    ...Object.values(MISTAKES).flatMap((mistake) => [mistake.name, mistake.why]),
     ...Object.values(WHY),
     ...Object.values(WHY_NOT),
     ...LESSONS.flatMap((lesson) => [lesson.title, lesson.goal]),

@@ -9,7 +9,16 @@ const read = (name: string) => JSON.parse(readFileSync(`../tests/contract/${name
 const act = vi.fn();
 const table = vi.fn();
 const client = {
-  api: { act, table, analysis: vi.fn(async () => ({ costly: [] })), explanations: vi.fn(async () => []), hint: vi.fn(), streamTicket: vi.fn(), debugFile: vi.fn() },
+  api: {
+    act,
+    table,
+    analysis: vi.fn(async () => ({ costly: [] })),
+    explanations: vi.fn(async () => []),
+    mistakes: vi.fn(async () => [{ code: "BID_TOO_HIGH", seat: 1 }]),
+    hint: vi.fn(),
+    streamTicket: vi.fn(),
+    debugFile: vi.fn()
+  },
   ApiError: class extends Error {
     status?: number;
     network = false;
@@ -433,7 +442,7 @@ test("an online next round or rematch is an action at the table", async () => {
   );
 });
 
-test("the round's review loads the analysis and the bots' reasons, and closes", async () => {
+test("the round's review loads the analysis, the bots' reasons and their mistakes, and closes", async () => {
   table.mockResolvedValue(read("round_over_with_announcements"));
   const game = open(`/play/bot/game/${ID}`, null);
   await game.loadSolo();
@@ -443,6 +452,7 @@ test("the round's review loads the analysis and the bots' reasons, and closes", 
   await vi.advanceTimersByTimeAsync(0);
   assert.deepEqual(game.review?.analysis, { costly: [] });
   assert.deepEqual(game.review?.explanations, []);
+  assert.deepEqual(game.review?.mistakes, [{ code: "BID_TOO_HIGH", seat: 1 }]);
   game.closeReview();
   assert.equal(game.review, null);
 });
