@@ -1,7 +1,7 @@
 <script lang="ts">
   // The table's header (US-106): the menu (hint, help, leave), the one status line, Undo (US-146), the spectators (US-071)
   // and the score of each team with the target and their progress (US-091, US-109). A rising score counts up.
-  import { Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Undo2 } from "@lucide/svelte";
+  import { Download, Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Undo2 } from "@lucide/svelte";
   import { fly, scale } from "$lib/ui/motion";
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
@@ -48,7 +48,7 @@
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
     </button>
     {#if menu}
-      <div class="menu glass" id="table-menu" transition:scale={{ start: 0.92, duration: 180 }}>
+      <div class="menu glass" id="table-menu" data-layout-overlay transition:scale={{ start: 0.92, duration: 180 }}>
         <p class="menu-title">{game.menuGame}</p>
         {#if game.hintAvailable}
           <button type="button" onclick={() => { closeMenu(true); game.askHint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Hint")}</button>
@@ -56,6 +56,7 @@
         {#if game.coiffeurSlate}
           <button type="button" data-menu-slate onclick={() => { closeMenu(); game.slateOpen = true; }}><Table2 size={18} aria-hidden="true" />{t("The slate")}</button>
         {/if}
+        <button type="button" data-menu-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => { closeMenu(true); game.downloadDebugFile(); }}><Download size={18} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</button>
         <button type="button" onclick={() => { closeMenu(); onRules(); }}><HelpCircle size={18} aria-hidden="true" />{t("Help")}</button>
         <a href={game.exitPath} data-confirm-leave onclick={() => closeMenu()}><LogOut size={18} aria-hidden="true" />{t("Leave table")}</a>
       </div>

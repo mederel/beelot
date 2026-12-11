@@ -4,6 +4,7 @@
 
 pub mod actions;
 pub mod daily;
+pub mod debug_file;
 pub mod event;
 pub mod finished;
 pub mod hints;
@@ -21,6 +22,7 @@ use beelot_game::RandomSource;
 
 pub use actions::Action;
 pub use daily::DailyResult;
+pub use debug_file::DebugFile;
 pub use event::{Entry, Event, Origin};
 pub use hints::{BidHint, CardView, Hint};
 pub use observer::{NoObserver, Observer};

@@ -246,7 +246,27 @@ test.describe("the table", () => {
     };
     await openTable(page, table, `/play/bot/game/${TABLE_ID}`);
     await expect(page.getByRole("dialog", { name: /win the match/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Download game file" })).toBeVisible();
     await expectLayout(page, "the match end", TABLE);
+  });
+
+  test("the table menu with the game file, which downloads", async ({ page }) => {
+    await openTable(page, fixture("round_over_with_announcements"), `/play/bot/game/${TABLE_ID}`);
+    // The server's file (US-262), served from the page's side: the name comes from its header.
+    const file = { format: "beelot-debug-1", entries: [] };
+    await page.route(`**/api/tables/${TABLE_ID}/debug-file`, (route) =>
+      route.fulfill({ json: file, headers: { "Content-Disposition": 'attachment; filename="beelot-game-classic-2026-12-11.json"' } })
+    );
+    await page.getByRole("button", { name: "Menu" }).click();
+    const entry = page.locator("button[data-menu-debug-file]");
+    await expect(entry).toBeVisible();
+    await expectLayout(page, "the table menu with the game file", TABLE);
+    const download = page.waitForEvent("download");
+    await entry.click();
+    const saved = await download;
+    expect(saved.suggestedFilename()).toBe("beelot-game-classic-2026-12-11.json");
+    const path = await saved.path();
+    expect(JSON.parse(await (await import("node:fs/promises")).readFile(path, "utf8")).format).toBe("beelot-debug-1");
   });
 });
 

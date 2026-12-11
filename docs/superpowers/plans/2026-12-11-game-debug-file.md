@@ -7,11 +7,11 @@ Design: `docs/superpowers/specs/2026-12-11-game-debug-file-design.md`. Issue #62
 1. `beelot-table/src/debug_file.rs`: `DebugFile` (`format`, `table`, `seats`, `origin`, `entries`, `summary`), its
    `FORMAT` constant, `DebugFile::of(&Table, viewer)` that redacts accounts and other humans' names, and `summary` derived
    from the entries. Unit tests first: redaction, round trip through `serde_json`, replay gives the same scores.
-2. `beelot-server/src/tables/task.rs`: a command that returns a clone of the origin and entries at one version.
-3. `routes/tables.rs`: `GET /api/tables/{id}/debug-file` (bearer authorisation, export rate limit, attachment headers);
+2. Reading the log: `TableHandle::ask`, which runs on the table's task, already does it; no new command.
+3. `routes/tables.rs`: `GET /api/tables/{id}/debug-file` (bearer authorisation, attachment headers; the general rate limit applies);
    the file name helper.
 4. `tests/debug_file.rs` (Testcontainers): the cases of the design's "Tests".
-5. `beelot-arena`: `replay <file> [--until <version>] [--check]`; tests for `--check`.
+5. `beelot-arena`: the `replay` binary (`replay <file> [--until <version>] [--check]`) and `replay.rs`; tests for `--check`.
 6. `pages/docs/debug-file.html`, a link from `pages/docs/develop.html`.
 7. `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace`.
 

@@ -250,3 +250,22 @@ test("a refused move is not mistaken for a lost one", async () => {
   assert.equal(failure.status, 409);
   assert.equal(vi.mocked(fetch).mock.calls.length, 1);
 });
+
+test("the debug file of a table is asked with its token and read with the name the server gives", async () => {
+  sessionStorage.setItem("beelot.table-tokens", JSON.stringify({ t1: "secret" }));
+  const calls: [string, RequestInit][] = [];
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    calls.push([url, init]);
+    return new Response("{}", { status: 200, headers: { "Content-Disposition": 'attachment; filename="beelot-game-classic-2026-12-11.json"' } });
+  });
+  const file = await api.debugFile("t1");
+  assert.equal(file.name, "beelot-game-classic-2026-12-11.json");
+  assert.equal(await file.blob.text(), "{}");
+  assert.equal(calls[0][0], "/api/tables/t1/debug-file");
+  assert.deepEqual(calls[0][1].headers, { Authorization: "Bearer secret" });
+});
+
+test("a refused debug file is an error with a sentence, not a file", async () => {
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 401 }));
+  await assert.rejects(api.debugFile("t1"), (error: ApiError) => error.status === 401 && /could not be downloaded/.test(error.message));
+});

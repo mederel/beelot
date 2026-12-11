@@ -5,7 +5,7 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import { fly, scale } from "$lib/ui/motion";
-  import { Home, Eye, Settings2, Trophy, Repeat } from "@lucide/svelte";
+  import { Home, Eye, Settings2, Trophy, Repeat, Download } from "@lucide/svelte";
   import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
   import { rematchTexts } from "$lib/models/moments";
   import { signInRequest } from "$lib/stores/account.svelte";
@@ -109,6 +109,7 @@
         <Button variant="secondary" href="/" onclick={() => game.dismissMatchEnd()}><Home size={16} aria-hidden="true" />{t("Back to home")}</Button>
       </div>
       <Button variant="ghost" onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
+      <Button variant="ghost" size="sm" data-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => game.downloadDebugFile()}><Download size={16} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</Button>
     </div>
   </div>
 </div>

@@ -9,7 +9,7 @@ const read = (name: string) => JSON.parse(readFileSync(`../tests/contract/${name
 const act = vi.fn();
 const table = vi.fn();
 const client = {
-  api: { act, table, analysis: vi.fn(async () => ({ costly: [] })), explanations: vi.fn(async () => []), hint: vi.fn(), streamTicket: vi.fn() },
+  api: { act, table, analysis: vi.fn(async () => ({ costly: [] })), explanations: vi.fn(async () => []), hint: vi.fn(), streamTicket: vi.fn(), debugFile: vi.fn() },
   ApiError: class extends Error {
     status?: number;
     network = false;
@@ -626,6 +626,33 @@ test("a hint that cannot be had shows nothing new", async () => {
   await game.askHint();
   assert.equal(game.hintCard, null);
   assert.equal(game.hintBid, null);
+});
+
+// ---------------------------------------------------------------- the game file (US-262)
+test("the game file is downloaded, once at a time, and the button waits for it", async () => {
+  const game = await ready();
+  const saved = vi.fn();
+  vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: () => "blob:game", revokeObjectURL: saved }));
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  let finish!: (file: { blob: Blob; name: string }) => void;
+  client.api.debugFile.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+  const first = game.downloadDebugFile();
+  assert.equal(game.debugFileBusy, true);
+  await game.downloadDebugFile();
+  assert.equal(client.api.debugFile.mock.calls.length, 1);
+  finish({ blob: new Blob(["{}"]), name: "game.json" });
+  await first;
+  assert.equal(game.debugFileBusy, false);
+  assert.equal(client.api.debugFile.mock.calls[0][0], game.id);
+  vi.unstubAllGlobals();
+});
+
+test("a game file that cannot be downloaded says so and frees the button", async () => {
+  const game = await ready();
+  client.api.debugFile.mockRejectedValueOnce(new Error("The game file could not be downloaded. Please try again."));
+  await game.downloadDebugFile();
+  assert.equal(game.debugFileBusy, false);
+  assert.match(game.toast!.text, /could not be downloaded/);
 });
 
 test("no hint is offered when the table does not allow them", async () => {

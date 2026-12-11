@@ -227,8 +227,9 @@ function measure(args: { exemptions: Exemption[]; pageScrolls: boolean; touchTar
   }
 
   // 3. Nothing overlaps.
-  // The dialogs and the panels that come over the table (the auction, the lobby, the round result) are overlays.
-  const modal = (el: Element) => el.closest('[role="dialog"], [aria-modal="true"], dialog, section.auction, section.lobby, section.result');
+  // The dialogs and the panels that come over the table (the auction, the lobby, the round result), and what marks itself
+  // data-layout-overlay (the table menu, a popover), are overlays.
+  const modal = (el: Element) => el.closest('[role="dialog"], [aria-modal="true"], dialog, section.auction, section.lobby, section.result, [data-layout-overlay]');
   const regions: [string, string][] = [
     ["the hand", ".hand"],
     ["the auction panel", "section.auction"],

@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use axum::extract::{Path, State};
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::IntoResponse;
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use beelot_game::bot::hints::CardReason;
@@ -21,7 +21,7 @@ use crate::app::AppState;
 use crate::auth::MaybeSession;
 use crate::error::AppError;
 use crate::tables::registry::LocalOptions;
-use crate::tables::{Access, Action, Hint, Tutorial};
+use crate::tables::{Access, Action, Actor, Hint, Tutorial};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -36,6 +36,7 @@ pub fn routes() -> Router<AppState> {
         .route("/api/tables/{id}/hint", get(hint))
         .route("/api/tables/{id}/analysis", get(analysis))
         .route("/api/tables/{id}/explanations", get(explanations))
+        .route("/api/tables/{id}/debug-file", get(debug_file))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -367,4 +368,48 @@ async fn explanations(
             })
             .collect(),
     ))
+}
+
+/// The file name of a table's debug file: the variant and the day, so several files stay apart.
+fn debug_file_name(variant: Variant, date: time::Date) -> String {
+    let variant = serde_json::to_value(variant)
+        .ok()
+        .and_then(|value| value.as_str().map(str::to_lowercase))
+        .unwrap_or_default()
+        .replace('_', "-");
+    format!("beelot-game-{variant}-{date}.json")
+}
+
+/// Everything about the table, as one file for offline debugging (US-262): its origin and its events, which rebuild it,
+/// without the accounts and the names of the other humans. Only a player of the table may ask for it.
+async fn debug_file(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+    headers: HeaderMap,
+) -> Result<Response, AppError> {
+    let token = bearer(&headers)
+        .ok_or_else(AppError::table_unauthorized)?
+        .to_owned();
+    let id = table_id(&id)?;
+    let (handle, actor) = state.registry.authorize(id, &token)?;
+    let you = match actor {
+        Actor::Seat(seat) => Some(seat),
+        Actor::Device => None,
+        Actor::Spectator => return Err(AppError::table_unauthorized()),
+    };
+    let now = state.clock.now();
+    let file = handle
+        .ask(move |table| beelot_table::DebugFile::of(table, you, now, super::version::VERSION))
+        .await?;
+    let name = debug_file_name(file.table.variant, now.date());
+    let mut response = Json(file).into_response();
+    let headers = response.headers_mut();
+    headers.insert(
+        header::CONTENT_DISPOSITION,
+        HeaderValue::from_str(&format!("attachment; filename=\"{name}\""))
+            .expect("an ASCII file name"),
+    );
+    headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+    headers.insert("x-robots-tag", HeaderValue::from_static("noindex"));
+    Ok(response)
 }

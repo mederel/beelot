@@ -46,6 +46,7 @@ import { leaveConfirmation } from "$lib/models/small";
 import { scoreBarAnnouncement, scoreBarModel, type ScoreBarModel } from "$lib/models/score-bar";
 import { tableChips, type Chip } from "$lib/models/table-chips";
 import { passHelp, tableStatus, type StatusInput } from "$lib/models/table-status";
+import { saveBlob } from "$lib/models/download";
 import { makeToaster, type ToastKind } from "$lib/models/toast";
 import { notifyTurn } from "$lib/notifications";
 import { account, loadAccount } from "$lib/stores/account.svelte";
@@ -804,6 +805,22 @@ export class TableGame {
     this.statusFlash = true;
     window.clearTimeout(this.flashTimer);
     this.flashTimer = window.setTimeout(() => this.setStatus(this.turnText), ms);
+  }
+
+  // The game as one file for debugging it offline (US-262).
+  debugFileBusy = $state(false);
+
+  async downloadDebugFile(): Promise<void> {
+    if (this.debugFileBusy) return;
+    this.debugFileBusy = true;
+    try {
+      const { blob, name } = await api.debugFile(this.id);
+      saveBlob(blob, name);
+    } catch (error) {
+      this.pushToast((error as ApiError).message || t("The game file could not be downloaded. Please try again."), "detail");
+    } finally {
+      this.debugFileBusy = false;
+    }
   }
 
   pushToast(text: string, kind: ToastKind): void {
