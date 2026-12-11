@@ -9,16 +9,21 @@ use super::rule_based::{RuleBasedStrategy, by_value, first_min, preferring, supp
 use super::sampling::SamplingStrategy;
 use crate::bidding::{AuctionDecision, AuctionView};
 use crate::board::{PlayView, SeatCard};
+use crate::bot::style::Style;
 use crate::card::{Card, Rank, Suit, Trump, Variant};
 use crate::differenzler::MAX_PREDICTION;
 use crate::rng::RandomSource;
 use crate::rules;
 
 /// The names of the arena bots, in the order the arena lists them.
-pub const ARENA_BOTS: [&str; 11] = [
+pub const ARENA_BOTS: [&str; 15] = [
     "current",
     "challenging",
     "challenging-rule-bidding",
+    "cautious",
+    "aggressive",
+    "challenging-cautious",
+    "challenging-aggressive",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -95,6 +100,22 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
             name: "challenging-rule-bidding",
             strategy: challenging.with_bid_samples(0),
         }),
+        "cautious" => Box::new(StyledBot {
+            name: "cautious",
+            strategy: RuleBasedStrategy::new().with_style(Style::Cautious),
+        }),
+        "aggressive" => Box::new(StyledBot {
+            name: "aggressive",
+            strategy: RuleBasedStrategy::new().with_style(Style::Aggressive),
+        }),
+        "challenging-cautious" => Box::new(ChallengingBot {
+            name: "challenging-cautious",
+            strategy: challenging.with_style(Style::Cautious),
+        }),
+        "challenging-aggressive" => Box::new(ChallengingBot {
+            name: "challenging-aggressive",
+            strategy: challenging.with_style(Style::Aggressive),
+        }),
         "baseline" => Box::new(BaselineBot::default()),
         "previous-play" => Box::new(PreviousPlayBot::default()),
         "previous-trumps" => {
@@ -130,6 +151,26 @@ impl ArenaBot for CurrentBot {
 
     fn choose_card(&self, view: &PlayView, _: &mut dyn RandomSource) -> Card {
         self.0.choose_card(view)
+    }
+}
+
+/// The current bot in a playing style (US-239); `current` itself is the balanced one.
+struct StyledBot {
+    name: &'static str,
+    strategy: RuleBasedStrategy,
+}
+
+impl ArenaBot for StyledBot {
+    fn name(&self) -> &'static str {
+        self.name
+    }
+
+    fn decide_auction(&self, view: &AuctionView, _: &mut dyn RandomSource) -> AuctionDecision {
+        self.strategy.decide_auction(view)
+    }
+
+    fn choose_card(&self, view: &PlayView, _: &mut dyn RandomSource) -> Card {
+        self.strategy.choose_card(view)
     }
 }
 
@@ -478,8 +519,8 @@ mod tests {
 
         assert_eq!(
             error.to_string(),
-            "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, baseline, \
-             previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+            "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
+             aggressive, challenging-cautious, challenging-aggressive, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }

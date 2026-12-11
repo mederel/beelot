@@ -11,9 +11,19 @@ pub use beelot_table::DailyResult;
 /// The seed of a day's cards and first dealer: a keyed hash of the date, so the same date and secret always give the
 /// same deal and nobody without the secret can work it out.
 pub fn deal_seed(secret: &str, day: Date) -> i64 {
+    keyed_hash(secret, b"beelot-daily-deal:", day)
+}
+
+/// The seed of the bots' playing styles on a day (US-239), the same for everyone. It has its own label, so the cards
+/// say nothing of the styles.
+pub fn style_seed(secret: &str, day: Date) -> i64 {
+    keyed_hash(secret, b"beelot-daily-styles:", day)
+}
+
+fn keyed_hash(secret: &str, label: &[u8], day: Date) -> i64 {
     let mut mac =
         Hmac::<Sha256>::new_from_slice(secret.as_bytes()).expect("a key of any length is accepted");
-    mac.update(b"beelot-daily-deal:");
+    mac.update(label);
     mac.update(day.to_string().as_bytes());
     let digest = mac.finalize().into_bytes();
     i64::from_be_bytes(digest[..8].try_into().expect("a digest holds eight bytes"))
@@ -61,6 +71,13 @@ mod tests {
             deal_seed("a secret", date!(2026 - 11 - 14))
         );
         assert_ne!(deal_seed("a secret", day), deal_seed("another", day));
+    }
+
+    #[test]
+    fn the_style_seed_is_not_the_deal_seed() {
+        let day = date!(2026 - 11 - 13);
+        assert_eq!(style_seed("a secret", day), style_seed("a secret", day));
+        assert_ne!(style_seed("a secret", day), deal_seed("a secret", day));
     }
 
     #[test]

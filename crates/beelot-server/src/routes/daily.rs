@@ -13,7 +13,7 @@ use crate::app::AppState;
 use crate::auth::MaybeSession;
 use crate::db::daily;
 use crate::error::AppError;
-use crate::tables::daily::{deal_seed, ranks, variant_of};
+use crate::tables::daily::{deal_seed, ranks, style_seed, variant_of};
 use crate::tables::messages as msg;
 use beelot_game::Variant;
 
@@ -128,8 +128,9 @@ async fn start(
     State(state): State<AppState>,
     session: MaybeSession,
 ) -> Result<(StatusCode, Json<Started>), AppError> {
-    let seed = deal_seed(secret(&state)?, today(&state));
     let day = today(&state);
+    let secret = secret(&state)?;
+    let (seed, styles) = (deal_seed(secret, day), style_seed(secret, day));
     let variant = variant_of(day);
     let account = session.account();
     if let Some(account) = account
@@ -137,7 +138,9 @@ async fn start(
     {
         return Err(AppError::conflict("daily-played", msg::DAILY_PLAYED));
     }
-    let made = state.registry.create_daily(day, variant, seed, account);
+    let made = state
+        .registry
+        .create_daily(day, variant, seed, styles, account);
     let access = match made {
         Ok(access) => access,
         Err(error) => {

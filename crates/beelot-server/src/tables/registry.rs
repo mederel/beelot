@@ -462,10 +462,19 @@ impl TableRegistry {
         day: time::Date,
         variant: Variant,
         seed: i64,
+        style_seed: i64,
         account: Option<Uuid>,
     ) -> Result<Access, AppError> {
         let place = self.reserve(TableKind::Local)?;
-        let table = Table::daily(Uuid::new_v4(), day, variant, seed, account, self.now());
+        let table = Table::daily(
+            Uuid::new_v4(),
+            day,
+            variant,
+            seed,
+            style_seed,
+            account,
+            self.now(),
+        );
         let handle = self.insert(table, place);
         Ok(Access {
             table_id: handle.id,

@@ -241,7 +241,7 @@ fn body_of(
         other => {
             let mut body = serde_json::to_value(other).expect("an event serializes");
             let object = body.as_object_mut().expect("an event is an object");
-            for private in ["account", "seed", "matchId"] {
+            for private in ["account", "seed", "matchId", "styleSeed"] {
                 object.remove(private);
             }
             Some((body, false))
@@ -410,4 +410,29 @@ fn build_messages(
             }
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_style_seed_stays_out_of_the_stream() {
+        let match_id = uuid::Uuid::nil();
+        let style_seed = Some(5);
+        for event in [
+            Event::MatchBegan {
+                match_id,
+                style_seed,
+            },
+            Event::Rematched {
+                match_id,
+                style_seed,
+            },
+        ] {
+            let table = (Variant::Contree, PilottaRules::default());
+            let (body, _) = body_of(&event, table, &|_| String::new(), &mut 0).unwrap();
+            assert!(body.get("styleSeed").is_none(), "{body}");
+        }
+    }
 }

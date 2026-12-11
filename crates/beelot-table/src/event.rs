@@ -93,6 +93,10 @@ pub enum Event {
     /// A match began, from a score of zero.
     MatchBegan {
         match_id: Uuid,
+        /// Draws the playing style of each seat (US-239); absent from the events recorded before it, whose matches
+        /// play balanced. Never sent to a client.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_seed: Option<i64>,
     },
     /// A deal, shuffled from `seed` or, from the pile, gathered from the last round's tricks.
     Dealt {
@@ -120,6 +124,9 @@ pub enum Event {
     /// A finished match started again, from a score of zero.
     Rematched {
         match_id: Uuid,
+        /// The new match's styles, as for [`MatchBegan`](Self::MatchBegan).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        style_seed: Option<i64>,
     },
     Reacted {
         seat: usize,
