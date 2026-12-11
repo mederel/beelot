@@ -48,7 +48,7 @@
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
     </button>
     {#if menu}
-      <div class="menu glass" id="table-menu" transition:scale={{ start: 0.92, duration: 180 }}>
+      <div class="menu glass" id="table-menu" data-layout-overlay transition:scale={{ start: 0.92, duration: 180 }}>
         <p class="menu-title">{game.menuGame}</p>
         {#if game.hintAvailable}
           <button type="button" onclick={() => { closeMenu(true); game.askHint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Hint")}</button>
