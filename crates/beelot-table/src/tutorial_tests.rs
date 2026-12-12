@@ -247,7 +247,13 @@ fn every_lesson_is_won_by_the_players_team_however_the_rest_is_played() {
 
 #[test]
 fn the_player_always_holds_a_trump_they_can_defend() {
+    // "follow-suit" teaches following the suit led, not defending trump: its player holds no
+    // jack or nine of trump, and the lesson is still won (see the test above).
+    const NOT_ABOUT_TRUMP: [&str; 1] = ["follow-suit"];
     for lesson in lessons() {
+        if NOT_ABOUT_TRUMP.contains(&lesson.id) {
+            continue;
+        }
         let [player, ..] = lesson.hands();
         let jack_or_nine = player
             .iter()
