@@ -7,15 +7,17 @@ it adds is meant to be reused by US-258 (a winnable first free game).
 
 Bidding is the main barrier of Contrée. A newcomer opens the tutorial, picks a bidding lesson and sees one hand face up and
 one decision to make: take, pass, bid, raise or coinche. The coach names the right call and says why; a wrong call is
-refused with the reason it is not the one, as a wrong card is. A lesson takes about thirty seconds. It ends at the call:
-the player does not play the round.
+refused with the reason it is not the one, as a wrong card is. The player does not play the round: once the auction is
+over, four bots play it, the player's seat included, and the lesson shows what the bidding led to (the contract, the tricks,
+the points, made or failed). The consequence of the bid is the second half of the lesson. A lesson takes about a minute.
 
 ## Goals, non-goals
 
 - Goals: six lessons, three on Classic Belote (take or pass on the upturned card) then three on Contrée (how high, support,
   coinche); every call explained, right or wrong; texts in the eight UI languages; the auction coach reusable by US-258.
-- Non-goals: lessons on other variants; playing the round after the call (decided with the product owner: the lesson ends at
-  the auction); a free game with a curated deal (US-258); enforcing calls outside the lessons.
+- Non-goals: lessons on other variants; the player playing the round (four bots play it for them, decided with the product owner); letting the
+  player make a call other than the coached one (it is explained and refused, as a card is, so the simulated round is
+  always the one the lesson was built for; my call, to be corrected if wanted); a free game with a curated deal (US-258); enforcing calls outside the lessons.
 - Anti-goal: a coach that disagrees with the hints or the bots. Reasons are derived from the bot's own evaluation.
 
 ## Approaches
@@ -58,9 +60,17 @@ give the lesson's reason. A test pins that.
   `Table::tutorial` opens a bidding lesson in the auction. `Table::coach()` answers on the player's turn in the auction
   (the call, its reason, the other legal calls with their why-not). A legal call other than the coached one is refused with
   a `tutorial-call` conflict (message in `messages.rs`); illegal calls keep the normal refusal.
-- A lesson is done when the player has made the coached call; the table then stops: bots do not call on, no card is played,
-  `lessonDone` is true in the snapshot. Tutorial tables are not saved, counted, listed or rated, as before.
-- Snapshot: `coach` gains an auction shape (`call`, `why`, `others` with `whyNot`) next to the card one; `progress` carries the
+- After the coached call the table goes on by itself: the bots finish the auction (their calls scripted by the lesson, so
+  the final contract is the lesson's) and then play the round, the player's seat included, with the Challenging strategy
+  (the best play, so the outcome shows what the bid is worth, not a bot's mistakes). The table is seeded, so a lesson
+  always plays the same round. The player has nothing to play: the table refuses their card and call actions in that
+  stretch. When the round is scored the lesson is done (`lessonDone`) and the table stops before another deal.
+  Tutorial tables are not saved, counted, listed or rated, as before.
+- The outcome is part of the lesson's data and a test: each lesson names the contract that results and whether the
+  contracting side makes it. The plan searches deals where the outcome teaches the point (a strong take succeeds, a
+  well-judged coinche succeeds, and so on). If the Challenging bot's search is limited by time, the lesson's play uses a
+  fixed sample count so the outcome does not depend on the machine; the plan checks the outcome is stable over repeated runs.
+- Snapshot: while the bots play the round, the table shows the cards as in a normal solo round; `coach` gains an auction shape (`call`, `why`, `others` with `whyNot`) next to the card one; `progress` carries the
   lesson's number in the bidding list.
 
 ## Frontend
@@ -69,8 +79,10 @@ give the lesson's reason. A test pins that.
 - `Tutorial.svelte`: a second section, "Bidding lessons", under the card course: Classic Belote lessons then Contrée,
   with progress kept by `markLessonDone`. Bidding lessons do not count for "tutorial seen" (US-104).
 - `CoachPanel.svelte`: in the auction of a bidding lesson the panel shows the instruction ("Take the card"), its reason
-  and, after a tap on another call, the why-not; the generic "Your call" text stays for the free game. A finished lesson
-  offers the next bidding lesson, then a replay and back to the tutorial.
+  and, after a tap on another call, the why-not; the generic "Your call" text stays for the free game. After the call the
+  panel says "The bots play the round for you" and, when the round is scored, shows the consequence in a line (contract,
+  made or failed, points) above the ordinary round result, then offers the next bidding lesson, a replay and back to the
+  tutorial.
 - Every text through `t()` with all eight languages (fr, nl, de, it, el, bg, hy, ar); no inline style or script; `static/`
   rebuilt and committed. Translations other than French and Dutch await native review, as for earlier stories.
 - Layout checks: the tutorial page with the bidding section, and a bidding lesson's table, at the device matrix sizes
@@ -80,12 +92,14 @@ give the lesson's reason. A test pins that.
 
 - Game: `explain_call` agrees with `auction_hint` on the coached call; every legal call has an explanation.
 - Table: each lesson's script is legal, the player's turn arrives with the coached call as the Challenging bot's choice and
-  the lesson's reason; a wrong legal call is refused with `tutorial-call` and leaves the table unchanged; the coached call
-  ends the lesson and stops the bots.
+  the lesson's reason; a wrong legal call is refused with `tutorial-call` and leaves the table unchanged; after the coached call the bots finish
+  the auction and play the round to the lesson's recorded outcome, the same on repeated runs, and the player's actions are
+  refused meanwhile; the lesson is done when the round is scored.
 - Frontend: every new text exists in the eight languages; the panel renders the instruction, the reason and the why-not.
 
 ## Left to the builder
 
 The deals and the final list of `WhyNotCall` codes; whether a lesson ever needs two coached calls (default: one); the exact
-titles and goals of the lessons. If the table cannot open in the auction from a fixed deal without new rules, the plan's first
-task stops the story to say so.
+titles and goals of the lessons. If the table cannot open in the auction from a fixed deal without new rules, or cannot have the
+player's seat played by a bot after the call, the plan's first task stops the story to say so. The time the round takes
+(four Challenging bots, 32 cards) is also checked there: if it is too slow, the plan proposes a faster strength.
