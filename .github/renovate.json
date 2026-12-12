@@ -44,7 +44,7 @@
       ]
     },
     {
-      "description": "The Kotlin BOM is published on Maven Central only.",
+      "description": "The Kotlin BOM is published on Maven Central only. Renovate's runners share an address that Maven Central answers with 429 (Too Many Requests), even for a single request (run of 2026-12-12 22:01): it is read from Google's mirror of Maven Central instead.",
       "matchDatasources": [
         "maven"
       ],
@@ -52,7 +52,7 @@
         "org.jetbrains.kotlin:kotlin-bom"
       ],
       "registryUrls": [
-        "https://repo.maven.apache.org/maven2"
+        "https://maven-central.storage-download.googleapis.com/maven2/"
       ]
     },
     {
