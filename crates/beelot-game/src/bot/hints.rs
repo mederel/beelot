@@ -295,6 +295,10 @@ pub enum WhyNotCall {
     TooLow,
     /// The contract is not beaten by the hand: a coinche would cost more than it earns.
     NoNeedToCoinche,
+    /// The opponents' bid is more than their cards can win: the call to make is the coinche.
+    CoincheInstead,
+    /// The partner holds the contract and the hand backs it: the call to make is to raise it, not to pass.
+    BackYourPartner,
 }
 
 /// The call to make, why it is right and why each other legal call is not.
@@ -367,11 +371,18 @@ pub fn explain_call(view: &AuctionView, best: AuctionDecision) -> CallExplanatio
 }
 
 fn why_not_call(view: &AuctionView, best: AuctionDecision, call: AuctionDecision) -> WhyNotCall {
+    if best == AuctionDecision::Coinche {
+        return WhyNotCall::CoincheInstead;
+    }
     if call == AuctionDecision::Coinche {
         return WhyNotCall::NoNeedToCoinche;
     }
     if call == AuctionDecision::Pass {
-        return WhyNotCall::HandIsStrongEnough;
+        return if view.partner_holds_contract() {
+            WhyNotCall::BackYourPartner
+        } else {
+            WhyNotCall::HandIsStrongEnough
+        };
     }
     if best == AuctionDecision::Pass {
         return WhyNotCall::TooWeak;
@@ -910,6 +921,34 @@ mod tests {
                 }
             ),
             WhyNotCall::TooWeak
+        );
+    }
+
+    #[test]
+    fn why_not_names_the_coinche_and_the_partner_when_they_are_the_point() {
+        let view = auction_view(Variant::Contree, None);
+        let bid = AuctionDecision::Bid {
+            value: 90,
+            trump: Trump::Hearts,
+        };
+        for call in [AuctionDecision::Pass, bid] {
+            assert_eq!(
+                why_not_call(&view, AuctionDecision::Coinche, call),
+                WhyNotCall::CoincheInstead
+            );
+        }
+        let partner = auction_view(Variant::Contree, Some(Trump::Hearts));
+        let raise = AuctionDecision::Bid {
+            value: 100,
+            trump: Trump::Hearts,
+        };
+        assert_eq!(
+            why_not_call(&partner, raise, AuctionDecision::Pass),
+            WhyNotCall::BackYourPartner
+        );
+        assert_eq!(
+            why_not_call(&partner, raise, AuctionDecision::Coinche),
+            WhyNotCall::NoNeedToCoinche
         );
     }
 }

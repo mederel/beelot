@@ -494,6 +494,11 @@
     "fr": "Ce n'est pas la carte demandée par le coach.",
     "nl": "Dat is niet de kaart die de coach vroeg."
   },
+  "That is not the call the coach asked for.": {
+    "en": "That is not the call the coach asked for.",
+    "fr": "Ce n'est pas l'annonce demandée par le coach.",
+    "nl": "Dat is niet het bod dat de coach vroeg."
+  },
   "That seat does not exist.": {
     "en": "That seat does not exist.",
     "fr": "Cette place n'existe pas.",

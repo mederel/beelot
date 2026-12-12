@@ -599,6 +599,9 @@ export const bg: Dictionary = {
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Не тази обява: ръката ви струва повече, така че по-висока обява е сигурна.",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
     "Не контрирайте: ръката ви не бие обявата им, а контра, която не успее, ви струва двойно.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Не това: обявата им е повече, отколкото картите им могат да спечелят, контрирайте.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Не пасувайте: партньорът ви държи договора и ръката ви го подкрепя, повишете обявата му.",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Изиграно от ботовете: {0} · вашият отбор {1}, противниците {2}.",
   "Free game": "Свободна игра",
   "A whole game against three bots, with the coach beside you.": "Цяла игра срещу трима бота, с наставника до вас.",
@@ -1156,6 +1159,7 @@ export const bgMessages: MessageTable = {
   "no-review": "Няма завършена игра за анализ.",
   "illegal-card": "Тази карта не е позволен ход.",
   "tutorial-card": "Това не е картата, която наставникът поиска.",
+  "tutorial-call": "Това не е обявата, която наставникът поиска.",
   "round-ended": "Тази игра приключи.",
   "no-completed-trick": "Няма завършена ръка за прибиране.",
   "contract-only-in-contree": "Обявите на договор съществуват само в контре.",

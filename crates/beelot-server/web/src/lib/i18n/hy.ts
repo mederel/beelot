@@ -587,6 +587,9 @@ export const hy: Dictionary = {
     "Ոչ այդ հայտը․ այն ավելին է, քան արժե ձեռքդ, և եթե պարտվես, միավորները կգնան հակառակորդներիդ։",
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Ոչ այդ հայտը․ ձեռքդ դրանից ավելի է արժե, ուստի ավելի բարձր հայտը անվտանգ է։",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.": "Ոչ կուանշ․ ձեռքդ չի հաղթում նրանց հայտը, իսկ տապալված կուանշը քեզ կրկնակի արժե։",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Ոչ այդ մեկը․ նրանց հայտը ավելին է, քան իրենց քարտերը կարող են շահել, ավելի լավ է ասես կուանշ։",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Ոչ «պաս»․ գործընկերդ ունի պայմանագիրը, և ձեռքդ աջակցում է նրան, ուստի բարձրացրու նրա հայտը։",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Խաղացին բոտերը՝ {0} · քո թիմը {1}, հակառակորդները {2}։",
   "Free game": "Ազատ խաղ",
   "A whole game against three bots, with the coach beside you.": "Ամբողջական խաղ երեք բոտերի դեմ՝ մարզիչը քո կողքին։",
@@ -1112,6 +1115,7 @@ export const hyMessages: MessageTable = {
   "no-review": "Վերլուծելու ավարտված խաղարկություն չկա։",
   "illegal-card": "Այդ քարտը թույլատրված քայլ չէ։",
   "tutorial-card": "Դա այն քարտը չէ, որը մարզիչը խնդրեց։",
+  "tutorial-call": "Դա այն հայտարարությունը չէ, որը մարզիչը խնդրեց։",
   "round-ended": "Այս խաղարկությունն ավարտվել է։",
   "no-completed-trick": "Շարունակելու համար ավարտված կաշառք չկա։",
   "contract-only-in-contree": "Պայմանագրային հայտերը հասանելի են միայն Կոնտրեում։",

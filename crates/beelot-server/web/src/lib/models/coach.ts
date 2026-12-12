@@ -97,7 +97,9 @@ export const BID_WHY_NOT: Record<string, string> = {
   OVERBIDS_PARTNER: "Not that: your partner already holds the contract, so do not take it from them.",
   TOO_HIGH: "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.",
   TOO_LOW: "Not that bid: your hand is worth more than that, so a higher bid is safe.",
-  NO_NEED_TO_COINCHE: "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double."
+  NO_NEED_TO_COINCHE: "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.",
+  COINCHE_INSTEAD: "Not that: their bid is more than their cards can win, so coinche instead.",
+  BACK_YOUR_PARTNER: "Not pass: your partner holds the contract and your hand backs it, so raise their bid."
 };
 
 // The bidding lessons, in the order of the server's `bidding_lessons()`: three in Classic Belote, then three in Contrée.

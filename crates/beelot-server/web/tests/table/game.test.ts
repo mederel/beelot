@@ -333,6 +333,26 @@ test("a table that no longer exists sends a solo player to the setup", async () 
   assert.equal(router.router.path, "/play/bot");
 });
 
+test("at a bidding lesson another call is explained, not sent, and the coached call keeps glowing", async () => {
+  const snapshot = read("contree_bidding");
+  const callCoach = {
+    progress: { step: 0, steps: 1, number: 4, lessons: 6 },
+    call: { type: "contract", value: 100, suit: "CLUBS" },
+    why: "BID_HAND_VALUE",
+    others: [{ call: { type: "pass" }, whyNot: "HAND_IS_STRONG_ENOUGH" }]
+  };
+  table.mockResolvedValue({ ...snapshot, tutorial: { lesson: "how-high", lessonDone: false, callCoach } });
+  const game = open(`/play/bot/bidding/${ID}`, "auction");
+  await game.loadSolo();
+  await settle();
+  assert.deepEqual(game.hintBid, callCoach.call);
+  await game.bid("pass");
+  assert.equal(act.mock.calls.length, 0, "a call other than the coached one is never sent");
+  assert.equal(game.coachTapped, "pass--");
+  assert.deepEqual(game.hintBid, callCoach.call, "the coached call is still lit");
+  assert.equal(game.auction!.open, true);
+});
+
 test("a pass is shown at once, sent to the server, and the table is read again", async () => {
   const snapshot = read("contree_bidding");
   table.mockResolvedValue(snapshot);

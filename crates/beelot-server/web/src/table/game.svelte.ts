@@ -1101,18 +1101,18 @@ export class TableGame {
     action: "pass" | "trump" | "contract" | "coinche" | "recontra" | "schieben" | "choose" | "chooseCoiffeur" | "predict",
     body: { suit?: string; value?: number; trump?: string; cell?: CoiffeurCell; play?: CoiffeurPlay; points?: number } = {}
   ): Promise<void> {
-    this.clearHint();
     if (!this.auction || this.auction.busy) return;
     // At a bidding lesson the coach accepts one call: a tap on another call never sends a move, it explains why not (US-244).
+    // The coached call keeps glowing: the hint is cleared only once a call is made.
     const coached = this.tutorial?.callCoach;
     if (coached) {
       const chosen: BidAction = { type: action as BidAction["type"], suit: body.suit, value: body.value };
       if (callKeyOf(chosen) !== callKeyOf(coached.call)) {
         this.coachTap(callKeyOf(chosen));
-        if (this.auction) this.auction.open = true;
         return;
       }
     }
+    this.clearHint();
     if (this.online) {
       // The sheet is hidden until the table is redrawn, so the other players' calls are what shows.
       this.auction.open = false;

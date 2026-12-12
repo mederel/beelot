@@ -605,6 +605,10 @@ export const el: Dictionary = {
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Όχι αυτή η δήλωση: το χέρι σου αξίζει περισσότερο, άρα μια υψηλότερη δήλωση είναι ασφαλής.",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
     "Όχι coinche: το χέρι σου δεν νικά τη δήλωσή τους και ένα coinche που αποτυγχάνει σου κοστίζει διπλά.",
+  "Not that: their bid is more than their cards can win, so coinche instead.":
+    "Όχι αυτό: η δήλωσή τους είναι περισσότερη απ' όσο μπορούν να κερδίσουν τα φύλλα τους, κάνε coinche.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Όχι πάσο: ο σύντροφός σου έχει το συμβόλαιο και το χέρι σου το στηρίζει, ανέβασε τη δήλωσή του.",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Παίχτηκε από τα ρομπότ: {0} · η ομάδα σου {1}, οι αντίπαλοι {2}.",
   "Free game": "Ελεύθερο παιχνίδι",
   "A whole game against three bots, with the coach beside you.": "Μια ολόκληρη παρτίδα εναντίον τριών μποτ, με τον προπονητή δίπλα σου.",
@@ -1133,6 +1137,7 @@ export const elMessages: MessageTable = {
   "no-review": "Δεν υπάρχει ολοκληρωμένος γύρος για ανάλυση.",
   "illegal-card": "Αυτό το φύλλο δεν επιτρέπεται.",
   "tutorial-card": "Αυτό δεν είναι το φύλλο που ζήτησε ο προπονητής.",
+  "tutorial-call": "Αυτή δεν είναι η δήλωση που ζήτησε ο προπονητής.",
   "round-ended": "Αυτός ο γύρος τελείωσε.",
   "no-completed-trick": "Δεν υπάρχει ολοκληρωμένη μπάζα για να συνεχίσεις.",
   "contract-only-in-contree": "Οι δηλώσεις συμβολαίου υπάρχουν μόνο στην Contrée.",

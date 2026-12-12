@@ -27,6 +27,8 @@ struct Rehearsal {
     /// Seat 0's turns to call, with the call the strategy makes at each.
     turns: Vec<(AuctionView, AuctionDecision)>,
     contract_made: bool,
+    /// A capot ends a match whatever its target: the lessons avoid it, so that their panel is not covered.
+    capot: bool,
     declarer: usize,
 }
 
@@ -65,12 +67,14 @@ fn rehearse(variant: Variant, dealer: usize, seed: i64) -> Option<Rehearsal> {
     Some(Rehearsal {
         turns,
         contract_made: board.round_result()?.contract_made,
+        capot: board.round_result()?.capot_team.is_some(),
         declarer: board.declarer(),
     })
 }
 
 /// The first seeded deal that fits `wanted`, printed as the lesson's data.
 fn find(name: &str, variant: Variant, wanted: impl Fn(&Rehearsal) -> bool) {
+    let wanted = |r: &Rehearsal| !r.capot && wanted(r);
     for seed in 0..400 {
         for dealer in 0..4 {
             if let Some(found) = rehearse(variant, dealer, seed).filter(&wanted) {
@@ -246,6 +250,18 @@ fn following_the_coach_plays_the_round_to_the_lessons_outcome() {
         assert!(table.lesson_done(), "{}", lesson.id);
         let result = table.board().unwrap().round_result().unwrap();
         assert_eq!(result.contract_made, lesson.contract_made, "{}", lesson.id);
+        assert!(
+            !rehearse(lesson.variant, lesson.dealer, lesson.seed)
+                .unwrap()
+                .capot,
+            "{}",
+            lesson.id
+        );
+        assert!(
+            !table.match_score().unwrap().complete(),
+            "{}: the match goes on, so the lesson's panel stays",
+            lesson.id
+        );
     }
 }
 
@@ -257,6 +273,7 @@ fn nothing_is_accepted_once_the_bots_have_played_the_round() {
     for action in [
         Action::Pass,
         Action::Coinche,
+        Action::NextRound,
         Action::Card {
             rank: "A".into(),
             suit: beelot_game::Suit::Clubs,

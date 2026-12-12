@@ -632,7 +632,13 @@ impl Table {
             Tutorial::Free => setup.with_strategy(strategies::for_difficulty(Difficulty::Relaxed)),
         };
         let seats = super::seats::local_seats(None)?;
-        let target = beelot_game::match_score::TARGETS[0];
+        // A bidding lesson ends with its round: the highest target keeps the match from ending first (US-244).
+        let targets = beelot_game::match_score::TARGETS;
+        let target = if matches!(tutorial, Tutorial::Bidding { .. }) {
+            targets[targets.len() - 1]
+        } else {
+            targets[0]
+        };
         let mut table = Self::new(
             id,
             TableKind::Local,
@@ -1765,7 +1771,8 @@ impl Table {
                 let score = self
                     .match_score()
                     .ok_or_else(|| conflict("not-started", msg::NOT_STARTED))?;
-                if score.complete() {
+                // A bidding lesson ends with its round: the next lesson is another table (US-244).
+                if score.complete() || (self.bidding_lesson().is_some() && self.lesson_done()) {
                     return Err(conflict("match-ended", msg::MATCH_ENDED));
                 }
                 return self.deal_next_round(now, true);

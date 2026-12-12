@@ -603,6 +603,9 @@ export const de: Dictionary = {
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Nicht dieses Gebot: Deine Hand ist mehr wert, ein höheres Gebot ist sicher.",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
     "Nicht coinchieren: Deine Hand schlägt ihr Gebot nicht, und eine gescheiterte Coinche kostet dich das Doppelte.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Nicht das: Ihr Gebot ist mehr, als ihre Karten gewinnen können, coinchiere stattdessen.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Nicht passen: Dein Partner hat den Kontrakt und deine Hand stützt ihn, erhöhe also sein Gebot.",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Von den Bots gespielt: {0} · dein Team {1}, die Gegner {2}.",
   "Free game": "Freies Spiel",
   "A whole game against three bots, with the coach beside you.": "Ein ganzes Spiel gegen drei Bots, mit dem Coach an deiner Seite.",
@@ -1129,6 +1132,7 @@ export const deMessages: MessageTable = {
   "no-review": "Es gibt keine beendete Runde zum Analysieren.",
   "illegal-card": "Diese Karte darf nicht gespielt werden.",
   "tutorial-card": "Das ist nicht die Karte, die der Coach verlangt hat.",
+  "tutorial-call": "Das ist nicht die Ansage, die der Coach verlangt hat.",
   "round-ended": "Diese Runde ist beendet.",
   "no-completed-trick": "Es gibt keinen beendeten Stich, um weiterzumachen.",
   "contract-only-in-contree": "Kontraktgebote gibt es nur in der Contrée.",

@@ -612,6 +612,9 @@ export const nl: Dictionary = {
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Niet dat bod: je hand is meer waard, dus een hoger bod is veilig.",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
     "Niet coincheren: je hand slaat hun bod niet, en een coinche die mislukt kost je het dubbele.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Niet dat: hun bod is meer dan hun kaarten kunnen winnen, coincheer dus.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Niet passen: je partner heeft het contract en je hand steunt het, verhoog dus zijn bod.",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Gespeeld door de bots: {0} · jouw team {1}, de tegenstanders {2}.",
   "Free game": "Vrij spel",
   "A whole game against three bots, with the coach beside you.": "Een heel spel tegen drie bots, met de coach naast u.",
@@ -1161,6 +1164,7 @@ export const nlMessages: MessageTable = {
   "no-review": "Er is geen afgeronde ronde om te analyseren.",
   "illegal-card": "Die kaart mag niet gespeeld worden.",
   "tutorial-card": "Dat is niet de kaart die de coach vroeg.",
+  "tutorial-call": "Dat is niet het bod dat de coach vroeg.",
   "round-ended": "Deze ronde is afgelopen.",
   "no-completed-trick": "Er is geen afgeronde slag om mee verder te gaan.",
   "contract-only-in-contree": "Contractbiedingen zijn alleen beschikbaar in Contrée.",

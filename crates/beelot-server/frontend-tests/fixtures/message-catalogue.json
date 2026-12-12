@@ -370,6 +370,11 @@
     "params": {}
   },
   {
+    "code": "tutorial-call",
+    "english": "That is not the call the coach asked for.",
+    "params": {}
+  },
+  {
     "code": "round-ended",
     "english": "This round has ended.",
     "params": {}

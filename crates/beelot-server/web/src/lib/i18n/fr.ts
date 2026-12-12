@@ -618,6 +618,9 @@ export const fr: Dictionary = {
   "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Pas cette annonce : votre main vaut plus que cela, une annonce plus haute est sans risque.",
   "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
     "Pas de coinche : votre main ne bat pas leur annonce, et une coinche qui échoue vous coûte le double.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Pas celle-là : leur annonce dépasse ce que leurs cartes peuvent gagner, coinchez plutôt.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Pas passer : votre partenaire a le contrat et votre main le soutient, relevez son annonce.",
   "Played by the bots: {0} · your side {1}, the opponents {2}.": "Joué par les robots : {0} · votre camp {1}, les adversaires {2}.",
   "Free game": "Partie libre",
   "A whole game against three bots, with the coach beside you.": "Une partie entière contre trois bots, avec le coach à vos côtés.",
@@ -1170,6 +1173,7 @@ export const frMessages: MessageTable = {
   "no-review": "Aucune donne terminée à analyser.",
   "illegal-card": "Cette carte n'est pas un coup légal.",
   "tutorial-card": "Ce n'est pas la carte demandée par le coach.",
+  "tutorial-call": "Ce n'est pas l'annonce demandée par le coach.",
   "round-ended": "Cette manche est terminée.",
   "no-completed-trick": "Il n'y a aucun pli terminé à ramasser.",
   "contract-only-in-contree": "Les annonces de contrat n'existent qu'en Contrée.",
