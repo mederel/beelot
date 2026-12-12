@@ -49,7 +49,7 @@
 </script>
 
 {#if tutorial}
-  <section class="coach" aria-label={t("Coach")}>
+  <section class="coach" class:calling={Boolean(callLines)} aria-label={t("Coach")}>
     <OpenHands {game} />
     {#if tutorial.lessonDone}
       <div class="done" role="status">
@@ -107,6 +107,10 @@
     border: 1px solid rgb(255 255 255 / 0.1);
     max-height: 46dvh;
     overflow-y: auto;
+  }
+  /* In a bidding lesson's auction the panel keeps to the room the table leaves it (see TableView's --coach-room). */
+  .coach.calling {
+    max-height: var(--coach-room, 46dvh);
   }
   .where {
     font-size: 0.7rem;

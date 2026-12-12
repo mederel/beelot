@@ -45,6 +45,48 @@ test.describe("the table", () => {
     await expectLayout(page, "the Contrée auction with the coinche choice", TABLE);
   });
 
+  test("a Contrée bidding lesson: the coach over the auction, and why not another call", async ({ page }) => {
+    const table = fixture("contree_bidding");
+    table.tutorial = {
+      lesson: "how-high",
+      lessonDone: false,
+      callCoach: {
+        progress: { step: 0, steps: 1, number: 4, lessons: 6 },
+        call: { type: "contract", value: 100, suit: "CLUBS" },
+        why: "BID_HAND_VALUE",
+        others: [{ call: { type: "pass" }, whyNot: "HAND_IS_STRONG_ENOUGH" }]
+      }
+    };
+    await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator("section.coach")).toContainText(/Lesson 4 of 6/);
+    await expect(page.locator(".hand")).toBeVisible();
+    await expectLayout(page, "a Contrée bidding lesson", TABLE);
+    // A call other than the coached one is explained, not made.
+    await page.locator(".auction button:not([disabled])", { hasText: /^Pass/ }).first().click();
+    await expect(page.locator("section.coach .why-not")).toContainText(/not pass/i);
+    await expectLayout(page, "a Contrée bidding lesson, a wrong call explained", TABLE);
+  });
+
+  test("a Classic bidding lesson: the coach over the take or pass choice", async ({ page }) => {
+    const table = fixture("classic_auction_round_2");
+    table.tutorial = {
+      lesson: "second-round",
+      lessonDone: false,
+      callCoach: {
+        progress: { step: 1, steps: 2, number: 3, lessons: 6 },
+        call: { type: "trump", suit: "SPADES" },
+        why: "TAKE",
+        others: [{ call: { type: "pass" }, whyNot: "HAND_IS_STRONG_ENOUGH" }]
+      }
+    };
+    await openTable(page, table, `/play/bot/bidding/${TABLE_ID}`);
+    await expect(page.locator("section.auction")).toBeVisible();
+    await expect(page.locator("section.coach")).toContainText(/Step 2 of 2/);
+    await expect(page.locator(".hand")).toBeVisible();
+    await expectLayout(page, "a Classic bidding lesson", TABLE);
+  });
+
   test("the Bela auction, with the four suits and dalje, the dealer unable to pass", async ({ page }) => {
     const table = fixture("classic_auction_round_2");
     // Bela names the trump among six cards in one round; the viewer deals, so "Dalje" is disabled and says why (US-218).
