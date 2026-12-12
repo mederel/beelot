@@ -1,6 +1,6 @@
 {
   "bidding": {
-    "activePlayer": "Manon",
+    "activePlayer": "Luc",
     "auction": [
       {
         "call": "80 Spades",
@@ -14,6 +14,47 @@
         "playerName": "Ana"
       },
       {
+        "call": "90 Clubs",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "CLUBS",
+            "value": "90"
+          }
+        },
+        "playerName": "Camille"
+      },
+      {
+        "call": "100 Hearts",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "HEARTS",
+            "value": "100"
+          }
+        },
+        "playerName": "Luc"
+      },
+      {
+        "call": "110 Spades",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "SPADES",
+            "value": "110"
+          }
+        },
+        "playerName": "Manon"
+      },
+      {
+        "call": "Pass",
+        "callCode": {
+          "code": "call-pass",
+          "params": {}
+        },
+        "playerName": "Ana"
+      },
+      {
         "call": "Pass",
         "callCode": {
           "code": "call-pass",
@@ -22,36 +63,22 @@
         "playerName": "Camille"
       },
       {
-        "call": "100 Spades",
+        "call": "Pass",
         "callCode": {
-          "code": "call-bid",
-          "params": {
-            "trump": "SPADES",
-            "value": "100"
-          }
-        },
-        "playerName": "Luc"
-      },
-      {
-        "call": "Coinche!",
-        "callCode": {
-          "code": "call-coinche",
+          "code": "call-pass",
           "params": {}
         },
-        "playerName": "Manon"
+        "playerName": "Luc"
       }
     ],
     "auctionId": "<auction-id>",
     "calls": [
       {
         "active": false,
-        "call": "80 Spades",
+        "call": "Pass",
         "callCode": {
-          "code": "call-bid",
-          "params": {
-            "trump": "SPADES",
-            "value": "80"
-          }
+          "code": "call-pass",
+          "params": {}
         },
         "playerName": "Ana"
       },
@@ -65,23 +92,23 @@
         "playerName": "Camille"
       },
       {
-        "active": false,
-        "call": "100 Spades",
+        "active": true,
+        "call": "Pass",
         "callCode": {
-          "code": "call-bid",
-          "params": {
-            "trump": "SPADES",
-            "value": "100"
-          }
+          "code": "call-pass",
+          "params": {}
         },
         "playerName": "Luc"
       },
       {
-        "active": true,
-        "call": "Coinche!",
+        "active": false,
+        "call": "110 Spades",
         "callCode": {
-          "code": "call-coinche",
-          "params": {}
+          "code": "call-bid",
+          "params": {
+            "trump": "SPADES",
+            "value": "110"
+          }
         },
         "playerName": "Manon"
       }
@@ -133,14 +160,15 @@
         "symbol": "♠"
       }
     ],
-    "highestBid": 100,
+    "highestBid": 110,
     "highestBidSuit": "SPADES",
-    "highestBidder": "Luc",
-    "message": "Manon coinches the contract.",
+    "highestBidder": "Manon",
+    "message": "The 110 Spades contract is accepted.",
     "messageCode": {
-      "code": "auction-coinche",
+      "code": "auction-accepted",
       "params": {
-        "name": "Manon"
+        "trump": "SPADES",
+        "value": "110"
       }
     },
     "playerTurn": false,
@@ -154,9 +182,9 @@
     "activePlayerIndex": 0,
     "announcements": true,
     "beloteBonusPoints": 0,
-    "coinched": true,
+    "coinched": false,
     "completedTricks": 1,
-    "contractValue": 100,
+    "contractValue": 110,
     "currentPlayer": "Ana",
     "currentPlayerIndex": 0,
     "currentTrick": [
@@ -184,8 +212,8 @@
     "dealerIndex": 3,
     "declarationMessage": "",
     "declarers": [],
-    "declaringPlayerIndex": 2,
-    "declaringTeam": "North–South",
+    "declaringPlayerIndex": 3,
+    "declaringTeam": "East–West",
     "eastWestScore": 0,
     "hand": [
       {
@@ -273,7 +301,7 @@
     "target": 2000,
     "winner": null
   },
-  "moves": 8,
+  "moves": 11,
   "reactions": [],
   "table": {
     "allTrumps": true,
@@ -335,6 +363,6 @@
     "variantLabel": "Contrée"
   },
   "tableId": "01234567-89ab-cdef-0123-456789abcdef",
-  "version": 4,
+  "version": 5,
   "you": 0
 }

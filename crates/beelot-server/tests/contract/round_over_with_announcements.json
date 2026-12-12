@@ -14,6 +14,47 @@
         "playerName": "You"
       },
       {
+        "call": "90 Clubs",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "CLUBS",
+            "value": "90"
+          }
+        },
+        "playerName": "Camille"
+      },
+      {
+        "call": "100 Hearts",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "HEARTS",
+            "value": "100"
+          }
+        },
+        "playerName": "Luc"
+      },
+      {
+        "call": "110 Diamonds",
+        "callCode": {
+          "code": "call-bid",
+          "params": {
+            "trump": "DIAMONDS",
+            "value": "110"
+          }
+        },
+        "playerName": "Manon"
+      },
+      {
+        "call": "Pass",
+        "callCode": {
+          "code": "call-pass",
+          "params": {}
+        },
+        "playerName": "You"
+      },
+      {
         "call": "Pass",
         "callCode": {
           "code": "call-pass",
@@ -22,12 +63,12 @@
         "playerName": "Camille"
       },
       {
-        "call": "100 Spades",
+        "call": "120 Hearts",
         "callCode": {
           "code": "call-bid",
           "params": {
-            "trump": "SPADES",
-            "value": "100"
+            "trump": "HEARTS",
+            "value": "120"
           }
         },
         "playerName": "Luc"
@@ -79,12 +120,12 @@
       },
       {
         "active": false,
-        "call": "100 Spades",
+        "call": "120 Hearts",
         "callCode": {
           "code": "call-bid",
           "params": {
-            "trump": "SPADES",
-            "value": "100"
+            "trump": "HEARTS",
+            "value": "120"
           }
         },
         "playerName": "Luc"
@@ -146,15 +187,15 @@
         "symbol": "♠"
       }
     ],
-    "highestBid": 100,
-    "highestBidSuit": "SPADES",
+    "highestBid": 120,
+    "highestBidSuit": "HEARTS",
     "highestBidder": "Luc",
-    "message": "The 100 Spades contract is accepted.",
+    "message": "The 120 Hearts contract is accepted.",
     "messageCode": {
       "code": "auction-accepted",
       "params": {
-        "trump": "SPADES",
-        "value": "100"
+        "trump": "HEARTS",
+        "value": "120"
       }
     },
     "playerTurn": false,
@@ -164,33 +205,33 @@
     "variant": "CONTREE"
   },
   "board": {
-    "activePlayer": "Manon",
-    "activePlayerIndex": 3,
+    "activePlayer": "Luc",
+    "activePlayerIndex": 2,
     "announcements": true,
     "beloteBonusPoints": 0,
     "coinched": false,
     "completedTricks": 8,
-    "contractValue": 100,
+    "contractValue": 120,
     "currentPlayer": "You",
     "currentPlayerIndex": 0,
     "currentTrick": [
       {
-        "rank": "9",
-        "suit": "SPADES",
-        "symbol": "♠"
-      },
-      {
-        "rank": "A",
-        "suit": "CLUBS",
-        "symbol": "♣"
-      },
-      {
-        "rank": "K",
+        "rank": "10",
         "suit": "HEARTS",
         "symbol": "♥"
       },
       {
         "rank": "Q",
+        "suit": "DIAMONDS",
+        "symbol": "♦"
+      },
+      {
+        "rank": "A",
+        "suit": "SPADES",
+        "symbol": "♠"
+      },
+      {
+        "rank": "K",
         "suit": "HEARTS",
         "symbol": "♥"
       }
@@ -200,11 +241,11 @@
     "declarers": [],
     "declaringPlayerIndex": 2,
     "declaringTeam": "North–South",
-    "eastWestScore": 99,
+    "eastWestScore": 56,
     "hand": [],
     "illegalCards": [],
     "legalCards": [],
-    "northSouthScore": 83,
+    "northSouthScore": 126,
     "ownAnnouncements": [],
     "recontra": false,
     "revealedAnnouncements": [
@@ -354,19 +395,19 @@
         }
       ],
       "capotTeam": null,
-      "contractMade": false,
+      "contractMade": true,
       "eastWestAnnouncements": 0,
-      "eastWestAwarded": 282,
+      "eastWestAwarded": 56,
       "eastWestBeloteBonus": 0,
-      "eastWestBid": 100,
-      "eastWestCardPoints": 89,
-      "eastWestDixDeDer": 10,
+      "eastWestBid": 0,
+      "eastWestCardPoints": 56,
+      "eastWestDixDeDer": 0,
       "northSouthAnnouncements": 20,
-      "northSouthAwarded": 0,
+      "northSouthAwarded": 246,
       "northSouthBeloteBonus": 0,
-      "northSouthBid": 0,
-      "northSouthCardPoints": 63,
-      "northSouthDixDeDer": 0,
+      "northSouthBid": 120,
+      "northSouthCardPoints": 96,
+      "northSouthDixDeDer": 10,
       "review": [
         {
           "cards": [
@@ -380,7 +421,7 @@
             },
             {
               "card": {
-                "rank": "A",
+                "rank": "7",
                 "suit": "HEARTS",
                 "symbol": "♥"
               },
@@ -401,6 +442,43 @@
                 "symbol": "♥"
               },
               "seat": 3
+            }
+          ],
+          "winner": 2
+        },
+        {
+          "cards": [
+            {
+              "card": {
+                "rank": "7",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 2
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "SPADES",
+                "symbol": "♠"
+              },
+              "seat": 3
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 0
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 1
             }
           ],
           "winner": 1
@@ -410,22 +488,22 @@
             {
               "card": {
                 "rank": "7",
-                "suit": "HEARTS",
-                "symbol": "♥"
+                "suit": "SPADES",
+                "symbol": "♠"
               },
               "seat": 1
             },
             {
               "card": {
-                "rank": "10",
-                "suit": "HEARTS",
-                "symbol": "♥"
+                "rank": "J",
+                "suit": "SPADES",
+                "symbol": "♠"
               },
               "seat": 2
             },
             {
               "card": {
-                "rank": "8",
+                "rank": "K",
                 "suit": "SPADES",
                 "symbol": "♠"
               },
@@ -440,10 +518,18 @@
               "seat": 0
             }
           ],
-          "winner": 0
+          "winner": 3
         },
         {
           "cards": [
+            {
+              "card": {
+                "rank": "A",
+                "suit": "DIAMONDS",
+                "symbol": "♦"
+              },
+              "seat": 3
+            },
             {
               "card": {
                 "rank": "9",
@@ -467,14 +553,6 @@
                 "symbol": "♦"
               },
               "seat": 2
-            },
-            {
-              "card": {
-                "rank": "A",
-                "suit": "DIAMONDS",
-                "symbol": "♦"
-              },
-              "seat": 3
             }
           ],
           "winner": 3
@@ -499,9 +577,9 @@
             },
             {
               "card": {
-                "rank": "Q",
-                "suit": "CLUBS",
-                "symbol": "♣"
+                "rank": "A",
+                "suit": "HEARTS",
+                "symbol": "♥"
               },
               "seat": 1
             },
@@ -512,6 +590,80 @@
                 "symbol": "♦"
               },
               "seat": 2
+            }
+          ],
+          "winner": 1
+        },
+        {
+          "cards": [
+            {
+              "card": {
+                "rank": "K",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 1
+            },
+            {
+              "card": {
+                "rank": "8",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 2
+            },
+            {
+              "card": {
+                "rank": "9",
+                "suit": "SPADES",
+                "symbol": "♠"
+              },
+              "seat": 3
+            },
+            {
+              "card": {
+                "rank": "J",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 0
+            }
+          ],
+          "winner": 1
+        },
+        {
+          "cards": [
+            {
+              "card": {
+                "rank": "10",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 1
+            },
+            {
+              "card": {
+                "rank": "Q",
+                "suit": "HEARTS",
+                "symbol": "♥"
+              },
+              "seat": 2
+            },
+            {
+              "card": {
+                "rank": "10",
+                "suit": "SPADES",
+                "symbol": "♠"
+              },
+              "seat": 3
+            },
+            {
+              "card": {
+                "rank": "A",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 0
             }
           ],
           "winner": 2
@@ -520,78 +672,12 @@
           "cards": [
             {
               "card": {
-                "rank": "J",
-                "suit": "SPADES",
-                "symbol": "♠"
+                "rank": "10",
+                "suit": "HEARTS",
+                "symbol": "♥"
               },
               "seat": 2
             },
-            {
-              "card": {
-                "rank": "K",
-                "suit": "SPADES",
-                "symbol": "♠"
-              },
-              "seat": 3
-            },
-            {
-              "card": {
-                "rank": "A",
-                "suit": "SPADES",
-                "symbol": "♠"
-              },
-              "seat": 0
-            },
-            {
-              "card": {
-                "rank": "7",
-                "suit": "SPADES",
-                "symbol": "♠"
-              },
-              "seat": 1
-            }
-          ],
-          "winner": 2
-        },
-        {
-          "cards": [
-            {
-              "card": {
-                "rank": "7",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 2
-            },
-            {
-              "card": {
-                "rank": "10",
-                "suit": "SPADES",
-                "symbol": "♠"
-              },
-              "seat": 3
-            },
-            {
-              "card": {
-                "rank": "9",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 0
-            },
-            {
-              "card": {
-                "rank": "10",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 1
-            }
-          ],
-          "winner": 3
-        },
-        {
-          "cards": [
             {
               "card": {
                 "rank": "Q",
@@ -602,47 +688,10 @@
             },
             {
               "card": {
-                "rank": "J",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 0
-            },
-            {
-              "card": {
-                "rank": "K",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 1
-            },
-            {
-              "card": {
-                "rank": "8",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 2
-            }
-          ],
-          "winner": 3
-        },
-        {
-          "cards": [
-            {
-              "card": {
-                "rank": "9",
+                "rank": "A",
                 "suit": "SPADES",
                 "symbol": "♠"
               },
-              "seat": 3
-            },
-            {
-              "card": {
-                "rank": "A",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
               "seat": 0
             },
             {
@@ -652,17 +701,9 @@
                 "symbol": "♥"
               },
               "seat": 1
-            },
-            {
-              "card": {
-                "rank": "Q",
-                "suit": "HEARTS",
-                "symbol": "♥"
-              },
-              "seat": 2
             }
           ],
-          "winner": 3
+          "winner": 2
         }
       ]
     },
@@ -680,34 +721,34 @@
         "team": "East–West"
       },
       {
-        "active": false,
+        "active": true,
         "cardCount": 0,
         "name": "Luc",
         "team": "North–South"
       },
       {
-        "active": true,
+        "active": false,
         "cardCount": 0,
         "name": "Manon",
         "team": "East–West"
       }
     ],
-    "trickPoints": 32,
+    "trickPoints": 28,
     "trickRoem": 0,
-    "trickWinner": "Manon",
-    "trump": "Spades",
+    "trickWinner": "Luc",
+    "trump": "Hearts",
     "variant": "CONTREE"
   },
   "handovers": [],
   "kind": "LOCAL",
   "match": {
     "complete": false,
-    "eastWest": 282,
-    "northSouth": 0,
+    "eastWest": 56,
+    "northSouth": 246,
     "target": 1000,
     "winner": null
   },
-  "moves": 34,
+  "moves": 38,
   "reactions": [],
   "table": {
     "allTrumps": true,
@@ -769,6 +810,6 @@
     "variantLabel": "Contrée"
   },
   "tableId": "01234567-89ab-cdef-0123-456789abcdef",
-  "version": 16,
+  "version": 17,
   "you": 0
 }
