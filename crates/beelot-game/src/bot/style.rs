@@ -43,6 +43,12 @@ impl Style {
         self.pick(18, BIDDING_MARGIN, 10)
     }
 
+    /// How many points the learned bid evaluation must find a bid worth over letting the auction
+    /// go (US-241), in score points.
+    pub fn learned_margin(self) -> f64 {
+        self.pick(10.0, 0.0, -8.0)
+    }
+
     /// The same for all trumps and no trumps.
     pub fn all_trumps_margin(self) -> i32 {
         self.pick(28, ALL_TRUMPS_MARGIN, 20)

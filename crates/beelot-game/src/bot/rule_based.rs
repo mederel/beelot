@@ -4,6 +4,7 @@
 use std::cmp::Ordering;
 
 use super::BotStrategy;
+use super::bid_model::BidModel;
 use super::hand_features::{self, Feature};
 use super::memory::CardMemory;
 use super::mistake::Mistake;
@@ -15,6 +16,7 @@ use crate::card::{Card, Rank, Seat, Suit, Trump, Variant};
 use crate::rules;
 use crate::scoring::{KAPUT_BID, PILOTTA_MAX_BID};
 
+const MIN_BID: i32 = 80;
 const MAX_BID: i32 = 160;
 /// The highest Bazar Blot bid below kaput, which bots never bid (US-216).
 const BAZAR_MAX_BID: i32 = 24;
@@ -50,7 +52,21 @@ pub struct RuleBasedStrategy {
     mistake: Option<Mistake>,
     /// The points under its estimate a bid mistake bids at (US-240); 0 otherwise.
     bid_shortfall: i32,
+    /// The learned bid evaluation (US-241), when the bot bids by it in Contrée.
+    bid_model: Option<ModelRef>,
 }
+
+/// A reference to a bid model, equal to another when it is the same model.
+#[derive(Clone, Copy, Debug)]
+struct ModelRef(&'static BidModel);
+
+impl PartialEq for ModelRef {
+    fn eq(&self, other: &Self) -> bool {
+        std::ptr::eq(self.0, other.0)
+    }
+}
+
+impl Eq for ModelRef {}
 
 impl Default for RuleBasedStrategy {
     fn default() -> Self {
@@ -91,7 +107,21 @@ impl RuleBasedStrategy {
             style: Style::Balanced,
             mistake: None,
             bid_shortfall: 0,
+            bid_model: None,
         }
+    }
+
+    /// The same strategy bidding in Contrée by the model embedded in the binary (US-241); with no
+    /// usable model it bids by the rules.
+    pub fn with_learned_bidding(mut self) -> Self {
+        self.bid_model = BidModel::embedded().map(ModelRef);
+        self
+    }
+
+    /// The same strategy bidding by the given model; a model that does not fit the inputs is not used.
+    pub fn with_bid_model(mut self, model: &'static BidModel) -> Self {
+        self.bid_model = model.fits().then_some(ModelRef(model));
+        self
     }
 
     /// The same strategy playing the given style (US-239).
@@ -285,6 +315,11 @@ impl RuleBasedStrategy {
             }
             return AuctionDecision::Pass;
         }
+        if let Some(ModelRef(model)) = self.bid_model {
+            return self
+                .learned_bid(model, view)
+                .unwrap_or_else(|| self.coinche_or_pass(view));
+        }
         let mut best = Trump::Clubs;
         let mut best_value = i32::MIN;
         for contract in Trump::ALL {
@@ -311,11 +346,28 @@ impl RuleBasedStrategy {
                 trump: best,
             };
         }
-        if view.coinche_allowed && expects_to_defeat(view, self.coinche_margin) {
-            AuctionDecision::Coinche
-        } else {
-            AuctionDecision::Pass
+        self.coinche_or_pass(view)
+    }
+
+    /// The bid the learned model values most, if it beats letting the auction go by the style's
+    /// margin (US-241). A bid mistake (US-240) asks for that much less.
+    fn learned_bid(&self, model: &BidModel, view: &AuctionView) -> Option<AuctionDecision> {
+        let first_level = MIN_BID.max(view.highest_bid + 10);
+        let required =
+            model.pass_value(view) + self.style.learned_margin() - f64::from(self.bid_shortfall);
+        let mut best: Option<(f64, i32, Trump)> = None;
+        for trump in Trump::ALL {
+            if !trump.suit_contract() && !view.all_trumps {
+                continue;
+            }
+            for level in (first_level..=MAX_BID).step_by(10) {
+                let value = model.value(view, trump, level);
+                if value > required && best.is_none_or(|(most, ..)| value > most) {
+                    best = Some((value, level, trump));
+                }
+            }
         }
+        best.map(|(_, value, trump)| AuctionDecision::Bid { value, trump })
     }
 
     /// In the first round, accepts the upturned suit when its hand scores at least the threshold
@@ -1584,5 +1636,158 @@ mod tests {
             first_max(hand.iter().copied(), by_value(Trump::Hearts)),
             Some(card("8C"))
         );
+    }
+
+    // The learned bidding (US-241).
+
+    use crate::bot::bid_model::test_linear as linear_model;
+
+    /// Ten points a card of the trump suit, 35 off whatever the bid.
+    fn suit_count_model() -> &'static BidModel {
+        linear_model(
+            &(0..8).map(|input| (input, 10.0)).collect::<Vec<_>>(),
+            -35.0,
+        )
+    }
+
+    fn learned() -> RuleBasedStrategy {
+        RuleBasedStrategy::new().with_bid_model(suit_count_model())
+    }
+
+    #[test]
+    fn learned_bid_beats_passing_by_the_margin() {
+        // Five spades are worth 15 points; passing is worth the clubs held, 10 - 35.
+        let view = contree_view(0, None, None, false, "JS 9S AS 10S KS 7H 8D 8C");
+        assert_eq!(
+            learned().decide_auction(&view),
+            AuctionDecision::Bid {
+                value: 80,
+                trump: Trump::Spades
+            }
+        );
+    }
+
+    #[test]
+    fn a_cautious_style_asks_for_a_bigger_edge_than_an_aggressive_one() {
+        // Three clubs and three spades: bidding is worth 5 points more than passing.
+        let model = linear_model(
+            &(0..8)
+                .map(|input| (input, 10.0))
+                .chain([(35, 10.0)])
+                .collect::<Vec<_>>(),
+            0.0,
+        );
+        let view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
+        let bot = |style| {
+            RuleBasedStrategy::new()
+                .with_style(style)
+                .with_bid_model(model)
+        };
+        assert!(matches!(
+            bot(Style::Balanced).decide_auction(&view),
+            AuctionDecision::Bid { .. }
+        ));
+        assert!(matches!(
+            bot(Style::Aggressive).decide_auction(&view),
+            AuctionDecision::Bid { .. }
+        ));
+        assert_eq!(
+            bot(Style::Cautious).decide_auction(&view),
+            AuctionDecision::Pass
+        );
+    }
+
+    #[test]
+    fn learned_weak_hand_passes() {
+        let view = contree_view(0, None, None, false, "7C 8C 7D 8D 7H 8H 7S 8S");
+        assert_eq!(learned().decide_auction(&view), AuctionDecision::Pass);
+    }
+
+    #[test]
+    fn learned_bid_never_leaves_the_legal_levels() {
+        let hand = "JS 9S AS 10S KS 7H 8D 8C";
+        let maxed = contree_view(160, Some(Trump::Hearts), Some(0), false, hand);
+        assert_eq!(learned().decide_auction(&maxed), AuctionDecision::Pass);
+        let high = contree_view(150, Some(Trump::Hearts), Some(0), false, hand);
+        match learned().decide_auction(&high) {
+            AuctionDecision::Bid { value, .. } => assert_eq!(value, 160),
+            other => panic!("expected a bid of 160, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn learned_bid_leaves_the_partners_contract_to_the_rules() {
+        let view = contree_view(
+            80,
+            Some(Trump::Spades),
+            Some(3),
+            false,
+            "JS 9S AS 10S KS 7H 8D 8C",
+        );
+        assert_eq!(
+            learned().decide_auction(&view),
+            RuleBasedStrategy::new().decide_auction(&view)
+        );
+    }
+
+    #[test]
+    fn learned_bid_skips_all_trumps_when_the_table_does_not_play_them() {
+        // A huge weight on the all trumps input would win if it were considered.
+        let model = linear_model(&[(33, 1000.0)], 0.0);
+        let strategy = RuleBasedStrategy::new().with_bid_model(model);
+        let mut view = contree_view(0, None, None, false, "JS 9S AS 10S KS 7H 8D 8C");
+        let by_default = strategy.decide_auction(&view);
+        assert!(!matches!(
+            by_default,
+            AuctionDecision::Bid {
+                trump: Trump::AllTrumps,
+                ..
+            }
+        ));
+        view.all_trumps = true;
+        assert_eq!(
+            strategy.decide_auction(&view),
+            AuctionDecision::Bid {
+                value: 80,
+                trump: Trump::AllTrumps
+            }
+        );
+    }
+
+    #[test]
+    fn a_model_that_does_not_fit_is_not_used() {
+        let ragged = Box::leak(Box::new(
+            BidModel::from_json(
+                r#"{"inputs_version":1,"seed":0,"layers":[{"weights":[[1.0]],"bias":[0.0]}]}"#,
+            )
+            .unwrap(),
+        ));
+        let view = contree_view(0, None, None, false, "JS 9S AS 10S KS 7H 8D 8C");
+        assert_eq!(
+            RuleBasedStrategy::new()
+                .with_bid_model(ragged)
+                .decide_auction(&view),
+            RuleBasedStrategy::new().decide_auction(&view)
+        );
+    }
+
+    #[test]
+    fn a_bid_mistake_bids_under_the_learned_margin() {
+        // Three clubs and three spades: bidding is worth 5 points less than passing, so the bot
+        // passes; a mistake of ten points bids.
+        let model = linear_model(
+            &(0..8)
+                .map(|input| (input, 10.0))
+                .chain([(35, -10.0)])
+                .collect::<Vec<_>>(),
+            0.0,
+        );
+        let view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
+        let strategy = RuleBasedStrategy::new().with_bid_model(model);
+        assert_eq!(strategy.decide_auction(&view), AuctionDecision::Pass);
+        assert!(matches!(
+            strategy.with_bid_shortfall(10).decide_auction(&view),
+            AuctionDecision::Bid { .. }
+        ));
     }
 }

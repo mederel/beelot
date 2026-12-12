@@ -94,9 +94,12 @@ pub struct MistakeStrategy {
 
 impl MistakeStrategy {
     pub fn new(style: Style) -> Self {
-        Self {
-            base: RuleBasedStrategy::new().with_style(style),
-        }
+        Self::with_base(RuleBasedStrategy::new().with_style(style))
+    }
+
+    /// The same, wrapping the given bot.
+    pub fn with_base(base: RuleBasedStrategy) -> Self {
+        Self { base }
     }
 }
 
@@ -261,6 +264,29 @@ mod tests {
         let (card_played, mistake) = relaxed().choose_card_noted(&view, &Draw::always());
         assert_ne!(card_played, card("JH"));
         assert_eq!(mistake, Some(Mistake::ForgotTrumpCount));
+    }
+
+    #[test]
+    fn a_bid_mistake_still_bids_too_high_with_the_learned_evaluation() {
+        // Three clubs and three spades: bidding is worth 5 points less than passing.
+        let model = crate::bot::bid_model::test_linear(
+            &(0..8)
+                .map(|input| (input, 10.0))
+                .chain([(35, -10.0)])
+                .collect::<Vec<_>>(),
+            0.0,
+        );
+        let bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(1)));
+        let mut view = bidding.auction_view(bidding.active_seat());
+        view.hand = cards("JC 9C AC JS 9S AS 7H 8D");
+        let strategy = MistakeStrategy::with_base(RuleBasedStrategy::new().with_bid_model(model));
+        assert_eq!(strategy.decide_auction(&view), AuctionDecision::Pass);
+        let (decision, mistake) = strategy.decide_auction_noted(&view, &Draw::always());
+        assert!(
+            matches!(decision, AuctionDecision::Bid { .. }),
+            "{decision:?}"
+        );
+        assert_eq!(mistake, Some(Mistake::BidTooHigh));
     }
 
     fn classic_view(round: i32, upturned: &str, hand: &str) -> AuctionView {

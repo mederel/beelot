@@ -64,6 +64,11 @@ impl BidModel {
         Ok(model)
     }
 
+    /// Whether the model reads the inputs [`encode`] writes.
+    pub fn fits(&self) -> bool {
+        self.layers[0].weights[0].len() == INPUTS
+    }
+
     /// The model shipped in the binary, or `None` when it is unusable: the bots then bid by the
     /// rules.
     pub fn embedded() -> Option<&'static BidModel> {
@@ -72,7 +77,7 @@ impl BidModel {
             .get_or_init(|| {
                 BidModel::from_json(include_str!("bid_model.json"))
                     .ok()
-                    .filter(|model| model.layers[0].weights[0].len() == INPUTS)
+                    .filter(|model| model.fits())
             })
             .as_ref()
     }
@@ -110,6 +115,19 @@ impl BidModel {
     pub fn pass_value(&self, view: &AuctionView) -> f64 {
         self.value(view, view.highest_bid_suit.unwrap_or(Trump::Clubs), 0)
     }
+}
+
+/// A linear model for tests: the weights at the given inputs, and a bias.
+#[cfg(test)]
+pub(crate) fn test_linear(weights: &[(usize, f32)], bias: f32) -> &'static BidModel {
+    let mut row = vec![0.0f32; INPUTS];
+    for &(input, weight) in weights {
+        row[input] = weight;
+    }
+    let json = format!(
+        r#"{{"inputs_version":1,"seed":0,"layers":[{{"weights":[{row:?}],"bias":[{bias}]}}]}}"#
+    );
+    Box::leak(Box::new(BidModel::from_json(&json).unwrap()))
 }
 
 /// The model's inputs: the hand's 32 cards, the suits taken in order from the trump so that one
