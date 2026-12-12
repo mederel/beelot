@@ -15,6 +15,7 @@ use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use super::BotStrategy;
+use super::bid_model::BidModel;
 use super::bid_rollout;
 use super::memory::CardMemory;
 use super::prior::Prior;
@@ -53,6 +54,9 @@ pub struct SamplingStrategy {
     bid_samples: usize,
     /// Whether the samples follow what the auction and the discards reveal (US-238).
     inference: bool,
+    /// The learned bid evaluation (US-241): ranks the contracts, joins the rollouts' mean and
+    /// bids alone when the time leaves too few samples.
+    bid_model: Option<&'static BidModel>,
 }
 
 impl SamplingStrategy {
@@ -85,6 +89,7 @@ impl SamplingStrategy {
             first_searched_trick,
             bid_samples: DEFAULT_BID_SAMPLES,
             inference: true,
+            bid_model: None,
         }
     }
 
@@ -102,6 +107,19 @@ impl SamplingStrategy {
     /// how the arena's `no-inference` bot measures the bias.
     pub fn with_inference(mut self, inference: bool) -> Self {
         self.inference = inference;
+        self
+    }
+
+    /// The same strategy bidding with the given learned evaluation (US-241); a model that does
+    /// not fit the inputs is not used.
+    pub fn with_bid_model(mut self, model: &'static BidModel) -> Self {
+        self.bid_model = model.fits().then_some(model);
+        self
+    }
+
+    /// The same, with the model embedded in the binary, if it is usable.
+    pub fn with_learned_bidding(mut self) -> Self {
+        self.bid_model = BidModel::embedded();
         self
     }
 
@@ -128,20 +146,29 @@ impl SamplingStrategy {
             .budget
             .and_then(|budget| Instant::now().checked_add(budget));
         let mut random = SplitMix64::new(self.seed ^ auction_fingerprint(view));
+        let margin = match self.bid_model {
+            Some(_) => self.style.learned_margin(),
+            None => self.style.rollout_margin(),
+        };
         match bid_rollout::best_bid(
             view,
             &self.rollout_rules,
             self.bid_samples,
             deadline,
             &mut random,
-            self.style.rollout_margin(),
+            margin,
+            self.bid_model,
         ) {
             Some(Some(choice)) => AuctionDecision::Bid {
                 value: choice.value,
                 trump: choice.trump,
             },
             Some(None) => self.rules.coinche_or_pass(view),
-            None => rule,
+            // Too little time for rollouts: the model alone, or else the rules.
+            None => match self.bid_model {
+                Some(model) => self.rules.with_bid_model(model).decide_auction(view),
+                None => rule,
+            },
         }
     }
 
@@ -815,6 +842,69 @@ mod tests {
         for risk in [-0.15, 0.15] {
             assert_eq!(best_index(&[10, 20], &[100, 400], 1, risk), 1);
         }
+    }
+
+    // The learned bidding (US-241).
+
+    fn bidding_view(hand: &str) -> AuctionView {
+        let bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(1)));
+        let mut view = bidding.auction_view(bidding.active_seat());
+        view.hand = hand
+            .split_whitespace()
+            .map(|code| code.parse().unwrap())
+            .collect();
+        view
+    }
+
+    #[test]
+    fn with_too_few_samples_the_learned_model_bids_alone() {
+        // Every bid is worth more than passing, the higher the better; the rules pass this hand.
+        let model = crate::bot::bid_model::test_linear(&[(35, 100.0)], 0.0);
+        let view = bidding_view("7C 8C 7D 8D 7H 8H 7S 8S");
+        let strategy =
+            SamplingStrategy::with_settings(1, 50, Some(Duration::ZERO), 3).with_bid_model(model);
+        assert_eq!(
+            SamplingStrategy::with_settings(1, 50, Some(Duration::ZERO), 3).decide_auction(&view),
+            AuctionDecision::Pass
+        );
+        assert_eq!(
+            strategy.decide_auction(&view),
+            AuctionDecision::Bid {
+                value: 160,
+                trump: Trump::Clubs
+            }
+        );
+    }
+
+    #[test]
+    fn the_model_can_veto_a_bid_the_rollouts_like() {
+        let view = bidding_view("JS 9S AS 10S KS QS JH 9H");
+        let plain = SamplingStrategy::with_settings(1, 50, None, 3).with_bid_samples(40);
+        assert!(matches!(
+            plain.decide_auction(&view),
+            AuctionDecision::Bid { .. }
+        ));
+        let veto = crate::bot::bid_model::test_linear(&[(35, -1000.0)], 0.0);
+        assert_eq!(
+            plain.with_bid_model(veto).decide_auction(&view),
+            AuctionDecision::Pass
+        );
+    }
+
+    #[test]
+    fn the_same_view_gets_the_same_call_with_the_model() {
+        let model = crate::bot::bid_model::test_linear(
+            &(0..8).map(|input| (input, 10.0)).collect::<Vec<_>>(),
+            0.0,
+        );
+        let view = bidding_view("JS 9S AS 10S KS 7H 8D 8C");
+        let call = || {
+            SamplingStrategy::with_settings(1, 50, None, 3)
+                .with_bid_samples(40)
+                .with_bid_model(model)
+                .decide_auction(&view)
+        };
+        assert_eq!(call(), call());
     }
 
     #[test]

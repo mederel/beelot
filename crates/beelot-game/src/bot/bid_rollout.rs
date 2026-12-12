@@ -8,6 +8,7 @@
 
 use std::time::Instant;
 
+use super::bid_model::BidModel;
 use super::rule_based::RuleBasedStrategy;
 use super::turns::play_turn;
 use crate::bidding::AuctionView;
@@ -24,6 +25,41 @@ pub(crate) const BID_MARGIN: f64 = 12.0;
 /// Fewer samples than this are too few to compare contracts: the bot bids by the rules.
 pub(crate) const MIN_SAMPLES: usize = 24;
 
+/// How many contracts the learned evaluation passes on to the rollouts (US-241); fitted in the arena.
+pub(crate) const MODEL_KEEP: usize = 2;
+/// The weight of the rollouts' mean in the blend with the learned evaluation, the model having
+/// the rest; fitted in the arena.
+pub(crate) const MODEL_WEIGHT: f64 = 0.5;
+
+/// The `keep` contracts the model values most (the best level of each), in the order of `contracts`
+/// among equals.
+pub(crate) fn kept_contracts(
+    model: &BidModel,
+    view: &AuctionView,
+    contracts: &[Trump],
+    keep: usize,
+) -> Vec<Trump> {
+    let first_level = MIN_BID.max(view.highest_bid + 10);
+    let mut ranked: Vec<(f64, usize)> = contracts
+        .iter()
+        .enumerate()
+        .map(|(index, &trump)| {
+            let best = (first_level..=MAX_BID)
+                .step_by(10)
+                .map(|level| model.value(view, trump, level))
+                .fold(f64::NEG_INFINITY, f64::max);
+            (best, index)
+        })
+        .collect();
+    ranked.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    ranked.truncate(keep);
+    ranked.sort_by_key(|&(_, index)| index);
+    ranked
+        .into_iter()
+        .map(|(_, index)| contracts[index])
+        .collect()
+}
+
 /// The contract the rollouts favour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Choice {
@@ -34,6 +70,10 @@ pub struct Choice {
 /// `margin` is how much the bid must beat letting the auction go by: [`BID_MARGIN`] for a
 /// balanced bot, another value for another style (US-239).
 ///
+/// With a `model` (US-241) only the [`MODEL_KEEP`] contracts it values most are rolled out, and
+/// each bid and passing are valued at [`MODEL_WEIGHT`] of the rollouts' mean and the rest of the
+/// model's value.
+///
 /// `Some(Some(bid))` for the best bid, `Some(None)` when passing (or coinching) is expected to
 /// score at least as well, and `None` when the budget allowed fewer than [`MIN_SAMPLES`] samples.
 pub(crate) fn best_bid(
@@ -43,16 +83,20 @@ pub(crate) fn best_bid(
     deadline: Option<Instant>,
     random: &mut SplitMix64,
     margin: f64,
+    model: Option<&BidModel>,
 ) -> Option<Option<Choice>> {
     let first_level = MIN_BID.max(view.highest_bid + 10);
     if first_level > MAX_BID {
         return Some(None);
     }
     let levels: Vec<i32> = (first_level..=MAX_BID).step_by(10).collect();
-    let contracts: Vec<Trump> = Trump::ALL
+    let mut contracts: Vec<Trump> = Trump::ALL
         .into_iter()
         .filter(|trump| trump.suit_contract() || view.all_trumps)
         .collect();
+    if let Some(model) = model {
+        contracts = kept_contracts(model, view, &contracts, MODEL_KEEP);
+    }
     let team = Team::of(view.seat);
     // Per contract and level: the sum of the scores of the samples.
     let mut totals = vec![vec![0i64; levels.len()]; contracts.len()];
@@ -78,7 +122,10 @@ pub(crate) fn best_bid(
     let mut best: Option<(f64, Choice)> = None;
     for (index, &trump) in contracts.iter().enumerate() {
         for (&level, &total) in levels.iter().zip(&totals[index]) {
-            let mean = total as f64 / done as f64;
+            let mut mean = total as f64 / done as f64;
+            if let Some(model) = model {
+                mean = blend(mean, model.value(view, trump, level));
+            }
             if best.is_none_or(|(best_mean, _)| mean > best_mean) {
                 best = Some((
                     mean,
@@ -90,11 +137,19 @@ pub(crate) fn best_bid(
             }
         }
     }
-    let passing = passing_total as f64 / done as f64;
+    let mut passing = passing_total as f64 / done as f64;
+    if let Some(model) = model {
+        passing = blend(passing, model.pass_value(view));
+    }
     Some(
         best.filter(|(mean, _)| *mean > passing + margin)
             .map(|(_, choice)| choice),
     )
+}
+
+/// The rollouts' mean joined with the learned evaluation's value.
+fn blend(rollouts: f64, model: f64) -> f64 {
+    MODEL_WEIGHT * rollouts + (1.0 - MODEL_WEIGHT) * model
 }
 
 /// The unseen cards dealt at random to the other seats, eight each.
@@ -190,5 +245,27 @@ pub fn score_for(
         difference
     } else {
         -difference
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::bidding::BiddingState;
+    use crate::bot::bid_model::test_linear;
+    use crate::card::Variant;
+
+    #[test]
+    fn the_model_ranking_keeps_only_the_best_contracts() {
+        let model = test_linear(&(0..8).map(|input| (input, 10.0)).collect::<Vec<_>>(), 0.0);
+        let bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(1)));
+        let mut view = bidding.auction_view(bidding.active_seat());
+        view.hand = "JS 9S AS 10S KS 7H 8H 8D"
+            .split_whitespace()
+            .map(|code| code.parse().unwrap())
+            .collect();
+        // Five spades are worth 50, two hearts 20, one diamond 10, no clubs 0.
+        let kept = kept_contracts(model, &view, &Trump::ALL, 2);
+        assert_eq!(kept, vec![Trump::Hearts, Trump::Spades]);
     }
 }
