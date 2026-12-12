@@ -575,7 +575,7 @@ export const fr: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Une partie entière contre trois bots, avec le coach à vos côtés.",
   "Play a free game": "Jouer une partie libre",
   "What a trick is": "Ce qu'est un pli",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.":
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
     "Chaque joueur pose une carte, et la plus forte carte de la couleur demandée remporte le pli.",
   "The trump suit and its jack": "L'atout et son valet",
   "A trump beats every other suit, and the jack is the strongest trump.": "Un atout bat toutes les autres couleurs, et le valet est le plus fort des atouts.",
@@ -591,11 +591,11 @@ export const fr: Dictionary = {
     "À vous d'annoncer : prenez la couleur si votre main y est forte (le valet et le neuf, ou un as et plusieurs cartes de la couleur). Sinon, passez.",
   "Watch the bots play: your turn comes next.": "Regardez jouer les bots : c'est bientôt à vous.",
   "The only card you may play": "La seule carte que vous pouvez jouer",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Vous entamez : commencez à l'atout. {0} est votre meilleur atout : il fait tomber les atouts adverses et vous garde la main.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} est la plus forte carte de sa couleur encore en jeu : elle fera le pli à coup sûr. Jouez-la maintenant, avant qu'elle ne soit battue.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Entamez par une petite carte : {0} ne vous coûte presque rien et laisse votre partenaire ou vos grosses cartes gagner plus tard.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Votre partenaire est sûr de faire ce pli, les points sont pour vous : ajoutez {0}, cette carte rapporte des points.",
@@ -616,15 +616,15 @@ export const fr: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Pas {1} : {0} met plus de points dans le pli de votre partenaire.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Pas {1} : cette carte vaut plus que {0} et ce pli n'en a pas besoin. Gardez-la pour plus tard.",
-  "Not {1}: lead your strongest trump first, {0}.": "Pas {1} : jouez d'abord votre atout le plus fort, {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Pas {1} : c'est un atout, gardez vos atouts. Entamez plutôt avec {0}.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1} est aussi une carte maîtresse, mais {0} peut passer d'abord : attendre ne coûte rien.",
+  "Not {1}: play your strongest trump first, {0}.": "Pas {1} : jouez d'abord votre atout le plus fort, {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Pas {1} : c'est un atout, gardez vos atouts. Entamez plutôt avec {0}.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1} est aussi sûre de gagner, mais jouez {0} d'abord : attendre ne coûte rien.",
   "Not {1}: begin with a trump, {0}.": "Pas {1} : commencez par un atout, {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Pas {1} : cette carte n'est pas sûre de gagner, alors que {0} est maîtresse.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Pas {1} : cette carte peut être battue, alors que {0} est sûre de gagner.",
   "Not {1}: {0} is the better play for this round.": "Pas {1} : {0} est le meilleur coup pour cette manche.",
-  "You must play a card of the suit led when you have one.": "Vous devez jouer la couleur demandée si vous en avez.",
+  "You must play a card of the suit played first when you have one.": "Vous devez jouer la couleur demandée si vous en avez.",
   "Cut with a trump": "Couper à l'atout",
-  "No card of the suit led? Win the trick with your smallest trump.": "Pas de la couleur demandée ? Gagnez le pli avec votre plus petit atout.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Pas de carte de la couleur demandée ? Coupez : gagnez le pli avec votre plus petit atout.",
   "Leave it to your partner": "Laisser faire votre partenaire",
   "When your partner is winning, do not take the trick from them.": "Quand votre partenaire gagne, ne lui prenez pas le pli.",
   "When your partner's trick is safe, put your points in it.": "Quand le pli de votre partenaire est sûr, mettez-y vos points.",

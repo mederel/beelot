@@ -572,7 +572,7 @@ export const nl: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Een heel spel tegen drie bots, met de coach naast u.",
   "Play a free game": "Speel een vrij spel",
   "What a trick is": "Wat een slag is",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.":
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
     "Elke speler legt één kaart neer, en de hoogste kaart van de uitgespeelde kleur wint de slag.",
   "The trump suit and its jack": "De troefkleur en haar boer",
   "A trump beats every other suit, and the jack is the strongest trump.": "Een troef verslaat elke andere kleur, en de boer is de sterkste troef.",
@@ -588,11 +588,11 @@ export const nl: Dictionary = {
     "Uw bod: neem de kleur als uw hand er sterk in is (de boer en de negen, of een aas en meerdere kaarten van de kleur). Anders past u.",
   "Watch the bots play: your turn comes next.": "Kijk hoe de bots spelen: u bent zo aan de beurt.",
   "The only card you may play": "De enige kaart die u mag spelen",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "U komt uit, begin dus met troef. {0} is uw sterkste troef: hij trekt de troeven van de tegenstanders eruit en houdt u aan de leiding.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} is de hoogste kaart van haar kleur die nog in het spel is, dus de slag is zeker. Speel haar nu, voordat ze verslagen kan worden.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Kom uit met een lage kaart: {0} kost u bijna niets en laat uw partner of uw sterke kaarten later winnen.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Uw partner wint deze slag zeker, de punten zijn dus voor u: leg {0} erbij, die kaart is punten waard.",
@@ -611,15 +611,15 @@ export const nl: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Niet {1}: {0} legt meer punten in de slag van uw partner.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Niet {1}: die kaart is meer waard dan {0} en deze slag heeft haar niet nodig. Bewaar haar voor later.",
-  "Not {1}: lead your strongest trump first, {0}.": "Niet {1}: speel eerst uw sterkste troef, {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Niet {1}: dat is een troef, bewaar uw troeven. Kom liever uit met {0}.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1} is ook een meesterkaart, maar {0} mag net zo goed eerst: wachten kost niets.",
+  "Not {1}: play your strongest trump first, {0}.": "Niet {1}: speel eerst uw sterkste troef, {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Niet {1}: dat is een troef, bewaar uw troeven. Kom liever uit met {0}.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1} wint ook zeker, maar speel eerst {0}: wachten kost niets.",
   "Not {1}: begin with a trump, {0}.": "Niet {1}: begin met een troef, {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Niet {1}: die kaart wint niet zeker, terwijl {0} een meesterkaart is.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Niet {1}: die kaart kan nog verslagen worden, terwijl {0} zeker wint.",
   "Not {1}: {0} is the better play for this round.": "Niet {1}: {0} is de betere zet voor deze ronde.",
-  "You must play a card of the suit led when you have one.": "U moet de gevraagde kleur spelen als u die heeft.",
+  "You must play a card of the suit played first when you have one.": "U moet de gevraagde kleur spelen als u die heeft.",
   "Cut with a trump": "Troeven",
-  "No card of the suit led? Win the trick with your smallest trump.": "Geen kaart van de gevraagde kleur? Win de slag met uw kleinste troef.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Geen kaart van de gevraagde kleur? Troeven maar: win de slag met uw kleinste troef.",
   "Leave it to your partner": "Laat het aan uw partner",
   "When your partner is winning, do not take the trick from them.": "Als uw partner wint, neem de slag dan niet van hem af.",
   "When your partner's trick is safe, put your points in it.": "Als de slag van uw partner veilig is, leg dan uw punten erin.",

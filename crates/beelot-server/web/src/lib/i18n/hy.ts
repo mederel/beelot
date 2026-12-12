@@ -547,7 +547,7 @@ export const hy: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Ամբողջական խաղ երեք բոտերի դեմ՝ մարզիչը քո կողքին։",
   "Play a free game": "Խաղալ ազատ խաղ",
   "What a trick is": "Ինչ է կաշառքը",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.":
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
     "Յուրաքանչյուր խաղացող դնում է մեկ քարտ, և տրված գույնի ամենաբարձր քարտը վերցնում է կաշառքը։",
   "The trump suit and its jack": "Կոզրը և նրա վալետը",
   "A trump beats every other suit, and the jack is the strongest trump.": "Կոզրը հաղթում է մյուս բոլոր գույներին, իսկ վալետը ամենաուժեղ կոզրն է։",
@@ -563,11 +563,11 @@ export const hy: Dictionary = {
     "Քո հայտը․ վերցրու գույնը, եթե ձեռքդ ուժեղ է այդ գույնում (վալետն ու ինը, կամ տուզ և այդ գույնի մի քանի քարտ)։ Այլապես պաս ասա։",
   "Watch the bots play: your turn comes next.": "Դիտիր, թե ինչպես են խաղում բոտերը․ քո հերթը հաջորդն է։",
   "The only card you may play": "Միակ քարտը, որը կարող ես խաղալ",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Դու ես սկսում, ուրեմն սկսիր կոզրով։ {0}-ը քո ամենաուժեղ կոզրն է․ այն դուրս է հանում մրցակիցների կոզրերը և պահում խաղարկության վերահսկողությունը։",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0}-ը իր գույնի ամենաբարձր քարտն է, որը դեռ խաղում է, ուստի անպայման կհաղթի։ Խաղա այն հիմա, մինչև այն կարող են գերազանցել։",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Սկսիր որևէ գույնի ցածր քարտով․ {0}-ը քեզ գրեթե ոչինչ չարժե և թույլ է տալիս զուգընկերոջդ կամ ուժեղ քարտերիդ հաղթել ավելի ուշ։",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Զուգընկերդ անպայման կվերցնի այս կաշառքը, ուրեմն միավորները ձերն են․ ավելացրու {0}-ը, այդ քարտն արժե միավորներ։",
@@ -587,15 +587,15 @@ export const hy: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Ոչ {1}․ {0}-ը ավելի շատ միավոր է դնում զուգընկերոջդ կաշառքում։",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Ոչ {1}․ այդ քարտն ավելի արժե, քան {0}-ը, և այս կաշառքին այն պետք չէ։ Պահիր այն հետագայի համար։",
-  "Not {1}: lead your strongest trump first, {0}.": "Ոչ {1}․ նախ խաղա քո ամենաուժեղ կոզրը՝ {0}-ը։",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Ոչ {1}․ դա կոզր է, պահիր կոզրերդ։ Փոխարենը սկսիր {0}-ով։",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1}-ը նույնպես գլխավոր քարտ է, բայց {0}-ը կարող է առաջինը գնալ․ սպասելը ոչինչ չարժե։",
+  "Not {1}: play your strongest trump first, {0}.": "Ոչ {1}․ նախ խաղա քո ամենաուժեղ կոզրը՝ {0}-ը։",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Ոչ {1}․ դա կոզր է, պահիր կոզրերդ։ Փոխարենը սկսիր {0}-ով։",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1}-ն էլ անպայման կհաղթի, բայց սկսիր {0}-ով․ սպասելը ոչինչ չարժե։",
   "Not {1}: begin with a trump, {0}.": "Ոչ {1}․ սկսիր կոզրով՝ {0}-ով։",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Ոչ {1}․ այդ քարտն անպայման չի հաղթի, մինչդեռ {0}-ը գլխավոր քարտ է։",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Ոչ {1}․ այդ քարտը կարող են հաղթել, մինչդեռ {0}-ն անպայման կհաղթի։",
   "Not {1}: {0} is the better play for this round.": "Ոչ {1}․ {0}-ը ավելի լավ քայլ է այս խաղարկության համար։",
-  "You must play a card of the suit led when you have one.": "Պետք է խաղաս տրված գույնի քարտ, երբ ունես այն։",
+  "You must play a card of the suit played first when you have one.": "Պետք է խաղաս տրված գույնի քարտ, երբ ունես այն։",
   "Cut with a trump": "Կտրիր կոզրով",
-  "No card of the suit led? Win the trick with your smallest trump.": "Տրված գույնի քարտ չունե՞ս։ Վերցրու կաշառքը ամենափոքր կոզրովդ։",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Տրված գույնի քարտ չունե՞ս։ Կտրիր․ վերցրու կաշառքը ամենափոքր կոզրովդ։",
   "Leave it to your partner": "Թող զուգընկերոջդ",
   "When your partner is winning, do not take the trick from them.": "Երբ զուգընկերդ հաղթում է, մի խլիր կաշառքը նրանից։",
   "When your partner's trick is safe, put your points in it.": "Երբ զուգընկերոջդ կաշառքն ապահով է, դիր քո միավորները նրա մեջ։",

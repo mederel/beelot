@@ -569,7 +569,7 @@ export const ar: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "مباراة كاملة ضد ثلاثة بوتات، والمدرب إلى جانبك.",
   "Play a free game": "العب لعبة حرة",
   "What a trick is": "ما هي الأكلة",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.": "يضع كل لاعب بطاقة واحدة، وتربح الأكلة أعلى بطاقة من لون اللعب.",
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.": "يضع كل لاعب بطاقة واحدة، وتربح الأكلة أعلى بطاقة من لون اللعب.",
   "The trump suit and its jack": "لون الأتو وولده",
   "A trump beats every other suit, and the jack is the strongest trump.": "بطاقة الأتو تتفوق على كل لون آخر، والولد هو أقوى أتو.",
   "Card points": "نقاط البطاقات",
@@ -584,11 +584,11 @@ export const ar: Dictionary = {
     "إعلانك: خذ اللون إن كانت يدك قوية فيه (الجاك والتسعة، أو آس وعدة بطاقات من اللون). وإلا فتجوز.",
   "Watch the bots play: your turn comes next.": "شاهد البوتات يلعبون: دورك التالي.",
   "The only card you may play": "البطاقة الوحيدة التي يمكنك لعبها",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "أنت تبدأ، فابدأ بالأتو. {0} أقوى أتو لديك: يسحب أتوت الخصوم ويبقي السيطرة على الجولة.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} أعلى بطاقة في لونها لا تزال في اللعب، لذا ستفوز حتمًا. العبها الآن قبل أن تُهزم.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "ابدأ ببطاقة ضعيفة من لون: {0} لا تكلفك شيئًا تقريبًا وتدع شريكك أو بطاقاتك القوية تفوز لاحقًا.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "شريكك سيفوز بهذه الأكلة حتمًا، فالنقاط لكم: أضِف {0}، فهذه البطاقة تساوي نقاطًا.",
@@ -606,15 +606,15 @@ export const ar: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "ليس {1}: {0} يضع نقاطًا أكثر في أكلة شريكك.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "ليس {1}: هذه البطاقة تساوي أكثر من {0} وهذه الأكلة لا تحتاجها. احتفظ بها لوقت لاحق.",
-  "Not {1}: lead your strongest trump first, {0}.": "ليس {1}: ابدأ بأقوى أتو لديك أولًا، {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "ليس {1}: تلك بطاقة أتو، احتفظ بأتواتك. ابدأ بـ{0} بدلًا منها.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1} بطاقة مضمونة أيضًا، لكن {0} يمكنها أن تبدأ: الانتظار لا يكلف شيئًا.",
+  "Not {1}: play your strongest trump first, {0}.": "ليس {1}: ابدأ بأقوى أتو لديك أولًا، {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "ليس {1}: تلك بطاقة أتو، احتفظ بأتواتك. ابدأ بـ{0} بدلًا منها.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1} مضمونة الفوز أيضًا، لكن العب {0} أولًا: الانتظار لا يكلف شيئًا.",
   "Not {1}: begin with a trump, {0}.": "ليس {1}: ابدأ بأتو، {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "ليس {1}: تلك البطاقة ليست مضمونة الفوز، بينما {0} مضمونة.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "ليس {1}: تلك البطاقة قد تُهزم، بينما {0} مضمونة الفوز.",
   "Not {1}: {0} is the better play for this round.": "ليس {1}: {0} اللعب الأفضل لهذه الجولة.",
-  "You must play a card of the suit led when you have one.": "يجب أن تلعب بطاقة من لون اللعب حين تملك واحدة.",
+  "You must play a card of the suit played first when you have one.": "يجب أن تلعب بطاقة من لون اللعب حين تملك واحدة.",
   "Cut with a trump": "اقطع بالأتو",
-  "No card of the suit led? Win the trick with your smallest trump.": "لا تملك بطاقة من لون اللعب؟ اربح الأكلة بأصغر أتو لديك.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "لا تملك بطاقة من لون اللعب؟ اقطع: اربح الأكلة بأصغر أتو لديك.",
   "Leave it to your partner": "اترك الأمر لشريكك",
   "When your partner is winning, do not take the trick from them.": "حين يكون شريكك رابحًا، لا تأخذ الأكلة منه.",
   "When your partner's trick is safe, put your points in it.": "حين تكون أكلة شريكك مضمونة، ضع نقاطك فيها.",

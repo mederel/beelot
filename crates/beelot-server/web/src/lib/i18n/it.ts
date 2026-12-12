@@ -559,7 +559,8 @@ export const it: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Una partita intera contro tre bot, con il coach al tuo fianco.",
   "Play a free game": "Gioca una partita libera",
   "What a trick is": "Cos'è una presa",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.": "Ogni giocatore gioca una carta, e la carta più alta del seme d'uscita vince la presa.",
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
+    "Ogni giocatore gioca una carta, e la carta più alta del seme d'uscita vince la presa.",
   "The trump suit and its jack": "La briscola e il suo fante",
   "A trump beats every other suit, and the jack is the strongest trump.": "Una briscola batte ogni altro seme, e il fante è la briscola più forte.",
   "Card points": "I punti delle carte",
@@ -574,11 +575,11 @@ export const it: Dictionary = {
     "La tua dichiarazione: prendi il seme se la tua mano è forte in quel seme (il fante e il nove, o un asso e diverse carte del seme). Altrimenti passa.",
   "Watch the bots play: your turn comes next.": "Guarda giocare i bot: poi tocca a te.",
   "The only card you may play": "L'unica carta che puoi giocare",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Sei di mano, quindi comincia con le briscole. {0} è la tua briscola più forte: fa uscire le briscole degli avversari e mantiene il controllo della mano.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} è la carta più alta del suo seme ancora in gioco, quindi vince di sicuro. Giocala ora, prima che possa essere battuta.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Esci con una carta bassa di un seme: {0} non ti costa quasi nulla e lascia vincere più tardi il tuo compagno o le tue carte forti.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Il tuo compagno vincerà di sicuro questa presa, quindi i punti sono vostri: aggiungi {0}, quella carta vale punti.",
@@ -598,15 +599,15 @@ export const it: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Non {1}: {0} mette più punti nella presa del tuo compagno.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Non {1}: quella carta vale più di {0} e questa presa non ne ha bisogno. Tienila per dopo.",
-  "Not {1}: lead your strongest trump first, {0}.": "Non {1}: esci prima con la tua briscola più forte, {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Non {1}: è una briscola, tieni le tue briscole. Esci invece con {0}.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "Anche {1} è una carta padrona, ma {0} può benissimo andare prima: aspettare non costa nulla.",
+  "Not {1}: play your strongest trump first, {0}.": "Non {1}: esci prima con la tua briscola più forte, {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Non {1}: è una briscola, tieni le tue briscole. Esci invece con {0}.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "Anche {1} vince di sicuro, ma gioca prima {0}: aspettare non costa nulla.",
   "Not {1}: begin with a trump, {0}.": "Non {1}: comincia con una briscola, {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Non {1}: quella carta non è sicura di vincere, mentre {0} è padrona.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Non {1}: quella carta può essere battuta, mentre {0} vince di sicuro.",
   "Not {1}: {0} is the better play for this round.": "Non {1}: {0} è la giocata migliore per questa mano.",
-  "You must play a card of the suit led when you have one.": "Devi giocare una carta del seme d'uscita quando ne hai una.",
+  "You must play a card of the suit played first when you have one.": "Devi giocare una carta del seme d'uscita quando ne hai una.",
   "Cut with a trump": "Taglia con una briscola",
-  "No card of the suit led? Win the trick with your smallest trump.": "Nessuna carta del seme d'uscita? Vinci la presa con la tua briscola più piccola.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Nessuna carta del seme d'uscita? Taglia: vinci la presa con la tua briscola più piccola.",
   "Leave it to your partner": "Lascia fare al tuo compagno",
   "When your partner is winning, do not take the trick from them.": "Quando il tuo compagno sta vincendo, non portargli via la presa.",
   "When your partner's trick is safe, put your points in it.": "Quando la presa del tuo compagno è sicura, mettici i tuoi punti.",
