@@ -9,6 +9,8 @@
     variant?: "primary" | "secondary" | "ghost" | "danger";
     size?: "lg" | "md" | "sm";
     href?: string;
+    target?: string;
+    rel?: string;
     download?: boolean | string;
     block?: boolean;
     busy?: boolean;
