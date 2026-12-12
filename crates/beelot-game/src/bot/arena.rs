@@ -26,7 +26,7 @@ pub const ARENA_BOTS: [&str; 18] = [
     "challenging-cautious",
     "challenging-aggressive",
     "relaxed-mistakes",
-    "relaxed-learned",
+    "relaxed-rule-bidding",
     "challenging-learned",
     "baseline",
     "previous-play",
@@ -106,11 +106,15 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
         }),
         "cautious" => Box::new(StyledBot {
             name: "cautious",
-            strategy: RuleBasedStrategy::new().with_style(Style::Cautious),
+            strategy: RuleBasedStrategy::new()
+                .with_style(Style::Cautious)
+                .with_learned_bidding(),
         }),
         "aggressive" => Box::new(StyledBot {
             name: "aggressive",
-            strategy: RuleBasedStrategy::new().with_style(Style::Aggressive),
+            strategy: RuleBasedStrategy::new()
+                .with_style(Style::Aggressive)
+                .with_learned_bidding(),
         }),
         "challenging-cautious" => Box::new(ChallengingBot {
             name: "challenging-cautious",
@@ -120,9 +124,9 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
             name: "challenging-aggressive",
             strategy: challenging.with_style(Style::Aggressive),
         }),
-        "relaxed-learned" => Box::new(StyledBot {
-            name: "relaxed-learned",
-            strategy: RuleBasedStrategy::new().with_learned_bidding(),
+        "relaxed-rule-bidding" => Box::new(StyledBot {
+            name: "relaxed-rule-bidding",
+            strategy: RuleBasedStrategy::new(),
         }),
         "challenging-learned" => Box::new(ChallengingBot {
             name: "challenging-learned",
@@ -150,8 +154,14 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
 }
 
 /// The bot players use in the application.
-#[derive(Default)]
 struct CurrentBot(RuleBasedStrategy);
+
+impl Default for CurrentBot {
+    fn default() -> Self {
+        // Bidding by the learned evaluation, as the Relaxed level does (US-241).
+        Self(RuleBasedStrategy::new().with_learned_bidding())
+    }
+}
 
 impl ArenaBot for CurrentBot {
     fn name(&self) -> &'static str {
@@ -553,7 +563,7 @@ mod tests {
 
     #[test]
     fn the_learned_bots_are_arena_bots() {
-        for name in ["relaxed-learned", "challenging-learned"] {
+        for name in ["relaxed-rule-bidding", "challenging-learned"] {
             assert!(ARENA_BOTS.contains(&name), "{name}");
             assert_eq!(arena_bot(name).unwrap().name(), name);
         }
@@ -613,7 +623,7 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
-             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-learned, challenging-learned, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-rule-bidding, challenging-learned, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }

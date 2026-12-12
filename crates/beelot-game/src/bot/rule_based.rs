@@ -16,6 +16,10 @@ use crate::card::{Card, Rank, Seat, Suit, Trump, Variant};
 use crate::rules;
 use crate::scoring::{KAPUT_BID, PILOTTA_MAX_BID};
 
+/// A bid mistake (US-240) of `n` points of the rules' estimate asks the learned evaluation for `n` times
+/// this many points less: the margin of the model is wider than the rules', and a mistake of 10 or 20 points
+/// would rarely change a call.
+const LEARNED_SHORTFALL_FACTOR: f64 = 2.0;
 const MIN_BID: i32 = 80;
 const MAX_BID: i32 = 160;
 /// The highest Bazar Blot bid below kaput, which bots never bid (US-216).
@@ -353,8 +357,8 @@ impl RuleBasedStrategy {
     /// margin (US-241). A bid mistake (US-240) asks for that much less.
     fn learned_bid(&self, model: &BidModel, view: &AuctionView) -> Option<AuctionDecision> {
         let first_level = MIN_BID.max(view.highest_bid + 10);
-        let required =
-            model.pass_value(view) + self.style.learned_margin() - f64::from(self.bid_shortfall);
+        let required = model.pass_value(view) + self.style.learned_margin()
+            - f64::from(self.bid_shortfall) * LEARNED_SHORTFALL_FACTOR;
         let mut best: Option<(f64, i32, Trump)> = None;
         for trump in Trump::ALL {
             if !trump.suit_contract() && !view.all_trumps {
@@ -1642,12 +1646,9 @@ mod tests {
 
     use crate::bot::bid_model::test_linear as linear_model;
 
-    /// Ten points a card of the trump suit, 35 off whatever the bid.
+    /// Twenty points a card of the trump suit.
     fn suit_count_model() -> &'static BidModel {
-        linear_model(
-            &(0..8).map(|input| (input, 10.0)).collect::<Vec<_>>(),
-            -35.0,
-        )
+        linear_model(&(0..8).map(|input| (input, 20.0)).collect::<Vec<_>>(), 0.0)
     }
 
     fn learned() -> RuleBasedStrategy {
@@ -1656,7 +1657,7 @@ mod tests {
 
     #[test]
     fn learned_bid_beats_passing_by_the_margin() {
-        // Five spades are worth 15 points; passing is worth the clubs held, 10 - 35.
+        // Five spades are worth 100 points; passing is worth the clubs held, 20.
         let view = contree_view(0, None, None, false, "JS 9S AS 10S KS 7H 8D 8C");
         assert_eq!(
             learned().decide_auction(&view),
@@ -1667,30 +1668,27 @@ mod tests {
         );
     }
 
+    /// A model that values an all trumps bid `edge` points over passing, whatever the hand.
+    fn all_trumps_edge_model(edge: f64) -> &'static BidModel {
+        linear_model(&[(33, edge as f32)], 0.0)
+    }
+
     #[test]
     fn a_cautious_style_asks_for_a_bigger_edge_than_an_aggressive_one() {
-        // Three clubs and three spades: bidding is worth 5 points more than passing.
-        let model = linear_model(
-            &(0..8)
-                .map(|input| (input, 10.0))
-                .chain([(35, 10.0)])
-                .collect::<Vec<_>>(),
-            0.0,
-        );
-        let view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
+        let edge = Style::Balanced.learned_margin() + 5.0;
+        let mut view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
+        view.all_trumps = true;
         let bot = |style| {
             RuleBasedStrategy::new()
                 .with_style(style)
-                .with_bid_model(model)
+                .with_bid_model(all_trumps_edge_model(edge))
         };
-        assert!(matches!(
-            bot(Style::Balanced).decide_auction(&view),
-            AuctionDecision::Bid { .. }
-        ));
-        assert!(matches!(
-            bot(Style::Aggressive).decide_auction(&view),
-            AuctionDecision::Bid { .. }
-        ));
+        let bid = AuctionDecision::Bid {
+            value: 80,
+            trump: Trump::AllTrumps,
+        };
+        assert_eq!(bot(Style::Balanced).decide_auction(&view), bid);
+        assert_eq!(bot(Style::Aggressive).decide_auction(&view), bid);
         assert_eq!(
             bot(Style::Cautious).decide_auction(&view),
             AuctionDecision::Pass
@@ -1773,17 +1771,12 @@ mod tests {
 
     #[test]
     fn a_bid_mistake_bids_under_the_learned_margin() {
-        // Three clubs and three spades: bidding is worth 5 points less than passing, so the bot
-        // passes; a mistake of ten points bids.
-        let model = linear_model(
-            &(0..8)
-                .map(|input| (input, 10.0))
-                .chain([(35, -10.0)])
-                .collect::<Vec<_>>(),
-            0.0,
-        );
-        let view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
-        let strategy = RuleBasedStrategy::new().with_bid_model(model);
+        // All trumps is worth 5 points less than the margin asks, so the bot passes; a mistake of
+        // ten points bids.
+        let edge = Style::Balanced.learned_margin() - 5.0;
+        let mut view = contree_view(0, None, None, false, "JC 9C AC JS 9S AS 7H 8D");
+        view.all_trumps = true;
+        let strategy = RuleBasedStrategy::new().with_bid_model(all_trumps_edge_model(edge));
         assert_eq!(strategy.decide_auction(&view), AuctionDecision::Pass);
         assert!(matches!(
             strategy.with_bid_shortfall(10).decide_auction(&view),

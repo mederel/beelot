@@ -334,7 +334,7 @@ fn a_moroccan_run_plays_the_moroccan_rules_and_stays_fair() {
 #[test]
 fn the_learned_relaxed_bot_does_not_lose_to_the_rules() {
     for seed in [1, 2, 3] {
-        let report = run("relaxed-learned", "current", Variant::Contree, seed);
+        let report = run("current", "relaxed-rule-bidding", Variant::Contree, seed);
 
         assert!(
             report.point_difference > 0.0,

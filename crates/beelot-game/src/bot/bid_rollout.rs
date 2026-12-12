@@ -26,10 +26,10 @@ pub(crate) const BID_MARGIN: f64 = 12.0;
 pub(crate) const MIN_SAMPLES: usize = 24;
 
 /// How many contracts the learned evaluation passes on to the rollouts (US-241); fitted in the arena.
-pub(crate) const MODEL_KEEP: usize = 2;
+pub(crate) const MODEL_KEEP: usize = 3;
 /// The weight of the rollouts' mean in the blend with the learned evaluation, the model having
 /// the rest; fitted in the arena.
-pub(crate) const MODEL_WEIGHT: f64 = 0.5;
+pub(crate) const MODEL_WEIGHT: f64 = 0.25;
 
 /// The `keep` contracts the model values most (the best level of each), in the order of `contracts`
 /// among equals.

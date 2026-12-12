@@ -44,9 +44,10 @@ impl Style {
     }
 
     /// How many points the learned bid evaluation must find a bid worth over letting the auction
-    /// go (US-241), in score points.
+    /// go (US-241), in score points. The model overrates its best bid, as the best of many noisy
+    /// estimates, so even the balanced bot asks for 40 points (fitted in the arena).
     pub fn learned_margin(self) -> f64 {
-        self.pick(10.0, 0.0, -8.0)
+        self.pick(50.0, 40.0, 32.0)
     }
 
     /// The same for all trumps and no trumps.
