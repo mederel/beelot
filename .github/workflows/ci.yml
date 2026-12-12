@@ -834,7 +834,7 @@ jobs:
         run: |
           node .github/scripts/arena-summary.mjs bot-benchmark/base.txt bot-benchmark/pr.txt > bot-benchmark/comment.md
           {
-            printf '\n### Learned bidding (US-241)\n\n%s (bidding by the learned evaluation) against %s, 2000 duplicate deal pairs of Contr\u00e9e:\n\n%s\n' "\`current\`" "\`relaxed-rule-bidding\`" "\`\`\`"
+            printf '\n### Learned bidding (US-241)\n\n%s (bidding by the learned evaluation) against %s, 2000 duplicate deal pairs of Contrée:\n\n%s\n' "\`current\`" "\`relaxed-rule-bidding\`" "\`\`\`"
             cat bot-benchmark/learned.txt
             printf '%s\n' "\`\`\`"
           } >> bot-benchmark/comment.md
