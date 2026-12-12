@@ -19,7 +19,42 @@
     "**/.config/mise/locks/**"
   ],
   "dependencyDashboard": true,
+  "hostRules": [
+    {
+      "description": "Maven Central answered 429 (Too Many Requests) to the lookup of org.jetbrains.kotlin:kotlin-bom in the run of 2026-12-12: one request at a time, at most one a second.",
+      "matchHost": "repo.maven.apache.org",
+      "concurrentRequestLimit": 1,
+      "maxRequestsPerSecond": 1,
+      "maxRetryAfter": 120
+    }
+  ],
   "packageRules": [
+    {
+      "description": "The AndroidX, Android Gradle plugin and Android Browser Helper artifacts are published on Google's Maven repository only: Renovate does not ask Maven Central or the Gradle plugin portal for them (fewer requests, fewer 429s).",
+      "matchDatasources": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "androidx.**",
+        "com.android.**",
+        "com.google.androidbrowserhelper:**"
+      ],
+      "registryUrls": [
+        "https://dl.google.com/android/maven2/"
+      ]
+    },
+    {
+      "description": "The Kotlin BOM is published on Maven Central only.",
+      "matchDatasources": [
+        "maven"
+      ],
+      "matchPackageNames": [
+        "org.jetbrains.kotlin:kotlin-bom"
+      ],
+      "registryUrls": [
+        "https://repo.maven.apache.org/maven2"
+      ]
+    },
     {
       "description": "The runner images stay as they are: the package's glibc requirement follows the image it is built on, and the binary must keep running on Debian stable. Moving to a newer image is a decision for a person (see check-glibc.sh).",
       "matchDatasources": [
