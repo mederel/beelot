@@ -476,10 +476,17 @@ test.describe("the pages", () => {
     await expectLayout(page, "the privacy policy", { exemptions: EXEMPTIONS });
   });
 
-  test("the tutorial: the lessons and the first question", async ({ page }) => {
+  test("the tutorial: the course of lessons", async ({ page }) => {
     await serveApi(page);
     await page.goto("/tutorial", { waitUntil: "networkidle" });
     await expectLayout(page, "the tutorial", { exemptions: EXEMPTIONS });
+  });
+
+  test("the tutorial with the first lessons done", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("beelot.tutorial-lessons", JSON.stringify(["what-is-a-trick", "trump-and-jack"])));
+    await serveApi(page);
+    await page.goto("/tutorial", { waitUntil: "networkidle" });
+    await expectLayout(page, "the tutorial with two lessons done", { exemptions: EXEMPTIONS });
   });
 });
 

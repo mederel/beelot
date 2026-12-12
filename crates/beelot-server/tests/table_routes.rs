@@ -1120,7 +1120,7 @@ async fn a_tutorial_lesson_is_coached_over_http() {
             "POST",
             "/api/tutorial/tables",
             None,
-            json!({"lesson": "win-cheaply"}),
+            json!({"lesson": "trump-and-jack"}),
         ),
     )
     .await;
@@ -1130,13 +1130,13 @@ async fn a_tutorial_lesson_is_coached_over_http() {
         token: created["playerToken"].as_str().unwrap().into(),
     };
     let view = snapshot(&app, &player).await;
-    assert_eq!(view["tutorial"]["lesson"], "win-cheaply");
+    assert_eq!(view["tutorial"]["lesson"], "trump-and-jack");
     assert_eq!(view["board"]["allHands"].as_array().unwrap().len(), 4);
 
     let (status, body) = act(
         &app,
         &player,
-        json!({"type": "card", "rank": "A", "suit": "DIAMONDS"}),
+        json!({"type": "card", "rank": "A", "suit": "CLUBS"}),
     )
     .await;
     assert_eq!(status, StatusCode::CONFLICT, "{body}");
@@ -1145,7 +1145,7 @@ async fn a_tutorial_lesson_is_coached_over_http() {
     let view = accepted(
         &app,
         &player,
-        json!({"type": "card", "rank": "J", "suit": "DIAMONDS"}),
+        json!({"type": "card", "rank": "J", "suit": "CLUBS"}),
     )
     .await;
     assert!(view["tutorial"]["coach"].is_null(), "{view}");

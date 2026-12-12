@@ -1,4 +1,5 @@
-//! The tutorial's lessons (US-199): a fixed deal, a script of every card played and the plays the coach explains.
+//! The tutorial's course (US-199, US-257): six lessons, one idea each. A lesson is a whole round from its first trick: a
+//! fixed deal, a script of every card played and the plays the coach explains, which win the round for the player's side.
 //! A lesson starts in the play, with the player (seat 0) on the declaring team. Its explanations are derived from the
 //! cards by `beelot_game::bot::hints::explain_card`, so a lesson holds no text.
 
@@ -22,8 +23,9 @@ pub enum Tutorial {
 }
 
 /// A lesson. Seats are numbered in play order; the player is seat 0 and seat 2 is the partner. `hands` lists the four
-/// hands of eight cards by seat, `script` every card played in order (from the seat after the dealer), and `coached`
-/// the indexes of `script` that are the player's plays to coach.
+/// hands of eight cards by seat, `script` every card played in order (from the seat after the dealer) to the end of the
+/// round, and `coached` the indexes of `script` that are the player's plays to coach; the player's other plays of the
+/// script are the ones that finish the round won.
 #[derive(Debug)]
 pub struct Lesson {
     pub id: &'static str,
@@ -121,88 +123,88 @@ pub fn lesson(id: &str) -> Option<&'static Lesson> {
 
 static LESSONS: [Lesson; 6] = [
     Lesson {
-        id: "lead-trump",
+        id: "what-is-a-trick",
         dealer: 3,
-        trump: Suit::Hearts,
+        trump: Suit::Clubs,
         hands: [
-            "JH 9H 7C 8C KD 7D 8S AC",
-            "8H 10H QC KC 8D 9D 7S 10S",
-            "AH 7H JC 9C AD QD JS QS",
-            "QH KH 9S 10C JD 10D KS AS",
+            "9D 9S AD KC QC 10C 8C 9C",
+            "JS 8S 7C 7D AH 7S JD 8H",
+            "10H AS KS AC JC JH 10S QD",
+            "7H 8D KD QH 9H KH 10D QS",
         ],
-        script: "JH 8H 7H QH 9H 10H AH KH",
+        script: "AD 7D QD 8D 9D JD AC KD JC 7H 8C 7C AS QS 9S 7S 10S 9H QC 8S KC 8H 10H QH 10C JS JH KH",
+        coached: &[0, 4],
+        teaches: CardReason::CashMaster,
+    },
+    Lesson {
+        id: "trump-and-jack",
+        dealer: 3,
+        trump: Suit::Clubs,
+        hands: [
+            "7C 8C QS 7S JC AC 10D 10H",
+            "7D 9S 9C JH JD 8S 9H AH",
+            "AS KS JS KC 10S QC 10C QD",
+            "KH 7H QH 8H 9D KD AD 8D",
+        ],
+        script: "JC 9C QC 7H AC 7D KC 8H 7S 8S KS 8D AS 9D QS 9S 10S QH 10D 9H JS KH 10H JD QD KD 7C JH",
         coached: &[0, 4],
         teaches: CardReason::LeadTrumps,
     },
     Lesson {
-        id: "win-cheaply",
+        id: "card-points",
         dealer: 0,
-        trump: Suit::Clubs,
+        trump: Suit::Spades,
         hands: [
-            "JD AD 7H 8H 7S 8S JC 9C",
-            "9D QD 9H JH 9S JS 7C 8C",
-            "8D KD 10H QH 10S QS 10C QC",
-            "7D 10D KH AH KS AS KC AC",
+            "JC QC JS 10C 9S 10S 8S 8C",
+            "10H 7D JD 9D 9C 8D QD KH",
+            "KS AD QH 7S AC QS 7H 8H",
+            "AH KC 9H AS JH 10D KD 7C",
         ],
-        script: "9D 8D 7D JD AD QD KD 10D",
-        coached: &[3, 4],
-        teaches: CardReason::WinCheaply,
+        script: "7D AD KD 10C AC 7C QC 9C 7H AH 8S KH JS 8D 7S AS 9S 9D QS 9H 8C JD KS KC 8H JH 10S 10H",
+        coached: &[3, 6],
+        teaches: CardReason::GivePoints,
     },
     Lesson {
         id: "follow-suit",
-        dealer: 0,
-        trump: Suit::Hearts,
+        dealer: 2,
+        trump: Suit::Diamonds,
         hands: [
-            "QS JH 9H 7C 8C AH 7D 8D",
-            "AS 10S KS 7H KD KC AC AD",
-            "7S 9S 8H 10H 9C 10C 9D 10D",
-            "8S JS QH KH JC QC JD QD",
+            "AD KD AC AH 10D QD 9C 9S",
+            "9H JC 7S 8D JH KS KC 7H",
+            "JS 8S 9D 7C AS QS JD 10H",
+            "10S QC 10C 8C 8H QH 7D KH",
         ],
-        script: "AS 7S 8S QS",
-        coached: &[3],
+        script: "8H AH 7H 10H AC JC 7C 8C 9C KC 9D QC JD 7D QD 8D AS 10S 9S 7S 8S QH KD KS 10D 9H JS KH",
+        coached: &[1, 4],
         teaches: CardReason::OnlyLegalCard,
     },
     Lesson {
         id: "cut",
-        dealer: 0,
-        trump: Suit::Hearts,
+        dealer: 1,
+        trump: Suit::Clubs,
         hands: [
-            "7H 9H JH 8S 9S 7D 8D KD",
-            "AC 10C KC 8H 10H 7S 10S 9D",
-            "7C 9C JC QH KH JS QS QD",
-            "8C QC AH KS AS 10D AD JD",
+            "7S AD KC 10C 9C AC JC QC",
+            "JH QS 7H 9S 9H JS 10H 7C",
+            "10D 8C KS QD 7D 8H 9D 10S",
+            "QH 8S 8D KH AH AS KD JD",
         ],
-        script: "AC 7C 8C 7H",
-        coached: &[3],
+        script: "8H AH QC 7H KC 7C 8C 8S AD 9S QD 8D 7S JS KS AS JD 10C 9H 9D AC JH 7D QH 9C QS 10D KH",
+        coached: &[2, 4],
         teaches: CardReason::WinCheaply,
     },
     Lesson {
         id: "partners-trick",
-        dealer: 1,
-        trump: Suit::Spades,
+        dealer: 0,
+        trump: Suit::Clubs,
         hands: [
-            "AD 7D 7H 8H 7C 8C JS 9S",
-            "9D QD KH AH KC AC KS AS",
-            "KD 10D 9H JH 9C JC 7S 8S",
-            "8D JD 10H QH 10C QC 10S QS",
+            "AC KC 8D 9C AD QC 7D JC",
+            "JS 8H 9S 9D QD KS 7S JD",
+            "AS QH AH 8C JH 10D QS KD",
+            "10H 10C 9H 7C 8S 7H 10S KH",
         ],
-        script: "KD 8D 7D 9D",
-        coached: &[2],
+        script: "7S AS 8S 8D AH 7H 7D 8H JH KH AC 9S 9C 9D 8C 7C JC JS 10D 10C AD JD KD 9H QC KS QH 10H",
+        coached: &[3, 6],
         teaches: CardReason::KeepPartnersTrick,
-    },
-    Lesson {
-        id: "give-points",
-        dealer: 1,
-        trump: Suit::Spades,
-        hands: [
-            "10H 8H 7D 8D 7C 8C JS 9S",
-            "9H JH KD AD KC AC KS AS",
-            "AH KH 9D JD 9C JC 7S 8S",
-            "7H QH 10D QD 10C QC 10S QS",
-        ],
-        script: "AH 7H 10H 9H",
-        coached: &[2],
-        teaches: CardReason::GivePoints,
     },
 ];
 
@@ -255,6 +257,7 @@ mod tests {
                     "{} play {index}: {card} is not legal for seat {seat}",
                     lesson.id
                 );
+                let last_coached = *lesson.coached.last().unwrap();
                 if lesson.coaches(index) {
                     assert_eq!(seat, 0, "{} play {index} is the player's", lesson.id);
                     let explained = explain_card(&view, card);
@@ -267,7 +270,7 @@ mod tests {
                         "{} play {index}",
                         lesson.id
                     );
-                } else {
+                } else if index < last_coached {
                     assert_ne!(seat, 0, "{} play {index} is a bot's", lesson.id);
                 }
                 board.play(seat, card, false).unwrap();
@@ -275,19 +278,51 @@ mod tests {
         }
     }
 
+    /// US-256: following the coach, then the script, the player's side wins every lesson's round, and the coached
+    /// plays are the player's first plays, from the first trick.
+    #[test]
+    fn every_lesson_is_won_by_the_players_side() {
+        for lesson in lessons() {
+            let mut board = lesson.bidding().into_board().expect("a preset board");
+            for &card in &lesson.script() {
+                if board.reviewing_completed_trick() {
+                    board.continue_after_trick().unwrap();
+                }
+                let seat = board.active_seat();
+                board.play(seat, card, false).unwrap();
+            }
+            if board.reviewing_completed_trick() {
+                board.continue_after_trick().unwrap();
+            }
+            let result = board.round_result().expect("the script ends the round");
+            assert!(
+                result.contract_made && result.north_south_awarded > result.east_west_awarded,
+                "{}: the player's side does not win ({} to {})",
+                lesson.id,
+                result.north_south_awarded,
+                result.east_west_awarded
+            );
+            assert!(
+                lesson.coached[0] < 4,
+                "{} starts coaching in the first trick",
+                lesson.id
+            );
+        }
+    }
+
     #[test]
     fn the_scripted_bot_plays_the_script_then_a_legal_card() {
-        let lesson = lesson("lead-trump").unwrap();
+        let lesson = lesson("what-is-a-trick").unwrap();
         let mut board = lesson.bidding().into_board().unwrap();
-        let bot = lesson.bot();
-        for card in lesson.script() {
+        // A bot whose script ends after the first trick.
+        let bot = ScriptedBot {
+            script: lesson.script()[..4].to_vec(),
+        };
+        for card in lesson.script().into_iter().take(4) {
             let seat = board.active_seat();
             let view = board.play_view(seat);
             if seat != 0 {
                 assert_eq!(bot.choose_card(&view), card);
-            }
-            if board.reviewing_completed_trick() {
-                board.continue_after_trick().unwrap();
             }
             board.play(seat, card, false).unwrap();
         }
