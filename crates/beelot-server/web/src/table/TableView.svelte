@@ -65,7 +65,8 @@
   const seatAt = (placement: string) => game.seats.find((seat) => game.placement(seat.index) === placement);
 
   function openRules() {
-    openHelp({ hint: game.hintAvailable ? () => game.askHint() : null });
+    // The tutorial opens in a new tab: this table, and its game, stay as they are (US-251).
+    openHelp({ hint: game.hintAvailable ? () => game.askHint() : null, tutorial: game.tutorial ? "none" : "tab" });
   }
 </script>
 

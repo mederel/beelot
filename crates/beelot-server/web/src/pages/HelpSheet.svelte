@@ -2,7 +2,10 @@
   // The help sheet (US-123): the hint when the table has one, the card order and the rules, a link to the tutorial.
   import { Lightbulb, GraduationCap } from "@lucide/svelte";
   import { t } from "$lib/i18n/i18n.svelte";
+  import { LESSONS } from "$lib/models/coach";
+  import { lessonsDone } from "$lib/models/prefs";
   import { navigate, route } from "$lib/stores/router.svelte";
+  import { local } from "$lib/storage";
   import { help } from "$lib/stores/sheets.svelte";
   import Sheet from "$lib/ui/Sheet.svelte";
   import Button from "$lib/ui/Button.svelte";
@@ -13,10 +16,14 @@
     if (route().sheet === "help" && !help.open) {
       help.routed = true;
       help.hint = null;
+      help.tutorial = "here";
       help.onClose = null;
       help.open = true;
     }
   });
+
+  // How far the player is in the course, read each time the sheet opens: the lessons are finished in another tab.
+  const finished = $derived(help.open ? LESSONS.filter((lesson) => lessonsDone(local).includes(lesson.id)).length : 0);
 
   function closed(reason: string) {
     const after = help.onClose;
@@ -37,7 +44,13 @@
     <Button block onclick={() => { help.open = false; hint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Ask for a hint")}</Button>
   {/if}
   <div class="body"><Rules /></div>
-  <Button variant="secondary" block href="/tutorial"><GraduationCap size={18} aria-hidden="true" />{t("Learn the basics")}</Button>
+  {#if help.tutorial !== "none"}
+    {@const newTab = help.tutorial === "tab"}
+    <Button variant="secondary" block href="/tutorial" target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
+      <GraduationCap size={18} aria-hidden="true" />{finished === 0 ? t("Start the 3-minute tutorial") : finished < LESSONS.length ? t("Resume the tutorial: {0} of {1} lessons done", finished, LESSONS.length) : t("Replay the tutorial")}
+    </Button>
+    {#if newTab}<p class="note">{t("The tutorial opens in a new tab: your game goes on here.")}</p>{/if}
+  {/if}
 </Sheet>
 
 <style>
@@ -50,5 +63,11 @@
   }
   .body {
     margin: 1.25rem 0;
+  }
+  .note {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    text-align: center;
+    color: var(--color-muted);
   }
 </style>

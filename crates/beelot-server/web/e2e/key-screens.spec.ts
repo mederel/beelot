@@ -530,6 +530,27 @@ test.describe("the sheets", () => {
     await page.goto("/rules", { waitUntil: "networkidle" });
     await expectLayout(page, "the rules sheet", { exemptions: EXEMPTIONS });
   });
+
+  // US-251: the help of a table. Its link opens the tutorial in a new tab, so the table stays where it is, and a keyboard
+  // reaches it.
+  test("the help sheet opened from the table", async ({ page }) => {
+    await openTable(page, fixture("classic_auction_round_2"), `/play/bot/bidding/${TABLE_ID}`);
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: "Help" }).click();
+    const sheet = page.getByRole("dialog", { name: /rules reference/i });
+    await expect(sheet).toBeVisible();
+    const link = sheet.getByRole("link", { name: /3-minute tutorial/i });
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(sheet.getByText(/your game goes on here/i)).toBeVisible();
+    await link.scrollIntoViewIfNeeded();
+    await expectLayout(page, "the help sheet of a table", { exemptions: EXEMPTIONS });
+    await link.focus();
+    await expect(link).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    // The table is where it was: the auction is still there.
+    await expect(page.locator("section.auction")).toBeVisible();
+  });
 });
 
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
