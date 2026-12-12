@@ -226,6 +226,13 @@ mod tests {
     }
 
     #[test]
+    fn embedded_model_is_small() {
+        assert!(include_str!("bid_model.json").len() < 100_000);
+        assert!(BidModel::embedded().unwrap().layers.len() <= 2);
+        assert!(BidModel::embedded().unwrap().layers[0].weights.len() <= 64);
+    }
+
+    #[test]
     fn pass_value_encodes_level_zero_in_the_contract_trump() {
         let mut weights = vec![0.0f32; INPUTS];
         weights[35] = 1.0; // the level
