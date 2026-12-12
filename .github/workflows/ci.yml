@@ -824,9 +824,20 @@ jobs:
           args=(--first current --second baseline --deals 10000 --seed 1 --variant both)
           ../base/target/release/beelot-arena "${args[@]}" --report bot-benchmark/base.txt
           target/release/beelot-arena "${args[@]}" --report bot-benchmark/pr.txt
+      # US-241: the Relaxed bot bidding by the learned evaluation, against the rule-based bot, in Contrée. It reports; it
+      # does not fail the job.
+      - name: Play the learned Relaxed bot against the rules
+        run: |
+          target/release/beelot-arena --first relaxed-learned --second current --deals 2000 --seed 1 --variant contree \
+            --report bot-benchmark/learned.txt
       - name: Compare
         run: |
           node .github/scripts/arena-summary.mjs bot-benchmark/base.txt bot-benchmark/pr.txt > bot-benchmark/comment.md
+          {
+            printf '\n### Learned bidding (US-241)\n\n`relaxed-learned` against `current`, 2000 duplicate deal pairs of Contrée:\n\n```\n'
+            cat bot-benchmark/learned.txt
+            printf '```\n'
+          } >> bot-benchmark/comment.md
           cat bot-benchmark/comment.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

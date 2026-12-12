@@ -17,7 +17,7 @@ use crate::rng::RandomSource;
 use crate::rules;
 
 /// The names of the arena bots, in the order the arena lists them.
-pub const ARENA_BOTS: [&str; 16] = [
+pub const ARENA_BOTS: [&str; 18] = [
     "current",
     "challenging",
     "challenging-rule-bidding",
@@ -26,6 +26,8 @@ pub const ARENA_BOTS: [&str; 16] = [
     "challenging-cautious",
     "challenging-aggressive",
     "relaxed-mistakes",
+    "relaxed-learned",
+    "challenging-learned",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -117,6 +119,14 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
         "challenging-aggressive" => Box::new(ChallengingBot {
             name: "challenging-aggressive",
             strategy: challenging.with_style(Style::Aggressive),
+        }),
+        "relaxed-learned" => Box::new(StyledBot {
+            name: "relaxed-learned",
+            strategy: RuleBasedStrategy::new().with_learned_bidding(),
+        }),
+        "challenging-learned" => Box::new(ChallengingBot {
+            name: "challenging-learned",
+            strategy: challenging.with_learned_bidding(),
         }),
         "relaxed-mistakes" => Box::new(MistakenBot(MistakeStrategy::new(Style::Balanced))),
         "baseline" => Box::new(BaselineBot::default()),
@@ -542,6 +552,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_learned_bots_are_arena_bots() {
+        for name in ["relaxed-learned", "challenging-learned"] {
+            assert!(ARENA_BOTS.contains(&name), "{name}");
+            assert_eq!(arena_bot(name).unwrap().name(), name);
+        }
+        assert!(arena_bot("learned").is_err());
+    }
+
+    #[test]
     fn every_listed_bot_can_be_named_and_reports_its_name() {
         for name in ARENA_BOTS {
             assert_eq!(arena_bot(name).unwrap().name(), name);
@@ -594,7 +613,7 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
-             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-learned, challenging-learned, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }
