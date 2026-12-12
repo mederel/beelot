@@ -572,6 +572,50 @@ export const nl: Dictionary = {
     "Speel echte handen, alle kaarten open. De coach vertelt u welke kaart u speelt, en waarom niet de andere.",
   "Start lesson": "Start de les",
   "Replay lesson": "Les opnieuw spelen",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Biedlessen",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Zes korte lessen over het bieden, drie in klassieke belote en drie in contrée. Jij biedt, daarna spelen de bots het spel om te laten zien wat het opleverde.",
+  "Take the upturned card": "Neem de omgedraaide kaart",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.":
+    "Met een sterke hand in de kleur van de omgedraaide kaart neem je haar: jij bepaalt de troef.",
+  "Pass a weak hand": "Pas met een zwakke hand",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.": "Zonder kracht in de omgedraaide kleur pas je: een zwak contract kost je team punten.",
+  "Choose another suit": "Kies een andere kleur",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Als iedereen de eerste keer past, kan een hand die sterk is in een andere kleur die als troef kiezen.",
+  "How high to bid": "Hoe hoog bieden",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "In contrée bied je de punten die je verwacht te halen: bied wat je hand waard is, niet meer.",
+  "Back your partner": "Steun je partner",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Als je partner een kleur heeft geboden die jij ook goed hebt, verhoog dan zijn bod in plaats van een andere kleur te beginnen.",
+  "When to coinche": "Wanneer coincheren",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Als de tegenstanders meer bieden dan hun kaarten kunnen winnen, coincheer dan: de punten verdubbelen als ze falen.",
+  "Your call: {0}.": "Jouw bod: {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.":
+    "Neem {0} als troef: je hand is er sterk in, dus het is een goede troef voor jouw team.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Je partner bood al {0}: steun hem met een hoger bod in dezelfde kleur in plaats van een andere kleur te beginnen.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Bied {0} met {1} als troef: je hand is ongeveer zoveel punten waard. Bied wat je kunt halen, niet meer.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Coincheer: de tegenstanders boden meer dan hun kaarten kunnen winnen. Als ze falen, verdubbelen de punten voor jou.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.": "Pas: je hand is te zwak om de troef te kiezen of te bieden. Laat de anderen bieden.",
+  "Not that: your hand is too weak for it. Pass instead.": "Niet dat: je hand is er te zwak voor. Pas liever.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.": "Niet passen: je hand is sterk genoeg om te bieden, en passen geeft het contract weg.",
+  "Not that suit: another suit suits your hand better.": "Niet die kleur: een andere kleur past beter bij je hand.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Niet dat: je partner heeft het contract al, neem het niet van hem af.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Niet dat bod: het is meer dan je hand waard is, en als je faalt gaan de punten naar je tegenstanders.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Niet dat bod: je hand is meer waard, dus een hoger bod is veilig.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Niet coincheren: je hand slaat hun bod niet, en een coinche die mislukt kost je het dubbele.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Niet dat: hun bod is meer dan hun kaarten kunnen winnen, coincheer dus.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Niet passen: je partner heeft het contract en je hand steunt het, verhoog dus zijn bod.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Gespeeld door de bots: {0} · jouw team {1}, de tegenstanders {2}.",
   "Free game": "Vrij spel",
   "A whole game against three bots, with the coach beside you.": "Een heel spel tegen drie bots, met de coach naast u.",
   "Play a free game": "Speel een vrij spel",
@@ -1120,6 +1164,7 @@ export const nlMessages: MessageTable = {
   "no-review": "Er is geen afgeronde ronde om te analyseren.",
   "illegal-card": "Die kaart mag niet gespeeld worden.",
   "tutorial-card": "Dat is niet de kaart die de coach vroeg.",
+  "tutorial-call": "Dat is niet het bod dat de coach vroeg.",
   "round-ended": "Deze ronde is afgelopen.",
   "no-completed-trick": "Er is geen afgeronde slag om mee verder te gaan.",
   "contract-only-in-contree": "Contractbiedingen zijn alleen beschikbaar in Contrée.",

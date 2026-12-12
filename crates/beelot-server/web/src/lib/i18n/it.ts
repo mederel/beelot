@@ -559,6 +559,52 @@ export const it: Dictionary = {
     "Gioca mani vere con tutte le carte scoperte. Il coach ti dice quale carta giocare e perché non le altre.",
   "Start lesson": "Inizia la lezione",
   "Replay lesson": "Ripeti la lezione",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Lezioni sulle dichiarazioni",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Sei brevi lezioni sulle dichiarazioni, tre alla belote classica e tre alla contrée. Fai la dichiarazione, poi i bot giocano la mano per mostrare cosa ne è risultato.",
+  "Take the upturned card": "Prendere la carta scoperta",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.": "Con una mano forte nel seme della carta scoperta, prendila: scegli tu la briscola.",
+  "Pass a weak hand": "Passare con una mano debole",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Senza forza nel seme scoperto, passa: un contratto debole fa perdere punti alla tua squadra.",
+  "Choose another suit": "Scegliere un altro seme",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Quando al primo giro passano tutti, una mano forte in un altro seme può sceglierlo come briscola.",
+  "How high to bid": "Quanto alto dichiarare",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "Alla contrée dichiari i punti che pensi di fare: dichiara quanto vale la tua mano, non di più.",
+  "Back your partner": "Sostenere il compagno",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Quando il compagno ha dichiarato un seme che hai bene anche tu, rilancia la sua dichiarazione invece di iniziarne un altro.",
+  "When to coinche": "Quando coinchiare",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Se gli avversari dichiarano più di quanto le loro carte possano vincere, coinchia: i punti raddoppiano quando falliscono.",
+  "Your call: {0}.": "La tua dichiarazione: {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.":
+    "Prendi {0} come briscola: la tua mano è forte in questo seme, quindi è una buona briscola per la tua squadra.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Il tuo compagno ha già dichiarato {0}: sostienilo con una dichiarazione più alta nello stesso seme invece di iniziarne un altro.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Dichiara {0} con {1} come briscola: la tua mano vale circa tanti punti. Dichiara quello che puoi fare, non di più.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Coinchia: gli avversari hanno dichiarato più di quanto le loro carte possano vincere. Se falliscono, i punti raddoppiano per te.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Passa: la tua mano è troppo debole per scegliere la briscola o dichiarare. Lascia dichiarare gli altri.",
+  "Not that: your hand is too weak for it. Pass instead.": "Non quella: la tua mano è troppo debole. Passa piuttosto.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.":
+    "Non passare: la tua mano è abbastanza forte per dichiarare, e passando regali il contratto.",
+  "Not that suit: another suit suits your hand better.": "Non quel seme: un altro si adatta meglio alla tua mano.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Non quella: il tuo compagno ha già il contratto, non togliergli.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Non quella dichiarazione: è più di quanto vale la tua mano, e se fallisci i punti vanno agli avversari.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Non quella dichiarazione: la tua mano vale di più, quindi una dichiarazione più alta è sicura.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Non coinchiare: la tua mano non batte la loro dichiarazione, e una coinche che fallisce ti costa il doppio.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Non quella: la loro dichiarazione è più di quanto le loro carte possano vincere, coinchia invece.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Non passare: il tuo compagno ha il contratto e la tua mano lo sostiene, quindi rilancia.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Giocata dai bot: {0} · la tua squadra {1}, gli avversari {2}.",
   "Free game": "Partita libera",
   "A whole game against three bots, with the coach beside you.": "Una partita intera contro tre bot, con il coach al tuo fianco.",
   "Play a free game": "Gioca una partita libera",
@@ -1084,6 +1130,7 @@ export const itMessages: MessageTable = {
   "no-review": "Non c'è nessuna mano finita da analizzare.",
   "illegal-card": "Questa carta non si può giocare.",
   "tutorial-card": "Non è la carta che ha chiesto il coach.",
+  "tutorial-call": "Non è la dichiarazione che ha chiesto il coach.",
   "round-ended": "Questa mano è finita.",
   "no-completed-trick": "Non c'è nessuna presa completata da cui continuare.",
   "contract-only-in-contree": "Le dichiarazioni di contratto esistono solo nella Contrée.",

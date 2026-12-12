@@ -70,7 +70,7 @@
   }
 </script>
 
-<div class="table-screen" data-stage={game.stage}>
+<div class="table-screen" class:calling={Boolean(game.tutorial?.callCoach)} data-stage={game.stage}>
   <h1 class="visually-hidden">{game.title}</h1>
   <TableHeader {game} onRules={openRules} />
 
@@ -238,6 +238,11 @@
       --trick-cw: clamp(4.6rem, 6vw, 6.2rem);
       padding: 1rem 1.5rem 0;
     }
+  }
+  /* A bidding lesson's coach sits above the auction panel (US-244): its room is taken from the panel's, so the hand stays on screen. */
+  .table-screen.calling {
+    --coach-room: min(9.5rem, 26dvh);
+    --auction-reserve: calc(8.3rem + var(--hand-cw) * 1.4 + 1.6rem + env(safe-area-inset-top) + env(safe-area-inset-bottom) + var(--coach-room));
   }
   @media (max-height: 640px) and (orientation: landscape) {
     .table-screen {

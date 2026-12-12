@@ -547,6 +547,50 @@ export const hy: Dictionary = {
     "Խաղա իսկական ձեռքեր՝ բոլոր քարտերը բաց։ Մարզիչը ասում է, թե որ քարտը խաղալ և ինչու ոչ մյուսները։",
   "Start lesson": "Սկսել դասը",
   "Replay lesson": "Կրկնել դասը",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Հայտարարությունների դասեր",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Վեց կարճ դաս հայտարարությունների գույնին՝ երեքը դասական բելոտում և երեքը կոնտրեում։ Դու հայտարարում ես, հետո բոտերը խաղում են խաղաբաժինը՝ ցույց տալու, թե ինչի հանգեցրեց։",
+  "Take the upturned card": "Վերցնել բացված քարտը",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.": "Երբ բացված քարտի գույնում ուժեղ ձեռք ունես, վերցրու այն՝ կոզրը դու ես որոշում։",
+  "Pass a weak hand": "Անցնել թույլ ձեռքով",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Եթե բացված քարտի գույնում ուժ չունես, անցիր․ թույլ պայմանագիրը միավորներ է արժենում քո թիմին։",
+  "Choose another suit": "Ընտրել այլ գույն",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Երբ առաջին շրջանում բոլորն անցնում են, մեկ այլ գույնում ուժեղ ձեռքը կարող է այն կոզր անվանել։",
+  "How high to bid": "Որքան բարձր հայտարարել",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "Կոնտրեում հայտարարում ես այն միավորները, որ սպասում ես վերցնել․ հայտարարիր այնքան, որքան արժե ձեռքդ, ոչ ավելի։",
+  "Back your partner": "Աջակցիր գործընկերոջդ",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Երբ գործընկերդ հայտարարել է գույն, որը դու էլ լավ ես պահում, բարձրացրու նրա հայտը՝ մեկ այլ գույն սկսելու փոխարեն։",
+  "When to coinche": "Երբ կուանշել",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Եթե հակառակորդները հայտարարում են ավելին, քան իրենց քարտերը կարող են շահել, ասա կուանշ․ միավորները կրկնապատկվում են, երբ նրանք պարտվում են։",
+  "Your call: {0}.": "Քո հայտարարությունը՝ {0}։",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.": "Վերցրու {0}-ը որպես կոզր․ ձեռքդ դրանում ուժեղ է, ուստի լավ կոզր է քո թիմի համար։",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Գործընկերդ արդեն հայտարարել է {0}․ աջակցիր նրան նույն գույնում ավելի բարձր հայտով՝ մեկ այլ գույն սկսելու փոխարեն։",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Հայտարարիր {0}՝ {1}-ը որպես կոզր․ ձեռքդ մոտավորապես այդքան միավոր է արժե։ Հայտարարիր այնքան, որքան կարող ես վերցնել, ոչ ավելի։",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Ասա կուանշ․ հակառակորդները հայտարարել են ավելին, քան իրենց քարտերը կարող են շահել։ Եթե պարտվեն, միավորները քեզ համար կրկնապատկվում են։",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Անցիր․ ձեռքդ չափազանց թույլ է կոզր անվանելու կամ հայտարարելու համար։ Թող մյուսները հայտարարեն։",
+  "Not that: your hand is too weak for it. Pass instead.": "Ոչ այդ մեկը․ ձեռքդ դրա համար չափազանց թույլ է։ Ավելի լավ է անցնես։",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.":
+    "Ոչ «անցնել»․ ձեռքդ բավական ուժեղ է հայտարարելու համար, իսկ անցնելով պայմանագիրը զիջում ես։",
+  "Not that suit: another suit suits your hand better.": "Ոչ այդ գույնը․ մեկ այլ գույն ավելի լավ է համապատասխանում ձեռքիդ։",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Ոչ այդ մեկը․ գործընկերդ արդեն ունի պայմանագիրը, մի խլիր այն նրանից։",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Ոչ այդ հայտը․ այն ավելին է, քան արժե ձեռքդ, և եթե պարտվես, միավորները կգնան հակառակորդներիդ։",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Ոչ այդ հայտը․ ձեռքդ դրանից ավելի է արժե, ուստի ավելի բարձր հայտը անվտանգ է։",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.": "Ոչ կուանշ․ ձեռքդ չի հաղթում նրանց հայտը, իսկ տապալված կուանշը քեզ կրկնակի արժե։",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Ոչ այդ մեկը․ նրանց հայտը ավելին է, քան իրենց քարտերը կարող են շահել, ավելի լավ է ասես կուանշ։",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Ոչ «պաս»․ գործընկերդ ունի պայմանագիրը, և ձեռքդ աջակցում է նրան, ուստի բարձրացրու նրա հայտը։",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Խաղացին բոտերը՝ {0} · քո թիմը {1}, հակառակորդները {2}։",
   "Free game": "Ազատ խաղ",
   "A whole game against three bots, with the coach beside you.": "Ամբողջական խաղ երեք բոտերի դեմ՝ մարզիչը քո կողքին։",
   "Play a free game": "Խաղալ ազատ խաղ",
@@ -1071,6 +1115,7 @@ export const hyMessages: MessageTable = {
   "no-review": "Վերլուծելու ավարտված խաղարկություն չկա։",
   "illegal-card": "Այդ քարտը թույլատրված քայլ չէ։",
   "tutorial-card": "Դա այն քարտը չէ, որը մարզիչը խնդրեց։",
+  "tutorial-call": "Դա այն հայտարարությունը չէ, որը մարզիչը խնդրեց։",
   "round-ended": "Այս խաղարկությունն ավարտվել է։",
   "no-completed-trick": "Շարունակելու համար ավարտված կաշառք չկա։",
   "contract-only-in-contree": "Պայմանագրային հայտերը հասանելի են միայն Կոնտրեում։",

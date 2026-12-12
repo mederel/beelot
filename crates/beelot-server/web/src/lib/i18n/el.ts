@@ -563,6 +563,53 @@ export const el: Dictionary = {
     "Παίξε πραγματικά χέρια με όλα τα φύλλα ανοιχτά. Ο προπονητής σού λέει ποιο φύλλο να παίξεις, και γιατί όχι τα άλλα.",
   "Start lesson": "Ξεκίνα το μάθημα",
   "Replay lesson": "Ξανά το μάθημα",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Μαθήματα δηλώσεων",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Έξι σύντομα μαθήματα για τις δηλώσεις, τρία στην κλασική μπελότ και τρία στην κοντρέ. Κάνεις τη δήλωση και μετά τα ρομπότ παίζουν τον γύρο για να δεις τι προέκυψε.",
+  "Take the upturned card": "Πάρε το ανοιχτό φύλλο",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.": "Με δυνατό χέρι στο χρώμα του ανοιχτού φύλλου, πάρε το: ορίζεις εσύ τον ατού.",
+  "Pass a weak hand": "Πάσο με αδύναμο χέρι",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Χωρίς δύναμη στο χρώμα του ανοιχτού φύλλου, πέρνα: ένα αδύναμο συμβόλαιο κοστίζει πόντους στην ομάδα σου.",
+  "Choose another suit": "Διάλεξε άλλο χρώμα",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Όταν όλοι πάνε πάσο την πρώτη φορά, ένα χέρι δυνατό σε άλλο χρώμα μπορεί να το ορίσει ατού.",
+  "How high to bid": "Πόσο ψηλά να δηλώσεις",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "Στην κοντρέ δηλώνεις τους πόντους που περιμένεις να κάνεις: δήλωσε όσο αξίζει το χέρι σου, όχι παραπάνω.",
+  "Back your partner": "Στήριξε τον σύντροφό σου",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Όταν ο σύντροφός σου έχει δηλώσει χρώμα που κρατάς κι εσύ καλά, ανέβασε τη δήλωσή του αντί να ξεκινήσεις άλλο χρώμα.",
+  "When to coinche": "Πότε να κάνεις coinche",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Αν οι αντίπαλοι δηλώσουν περισσότερα απ' όσα μπορούν να κερδίσουν τα φύλλα τους, κάνε coinche: οι πόντοι διπλασιάζονται όταν αποτύχουν.",
+  "Your call: {0}.": "Η δήλωσή σου: {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.":
+    "Πάρε το {0} ως ατού: το χέρι σου είναι δυνατό σε αυτό, άρα είναι καλός ατού για την ομάδα σου.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Ο σύντροφός σου έχει ήδη δηλώσει {0}: στήριξέ τον με υψηλότερη δήλωση στο ίδιο χρώμα αντί να ξεκινήσεις άλλο.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Δήλωσε {0} με ατού το {1}: το χέρι σου αξίζει περίπου τόσους πόντους. Δήλωσε όσα μπορείς να κάνεις, όχι παραπάνω.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Κάνε coinche: οι αντίπαλοι δήλωσαν περισσότερα απ' όσα μπορούν να κερδίσουν τα φύλλα τους. Αν αποτύχουν, οι πόντοι διπλασιάζονται για σένα.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Πάσο: το χέρι σου είναι πολύ αδύναμο για να ορίσεις ατού ή να δηλώσεις. Άσε τους άλλους να δηλώσουν.",
+  "Not that: your hand is too weak for it. Pass instead.": "Όχι αυτό: το χέρι σου είναι πολύ αδύναμο γι' αυτό. Πέρνα καλύτερα.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.":
+    "Όχι πάσο: το χέρι σου είναι αρκετά δυνατό για να δηλώσεις, και το πάσο χαρίζει το συμβόλαιο.",
+  "Not that suit: another suit suits your hand better.": "Όχι αυτό το χρώμα: ένα άλλο ταιριάζει καλύτερα στο χέρι σου.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Όχι αυτό: ο σύντροφός σου έχει ήδη το συμβόλαιο, μην του το πάρεις.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Όχι αυτή η δήλωση: είναι περισσότερο απ' όσο αξίζει το χέρι σου και, αν αποτύχεις, οι πόντοι πάνε στους αντιπάλους.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Όχι αυτή η δήλωση: το χέρι σου αξίζει περισσότερο, άρα μια υψηλότερη δήλωση είναι ασφαλής.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Όχι coinche: το χέρι σου δεν νικά τη δήλωσή τους και ένα coinche που αποτυγχάνει σου κοστίζει διπλά.",
+  "Not that: their bid is more than their cards can win, so coinche instead.":
+    "Όχι αυτό: η δήλωσή τους είναι περισσότερη απ' όσο μπορούν να κερδίσουν τα φύλλα τους, κάνε coinche.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Όχι πάσο: ο σύντροφός σου έχει το συμβόλαιο και το χέρι σου το στηρίζει, ανέβασε τη δήλωσή του.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Παίχτηκε από τα ρομπότ: {0} · η ομάδα σου {1}, οι αντίπαλοι {2}.",
   "Free game": "Ελεύθερο παιχνίδι",
   "A whole game against three bots, with the coach beside you.": "Μια ολόκληρη παρτίδα εναντίον τριών μποτ, με τον προπονητή δίπλα σου.",
   "Play a free game": "Παίξε ελεύθερο παιχνίδι",
@@ -1090,6 +1137,7 @@ export const elMessages: MessageTable = {
   "no-review": "Δεν υπάρχει ολοκληρωμένος γύρος για ανάλυση.",
   "illegal-card": "Αυτό το φύλλο δεν επιτρέπεται.",
   "tutorial-card": "Αυτό δεν είναι το φύλλο που ζήτησε ο προπονητής.",
+  "tutorial-call": "Αυτή δεν είναι η δήλωση που ζήτησε ο προπονητής.",
   "round-ended": "Αυτός ο γύρος τελείωσε.",
   "no-completed-trick": "Δεν υπάρχει ολοκληρωμένη μπάζα για να συνεχίσεις.",
   "contract-only-in-contree": "Οι δηλώσεις συμβολαίου υπάρχουν μόνο στην Contrée.",

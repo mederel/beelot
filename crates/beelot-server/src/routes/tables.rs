@@ -162,6 +162,9 @@ async fn create_tutorial(
     ApiJson(request): ApiJson<TutorialRequest>,
 ) -> Result<impl IntoResponse, AppError> {
     let tutorial = match request.lesson {
+        Some(id) if beelot_table::tutorial::bidding_lesson(&id).is_some() => {
+            Tutorial::Bidding { id }
+        }
         Some(id) => Tutorial::Lesson { id },
         None => Tutorial::Free,
     };

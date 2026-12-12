@@ -9,6 +9,9 @@ import { nl } from "$lib/i18n/nl";
 import { LESSONS, WHY, WHY_NOT, coachLines, nextLesson } from "$lib/models/coach";
 import { lessonsDone, markLessonDone } from "$lib/models/prefs";
 
+// The coach's model reads the language when it is first imported: it must be English by then.
+vi.hoisted(() => localStorage.setItem("beelot.language", "en"));
+
 const createTutorial = vi.fn();
 vi.mock("$lib/api/client", () => ({ api: { createTutorial: (...args: unknown[]) => createTutorial(...args) } }));
 
@@ -44,7 +47,7 @@ test("every reason the server can send has a text in English, French and Dutch",
 
 test("the lessons are the server's, in the same order", () => {
   const source = readFileSync("../../beelot-table/src/tutorial.rs", "utf8");
-  const ids = [...source.matchAll(/^\s+id: "([a-z-]+)",$/gm)].map((match) => match[1]);
+  const ids = [...source.split("pub struct BiddingLesson")[0].matchAll(/^\s+id: "([a-z-]+)",$/gm)].map((match) => match[1]);
   assert.deepEqual(
     LESSONS.map((lesson) => lesson.id),
     ids
@@ -155,4 +158,44 @@ test("the free game's auction and the bots' turns have a word of their own", asy
   unmount();
   document.body.replaceChildren();
   assert.match((await panel({ tutorial: free })).textContent ?? "", /Watch the bots play/);
+});
+
+const callCoach: TutorialInfo["callCoach"] = {
+  progress: { step: 0, steps: 1, number: 4, lessons: 6 },
+  call: { type: "contract", value: 100, suit: "CLUBS" },
+  why: "BID_HAND_VALUE",
+  others: [{ call: { type: "pass" }, whyNot: "HAND_IS_STRONG_ENOUGH" }]
+};
+
+test("at a bidding lesson the panel names the call, gives the reason and, after a wrong tap, why not that call", async () => {
+  const bidding: TutorialInfo = { lesson: "how-high", lessonDone: false, callCoach };
+  const target = await panel({ tutorial: bidding, stage: "auction", coachTapped: "pass--" });
+  const text = target.textContent ?? "";
+  assert.match(text, /Lesson 4 of 6/);
+  assert.match(text, /How high to bid/);
+  assert.doesNotMatch(text, /Step 1 of 1/);
+  assert.match(text, /Your call: Bid 100 /);
+  assert.match(text, /your hand is worth about that many points/);
+  assert.match(text, /Not pass: your hand is strong enough to call/);
+  assert.equal(target.querySelectorAll("[style]").length, 0, "no inline style");
+});
+
+test("a finished bidding lesson shows what the bots made of it, offers the next one and does not end the tutorial", async () => {
+  createTutorial.mockResolvedValue({ tableId: "next", playerToken: "t" });
+  const round = { made: true, northSouth: 160, eastWest: 0 };
+  const target = await panel({ tutorial: { lesson: "take-the-card", lessonDone: true }, round });
+  const text = target.textContent ?? "";
+  assert.match(text, /Played by the bots: Contract made · your side 160, the opponents 0/);
+  assert.deepEqual(lessonsDone(localStorage), ["take-the-card"]);
+  assert.equal(localStorage.getItem("beelot.tutorial-seen"), null);
+  [...target.querySelectorAll("button")].find((button) => /Next lesson/.test(button.textContent ?? ""))!.click();
+  await vi.waitFor(() => assert.deepEqual(createTutorial.mock.calls[0], ["pass-weak-hand"]));
+});
+
+test("the last bidding lesson leads back to the tutorial, not to the free game", async () => {
+  const target = await panel({ tutorial: { lesson: "coinche", lessonDone: true }, round: { made: false, northSouth: 160, eastWest: 0 } });
+  const text = target.textContent ?? "";
+  assert.match(text, /Contract failed/);
+  assert.doesNotMatch(text, /Next lesson|Play a free game/);
+  assert.match(text, /Back to the tutorial/);
 });

@@ -3,6 +3,8 @@
 //! no async and no HTTP: the server wraps it (see ADR-006).
 
 pub mod actions;
+#[cfg(test)]
+mod bidding_lessons_tests;
 pub mod daily;
 pub mod debug_file;
 pub mod event;
@@ -32,8 +34,8 @@ pub use seats::{
     valid_target_for,
 };
 pub use table::{
-    Actor, Coach, HANDOVER_KEPT_FOR, Handover, HintInput, Leaver, LessonProgress, MistakeStep,
-    Outcome, RecordedMistake, ReviewInput, SeedSource, Table, TableSetup, Work,
+    Actor, CallCoach, Coach, HANDOVER_KEPT_FOR, Handover, HintInput, Leaver, LessonProgress,
+    MistakeStep, Outcome, RecordedMistake, ReviewInput, SeedSource, Table, TableSetup, Work,
 };
 pub use tutorial::Tutorial;
 

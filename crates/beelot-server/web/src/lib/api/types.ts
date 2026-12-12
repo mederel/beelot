@@ -302,6 +302,22 @@ export interface TutorialInfo {
   lesson?: string;
   lessonDone: boolean;
   coach?: Coach;
+  /** At a bidding lesson, on the player's turn to call (US-244). */
+  callCoach?: CallCoach;
+}
+
+/** A call as the server names it: the action that makes it. */
+export interface BidAction {
+  type: "pass" | "trump" | "contract" | "coinche";
+  suit?: string;
+  value?: number;
+}
+
+export interface CallCoach {
+  progress: { step: number; steps: number; number: number; lessons: number };
+  call: BidAction;
+  why: string;
+  others: { call: BidAction; whyNot: string }[];
 }
 
 export interface Coach {

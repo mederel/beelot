@@ -560,6 +560,53 @@ export const de: Dictionary = {
     "Spiel echte Hände mit allen Karten offen. Der Coach sagt dir, welche Karte du spielen sollst und warum nicht die anderen.",
   "Start lesson": "Lektion starten",
   "Replay lesson": "Lektion wiederholen",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Lektionen zum Reizen",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Sechs kurze Lektionen zum Reizen, drei im klassischen Belote und drei in Contrée. Du sagst an, danach spielen die Bots die Runde und zeigen, was daraus wurde.",
+  "Take the upturned card": "Die aufgedeckte Karte nehmen",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.":
+    "Mit einer starken Hand in der Farbe der aufgedeckten Karte nimmst du sie: Du bestimmst den Trumpf.",
+  "Pass a weak hand": "Mit schwacher Hand passen",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Ohne Stärke in der aufgedeckten Farbe passt du: Ein schwacher Kontrakt kostet dein Team Punkte.",
+  "Choose another suit": "Eine andere Farbe wählen",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Wenn beim ersten Mal alle passen, kann eine Hand, die in einer anderen Farbe stark ist, diese als Trumpf nennen.",
+  "How high to bid": "Wie hoch reizen",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "In Contrée sagst du die Punkte an, die du erwartest: Sag an, was deine Hand wert ist, nicht mehr.",
+  "Back your partner": "Den Partner unterstützen",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Hat dein Partner eine Farbe angesagt, die du ebenfalls gut hältst, erhöhe sein Gebot, statt eine andere Farbe zu beginnen.",
+  "When to coinche": "Wann coinchieren",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Sagen die Gegner mehr an, als ihre Karten gewinnen können, coinchiere: Die Punkte verdoppeln sich, wenn sie scheitern.",
+  "Your call: {0}.": "Deine Ansage: {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.":
+    "Nimm {0} als Trumpf: Deine Hand ist darin stark, also ist es ein guter Trumpf für dein Team.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Dein Partner hat schon {0} angesagt: Unterstütze ihn mit einem höheren Gebot in derselben Farbe, statt eine andere zu beginnen.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Sag {0} mit {1} als Trumpf an: Deine Hand ist ungefähr so viele Punkte wert. Sag an, was du schaffen kannst, nicht mehr.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Coinchiere: Die Gegner haben mehr angesagt, als ihre Karten gewinnen können. Scheitern sie, verdoppeln sich die Punkte für dich.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Passe: Deine Hand ist zu schwach, um den Trumpf zu nennen oder zu reizen. Lass die anderen ansagen.",
+  "Not that: your hand is too weak for it. Pass instead.": "Nicht das: Deine Hand ist dafür zu schwach. Passe lieber.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.":
+    "Nicht passen: Deine Hand ist stark genug zum Ansagen, und Passen gibt den Kontrakt aus der Hand.",
+  "Not that suit: another suit suits your hand better.": "Nicht diese Farbe: Eine andere passt besser zu deiner Hand.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Nicht das: Dein Partner hat den Kontrakt schon, nimm ihn ihm nicht weg.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Nicht dieses Gebot: Es ist mehr, als Deine Hand wert ist, und scheiterst du, gehen die Punkte an die Gegner.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Nicht dieses Gebot: Deine Hand ist mehr wert, ein höheres Gebot ist sicher.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Nicht coinchieren: Deine Hand schlägt ihr Gebot nicht, und eine gescheiterte Coinche kostet dich das Doppelte.",
+  "Not that: their bid is more than their cards can win, so coinche instead.": "Nicht das: Ihr Gebot ist mehr, als ihre Karten gewinnen können, coinchiere stattdessen.",
+  "Not pass: your partner holds the contract and your hand backs it, so raise their bid.":
+    "Nicht passen: Dein Partner hat den Kontrakt und deine Hand stützt ihn, erhöhe also sein Gebot.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Von den Bots gespielt: {0} · dein Team {1}, die Gegner {2}.",
   "Free game": "Freies Spiel",
   "A whole game against three bots, with the coach beside you.": "Ein ganzes Spiel gegen drei Bots, mit dem Coach an deiner Seite.",
   "Play a free game": "Ein freies Spiel spielen",
@@ -1085,6 +1132,7 @@ export const deMessages: MessageTable = {
   "no-review": "Es gibt keine beendete Runde zum Analysieren.",
   "illegal-card": "Diese Karte darf nicht gespielt werden.",
   "tutorial-card": "Das ist nicht die Karte, die der Coach verlangt hat.",
+  "tutorial-call": "Das ist nicht die Ansage, die der Coach verlangt hat.",
   "round-ended": "Diese Runde ist beendet.",
   "no-completed-trick": "Es gibt keinen beendeten Stich, um weiterzumachen.",
   "contract-only-in-contree": "Kontraktgebote gibt es nur in der Contrée.",

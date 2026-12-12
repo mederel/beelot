@@ -12,7 +12,10 @@ use std::time::Duration;
 use beelot_game::bidding::AuctionDecision;
 use beelot_game::bidding::{AuctionView, BiddingState};
 use beelot_game::board::{GameBoard, PlayView};
-use beelot_game::bot::hints::{CardReason, WhyNot, auction_hint, card_hint, explain_card};
+use beelot_game::bot::hints::{
+    AuctionReason, CardReason, WhyNot, WhyNotCall, auction_hint, card_hint, explain_call,
+    explain_card, legal_calls,
+};
 use beelot_game::bot::mistake::{Draw, Mistake};
 use beelot_game::bot::review::{PlayReason, play_reasons};
 use beelot_game::bot::style::Style;
@@ -305,6 +308,17 @@ pub struct Coach {
     pub others: Vec<(Card, WhyNot)>,
 }
 
+/// The coach's word on the player's turn to call at a bidding lesson (US-244): the call of the lesson's strategy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallCoach {
+    pub lesson: LessonProgress,
+    /// The call to make.
+    pub call: AuctionDecision,
+    pub why: AuctionReason,
+    /// Every other legal call, and why it is not the one.
+    pub others: Vec<(AuctionDecision, WhyNotCall)>,
+}
+
 /// Where the player stands in a lesson: the coached play (from 0) of `steps`, and the lesson (from 1) of `lessons`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LessonProgress {
@@ -461,21 +475,7 @@ impl HintInput {
             }
             Self::Bid(view) => {
                 let hint = auction_hint(&view);
-                let action = match hint.decision {
-                    AuctionDecision::Pass => BidHint::Pass,
-                    AuctionDecision::Trump { suit } => BidHint::Trump { suit },
-                    AuctionDecision::Bid { value, trump } => {
-                        BidHint::Contract { value, suit: trump }
-                    }
-                    AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
-                    AuctionDecision::Choose { .. }
-                    | AuctionDecision::ChooseCoiffeur { .. }
-                    | AuctionDecision::Predict { .. } => {
-                        unreachable!(
-                            "Schieber, Coiffeur and Differenzler offer no hints (Variant::has_hints)"
-                        )
-                    }
-                };
+                let action = BidHint::of(hint.decision);
                 Hint::Bid {
                     action,
                     reason: hint.reason,
@@ -618,21 +618,33 @@ impl Table {
         setup: TableSetup,
         now: OffsetDateTime,
     ) -> Result<Self, Refusal> {
+        let mut variant = beelot_game::Variant::Classic;
         let setup = match &tutorial {
             Tutorial::Lesson { id } => {
                 let lesson = tutorial::lesson(id).ok_or(Refusal::NotFound)?;
                 setup.with_strategy(lesson.bot())
             }
+            Tutorial::Bidding { id } => {
+                let lesson = tutorial::bidding_lesson(id).ok_or(Refusal::NotFound)?;
+                variant = lesson.variant;
+                setup.with_strategy(tutorial::bidding_bot())
+            }
             Tutorial::Free => setup.with_strategy(strategies::for_difficulty(Difficulty::Relaxed)),
         };
         let seats = super::seats::local_seats(None)?;
-        let target = beelot_game::match_score::TARGETS[0];
+        // A bidding lesson ends with its round: the highest target keeps the match from ending first (US-244).
+        let targets = beelot_game::match_score::TARGETS;
+        let target = if matches!(tutorial, Tutorial::Bidding { .. }) {
+            targets[targets.len() - 1]
+        } else {
+            targets[0]
+        };
         let mut table = Self::new(
             id,
             TableKind::Local,
             Some(Difficulty::Relaxed),
             None,
-            Lobby::local(seats, beelot_game::Variant::Classic, false, false, target),
+            Lobby::local(seats, variant, false, false, target),
             setup,
             now,
         );
@@ -647,8 +659,26 @@ impl Table {
     fn lesson(&self) -> Option<&'static tutorial::Lesson> {
         match self.origin.tutorial.as_ref()? {
             Tutorial::Lesson { id } => tutorial::lesson(id),
-            Tutorial::Free => None,
+            Tutorial::Bidding { .. } | Tutorial::Free => None,
         }
+    }
+
+    /// The bidding lesson this table plays, when it is one (US-244).
+    fn bidding_lesson(&self) -> Option<&'static tutorial::BiddingLesson> {
+        match self.origin.tutorial.as_ref()? {
+            Tutorial::Bidding { id } => tutorial::bidding_lesson(id),
+            Tutorial::Lesson { .. } | Tutorial::Free => None,
+        }
+    }
+
+    /// Whether the bots play the player's seat too: a bidding lesson, once the auction is over.
+    fn simulating(&self) -> bool {
+        self.bidding_lesson().is_some() && matches!(self.phase, Phase::Play { .. })
+    }
+
+    /// Whether a bot makes the seat's moves.
+    fn bot_plays(&self, seat: usize) -> bool {
+        self.lobby.seat(seat).is_some_and(Seat::played_by_bot) || (seat == 0 && self.simulating())
     }
 
     /// The tutorial this table plays, when it is one.
@@ -692,6 +722,7 @@ impl Table {
                 };
                 (card, Some(progress))
             }
+            Tutorial::Bidding { .. } => return None,
             Tutorial::Free => (self.strategy.choose_card(&view), None),
         };
         let explained = explain_card(&view, card);
@@ -703,8 +734,43 @@ impl Table {
         })
     }
 
-    /// Whether the trick of a lesson's last coached card is complete.
+    /// What the coach tells the player on their turn to call at a bidding lesson: the call, why it is right and why
+    /// each other legal call is not. Nothing at other tables and other turns.
+    pub fn call_coach(&self) -> Option<CallCoach> {
+        let lesson = self.bidding_lesson()?;
+        let Phase::Auction { bidding } = &self.phase else {
+            return None;
+        };
+        if bidding.completed_board().is_some() || bidding.active_seat() != 0 {
+            return None;
+        }
+        let view = bidding.auction_view(0);
+        let call = tutorial::bidding_bot().decide_auction(&view);
+        let explained = explain_call(&view, call);
+        let made = view.auction.iter().filter(|call| call.seat == 0).count();
+        let lessons = tutorial::bidding_lessons();
+        Some(CallCoach {
+            lesson: LessonProgress {
+                id: lesson.id.to_owned(),
+                step: made.min(lesson.calls.len().saturating_sub(1)),
+                steps: lesson.calls.len(),
+                number: lessons.iter().position(|other| other.id == lesson.id)? + 1,
+                lessons: lessons.len(),
+            },
+            call,
+            why: explained.why,
+            others: explained.others,
+        })
+    }
+
+    /// Whether the lesson is over: the trick of a card lesson's last coached card is complete, or the round of a
+    /// bidding lesson is scored.
     pub fn lesson_done(&self) -> bool {
+        if self.bidding_lesson().is_some() {
+            return self
+                .board()
+                .is_some_and(|board| board.round_result().is_some());
+        }
         let Some(Tutorial::Lesson { id }) = self.origin.tutorial.as_ref() else {
             return false;
         };
@@ -1420,6 +1486,23 @@ impl Table {
     /// variant and its options.
     fn deal(&mut self, dealer: usize, seed: i64, from_pile: bool) {
         self.round_mistakes.clear();
+        if let Some(lesson) = self.bidding_lesson() {
+            let bidding = lesson
+                .bidding()
+                .with_announcements(self.lobby.announcements())
+                .with_all_trumps(self.lobby.all_trumps());
+            self.auction_deals = bidding.deals();
+            self.dealt += 1;
+            self.auction_id = deal_id(self.id, self.dealt, self.auction_deals);
+            self.phase = Phase::Auction { bidding };
+            if let Some(game) = self.game.as_mut() {
+                game.round_recorded = false;
+                game.rematch_votes.clear();
+                game.undo = None;
+            }
+            self.trick_shown = None;
+            return;
+        }
         if let Some(lesson) = self.lesson() {
             let bidding = lesson.bidding();
             let board = bidding
@@ -1688,7 +1771,8 @@ impl Table {
                 let score = self
                     .match_score()
                     .ok_or_else(|| conflict("not-started", msg::NOT_STARTED))?;
-                if score.complete() {
+                // A bidding lesson ends with its round: the next lesson is another table (US-244).
+                if score.complete() || (self.bidding_lesson().is_some() && self.lesson_done()) {
                     return Err(conflict("match-ended", msg::MATCH_ENDED));
                 }
                 return self.deal_next_round(now, true);
@@ -1757,6 +1841,14 @@ impl Table {
             Phase::Auction { bidding } => bidding.active_seat(),
         };
         let seat = self.mover(actor, active)?;
+        if let Some(coach) = self.call_coach() {
+            let legal = self.bidding().is_some_and(|bidding| {
+                legal_calls(&bidding.auction_view(seat)).contains(&decision)
+            });
+            if legal && decision != coach.call {
+                return Err(conflict("tutorial-call", msg::TUTORIAL_CALL));
+            }
+        }
         self.emit(
             now,
             Event::Called {
@@ -1861,9 +1953,7 @@ impl Table {
     fn drive_bots(&mut self, now: OffsetDateTime) -> Result<(), Refusal> {
         while let Phase::Auction { bidding } = &self.phase {
             let seat = bidding.active_seat();
-            if bidding.completed_board().is_some()
-                || !self.lobby.seat(seat).is_some_and(Seat::played_by_bot)
-            {
+            if bidding.completed_board().is_some() || !self.bot_plays(seat) {
                 break;
             }
             let (decision, mistake) = self.bot_call(seat, &bidding.auction_view(seat));
@@ -1879,9 +1969,17 @@ impl Table {
         }
         while let Phase::Play { board, .. } = &self.phase {
             let seat = board.active_seat();
+            if board.round_result().is_none()
+                && board.reviewing_completed_trick()
+                && self.simulating()
+            {
+                // The bots play a bidding lesson's round without waiting for anyone to look at each trick.
+                self.emit(now, Event::TrickCollected)?;
+                continue;
+            }
             if board.round_result().is_some()
                 || board.reviewing_completed_trick()
-                || !self.lobby.seat(seat).is_some_and(Seat::played_by_bot)
+                || !self.bot_plays(seat)
             {
                 break;
             }

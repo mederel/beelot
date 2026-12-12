@@ -8,7 +8,7 @@ use super::rule_based::by_value;
 use super::strategies;
 use crate::bidding::{AuctionDecision, AuctionView};
 use crate::board::PlayView;
-use crate::card::{Card, Difficulty};
+use crate::card::{Card, Difficulty, Suit, Trump, Variant};
 use crate::rules;
 
 /// Why a card is the hint. Serialized as the code the client translates.
@@ -274,6 +274,129 @@ pub(crate) fn auction_reason(view: &AuctionView, decision: &AuctionDecision) -> 
         AuctionDecision::Bid { .. } => AuctionReason::BidHandValue,
         AuctionDecision::Coinche | AuctionDecision::Recontra => AuctionReason::Coinche,
         AuctionDecision::Pass => AuctionReason::PassWeak,
+    }
+}
+
+/// Why a call is not the one to make (US-244). Serialized as the code the client translates.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum WhyNotCall {
+    /// The hand does not justify taking or bidding.
+    TooWeak,
+    /// The hand is strong enough to act: passing gives the contract away.
+    HandIsStrongEnough,
+    /// Another suit suits the hand better.
+    NotYourBestSuit,
+    /// The partner already holds the contract: the call would take it from them.
+    OverbidsPartner,
+    /// The bid is higher than the hand is worth.
+    TooHigh,
+    /// The bid is lower than the hand is worth.
+    TooLow,
+    /// The contract is not beaten by the hand: a coinche would cost more than it earns.
+    NoNeedToCoinche,
+    /// The opponents' bid is more than their cards can win: the call to make is the coinche.
+    CoincheInstead,
+    /// The partner holds the contract and the hand backs it: the call to make is to raise it, not to pass.
+    BackYourPartner,
+}
+
+/// The call to make, why it is right and why each other legal call is not.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CallExplanation {
+    pub decision: AuctionDecision,
+    pub why: AuctionReason,
+    pub others: Vec<(AuctionDecision, WhyNotCall)>,
+}
+
+/// The calls a seat may make in Classic Belote (take the upturned suit, or another suit in the second round) and in
+/// Contrée (a higher bid in a suit, a coinche when allowed); pass is always one.
+pub fn legal_calls(view: &AuctionView) -> Vec<AuctionDecision> {
+    let mut calls = vec![AuctionDecision::Pass];
+    match view.variant {
+        Variant::Classic => {
+            if let Some(upturned) = view.upturned_card {
+                calls.extend(
+                    Suit::ALL
+                        .into_iter()
+                        .filter(|&suit| (suit == upturned.suit) == (view.round == 1))
+                        .map(|suit| AuctionDecision::Trump { suit }),
+                );
+            }
+        }
+        Variant::Contree => {
+            for value in (80..=160).step_by(10).filter(|&v| v > view.highest_bid) {
+                calls.extend(Suit::ALL.into_iter().map(|suit| AuctionDecision::Bid {
+                    value,
+                    trump: suit.into(),
+                }));
+            }
+            if view.coinche_allowed {
+                calls.push(AuctionDecision::Coinche);
+            }
+        }
+        _ => {}
+    }
+    calls
+}
+
+fn call_suit(call: &AuctionDecision) -> Option<Trump> {
+    match call {
+        AuctionDecision::Bid { trump, .. } => Some(*trump),
+        AuctionDecision::Trump { suit } => Some((*suit).into()),
+        _ => None,
+    }
+}
+
+fn call_value(call: &AuctionDecision) -> i32 {
+    match call {
+        AuctionDecision::Bid { value, .. } => *value,
+        _ => 0,
+    }
+}
+
+/// Explains why `best`, one of the view's legal calls, is the call to make. It searches nothing: the caller chooses
+/// `best` (a lesson's call).
+pub fn explain_call(view: &AuctionView, best: AuctionDecision) -> CallExplanation {
+    let others = legal_calls(view)
+        .into_iter()
+        .filter(|call| *call != best)
+        .map(|call| (call, why_not_call(view, best, call)))
+        .collect();
+    CallExplanation {
+        decision: best,
+        why: auction_reason(view, &best),
+        others,
+    }
+}
+
+fn why_not_call(view: &AuctionView, best: AuctionDecision, call: AuctionDecision) -> WhyNotCall {
+    if best == AuctionDecision::Coinche {
+        return WhyNotCall::CoincheInstead;
+    }
+    if call == AuctionDecision::Coinche {
+        return WhyNotCall::NoNeedToCoinche;
+    }
+    if call == AuctionDecision::Pass {
+        return if view.partner_holds_contract() {
+            WhyNotCall::BackYourPartner
+        } else {
+            WhyNotCall::HandIsStrongEnough
+        };
+    }
+    if best == AuctionDecision::Pass {
+        return WhyNotCall::TooWeak;
+    }
+    if view.partner_holds_contract() && call_suit(&call) != view.highest_bid_suit {
+        return WhyNotCall::OverbidsPartner;
+    }
+    if call_suit(&call) != call_suit(&best) {
+        return WhyNotCall::NotYourBestSuit;
+    }
+    if call_value(&call) > call_value(&best) {
+        WhyNotCall::TooHigh
+    } else {
+        WhyNotCall::TooLow
     }
 }
 
@@ -692,6 +815,140 @@ mod tests {
             fallbacks * 10 <= reasons.len(),
             "{fallbacks} of {} explanations are fallbacks",
             reasons.len()
+        );
+    }
+
+    /// The auction of a seeded deal at seat 0's first turn, the others calling as a Relaxed bot does.
+    fn first_turn(variant: Variant, seed: i64) -> Option<BiddingState> {
+        let mut bidding =
+            BiddingState::new(variant, seed as usize % 4, Box::new(SplitMix64::new(seed)));
+        while bidding.active_seat() != 0 {
+            let seat = bidding.active_seat();
+            let view = bidding.auction_view(seat);
+            let decision = strategies::for_difficulty(Difficulty::Relaxed).decide_auction(&view);
+            bidding.apply(seat, decision).ok()?;
+        }
+        bidding.completed_board().is_none().then_some(bidding)
+    }
+
+    #[test]
+    fn every_legal_call_but_the_best_is_explained_once() {
+        for variant in [Variant::Classic, Variant::Contree] {
+            let mut tried = 0;
+            for seed in 0..40 {
+                let Some(bidding) = first_turn(variant, seed) else {
+                    continue;
+                };
+                tried += 1;
+                let view = bidding.auction_view(0);
+                let calls = legal_calls(&view);
+                let hint = auction_hint(&view);
+                assert!(
+                    calls.contains(&hint.decision),
+                    "{:?} is legal",
+                    hint.decision
+                );
+                let explained = explain_call(&view, hint.decision);
+                assert_eq!(explained.others.len() + 1, calls.len());
+                assert!(
+                    explained
+                        .others
+                        .iter()
+                        .all(|(call, _)| *call != hint.decision)
+                );
+                assert_eq!(explained.why, hint.reason);
+            }
+            assert!(
+                tried >= 10,
+                "{variant:?}: only {tried} auctions reach seat 0"
+            );
+        }
+    }
+
+    #[test]
+    fn the_auction_accepts_every_legal_call() {
+        for variant in [Variant::Classic, Variant::Contree] {
+            for seed in 0..10 {
+                let Some(first) = first_turn(variant, seed) else {
+                    continue;
+                };
+                for call in legal_calls(&first.auction_view(0)) {
+                    let mut bidding = first_turn(variant, seed).unwrap();
+                    assert_eq!(bidding.apply(0, call), Ok(()), "{call:?} at seed {seed}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn why_not_follows_the_difference_with_the_best_call() {
+        let view = auction_view(Variant::Contree, None);
+        let best = AuctionDecision::Bid {
+            value: 90,
+            trump: Trump::Hearts,
+        };
+        let why = |call| why_not_call(&view, best, call);
+        assert_eq!(why(AuctionDecision::Pass), WhyNotCall::HandIsStrongEnough);
+        assert_eq!(why(AuctionDecision::Coinche), WhyNotCall::NoNeedToCoinche);
+        assert_eq!(
+            why(AuctionDecision::Bid {
+                value: 120,
+                trump: Trump::Hearts
+            }),
+            WhyNotCall::TooHigh
+        );
+        assert_eq!(
+            why(AuctionDecision::Bid {
+                value: 80,
+                trump: Trump::Hearts
+            }),
+            WhyNotCall::TooLow
+        );
+        assert_eq!(
+            why(AuctionDecision::Bid {
+                value: 90,
+                trump: Trump::Spades
+            }),
+            WhyNotCall::NotYourBestSuit
+        );
+        assert_eq!(
+            why_not_call(
+                &view,
+                AuctionDecision::Pass,
+                AuctionDecision::Bid {
+                    value: 80,
+                    trump: Trump::Hearts
+                }
+            ),
+            WhyNotCall::TooWeak
+        );
+    }
+
+    #[test]
+    fn why_not_names_the_coinche_and_the_partner_when_they_are_the_point() {
+        let view = auction_view(Variant::Contree, None);
+        let bid = AuctionDecision::Bid {
+            value: 90,
+            trump: Trump::Hearts,
+        };
+        for call in [AuctionDecision::Pass, bid] {
+            assert_eq!(
+                why_not_call(&view, AuctionDecision::Coinche, call),
+                WhyNotCall::CoincheInstead
+            );
+        }
+        let partner = auction_view(Variant::Contree, Some(Trump::Hearts));
+        let raise = AuctionDecision::Bid {
+            value: 100,
+            trump: Trump::Hearts,
+        };
+        assert_eq!(
+            why_not_call(&partner, raise, AuctionDecision::Pass),
+            WhyNotCall::BackYourPartner
+        );
+        assert_eq!(
+            why_not_call(&partner, raise, AuctionDecision::Coinche),
+            WhyNotCall::NoNeedToCoinche
         );
     }
 }
