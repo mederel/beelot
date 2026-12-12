@@ -76,11 +76,16 @@ fn a_lesson_table_starts_in_the_play_with_the_lessons_hands() {
 
 #[test]
 fn the_coach_names_the_scripted_card_on_the_players_turn() {
-    let table = lesson_table("win-cheaply");
+    let table = lesson_table("trump-and-jack");
     let coach = table.coach().expect("the player's turn");
-    assert_eq!(coach.card, card("JD"));
-    assert_eq!(coach.why, CardReason::WinCheaply);
-    assert_eq!(coach.others, vec![(card("AD"), WhyNot::TooStrong)]);
+    assert_eq!(coach.card, card("JC"));
+    assert_eq!(coach.why, CardReason::LeadTrumps);
+    assert_eq!(coach.others.len(), 7);
+    assert!(
+        coach
+            .others
+            .contains(&(card("AC"), WhyNot::StrongerTrumpFirst))
+    );
     let progress = coach.lesson.expect("a lesson");
     assert_eq!((progress.number, progress.lessons), (2, 6));
     assert_eq!((progress.step, progress.steps), (0, 2));
@@ -88,10 +93,10 @@ fn the_coach_names_the_scripted_card_on_the_players_turn() {
 
 #[test]
 fn a_legal_card_that_is_not_coached_is_refused_and_changes_nothing() {
-    let mut table = lesson_table("win-cheaply");
+    let mut table = lesson_table("trump-and-jack");
     let version = table.version();
     let hand = table.board().unwrap().hand(0).to_vec();
-    let refusal = play(&mut table, card("AD")).unwrap_err();
+    let refusal = play(&mut table, card("AC")).unwrap_err();
     assert_eq!(code(refusal), "tutorial-card");
     assert_eq!(table.version(), version);
     assert_eq!(table.board().unwrap().hand(0), hand.as_slice());
@@ -99,15 +104,16 @@ fn a_legal_card_that_is_not_coached_is_refused_and_changes_nothing() {
 
 #[test]
 fn an_illegal_card_keeps_its_usual_refusal() {
-    let mut table = lesson_table("win-cheaply");
-    let refusal = play(&mut table, card("7H")).unwrap_err();
+    // The player holds a single heart, the suit led: any other card is illegal.
+    let mut table = lesson_table("follow-suit");
+    let refusal = play(&mut table, card("AD")).unwrap_err();
     assert_eq!(code(refusal), "illegal-card");
 }
 
 #[test]
 fn there_is_no_coach_outside_the_players_turn() {
-    let mut table = lesson_table("win-cheaply");
-    play(&mut table, card("JD")).unwrap();
+    let mut table = lesson_table("trump-and-jack");
+    play(&mut table, card("JC")).unwrap();
     assert!(table.coach().is_none(), "the trick is being reviewed");
 }
 
@@ -181,7 +187,7 @@ fn the_free_game_is_coached_to_the_end_and_never_handed_to_the_history() {
 
 #[test]
 fn an_origin_saved_before_tutorials_reads_as_none() {
-    let table = lesson_table("lead-trump");
+    let table = lesson_table("what-is-a-trick");
     let mut saved = serde_json::to_value(table.origin()).unwrap();
     assert_eq!(saved["tutorial"]["type"], "lesson");
     saved.as_object_mut().unwrap().remove("tutorial");
@@ -241,7 +247,13 @@ fn every_lesson_is_won_by_the_players_team_however_the_rest_is_played() {
 
 #[test]
 fn the_player_always_holds_a_trump_they_can_defend() {
+    // "follow-suit" teaches following the suit led, not defending trump: its player holds no
+    // jack or nine of trump, and the lesson is still won (see the test above).
+    const NOT_ABOUT_TRUMP: [&str; 1] = ["follow-suit"];
     for lesson in lessons() {
+        if NOT_ABOUT_TRUMP.contains(&lesson.id) {
+            continue;
+        }
         let [player, ..] = lesson.hands();
         let jack_or_nine = player
             .iter()

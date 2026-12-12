@@ -34,12 +34,12 @@ export const WHY_NOT: Record<string, string> = {
 
 // The lessons, in the order of the server's `lessons()`.
 export const LESSONS: { id: string; title: string; goal: string }[] = [
-  { id: "lead-trump", title: "Lead with a trump", goal: "When you lead, your strong trumps clear the way." },
-  { id: "win-cheaply", title: "Win cheaply", goal: "Take a trick with the smallest card that wins, then cash a master." },
+  { id: "what-is-a-trick", title: "What a trick is", goal: "Each player puts down one card, and the highest card of the suit led takes the trick." },
+  { id: "trump-and-jack", title: "The trump suit and its jack", goal: "A trump beats every other suit, and the jack is the strongest trump." },
+  { id: "card-points", title: "Card points", goal: "When your partner's trick is safe, put your points in it." },
   { id: "follow-suit", title: "Follow suit", goal: "You must play a card of the suit led when you have one." },
   { id: "cut", title: "Cut with a trump", goal: "No card of the suit led? Win the trick with your smallest trump." },
-  { id: "partners-trick", title: "Leave it to your partner", goal: "When your partner is winning, do not take the trick from them." },
-  { id: "give-points", title: "Give points to your partner", goal: "When your partner's trick is safe, put your points in it." }
+  { id: "partners-trick", title: "Leave it to your partner", goal: "When your partner is winning, do not take the trick from them." }
 ];
 
 export const cardKeyOf = (card: Pick<Card, "rank" | "suit">): string => `${card.rank}-${card.suit}`;

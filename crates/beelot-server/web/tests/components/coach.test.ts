@@ -15,11 +15,11 @@ vi.mock("$lib/api/client", () => ({ api: { createTutorial: (...args: unknown[]) 
 const card = (rank: string, suit: string): Card => ({ rank, suit, symbol: "" }) as Card;
 const coach: Coach = {
   progress: { step: 0, steps: 2, number: 2, lessons: 6 },
-  card: card("J", "DIAMONDS"),
-  why: "WIN_CHEAPLY",
-  others: [{ card: card("A", "DIAMONDS"), whyNot: "TOO_STRONG" }]
+  card: card("J", "CLUBS"),
+  why: "LEAD_TRUMPS",
+  others: [{ card: card("A", "CLUBS"), whyNot: "STRONGER_TRUMP_FIRST" }]
 };
-const tutorial = (extra: Partial<TutorialInfo> = {}): TutorialInfo => ({ lesson: "win-cheaply", lessonDone: false, coach, ...extra });
+const tutorial = (extra: Partial<TutorialInfo> = {}): TutorialInfo => ({ lesson: "trump-and-jack", lessonDone: false, coach, ...extra });
 
 // The variants of a Rust enum, as the SCREAMING_SNAKE codes the server serializes.
 function codesOf(file: string, name: string): string[] {
@@ -53,12 +53,12 @@ test("the lessons are the server's, in the same order", () => {
 
 test("the coach says which card to play, why, and why not the card that was tapped", () => {
   const lines = coachLines(tutorial(), null)!;
-  assert.deepEqual(lines.heading.lesson, { number: 2, lessons: 6, title: "Win cheaply", step: 1, steps: 2 });
+  assert.deepEqual(lines.heading.lesson, { number: 2, lessons: 6, title: "The trump suit and its jack", step: 1, steps: 2 });
   assert.equal(lines.instruction.key, "Play {0}.");
-  assert.equal(lines.why.key, WHY.WIN_CHEAPLY);
+  assert.equal(lines.why.key, WHY.LEAD_TRUMPS);
   assert.equal(lines.tapped, null);
-  const tapped = coachLines(tutorial(), "A-DIAMONDS")!.tapped!;
-  assert.equal(tapped.key, WHY_NOT.TOO_STRONG);
+  const tapped = coachLines(tutorial(), "A-CLUBS")!.tapped!;
+  assert.equal(tapped.key, WHY_NOT.STRONGER_TRUMP_FIRST);
   assert.equal(tapped.best.rank, "J");
   assert.equal(tapped.other.rank, "A");
   assert.equal(coachLines(tutorial(), "7-HEARTS")!.tapped, null);
@@ -67,8 +67,8 @@ test("the coach says which card to play, why, and why not the card that was tapp
 
 test("the free game has no lesson heading, and the lessons follow one another", () => {
   assert.equal(coachLines(tutorial({ lesson: undefined, coach: { ...coach, progress: undefined } }), null)!.heading.lesson, null);
-  assert.equal(nextLesson("lead-trump"), "win-cheaply");
-  assert.equal(nextLesson("give-points"), null);
+  assert.equal(nextLesson("what-is-a-trick"), "trump-and-jack");
+  assert.equal(nextLesson("partners-trick"), null);
   assert.equal(nextLesson(undefined), null);
 });
 
@@ -122,13 +122,13 @@ async function panel(game: Record<string, unknown>) {
 }
 
 test("the panel names the card, gives the reason and, after a wrong tap, why not that card", async () => {
-  const target = await panel({ tutorial: tutorial(), coachTapped: "A-DIAMONDS" });
+  const target = await panel({ tutorial: tutorial(), coachTapped: "A-CLUBS" });
   const text = target.textContent ?? "";
   assert.match(text, /Lesson 2 of 6/);
   assert.match(text, /Step 1 of 2/);
-  assert.match(text, /Play J of diamonds\./);
-  assert.match(text, /cheapest card that wins it/);
-  assert.match(text, /Not A of diamonds: that card wins too/);
+  assert.match(text, /Play J of clubs\./);
+  assert.match(text, /strongest trump/);
+  assert.match(text, /Not A of clubs: lead your strongest trump first/);
   assert.equal(target.querySelectorAll("[style]").length, 0, "no inline style");
 });
 
@@ -136,14 +136,14 @@ test("a finished lesson offers the next one and remembers itself", async () => {
   createTutorial.mockResolvedValue({ tableId: "next", playerToken: "t" });
   const target = await panel({ tutorial: tutorial({ coach: undefined, lessonDone: true }) });
   assert.match(target.textContent ?? "", /Lesson complete!/);
-  assert.deepEqual(lessonsDone(localStorage), ["win-cheaply"]);
+  assert.deepEqual(lessonsDone(localStorage), ["trump-and-jack"]);
   const next = [...target.querySelectorAll("button")].find((button) => /Next lesson/.test(button.textContent ?? ""))!;
   next.click();
-  await vi.waitFor(() => assert.deepEqual(createTutorial.mock.calls[0], ["follow-suit"]));
+  await vi.waitFor(() => assert.deepEqual(createTutorial.mock.calls[0], ["card-points"]));
 });
 
 test("the last lesson leads to the free game and counts the tutorial as seen", async () => {
-  const target = await panel({ tutorial: tutorial({ lesson: "give-points", coach: undefined, lessonDone: true }) });
+  const target = await panel({ tutorial: tutorial({ lesson: "partners-trick", coach: undefined, lessonDone: true }) });
   assert.equal(localStorage.getItem("beelot.tutorial-seen"), "true");
   assert.match(target.textContent ?? "", /Play a free game/);
   assert.doesNotMatch(target.textContent ?? "", /Next lesson/);

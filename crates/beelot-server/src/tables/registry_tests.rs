@@ -1353,7 +1353,7 @@ mod tutorial {
         let (registry, _) = registry();
         let access = registry
             .create_tutorial(Tutorial::Lesson {
-                id: "win-cheaply".into(),
+                id: "trump-and-jack".into(),
             })
             .unwrap();
         let view = device_view(&registry, access.table_id).await;
@@ -1361,13 +1361,13 @@ mod tutorial {
         assert_eq!(hands.len(), 4);
         assert!(hands.iter().all(|hand| hand.as_array().unwrap().len() >= 7));
         let tutorial = &view["tutorial"];
-        assert_eq!(tutorial["lesson"], "win-cheaply");
+        assert_eq!(tutorial["lesson"], "trump-and-jack");
         assert_eq!(tutorial["lessonDone"], false);
         let coach = &tutorial["coach"];
         assert_eq!(coach["card"]["rank"], "J");
-        assert_eq!(coach["card"]["suit"], "DIAMONDS");
-        assert_eq!(coach["why"], "WIN_CHEAPLY");
-        assert_eq!(coach["others"][0]["whyNot"], "TOO_STRONG");
+        assert_eq!(coach["card"]["suit"], "CLUBS");
+        assert_eq!(coach["why"], "LEAD_TRUMPS");
+        assert_eq!(coach["others"].as_array().unwrap().len(), 7);
         assert_eq!(coach["progress"]["number"], 2);
         assert_eq!(view["table"]["hints"], false);
     }
@@ -1405,12 +1405,12 @@ mod tutorial {
         let (registry, _) = registry();
         let access = registry
             .create_tutorial(Tutorial::Lesson {
-                id: "win-cheaply".into(),
+                id: "trump-and-jack".into(),
             })
             .unwrap();
         let wrong = Action::Card {
             rank: "A".into(),
-            suit: beelot_game::Suit::Diamonds,
+            suit: beelot_game::Suit::Clubs,
             declare: None,
         };
         let error = act(&registry, &access, wrong).await.unwrap_err();
@@ -1447,7 +1447,7 @@ mod tutorial {
         registry.keep_in(store.clone()).await;
         let lesson = registry
             .create_tutorial(Tutorial::Lesson {
-                id: "lead-trump".into(),
+                id: "what-is-a-trick".into(),
             })
             .unwrap();
         let solo = registry
