@@ -128,7 +128,7 @@ test("the panel names the card, gives the reason and, after a wrong tap, why not
   assert.match(text, /Step 1 of 2/);
   assert.match(text, /Play J of clubs\./);
   assert.match(text, /strongest trump/);
-  assert.match(text, /Not A of clubs: lead your strongest trump first/);
+  assert.match(text, /Not A of clubs: play your strongest trump first/);
   assert.equal(target.querySelectorAll("[style]").length, 0, "no inline style");
 });
 

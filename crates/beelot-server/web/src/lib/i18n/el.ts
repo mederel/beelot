@@ -563,7 +563,7 @@ export const el: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Μια ολόκληρη παρτίδα εναντίον τριών μποτ, με τον προπονητή δίπλα σου.",
   "Play a free game": "Παίξε ελεύθερο παιχνίδι",
   "What a trick is": "Τι είναι η μπάζα",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.":
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
     "Κάθε παίκτης ρίχνει ένα φύλλο και το ψηλότερο φύλλο του χρώματος που άνοιξε παίρνει τη μπάζα.",
   "The trump suit and its jack": "Το ατού και ο βαλές του",
   "A trump beats every other suit, and the jack is the strongest trump.": "Ένα ατού κερδίζει κάθε άλλο χρώμα και ο βαλές είναι το δυνατότερο ατού.",
@@ -579,11 +579,11 @@ export const el: Dictionary = {
     "Σειρά σου: πάρε το χρώμα αν το χέρι σου είναι δυνατό σε αυτό (ο βαλές και το εννιά, ή ένας άσος και αρκετά φύλλα του χρώματος). Αλλιώς πες πάσο.",
   "Watch the bots play: your turn comes next.": "Δες τα μποτ να παίζουν: μετά έρχεται η σειρά σου.",
   "The only card you may play": "Το μόνο φύλλο που μπορείς να παίξεις",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Ανοίγεις εσύ, οπότε ξεκίνα με ατού. Το {0} είναι το δυνατότερο ατού σου: τραβάει τα ατού των αντιπάλων και κρατά τον έλεγχο του γύρου.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "Το {0} είναι το μεγαλύτερο φύλλο του χρώματός του που παίζει ακόμα, άρα σίγουρα κερδίζει. Παίξ' το τώρα, πριν μπορέσει να χτυπηθεί.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Βγάλε ένα μικρό φύλλο ενός χρώματος: το {0} δεν σου κοστίζει σχεδόν τίποτα και αφήνει τον συμπαίκτη σου ή τα δυνατά σου φύλλα να κερδίσουν αργότερα.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Ο συμπαίκτης σου σίγουρα κερδίζει αυτή τη μπάζα, άρα οι πόντοι είναι δικοί σας: ρίξε το {0}, που αξίζει πόντους.",
@@ -604,15 +604,15 @@ export const el: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Όχι το {1}: το {0} βάζει περισσότερους πόντους στη μπάζα του συμπαίκτη σου.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Όχι το {1}: αυτό το φύλλο αξίζει περισσότερο από το {0} και αυτή η μπάζα δεν το χρειάζεται. Κράτα το για αργότερα.",
-  "Not {1}: lead your strongest trump first, {0}.": "Όχι το {1}: βγάλε πρώτα το δυνατότερο ατού σου, το {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Όχι το {1}: είναι ατού, κράτα τα ατού σου. Βγάλε καλύτερα το {0}.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "Και το {1} είναι αφεντικό, αλλά ας πάει πρώτο το {0}: η αναμονή δεν κοστίζει τίποτα.",
+  "Not {1}: play your strongest trump first, {0}.": "Όχι το {1}: βγάλε πρώτα το δυνατότερο ατού σου, το {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Όχι το {1}: είναι ατού, κράτα τα ατού σου. Βγάλε καλύτερα το {0}.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "Και το {1} κερδίζει σίγουρα, αλλά παίξε πρώτα το {0}: η αναμονή δεν κοστίζει τίποτα.",
   "Not {1}: begin with a trump, {0}.": "Όχι το {1}: ξεκίνα με ατού, το {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Όχι το {1}: αυτό το φύλλο δεν κερδίζει σίγουρα, ενώ το {0} είναι αφεντικό.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Όχι το {1}: αυτό το φύλλο μπορεί να νικηθεί, ενώ το {0} κερδίζει σίγουρα.",
   "Not {1}: {0} is the better play for this round.": "Όχι το {1}: το {0} είναι η καλύτερη κίνηση για αυτόν τον γύρο.",
-  "You must play a card of the suit led when you have one.": "Πρέπει να παίξεις φύλλο του χρώματος που άνοιξε όταν έχεις.",
+  "You must play a card of the suit played first when you have one.": "Πρέπει να παίξεις φύλλο του χρώματος που άνοιξε όταν έχεις.",
   "Cut with a trump": "Κόψε με ατού",
-  "No card of the suit led? Win the trick with your smallest trump.": "Δεν έχεις φύλλο του χρώματος που άνοιξε; Κέρδισε τη μπάζα με το μικρότερο ατού σου.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Δεν έχεις φύλλο του χρώματος που άνοιξε; Κόψε: κέρδισε τη μπάζα με το μικρότερο ατού σου.",
   "Leave it to your partner": "Άφησέ το στον συμπαίκτη σου",
   "When your partner is winning, do not take the trick from them.": "Όταν ο συμπαίκτης σου κερδίζει, μην του πάρεις τη μπάζα.",
   "When your partner's trick is safe, put your points in it.": "Όταν η μπάζα του συμπαίκτη σου είναι σίγουρη, βάλε μέσα τους πόντους σου.",

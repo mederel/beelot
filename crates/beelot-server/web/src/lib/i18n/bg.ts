@@ -559,7 +559,8 @@ export const bg: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Цяла игра срещу трима бота, с наставника до вас.",
   "Play a free game": "Играйте свободна игра",
   "What a trick is": "Какво е ръка",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.": "Всеки играч слага по една карта и най-високата карта от поисканата боя взима ръката.",
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
+    "Всеки играч слага по една карта и най-високата карта от поисканата боя взима ръката.",
   "The trump suit and its jack": "Козът и неговото вале",
   "A trump beats every other suit, and the jack is the strongest trump.": "Козът бие всяка друга боя, а валето е най-силният коз.",
   "Card points": "Точките на картите",
@@ -574,11 +575,11 @@ export const bg: Dictionary = {
     "Вашата обява: вземете цвета, ако ръката ви е силна в него (вале и деветка или асо и няколко карти от цвета). Иначе пасувайте.",
   "Watch the bots play: your turn comes next.": "Гледайте как играят ботовете: скоро е вашият ред.",
   "The only card you may play": "Единствената карта, която можете да играете",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Вие започвате, затова играйте коз. {0} е най-силният ви коз: изкарва козовете на противниците и ви запазва контрола над играта.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} е най-високата карта от цвета си, която още е в игра, затова със сигурност печели. Играйте я сега, преди да бъде бита.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Започнете с ниска карта от цвят: {0} почти нищо не ви струва и оставя партньора ви или силните ви карти да спечелят по-късно.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Партньорът ви със сигурност печели тази ръка, така че точките са ваши: добавете {0}, тази карта носи точки.",
@@ -597,15 +598,15 @@ export const bg: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Не {1}: {0} слага повече точки в ръката на партньора ви.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Не {1}: тази карта струва повече от {0} и тази ръка не се нуждае от нея. Запазете я за по-късно.",
-  "Not {1}: lead your strongest trump first, {0}.": "Не {1}: първо играйте най-силния си коз, {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Не {1}: това е коз, пазете козовете си. Започнете с {0}.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1} също е господар, но {0} може да мине първа: чакането не струва нищо.",
+  "Not {1}: play your strongest trump first, {0}.": "Не {1}: първо играйте най-силния си коз, {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Не {1}: това е коз, пазете козовете си. Започнете с {0}.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1} също печели със сигурност, но играйте първо {0}: чакането не струва нищо.",
   "Not {1}: begin with a trump, {0}.": "Не {1}: започнете с коз, {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Не {1}: тази карта не печели със сигурност, а {0} е господар.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Не {1}: тази карта може да бъде бита, а {0} печели със сигурност.",
   "Not {1}: {0} is the better play for this round.": "Не {1}: {0} е по-добрият ход за тази игра.",
-  "You must play a card of the suit led when you have one.": "Трябва да играете карта от поисканата боя, когато имате.",
+  "You must play a card of the suit played first when you have one.": "Трябва да играете карта от поисканата боя, когато имате.",
   "Cut with a trump": "Бийте с коз",
-  "No card of the suit led? Win the trick with your smallest trump.": "Нямате карта от поисканата боя? Вземете ръката с най-малкия си коз.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Нямате карта от поисканата боя? Бийте с коз: вземете ръката с най-малкия си коз.",
   "Leave it to your partner": "Оставете на партньора си",
   "When your partner is winning, do not take the trick from them.": "Когато партньорът ви печели, не му взимайте ръката.",
   "When your partner's trick is safe, put your points in it.": "Когато ръката на партньора ви е сигурна, сложете точките си в нея.",

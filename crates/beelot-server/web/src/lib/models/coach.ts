@@ -5,9 +5,9 @@ import type { Card, TutorialInfo } from "$lib/api/types";
 
 // Why the coached card is right (the server's `CardReason`).
 export const WHY: Record<string, string> = {
-  LEAD_TRUMPS: "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.",
+  LEAD_TRUMPS: "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.",
   CASH_MASTER: "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.",
-  LEAD_LOW: "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.",
+  LEAD_LOW: "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.",
   GIVE_POINTS: "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.",
   KEEP_PARTNERS_TRICK: "Your partner is winning this trick: do not take it from them. Play {0}, a low card, and keep your strong cards.",
   WIN_CHEAPLY: "Take the trick with the cheapest card that wins it: {0} wins and keeps your higher cards for later.",
@@ -24,21 +24,21 @@ export const WHY_NOT: Record<string, string> = {
   GIVES_POINTS_AWAY: "Not {1}: that card would hand points to the opponents' trick.",
   KEEPS_POINTS_FROM_PARTNER: "Not {1}: {0} puts more points in your partner's trick.",
   KEEP_FOR_LATER: "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.",
-  STRONGER_TRUMP_FIRST: "Not {1}: lead your strongest trump first, {0}.",
-  KEEP_TRUMPS_BACK: "Not {1}: that is a trump, keep your trumps. Lead {0} instead.",
-  ALSO_A_MASTER: "{1} is a master too, but {0} may as well go first: waiting costs nothing.",
+  STRONGER_TRUMP_FIRST: "Not {1}: play your strongest trump first, {0}.",
+  KEEP_TRUMPS_BACK: "Not {1}: that is a trump, keep your trumps. Play {0} instead.",
+  ALSO_A_MASTER: "{1} is also sure to win, but play {0} first: waiting costs nothing.",
   TRUMP_FIRST: "Not {1}: begin with a trump, {0}.",
-  CASH_MASTER_FIRST: "Not {1}: that card is not sure to win, while {0} is a master.",
+  CASH_MASTER_FIRST: "Not {1}: that card may be beaten, while {0} is sure to win.",
   WEAKER_FOR_THE_ROUND: "Not {1}: {0} is the better play for this round."
 };
 
 // The lessons, in the order of the server's `lessons()`.
 export const LESSONS: { id: string; title: string; goal: string }[] = [
-  { id: "what-is-a-trick", title: "What a trick is", goal: "Each player puts down one card, and the highest card of the suit led takes the trick." },
+  { id: "what-is-a-trick", title: "What a trick is", goal: "Each player puts down one card, and the highest card of the suit played first takes the trick." },
   { id: "trump-and-jack", title: "The trump suit and its jack", goal: "A trump beats every other suit, and the jack is the strongest trump." },
   { id: "card-points", title: "Card points", goal: "When your partner's trick is safe, put your points in it." },
-  { id: "follow-suit", title: "Follow suit", goal: "You must play a card of the suit led when you have one." },
-  { id: "cut", title: "Cut with a trump", goal: "No card of the suit led? Win the trick with your smallest trump." },
+  { id: "follow-suit", title: "Follow suit", goal: "You must play a card of the suit played first when you have one." },
+  { id: "cut", title: "Cut with a trump", goal: "No card of the suit played first? Cut: win the trick with your smallest trump." },
   { id: "partners-trick", title: "Leave it to your partner", goal: "When your partner is winning, do not take the trick from them." }
 ];
 

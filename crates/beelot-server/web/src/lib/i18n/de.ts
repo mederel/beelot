@@ -560,7 +560,7 @@ export const de: Dictionary = {
   "A whole game against three bots, with the coach beside you.": "Ein ganzes Spiel gegen drei Bots, mit dem Coach an deiner Seite.",
   "Play a free game": "Ein freies Spiel spielen",
   "What a trick is": "Was ein Stich ist",
-  "Each player puts down one card, and the highest card of the suit led takes the trick.":
+  "Each player puts down one card, and the highest card of the suit played first takes the trick.":
     "Jeder Spieler legt eine Karte, und die höchste Karte der ausgespielten Farbe macht den Stich.",
   "The trump suit and its jack": "Die Trumpffarbe und ihr Bube",
   "A trump beats every other suit, and the jack is the strongest trump.": "Ein Trumpf schlägt jede andere Farbe, und der Bube ist der stärkste Trumpf.",
@@ -576,11 +576,11 @@ export const de: Dictionary = {
     "Deine Ansage: Nimm die Farbe, wenn deine Hand darin stark ist (Bube und Neun, oder ein Ass und mehrere Karten der Farbe). Sonst passe.",
   "Watch the bots play: your turn comes next.": "Schau den Bots zu: Du kommst als Nächstes dran.",
   "The only card you may play": "Die einzige Karte, die du spielen darfst",
-  "You lead, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
+  "You play first, so start with trumps. {0} is your strongest trump: it draws out the opponents' trumps and keeps control of the round.":
     "Du spielst aus, also beginne mit Trumpf. {0} ist dein stärkster Trumpf: Er zieht die Trümpfe der Gegner und behält die Kontrolle über die Runde.",
   "{0} is the highest card of its suit still in play, so it is sure to win. Play it now, before it can be beaten.":
     "{0} ist die höchste Karte ihrer Farbe, die noch im Spiel ist, und gewinnt sicher. Spiel sie jetzt, bevor sie geschlagen werden kann.",
-  "Lead a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
+  "Start with a low card of a suit: {0} costs you almost nothing and lets your partner or your strong cards win later.":
     "Spiel eine tiefe Karte einer Farbe aus: {0} kostet dich fast nichts und lässt deinen Partner oder deine starken Karten später gewinnen.",
   "Your partner is sure to win this trick, so the points are yours: add {0}, that card is worth points.":
     "Dein Partner gewinnt diesen Stich sicher, also gehören die Punkte euch: Gib {0} dazu, diese Karte ist Punkte wert.",
@@ -600,15 +600,15 @@ export const de: Dictionary = {
   "Not {1}: {0} puts more points in your partner's trick.": "Nicht {1}: {0} bringt mehr Punkte in den Stich deines Partners.",
   "Not {1}: that card is worth more than {0} and this trick does not need it. Keep it for later.":
     "Nicht {1}: Diese Karte ist mehr wert als {0}, und dieser Stich braucht sie nicht. Behalte sie für später.",
-  "Not {1}: lead your strongest trump first, {0}.": "Nicht {1}: Spiel zuerst deinen stärksten Trumpf aus, {0}.",
-  "Not {1}: that is a trump, keep your trumps. Lead {0} instead.": "Nicht {1}: Das ist ein Trumpf, behalte deine Trümpfe. Spiel stattdessen {0} aus.",
-  "{1} is a master too, but {0} may as well go first: waiting costs nothing.": "{1} ist auch eine Meisterkarte, aber {0} kann genauso gut zuerst gehen: Warten kostet nichts.",
+  "Not {1}: play your strongest trump first, {0}.": "Nicht {1}: Spiel zuerst deinen stärksten Trumpf aus, {0}.",
+  "Not {1}: that is a trump, keep your trumps. Play {0} instead.": "Nicht {1}: Das ist ein Trumpf, behalte deine Trümpfe. Spiel stattdessen {0} aus.",
+  "{1} is also sure to win, but play {0} first: waiting costs nothing.": "{1} gewinnt auch sicher, aber spiel zuerst {0}: Warten kostet nichts.",
   "Not {1}: begin with a trump, {0}.": "Nicht {1}: Beginne mit einem Trumpf, {0}.",
-  "Not {1}: that card is not sure to win, while {0} is a master.": "Nicht {1}: Diese Karte gewinnt nicht sicher, {0} ist dagegen eine Meisterkarte.",
+  "Not {1}: that card may be beaten, while {0} is sure to win.": "Nicht {1}: Diese Karte kann noch übertroffen werden, {0} gewinnt dagegen sicher.",
   "Not {1}: {0} is the better play for this round.": "Nicht {1}: {0} ist der bessere Zug für diese Runde.",
-  "You must play a card of the suit led when you have one.": "Du musst eine Karte der ausgespielten Farbe spielen, wenn du eine hast.",
+  "You must play a card of the suit played first when you have one.": "Du musst eine Karte der ausgespielten Farbe spielen, wenn du eine hast.",
   "Cut with a trump": "Mit Trumpf stechen",
-  "No card of the suit led? Win the trick with your smallest trump.": "Keine Karte der ausgespielten Farbe? Gewinn den Stich mit deinem kleinsten Trumpf.",
+  "No card of the suit played first? Cut: win the trick with your smallest trump.": "Keine Karte der ausgespielten Farbe? Stich: Gewinn den Stich mit deinem kleinsten Trumpf.",
   "Leave it to your partner": "Überlass es deinem Partner",
   "When your partner is winning, do not take the trick from them.": "Wenn dein Partner gewinnt, nimm ihm den Stich nicht weg.",
   "When your partner's trick is safe, put your points in it.": "Wenn der Stich deines Partners sicher ist, gib deine Punkte hinein.",
