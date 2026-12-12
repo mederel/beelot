@@ -559,6 +559,47 @@ export const bg: Dictionary = {
     "Играйте истински ръце с всички карти открити. Наставникът ви казва коя карта да играете и защо не другите.",
   "Start lesson": "Започни урока",
   "Replay lesson": "Повтори урока",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Уроци по обявяване",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Шест кратки урока за обявяването, три в класическа белот и три в контре. Вие обявявате, след това ботовете изиграват раздаването, за да видите до какво води.",
+  "Take the upturned card": "Вземете обърнатата карта",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.": "С силна ръка в боята на обърнатата карта я вземете: вие определяте коза.",
+  "Pass a weak hand": "Пасувайте със слаба ръка",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Без сила в боята на обърнатата карта пасувайте: слабият договор струва точки на отбора ви.",
+  "Choose another suit": "Изберете друга боя",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Когато всички пасуват първия път, ръка със сила в друга боя може да я определи за коз.",
+  "How high to bid": "Колко високо да обявите",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "В контре обявявате точките, които очаквате да вземете: обявете колкото струва ръката ви, не повече.",
+  "Back your partner": "Подкрепете партньора си",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Когато партньорът ви е обявил боя, която и вие държите добре, повишете обявата му, вместо да започвате друга боя.",
+  "When to coinche": "Кога да контрирате",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Ако противниците обявят повече, отколкото картите им могат да спечелят, контрирайте: точките се удвояват, когато те не успеят.",
+  "Your call: {0}.": "Вашето обявяване: {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.": "Вземете {0} за коз: ръката ви е силна в нея, така че е добър коз за отбора ви.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Партньорът ви вече обяви {0}: подкрепете го с по-висока обява в същата боя, вместо да започвате друга.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Обявете {0} с коз {1}: ръката ви струва около толкова точки. Обявете колкото можете да вземете, не повече.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Контрирайте: противниците обявиха повече, отколкото картите им могат да спечелят. Ако не успеят, точките се удвояват за вас.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Пасувайте: ръката ви е твърде слаба, за да определите коз или да обявите. Оставете другите да обявяват.",
+  "Not that: your hand is too weak for it. Pass instead.": "Не тази: ръката ви е твърде слаба за нея. Пасувайте.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.": "Не пасувайте: ръката ви е достатъчно силна, за да обявите, а пасът отстъпва договора.",
+  "Not that suit: another suit suits your hand better.": "Не тази боя: друга подхожда по-добре на ръката ви.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Не тази: партньорът ви вече държи договора, не му го отнемайте.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Не тази обява: тя е повече, отколкото струва ръката ви, а ако не успеете, точките отиват при противниците.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Не тази обява: ръката ви струва повече, така че по-висока обява е сигурна.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Не контрирайте: ръката ви не бие обявата им, а контра, която не успее, ви струва двойно.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Изиграно от ботовете: {0} · вашият отбор {1}, противниците {2}.",
   "Free game": "Свободна игра",
   "A whole game against three bots, with the coach beside you.": "Цяла игра срещу трима бота, с наставника до вас.",
   "Play a free game": "Играйте свободна игра",

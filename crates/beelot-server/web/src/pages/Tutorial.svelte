@@ -2,7 +2,7 @@
   // The tutorial (US-257): a short course of lessons, one idea each, from what a trick is to leaving the trick to your partner.
   import { Check } from "@lucide/svelte";
   import { api } from "$lib/api/client";
-  import { LESSONS } from "$lib/models/coach";
+  import { BID_LESSONS, LESSONS } from "$lib/models/coach";
   import { navigate } from "$lib/stores/router.svelte";
   import { local } from "$lib/storage";
   import { t } from "$lib/i18n/i18n.svelte";
@@ -13,6 +13,12 @@
   // round when the coach is followed. Finishing the last lesson counts the tutorial as seen (US-104), in the coach panel.
   const done = lessonsDone(local);
   const finished = LESSONS.filter((lesson) => done.includes(lesson.id)).length;
+  const bidFinished = BID_LESSONS.filter((lesson) => done.includes(lesson.id)).length;
+  // Three lessons per variant: Classic Belote first, then Contrée (US-244).
+  const groups = [
+    { name: "Classic Belote", variant: "CLASSIC" },
+    { name: "Contrée", variant: "CONTREE" }
+  ];
   let opening = $state(false);
   let failure = $state("");
 
@@ -63,6 +69,29 @@
       </span>
       <Button size="sm" variant="secondary" disabled={opening} onclick={() => open()}>{t("Play a free game")}</Button>
     </div>
+  </section>
+
+  <section class="course glass" aria-labelledby="bidding-title">
+    <h2 id="bidding-title">{t("Bidding lessons")}</h2>
+    <p class="intro">{t("Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.")}</p>
+    <p class="count">{t("{0} of {1} lessons done", bidFinished, BID_LESSONS.length)}</p>
+    {#each groups as group (group.variant)}
+      <h3 class="group">{t(group.name)}</h3>
+      <ol class="lessons">
+        {#each BID_LESSONS.filter((lesson) => lesson.variant === group.variant) as lesson (lesson.id)}
+          <li>
+            <span class="number" class:finished={done.includes(lesson.id)} aria-hidden="true">{#if done.includes(lesson.id)}<Check size={16} />{:else}{BID_LESSONS.indexOf(lesson) + 1}{/if}</span>
+            <span class="what">
+              <strong>{t(lesson.title)}</strong>
+              <small>{t(lesson.goal)}</small>
+            </span>
+            <Button size="sm" variant={done.includes(lesson.id) ? "secondary" : "primary"} disabled={opening} onclick={() => open(lesson.id)}>
+              {t(done.includes(lesson.id) ? "Replay lesson" : "Start lesson")}<span class="visually-hidden"> — {t(lesson.title)}</span>
+            </Button>
+          </li>
+        {/each}
+      </ol>
+    {/each}
     {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
   </section>
 </div>
@@ -73,6 +102,11 @@
     gap: 0.75rem;
     padding: 1.25rem 1rem;
     border-radius: 1.6rem;
+  }
+  .group {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-honey-400);
   }
   .course h2 {
     font-size: 1.3rem;

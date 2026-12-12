@@ -1,7 +1,8 @@
 // The coach of the tutorial (US-199): the texts of the server's reasons and the lessons' titles, and what the coach panel
 // says on the player's turn. The server sends codes (why a card is the one to play, why each other legal card is not);
 // `{0}` is the coached card and `{1}` the other card, both as their localized names.
-import type { Card, TutorialInfo } from "$lib/api/types";
+import type { BidAction, Card, TutorialInfo } from "$lib/api/types";
+import { suitName, t } from "$lib/i18n/i18n.svelte";
 
 // Why the coached card is right (the server's `CardReason`).
 export const WHY: Record<string, string> = {
@@ -77,3 +78,87 @@ export function nextLesson(id: string | undefined): string | null {
   const index = LESSONS.findIndex((lesson) => lesson.id === id);
   return index >= 0 && index < LESSONS.length - 1 ? LESSONS[index + 1].id : null;
 }
+
+// ---------------------------------------------------------------------------------------------------- bidding lessons (US-244)
+// Why the coached call is right (the server's `AuctionReason`): `{0}` and `{1}` are the call's parts, see `whyArgs`.
+export const BID_WHY: Record<string, string> = {
+  TAKE: "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.",
+  SUPPORT_PARTNER: "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.",
+  BID_HAND_VALUE: "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.",
+  COINCHE: "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.",
+  PASS_WEAK: "Pass: your hand is too weak to name the trump suit or to bid. Let the others call."
+};
+
+// Why another legal call is not the one (the server's `WhyNotCall`).
+export const BID_WHY_NOT: Record<string, string> = {
+  TOO_WEAK: "Not that: your hand is too weak for it. Pass instead.",
+  HAND_IS_STRONG_ENOUGH: "Not pass: your hand is strong enough to call, and passing gives the contract away.",
+  NOT_YOUR_BEST_SUIT: "Not that suit: another suit suits your hand better.",
+  OVERBIDS_PARTNER: "Not that: your partner already holds the contract, so do not take it from them.",
+  TOO_HIGH: "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.",
+  TOO_LOW: "Not that bid: your hand is worth more than that, so a higher bid is safe.",
+  NO_NEED_TO_COINCHE: "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double."
+};
+
+// The bidding lessons, in the order of the server's `bidding_lessons()`: three in Classic Belote, then three in Contrée.
+export const BID_LESSONS: { id: string; title: string; goal: string; variant: "CLASSIC" | "CONTREE" }[] = [
+  { id: "take-the-card", title: "Take the upturned card", goal: "With a strong hand in the suit of the upturned card, take it: you name the trump suit.", variant: "CLASSIC" },
+  { id: "pass-weak-hand", title: "Pass a weak hand", goal: "With no strength in the upturned suit, pass: a weak contract costs your side points.", variant: "CLASSIC" },
+  { id: "second-round", title: "Choose another suit", goal: "When everyone passes the first time, a hand strong in another suit can name it as trump.", variant: "CLASSIC" },
+  { id: "how-high", title: "How high to bid", goal: "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.", variant: "CONTREE" },
+  {
+    id: "support-partner",
+    title: "Back your partner",
+    goal: "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.",
+    variant: "CONTREE"
+  },
+  { id: "coinche", title: "When to coinche", goal: "If the opponents bid more than their cards can win, coinche: the points double when they fail.", variant: "CONTREE" }
+];
+
+/** The key a call is tapped and compared by. */
+export const callKeyOf = (call: BidAction): string => [call.type, call.value ?? "", call.suit ?? ""].join("-");
+
+/** A call in words: "Pass", "Take Hearts", "Bid 100 Spades", "Coinche". */
+export function callText(call: BidAction): string {
+  if (call.type === "trump") return t("Take {0}", suitName(call.suit));
+  if (call.type === "contract") return t("Bid {0}", `${call.value} ${suitName(call.suit)}`);
+  return t(call.type === "pass" ? "Pass" : "Coinche");
+}
+
+// The words each reason's text takes.
+function whyArgs(code: string, call: BidAction): string[] {
+  if (code === "BID_HAND_VALUE") return [String(call.value), suitName(call.suit)];
+  if (code === "TAKE" || code === "SUPPORT_PARTNER") return [suitName(call.suit)];
+  return [];
+}
+
+export interface CallCoachLines {
+  heading: { number: number; lessons: number; title: string; call: number; calls: number };
+  instruction: string;
+  why: string;
+  /** Why the call the player tapped is not the one, once they tapped another. */
+  tapped: string | null;
+}
+
+// What the panel says on the player's turn to call; `tappedKey` is the call they tapped that was not the coached one.
+export function callCoachLines(tutorial: TutorialInfo, tappedKey: string | null): CallCoachLines | null {
+  const coach = tutorial.callCoach;
+  if (!coach) return null;
+  const lesson = BID_LESSONS[coach.progress.number - 1];
+  const other = tappedKey ? coach.others.find((entry) => callKeyOf(entry.call) === tappedKey) : undefined;
+  const whyKey = BID_WHY[coach.why] ?? BID_WHY.BID_HAND_VALUE;
+  return {
+    heading: { number: coach.progress.number, lessons: coach.progress.lessons, title: lesson?.title ?? "", call: coach.progress.step + 1, calls: coach.progress.steps },
+    instruction: t("Your call: {0}.", callText(coach.call)),
+    why: t(whyKey, ...whyArgs(coach.why, coach.call)),
+    tapped: other ? t(BID_WHY_NOT[other.whyNot] ?? BID_WHY_NOT.TOO_WEAK) : null
+  };
+}
+
+// The bidding lesson after the one with this id, or none after the last.
+export function nextBiddingLesson(id: string | undefined): string | null {
+  const index = BID_LESSONS.findIndex((lesson) => lesson.id === id);
+  return index >= 0 && index < BID_LESSONS.length - 1 ? BID_LESSONS[index + 1].id : null;
+}
+
+export const isBiddingLesson = (id: string | undefined): boolean => BID_LESSONS.some((lesson) => lesson.id === id);

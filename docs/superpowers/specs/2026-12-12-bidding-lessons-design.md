@@ -103,3 +103,18 @@ The deals and the final list of `WhyNotCall` codes; whether a lesson ever needs 
 titles and goals of the lessons. If the table cannot open in the auction from a fixed deal without new rules, or cannot have the
 player's seat played by a bot after the call, the plan's first task stops the story to say so. The time the round takes
 (four Challenging bots, 32 cards) is also checked there: if it is too slow, the plan proposes a faster strength.
+
+## As built
+
+Where the build differs from the design above, and why:
+
+- A lesson's deal is a seeded deal (`variant`, `dealer`, `seed`), not four hands written as card codes: the same arguments always
+  deal the same cards, and a test pins what each deal comes to. The bots' calls before and after the player's are the lesson
+  strategy's own (a `SamplingStrategy` with fixed seed and sample count, no time budget), not a script.
+- The coach asks for the lesson strategy's call at each of the player's turns in the auction (a lesson may have two: the third
+  lesson passes, then takes in the second round); `BiddingLesson::calls` lists them and a test pins them.
+- The bots take over the player's seat once the auction is over, in `drive_bots`; the next-round button is hidden once the lesson is
+  done.
+- No new `AuctionReason` codes were needed; `WhyNotCall` has seven codes. The snapshot carries the call coach in
+  `tutorial.callCoach`, beside the card coach in `tutorial.coach`.
+- Other hands are not shown face up in the auction (there is no board yet).

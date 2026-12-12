@@ -575,6 +575,50 @@ export const fr: Dictionary = {
     "Jouez de vraies mains, toutes les cartes face visible. Le coach vous dit quelle carte jouer, et pourquoi pas les autres.",
   "Start lesson": "Commencer la leçon",
   "Replay lesson": "Rejouer la leçon",
+  // Bidding lessons (US-244).
+  "Bidding lessons": "Leçons d'annonces",
+  "Six short lessons on the auction, three in Classic Belote then three in Contrée. You make the call, then the bots play the round to show what it led to.":
+    "Six courtes leçons sur les annonces, trois à la belote classique puis trois à la contrée. Vous faites l'annonce, puis les robots jouent la donne pour montrer ce qu'elle a donné.",
+  "Take the upturned card": "Prendre la carte retournée",
+  "With a strong hand in the suit of the upturned card, take it: you name the trump suit.":
+    "Avec une main forte dans la couleur de la carte retournée, prenez-la : vous choisissez l'atout.",
+  "Pass a weak hand": "Passer avec une main faible",
+  "With no strength in the upturned suit, pass: a weak contract costs your side points.":
+    "Sans force dans la couleur retournée, passez : un contrat faible fait perdre des points à votre camp.",
+  "Choose another suit": "Choisir une autre couleur",
+  "When everyone passes the first time, a hand strong in another suit can name it as trump.":
+    "Quand tout le monde passe au premier tour, une main forte dans une autre couleur peut la choisir comme atout.",
+  "How high to bid": "Jusqu'où annoncer",
+  "In Contrée you bid the points you expect to make: bid what your hand is worth, no more.":
+    "À la contrée, vous annoncez les points que vous comptez faire : annoncez ce que vaut votre main, pas plus.",
+  "Back your partner": "Soutenir son partenaire",
+  "When your partner has bid a suit you also hold well, raise their bid instead of starting another suit.":
+    "Quand votre partenaire a annoncé une couleur que vous tenez aussi bien, relevez son annonce au lieu d'en commencer une autre.",
+  "When to coinche": "Quand coincher",
+  "If the opponents bid more than their cards can win, coinche: the points double when they fail.":
+    "Si les adversaires annoncent plus que leurs cartes ne peuvent gagner, coinchez : les points doublent quand ils chutent.",
+  "Your call: {0}.": "Votre annonce : {0}.",
+  "Take {0} as the trump suit: your hand is strong in it, so it is a good trump for your side.":
+    "Prenez {0} comme atout : votre main y est forte, c'est un bon atout pour votre camp.",
+  "Your partner already bid {0}: back them up with a higher bid in the same suit instead of starting another suit.":
+    "Votre partenaire a déjà annoncé {0} : soutenez-le par une annonce plus haute dans la même couleur plutôt que d'en commencer une autre.",
+  "Bid {0} with {1} as trump: your hand is worth about that many points. Bid what you can make, no more.":
+    "Annoncez {0} avec {1} comme atout : votre main vaut environ autant de points. Annoncez ce que vous pouvez faire, pas plus.",
+  "Coinche: the opponents bid more than their cards can win. If they fail, the points double for you.":
+    "Coinchez : les adversaires ont annoncé plus que leurs cartes ne peuvent gagner. S'ils chutent, les points doublent pour vous.",
+  "Pass: your hand is too weak to name the trump suit or to bid. Let the others call.":
+    "Passez : votre main est trop faible pour choisir l'atout ou annoncer. Laissez les autres annoncer.",
+  "Not that: your hand is too weak for it. Pass instead.": "Pas celle-là : votre main est trop faible pour cela. Passez plutôt.",
+  "Not pass: your hand is strong enough to call, and passing gives the contract away.":
+    "Pas « passer » : votre main est assez forte pour annoncer, et passer abandonne le contrat.",
+  "Not that suit: another suit suits your hand better.": "Pas cette couleur : une autre convient mieux à votre main.",
+  "Not that: your partner already holds the contract, so do not take it from them.": "Pas celle-là : votre partenaire a déjà le contrat, ne le lui prenez pas.",
+  "Not that bid: it is more than your hand is worth, and if you fail the points go to your opponents.":
+    "Pas cette annonce : c'est plus que ne vaut votre main, et si vous chutez les points vont à vos adversaires.",
+  "Not that bid: your hand is worth more than that, so a higher bid is safe.": "Pas cette annonce : votre main vaut plus que cela, une annonce plus haute est sans risque.",
+  "Not coinche: your hand does not beat their bid, and a coinche that fails costs you double.":
+    "Pas de coinche : votre main ne bat pas leur annonce, et une coinche qui échoue vous coûte le double.",
+  "Played by the bots: {0} · your side {1}, the opponents {2}.": "Joué par les robots : {0} · votre camp {1}, les adversaires {2}.",
   "Free game": "Partie libre",
   "A whole game against three bots, with the coach beside you.": "Une partie entière contre trois bots, avec le coach à vos côtés.",
   "Play a free game": "Jouer une partie libre",

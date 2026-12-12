@@ -7,7 +7,23 @@
 // finds its number outdated after a pause stops there.
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
 import { api, type ApiError, currentSnapshot, forgetTableSession, setPrivateSession, tableToken } from "$lib/api/client";
-import type { Bidding, Board, Card, CoiffeurCell, CoiffeurPlay, CoiffeurSlate, Hint, IllegalCard, Match, Snapshot, TableInfo, TeamName, TutorialInfo } from "$lib/api/types";
+import { callKeyOf } from "$lib/models/coach";
+import type {
+  BidAction,
+  Bidding,
+  Board,
+  Card,
+  CoiffeurCell,
+  CoiffeurPlay,
+  CoiffeurSlate,
+  Hint,
+  IllegalCard,
+  Match,
+  Snapshot,
+  TableInfo,
+  TeamName,
+  TutorialInfo
+} from "$lib/api/types";
 import { differenzlerRows, rankedRows, type DifferenzlerRow } from "$lib/models/differenzler";
 import { seatCountOf } from "$lib/models/seat-count";
 import type { Coded } from "$lib/i18n/types";
@@ -932,6 +948,9 @@ export class TableGame {
     this.renderAuctionSheet(bidding, table, false);
     if (animateDeal && this.auction) this.auction.open = false;
     this.offerHint(!online && table.hints && bidding.playerTurn && !bidding.complete);
+    // The coached call glows, as a hinted call does (US-065).
+    const coached = snapshot.tutorial?.callCoach;
+    if (coached && bidding.playerTurn && !bidding.complete) this.hintBid = coached.call;
     this.showScore(snapshot.match, null, table.passAndPlay ? null : viewer % 2);
     await handedOff;
     if (gen !== this.gen) return;
@@ -1084,6 +1103,16 @@ export class TableGame {
   ): Promise<void> {
     this.clearHint();
     if (!this.auction || this.auction.busy) return;
+    // At a bidding lesson the coach accepts one call: a tap on another call never sends a move, it explains why not (US-244).
+    const coached = this.tutorial?.callCoach;
+    if (coached) {
+      const chosen: BidAction = { type: action as BidAction["type"], suit: body.suit, value: body.value };
+      if (callKeyOf(chosen) !== callKeyOf(coached.call)) {
+        this.coachTap(callKeyOf(chosen));
+        if (this.auction) this.auction.open = true;
+        return;
+      }
+    }
     if (this.online) {
       // The sheet is hidden until the table is redrawn, so the other players' calls are what shows.
       this.auction.open = false;
@@ -1451,7 +1480,7 @@ export class TableGame {
             : t(round.contractMade ? "Contract made" : "Contract failed"),
         made: round.contractMade || board.variant === "COIFFEUR",
         breakdown: roundScoreText(round, board),
-        next: !match.complete,
+        next: !match.complete && !this.tutorial?.lessonDone,
         results: match.complete,
         review: Boolean(round.review?.length),
         northSouth: round.northSouthAwarded,
@@ -1506,7 +1535,7 @@ export class TableGame {
       title: winner ? winnerTitle(winner.name) : t("Deal {0} of {1}", deal, deals),
       made: best,
       breakdown: rows.map((row) => t("{0}: {1} predicted, {2} taken, {3} penalty.", playerName(row.name), row.prediction ?? 0, row.taken, row.penalty ?? 0)).join(" "),
-      next: !match.complete,
+      next: !match.complete && !this.tutorial?.lessonDone,
       results: match.complete,
       review: false,
       northSouth: 0,

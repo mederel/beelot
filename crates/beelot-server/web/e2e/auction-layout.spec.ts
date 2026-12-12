@@ -38,3 +38,29 @@ test("the hand stays on screen while the auction panel is open", async ({ page }
   }
   expect(checked, "the player's auction was shown").toBeGreaterThan(0);
 });
+
+// A bidding lesson (US-244): the coach sits above the auction panel, a wrong call explains itself, and the coached call
+// ends in the round the bots played, with the hand and the coach still inside the screen.
+test("a bidding lesson shows its coach over the auction, then what the bots made of the call", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/tutorial", { waitUntil: "networkidle" });
+  await page.locator("li", { hasText: "How high to bid" }).getByRole("button").click();
+
+  await expect(page.locator("section.auction")).toBeVisible({ timeout: 30_000 });
+  // The panel flies in: measure it once it has settled.
+  await page.waitForTimeout(600);
+  await expect(page.locator(".hand")).toBeVisible();
+  await expect(page.locator("section.coach")).toContainText(/Lesson 4 of 6/);
+  await expectLayout(page, "a bidding lesson: the coach over the auction panel", TABLE);
+
+  // Another call is explained, not made.
+  await page.locator(".auction button:not([disabled])", { hasText: /^Pass/ }).first().click();
+  await expect(page.locator("section.coach .why-not")).toContainText(/not pass/i);
+  await expectLayout(page, "a bidding lesson: a wrong call explained", TABLE);
+
+  // The coached call is the one that glows; making it plays the round.
+  await page.locator(".auction button.hinted:not([disabled])").first().click();
+  await expect(page.getByText("Lesson complete!")).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator("section.coach")).toContainText(/Played by the bots/);
+  await expectLayout(page, "a bidding lesson: done", TABLE);
+});

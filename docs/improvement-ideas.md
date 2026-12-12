@@ -70,7 +70,7 @@ In order of value:
 - **Coach mode.** Build on hints and review: explain why a play was a mistake, summarise each hand,
   track the mistake rate over time. *Done: hints, review, costly mistakes, "why did the bot play that" (US-065, US-066, US-067, US-149). Mistake rate over time: US-243.*
 - **Onboarding by variant.** Short interactive lessons on Belote, then on Contrée bidding, the main
-  barrier for newcomers. *Done: coached card-play lessons (US-199). Bidding lessons: US-244.*
+  barrier for newcomers. *Done: coached card-play lessons (US-199), bidding lessons (US-244).*
 - **Small UX details.** One-tap "same table again", animation speed (and a fast mode), clear score and
   contract on small screens, haptics and sound on mobile. *Done: US-114, US-147, US-096, US-099, US-027.*
 - **Performance.** Keep the bundle small and the load fast (Lighthouse is already in the repository). *Done: US-208.*

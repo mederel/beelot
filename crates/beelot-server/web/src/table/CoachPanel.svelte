@@ -4,7 +4,7 @@
   import { ArrowRight, RotateCcw } from "@lucide/svelte";
   import { api } from "$lib/api/client";
   import { cardName, t } from "$lib/i18n/i18n.svelte";
-  import { coachLines, nextLesson } from "$lib/models/coach";
+  import { callCoachLines, coachLines, isBiddingLesson, nextBiddingLesson, nextLesson } from "$lib/models/coach";
   import { markLessonDone, markTutorialSeen } from "$lib/models/prefs";
   import { refreshTutorialBanner } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
@@ -17,15 +17,18 @@
 
   const tutorial = $derived(game.tutorial);
   const lines = $derived(tutorial ? coachLines(tutorial, game.coachTapped) : null);
+  const callLines = $derived(tutorial ? callCoachLines(tutorial, game.coachTapped) : null);
   const lesson = $derived(tutorial?.lesson);
-  const following = $derived(nextLesson(lesson));
+  const bidding = $derived(isBiddingLesson(lesson));
+  const following = $derived(bidding ? nextBiddingLesson(lesson) : nextLesson(lesson));
   let busy = $state(false);
 
   // A finished lesson is remembered on the device; the last one counts the tutorial as seen (US-104).
   $effect(() => {
     if (!lesson || !tutorial?.lessonDone) return;
     markLessonDone(local, lesson);
-    if (!nextLesson(lesson)) {
+    // The bidding lessons come after the course: finishing one does not count the tutorial as seen.
+    if (!bidding && !nextLesson(lesson)) {
       markTutorialSeen(local);
       refreshTutorialBanner();
     }
@@ -51,16 +54,28 @@
     {#if tutorial.lessonDone}
       <div class="done" role="status">
         <strong>{t("Lesson complete!")}</strong>
+        {#if bidding && game.round}
+          <p class="why">{t("Played by the bots: {0} · your side {1}, the opponents {2}.", t(game.round.made ? "Contract made" : "Contract failed"), game.round.northSouth, game.round.eastWest)}</p>
+        {/if}
         <div class="buttons">
           {#if following}
             <Button size="sm" disabled={busy} onclick={() => open(following)}>{t("Next lesson")} <ArrowRight size={16} aria-hidden="true" /></Button>
-          {:else}
+          {:else if !bidding}
             <Button size="sm" disabled={busy} onclick={() => open()}>{t("Play a free game")} <ArrowRight size={16} aria-hidden="true" /></Button>
           {/if}
           <Button size="sm" variant="secondary" disabled={busy} onclick={() => open(lesson)}><RotateCcw size={16} aria-hidden="true" />{t("Replay lesson")}</Button>
           <Button size="sm" variant="ghost" onclick={() => navigate("/tutorial")}>{t("Back to the tutorial")}</Button>
         </div>
       </div>
+    {:else if callLines}
+      <p class="where">
+        {t("Lesson {0} of {1}", callLines.heading.number, callLines.heading.lessons)} · {t(callLines.heading.title)}{#if callLines.heading.calls > 1} · {t("Step {0} of {1}", callLines.heading.call, callLines.heading.calls)}{/if}
+      </p>
+      <p class="instruction">{callLines.instruction}</p>
+      <p class="why">{callLines.why}</p>
+      <p class="why-not" role="status" aria-live="polite">
+        {#if callLines.tapped}{callLines.tapped}{/if}
+      </p>
     {:else if lines}
       <p class="where">
         {#if lines.heading.lesson}
