@@ -27,7 +27,7 @@ pub const ARENA_BOTS: [&str; 18] = [
     "challenging-aggressive",
     "relaxed-mistakes",
     "relaxed-rule-bidding",
-    "challenging-learned",
+    "challenging-rollout-bidding",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -75,7 +75,10 @@ impl std::error::Error for UnknownBot {}
 
 /// The arena bot of that name. The Challenging bot searches within its 200 ms budget.
 pub fn arena_bot(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
-    named(name, SamplingStrategy::new(CHALLENGING_SEED))
+    named(
+        name,
+        SamplingStrategy::new(CHALLENGING_SEED).with_learned_bidding(),
+    )
 }
 
 /// The same, except that the Challenging bot has no time budget, so its decisions do not depend
@@ -83,7 +86,7 @@ pub fn arena_bot(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
 pub fn arena_bot_unbounded(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
     named(
         name,
-        SamplingStrategy::with_settings(CHALLENGING_SEED, 50, None, 3),
+        SamplingStrategy::with_settings(CHALLENGING_SEED, 50, None, 3).with_learned_bidding(),
     )
 }
 
@@ -128,9 +131,9 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
             name: "relaxed-rule-bidding",
             strategy: RuleBasedStrategy::new(),
         }),
-        "challenging-learned" => Box::new(ChallengingBot {
-            name: "challenging-learned",
-            strategy: challenging.with_learned_bidding(),
+        "challenging-rollout-bidding" => Box::new(ChallengingBot {
+            name: "challenging-rollout-bidding",
+            strategy: challenging.without_learned_bidding(),
         }),
         "relaxed-mistakes" => Box::new(MistakenBot(MistakeStrategy::new(Style::Balanced))),
         "baseline" => Box::new(BaselineBot::default()),
@@ -563,7 +566,7 @@ mod tests {
 
     #[test]
     fn the_learned_bots_are_arena_bots() {
-        for name in ["relaxed-rule-bidding", "challenging-learned"] {
+        for name in ["relaxed-rule-bidding", "challenging-rollout-bidding"] {
             assert!(ARENA_BOTS.contains(&name), "{name}");
             assert_eq!(arena_bot(name).unwrap().name(), name);
         }
@@ -623,7 +626,7 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
-             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-rule-bidding, challenging-learned, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-rule-bidding, challenging-rollout-bidding, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }

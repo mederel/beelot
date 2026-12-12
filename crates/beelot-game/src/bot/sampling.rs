@@ -117,6 +117,17 @@ impl SamplingStrategy {
         self
     }
 
+    /// Whether the strategy bids with a learned evaluation.
+    pub fn learned_bidding(&self) -> bool {
+        self.bid_model.is_some()
+    }
+
+    /// The same, bidding by the rollouts alone, as the Challenging bot did before US-241.
+    pub fn without_learned_bidding(mut self) -> Self {
+        self.bid_model = None;
+        self
+    }
+
     /// The same, with the model embedded in the binary, if it is usable.
     pub fn with_learned_bidding(mut self) -> Self {
         self.bid_model = BidModel::embedded();

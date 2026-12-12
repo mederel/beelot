@@ -53,10 +53,10 @@ gives a counterfactual label for every `(trump, level)`, and the hands the model
 auction, which is the information the uniform samples lack. The label is a single sample, noisy but unbiased, and
 squared error averages it.
 
-**Data size, to settle by measurement:** start at 200,000 self-play deals, about 5 million played-out rounds (about
-2 minutes of playing out on one core, from the rate in US-237), and double it until the held-out error stops falling by
-more than 1%. The auctions come from a mix of `current`, the Challenging bot and the styled Relaxed bots, so the model
-sees the auctions it will meet. Deals are split by seed: training, validation, and the seeds the final arena runs use,
+**Data size, to settle by measurement:** start at 200,000 self-play deals, about 5 million played-out rounds, and double
+it until the held-out error stops falling by more than 1% (the result is below). The auctions come from a mix of the
+`current`, styled and mistaken Relaxed bots, so the model sees the auctions of Relaxed tables; the Challenging bot is not
+in the default mix, because its 200 ms bids would take days over 200,000 deals (`--bots` accepts it). Deals are split by seed: training, validation, and the seeds the final arena runs use,
 which the training never sees.
 
 **Format:** the exporter writes JSON lines, one per bidding turn: seed, seat, dealer, hand, the auction so far, and the
@@ -83,14 +83,66 @@ reported. The command and the retraining steps go into `pages/docs/arena.html`.
 
 ## Arena
 
-Arena bots `relaxed-learned` and `challenging-learned`, beside `current` and `challenging`; the gain is measured
-`challenging-learned` against `challenging` and `relaxed-learned` against `current`, in Contrée with announcements and
-all trumps on, on duplicate deals with several seeds, as in the US-237 results table. The `bots` job gets a
-`learned-vs-baseline` check that the learned Relaxed bot does not lose to the rules; the Challenging comparison is too
-slow for a pull request and is reported in this spec.
+The learned bidding ships in the Relaxed and Challenging levels, so `current`, `cautious`, `aggressive`,
+`relaxed-mistakes`, `challenging` and its variants bid by the model. Two arena bots keep the bidding they had:
+`relaxed-rule-bidding` (the rules) and `challenging-rollout-bidding` (the US-237 rollouts). The gain is measured as
+`current` against `relaxed-rule-bidding` and `challenging` against `challenging-rollout-bidding`, in Contrée with
+announcements and all trumps on, on duplicate deals with several seeds, as in the US-237 results table. The `bots` job
+gets a step that reports `current` against `relaxed-rule-bidding` (2000 deal pairs of Contrée); like the rest of the job
+it reports and does not fail. The Challenging comparison is too slow for a pull request and is reported in this spec.
 
 ## Left to the builder
 
 The exact features and sizes, the data volume (by the stopping rule above), the number of contracts the rollouts keep,
 the blend weight and margins, whether a second round of data from the learned bot is worth it (it changes the auctions
 the model sees; one round first), and the documentation text.
+
+## Result
+
+**Data and model.** 200,000 training deals (806,000 rows; 20,000 validation deals, 81,000 rows; seeds disjoint from each
+other and from the arena's). The exporter plays 10,000 deals in 12 s; 200,000 take about 4 minutes and write 800 MB. The
+labels are noisy single play-outs: the standard deviation of a label is about 220 points, so the mean squared errors are
+large in absolute terms. Mean squared error on the validation rows:
+
+| Model | Training deals | Epochs | Validation MSE |
+|---|---|---|---|
+| Mean of each trump (baseline) | 200,000 | | 49,188 |
+| Linear | 200,000 | 6 | 40,686 |
+| 64 hidden units | 100,000 | 12 | 34,316 |
+| 64 hidden units | 200,000 | 6 | 34,369 |
+| 64 hidden units | 200,000 | 12 | 33,107 |
+| 64 hidden units | 200,000 | 24 | **32,967** (shipped) |
+| 64 hidden units | 400,000 | 12 | 33,947 |
+
+The network beats the linear model by 19%, so it is kept. From 100,000 to 200,000 deals the error fell by 3.5%, more than
+1%, so the data was doubled again; 400,000 deals did no better (the run-to-run noise of the stochastic gradient descent is
+about 2.5%), so the data stops at 200,000. The model is 60 KB.
+
+**Fitting** (on seeds 11 to 13 for the Relaxed bot, 21 and 22 for the Challenging bot; the final seeds were not used).
+The model overrates its best bid, as the best of many noisy estimates, so the margin over passing is large. Relaxed bot,
+`current` against `relaxed-rule-bidding`, 2000 pairs per seed: margin 0 gives +33 to +37 points a deal, 20 gives +38 to
++41, 40 gives +41 to +42, 60 and 80 give +42 to +44; 40 was kept (the bot still bids often), with 50 and 32 for the
+cautious and aggressive styles. Challenging bot, 300 pairs per cell: the rollouts' weight in the blend is 0.25, three
+contracts are rolled out, and the margin is 40; a weight of 1 (the model only ranks the contracts) gains nothing, and a
+weight of 0.5 or 0.75, or a margin of 60 or 80, gains less.
+
+**Final measurement** (seeds 1 to 3, Contrée, announcements and all trumps on):
+
+| Bot | Seed | Pairs | Point difference per deal | 95% CI |
+|---|---|---|---|---|
+| `current` vs `relaxed-rule-bidding` | 1 | 2000 | +39.91 ± 6.58 | +33.32 to +46.49 |
+| | 2 | 2000 | +44.58 ± 6.40 | +38.18 to +50.97 |
+| | 3 | 2000 | +42.59 ± 6.43 | +36.16 to +49.02 |
+| `challenging` vs `challenging-rollout-bidding` | 1 | 600 | +11.53 ± 11.09 | +0.44 to +22.62 |
+| | 2 | 600 | +8.89 ± 10.47 | -1.59 to +19.36 |
+| | 3 | 600 | +13.10 ± 10.63 | +2.47 to +23.73 |
+
+The three Challenging runs together (1800 pairs) give about +11.2 ± 6.2, above 0, so the learned bidding ships at both
+levels. The Challenging bot's decision time per card is unchanged: average 7.0 ms against 6.1 to 6.4 ms, p99 about 130 ms for both, inside the 200 ms
+budget.
+
+**Calls made while building it.** The exporter's default mix has no Challenging bot (above). A bid mistake of US-240
+(10 or 20 points under the rules' estimate) asks the model for twice as many points less
+(`LEARNED_SHORTFALL_FACTOR`): at once the bid mistake showed in only 10 of 200 random auctions, and 17 with the factor.
+The Challenging bot with too little time for 24 rollouts bids by the model alone. The model has seen auctions of rule-based
+bots only; a second round of data from the learned bots is not done, and may move the model.

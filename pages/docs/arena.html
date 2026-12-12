@@ -119,7 +119,7 @@ each later deal is cut from the previous deal's gathered tricks. The arena
 shuffles every deal pair by default, so that bot strength is measured on
 independent hands; <code>--dealing table</code> deals each pair from the previous pair's
 gathered cards instead.</p>
-<p>The arena bots are <code>current</code>, <code>challenging</code>, <code>challenging-rule-bidding</code> (the Challenging bot with the bidding it had before US-237), <code>no-inference</code> (the Challenging bot with samples that ignore what the auction and the discards reveal, before US-238), <code>cautious</code> and <code>aggressive</code> (<code>current</code> in a playing style, US-239), <code>challenging-cautious</code> and <code>challenging-aggressive</code> (the same for <code>challenging</code>), <code>relaxed-mistakes</code> (<code>current</code> making the mistakes of the Relaxed level, US-240: one move in six that can go wrong, with the rate set in <code>MISTAKE_RATE_DENOMINATOR</code>), <code>relaxed-rule-bidding</code> (<code>current</code> bidding by the rules, as it did before the learned evaluation of US-241) and <code>challenging-learned</code>, <code>baseline</code>, <code>previous-play</code>,
+<p>The arena bots are <code>current</code>, <code>challenging</code>, <code>challenging-rule-bidding</code> (the Challenging bot with the bidding it had before US-237), <code>no-inference</code> (the Challenging bot with samples that ignore what the auction and the discards reveal, before US-238), <code>cautious</code> and <code>aggressive</code> (<code>current</code> in a playing style, US-239), <code>challenging-cautious</code> and <code>challenging-aggressive</code> (the same for <code>challenging</code>), <code>relaxed-mistakes</code> (<code>current</code> making the mistakes of the Relaxed level, US-240: one move in six that can go wrong, with the rate set in <code>MISTAKE_RATE_DENOMINATOR</code>), <code>relaxed-rule-bidding</code> (<code>current</code> bidding by the rules, as it did before the learned evaluation of US-241) and <code>challenging-rollout-bidding</code> (<code>challenging</code> bidding by the rollouts alone, as it did between US-237 and US-241), <code>baseline</code>, <code>previous-play</code>,
 <code>previous-trumps</code>, <code>previous-all-trumps-play</code>, <code>no-coinche</code>,
 <code>no-announcement-bidding</code>, <code>no-all-trumps-bidding</code> and <code>random</code>. The command
 prints each variant's report and writes them to the report file.</p>
@@ -154,7 +154,21 @@ is <code>{"trump", "first_level", "scores"}</code>: the score difference of the 
 <code>first_level</code>, <code>first_level + 10</code>, … up to 160 in that trump, the true deal played out with the
 rule-based bots and scored as a round. <code>pass</code> is the same for letting the auction go: the current contract played
 against the team, or 0 when nobody has bid. The files stay under <code>target/</code>: 10,000 deals make about 40,000 lines,
-41 MB, in 12 seconds.</p>
+41 MB, in 12 seconds; the 200,000 deals of the shipped model make about 800 MB in 4 minutes. Keep them out of a
+checkout whose <code>target/</code> is capped: <code>--out</code> takes any path. Export the training and the validation
+lines from different <code>--seed-from</code> values, and neither from the seeds the arena runs use (1 to 3 in the
+results of the spec).</p>
+<h2 id="bid-model">Training the bid model</h2>
+<p><code>bid-train</code> fits the model on the two files and prints the mean squared error of the model on the training and
+validation lines, and of the baseline that predicts the mean of each trump:</p>
+<pre tabindex="0"><code>cargo run --release -p beelot-arena --bin bid-train -- --data train.jsonl --validation validation.jsonl --hidden 64 --epochs 24 --seed 1 --out bid_model.json</code></pre>
+<p><code>--hidden 0</code> fits the linear model. The training is seeded and repeatable. To ship a new model, copy the file to
+<code>crates/beelot-game/src/bot/bid_model.json</code> (it is embedded in the binary and must stay under 100 KB), then play
+<code>current</code> against <code>relaxed-rule-bidding</code> and <code>challenging</code> against
+<code>challenging-rollout-bidding</code> to measure it. A change to the inputs (<code>bid_model::encode</code>) must raise
+<code>INPUTS_VERSION</code>, and the bots then bid by the rules until the model is trained again. The shipped model has 64
+hidden units, was trained for 24 epochs on 200,000 deals, and is described in
+<code>docs/superpowers/specs/2026-12-12-learned-bidding-design.md</code>.</p>
   </main>
 </div>
 <footer>

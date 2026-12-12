@@ -16,7 +16,7 @@ use crate::card::Difficulty;
 static RELAXED: LazyLock<RuleBasedStrategy> =
     LazyLock::new(|| RuleBasedStrategy::new().with_learned_bidding());
 static CHALLENGING: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()));
+    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_learned_bidding());
 
 static RELAXED_CAUTIOUS: LazyLock<RuleBasedStrategy> = LazyLock::new(|| {
     RuleBasedStrategy::new()
@@ -28,10 +28,16 @@ static RELAXED_AGGRESSIVE: LazyLock<RuleBasedStrategy> = LazyLock::new(|| {
         .with_style(Style::Aggressive)
         .with_learned_bidding()
 });
-static CHALLENGING_CAUTIOUS: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_style(Style::Cautious));
-static CHALLENGING_AGGRESSIVE: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_style(Style::Aggressive));
+static CHALLENGING_CAUTIOUS: LazyLock<SamplingStrategy> = LazyLock::new(|| {
+    SamplingStrategy::new(random_seed())
+        .with_style(Style::Cautious)
+        .with_learned_bidding()
+});
+static CHALLENGING_AGGRESSIVE: LazyLock<SamplingStrategy> = LazyLock::new(|| {
+    SamplingStrategy::new(random_seed())
+        .with_style(Style::Aggressive)
+        .with_learned_bidding()
+});
 
 /// A seed drawn from the operating system: the standard library keys each `RandomState` with
 /// random bits, so hashing nothing with it gives a random number.
@@ -121,6 +127,13 @@ mod tests {
             }
             assert!(differing > 0, "{style:?} bids as the rules do");
         }
+    }
+
+    #[test]
+    fn challenging_bots_bid_with_the_learned_evaluation_in_every_style() {
+        assert!(CHALLENGING.learned_bidding());
+        assert!(CHALLENGING_CAUTIOUS.learned_bidding());
+        assert!(CHALLENGING_AGGRESSIVE.learned_bidding());
     }
 
     #[test]
