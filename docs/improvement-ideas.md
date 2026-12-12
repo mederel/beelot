@@ -61,7 +61,7 @@ In order of value:
 5. **Human-like mistakes at lower levels.** Relaxed bots should err in plausible, explainable ways,
    not at random, so players learn from them. *Done: US-240.*
 6. **Learned bid evaluation (later).** Train on arena self-play data. Keep the rule-based and PIMC
-   bots as the explainable baseline. *US-241.*
+   bots as the explainable baseline. *Done: US-241.*
 7. **Time budget.** Cap thinking time per card and scale the sample count to the load, so a bot never
    feels slow. *Done: the 200 ms budget. Scaling to the load: US-242.*
 

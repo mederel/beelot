@@ -14,10 +14,13 @@
         "playerName": "You"
       },
       {
-        "call": "Pass",
+        "call": "100 Clubs",
         "callCode": {
-          "code": "call-pass",
-          "params": {}
+          "code": "call-bid",
+          "params": {
+            "trump": "CLUBS",
+            "value": "100"
+          }
         },
         "playerName": "Camille"
       },
@@ -33,10 +36,13 @@
         "playerName": "Luc"
       },
       {
-        "call": "Pass",
+        "call": "120 Diamonds",
         "callCode": {
-          "code": "call-pass",
-          "params": {}
+          "code": "call-bid",
+          "params": {
+            "trump": "DIAMONDS",
+            "value": "120"
+          }
         },
         "playerName": "Manon"
       }
@@ -57,10 +63,13 @@
       },
       {
         "active": false,
-        "call": "Pass",
+        "call": "100 Clubs",
         "callCode": {
-          "code": "call-pass",
-          "params": {}
+          "code": "call-bid",
+          "params": {
+            "trump": "CLUBS",
+            "value": "100"
+          }
         },
         "playerName": "Camille"
       },
@@ -78,15 +87,18 @@
       },
       {
         "active": false,
-        "call": "Pass",
+        "call": "120 Diamonds",
         "callCode": {
-          "code": "call-pass",
-          "params": {}
+          "code": "call-bid",
+          "params": {
+            "trump": "DIAMONDS",
+            "value": "120"
+          }
         },
         "playerName": "Manon"
       }
     ],
-    "coincheAllowed": false,
+    "coincheAllowed": true,
     "complete": false,
     "contra": false,
     "currentPlayerIndex": 0,
@@ -133,14 +145,16 @@
         "symbol": "♠"
       }
     ],
-    "highestBid": 110,
-    "highestBidSuit": "HEARTS",
-    "highestBidder": "Luc",
-    "message": "You is deciding.",
+    "highestBid": 120,
+    "highestBidSuit": "DIAMONDS",
+    "highestBidder": "Manon",
+    "message": "Manon bids 120 Diamonds.",
     "messageCode": {
-      "code": "auction-deciding",
+      "code": "auction-bid",
       "params": {
-        "name": "You"
+        "name": "Manon",
+        "trump": "DIAMONDS",
+        "value": "120"
       }
     },
     "playerTurn": true,

@@ -330,3 +330,17 @@ fn a_moroccan_run_plays_the_moroccan_rules_and_stays_fair() {
         report.format()
     );
 }
+
+#[test]
+fn the_learned_relaxed_bot_does_not_lose_to_the_rules() {
+    for seed in [1, 2, 3] {
+        let report = run("current", "relaxed-rule-bidding", Variant::Contree, seed);
+
+        assert!(
+            report.point_difference > 0.0,
+            "seed {seed}: {:+.2} ± {:.2} per deal",
+            report.point_difference,
+            report.point_difference_margin
+        );
+    }
+}

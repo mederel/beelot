@@ -17,7 +17,7 @@ use crate::rng::RandomSource;
 use crate::rules;
 
 /// The names of the arena bots, in the order the arena lists them.
-pub const ARENA_BOTS: [&str; 16] = [
+pub const ARENA_BOTS: [&str; 18] = [
     "current",
     "challenging",
     "challenging-rule-bidding",
@@ -26,6 +26,8 @@ pub const ARENA_BOTS: [&str; 16] = [
     "challenging-cautious",
     "challenging-aggressive",
     "relaxed-mistakes",
+    "relaxed-rule-bidding",
+    "challenging-rollout-bidding",
     "baseline",
     "previous-play",
     "previous-trumps",
@@ -73,7 +75,10 @@ impl std::error::Error for UnknownBot {}
 
 /// The arena bot of that name. The Challenging bot searches within its 200 ms budget.
 pub fn arena_bot(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
-    named(name, SamplingStrategy::new(CHALLENGING_SEED))
+    named(
+        name,
+        SamplingStrategy::new(CHALLENGING_SEED).with_learned_bidding(),
+    )
 }
 
 /// The same, except that the Challenging bot has no time budget, so its decisions do not depend
@@ -81,7 +86,7 @@ pub fn arena_bot(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
 pub fn arena_bot_unbounded(name: &str) -> Result<Box<dyn ArenaBot>, UnknownBot> {
     named(
         name,
-        SamplingStrategy::with_settings(CHALLENGING_SEED, 50, None, 3),
+        SamplingStrategy::with_settings(CHALLENGING_SEED, 50, None, 3).with_learned_bidding(),
     )
 }
 
@@ -104,11 +109,15 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
         }),
         "cautious" => Box::new(StyledBot {
             name: "cautious",
-            strategy: RuleBasedStrategy::new().with_style(Style::Cautious),
+            strategy: RuleBasedStrategy::new()
+                .with_style(Style::Cautious)
+                .with_learned_bidding(),
         }),
         "aggressive" => Box::new(StyledBot {
             name: "aggressive",
-            strategy: RuleBasedStrategy::new().with_style(Style::Aggressive),
+            strategy: RuleBasedStrategy::new()
+                .with_style(Style::Aggressive)
+                .with_learned_bidding(),
         }),
         "challenging-cautious" => Box::new(ChallengingBot {
             name: "challenging-cautious",
@@ -117,6 +126,14 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
         "challenging-aggressive" => Box::new(ChallengingBot {
             name: "challenging-aggressive",
             strategy: challenging.with_style(Style::Aggressive),
+        }),
+        "relaxed-rule-bidding" => Box::new(StyledBot {
+            name: "relaxed-rule-bidding",
+            strategy: RuleBasedStrategy::new(),
+        }),
+        "challenging-rollout-bidding" => Box::new(ChallengingBot {
+            name: "challenging-rollout-bidding",
+            strategy: challenging.without_learned_bidding(),
         }),
         "relaxed-mistakes" => Box::new(MistakenBot(MistakeStrategy::new(Style::Balanced))),
         "baseline" => Box::new(BaselineBot::default()),
@@ -140,8 +157,14 @@ fn named(name: &str, challenging: SamplingStrategy) -> Result<Box<dyn ArenaBot>,
 }
 
 /// The bot players use in the application.
-#[derive(Default)]
 struct CurrentBot(RuleBasedStrategy);
+
+impl Default for CurrentBot {
+    fn default() -> Self {
+        // Bidding by the learned evaluation, as the Relaxed level does (US-241).
+        Self(RuleBasedStrategy::new().with_learned_bidding())
+    }
+}
 
 impl ArenaBot for CurrentBot {
     fn name(&self) -> &'static str {
@@ -542,6 +565,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_learned_bots_are_arena_bots() {
+        for name in ["relaxed-rule-bidding", "challenging-rollout-bidding"] {
+            assert!(ARENA_BOTS.contains(&name), "{name}");
+            assert_eq!(arena_bot(name).unwrap().name(), name);
+        }
+        assert!(arena_bot("learned").is_err());
+    }
+
+    #[test]
     fn every_listed_bot_can_be_named_and_reports_its_name() {
         for name in ARENA_BOTS {
             assert_eq!(arena_bot(name).unwrap().name(), name);
@@ -594,7 +626,7 @@ mod tests {
         assert_eq!(
             error.to_string(),
             "Unknown bot nobody. Available: [current, challenging, challenging-rule-bidding, cautious, \
-             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
+             aggressive, challenging-cautious, challenging-aggressive, relaxed-mistakes, relaxed-rule-bidding, challenging-rollout-bidding, baseline, previous-play, previous-trumps, previous-all-trumps-play, no-coinche, no-announcement-bidding, \
              no-all-trumps-bidding, random]"
         );
     }

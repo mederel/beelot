@@ -2,6 +2,8 @@
 //! how they did, fits the bots' all trumps and no trumps estimates, and replays the debug file of a game (US-262).
 
 pub mod arena;
+pub mod bid_data;
+pub mod bid_train;
 pub mod differenzler;
 pub mod fit;
 pub mod replay;

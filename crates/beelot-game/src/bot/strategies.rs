@@ -13,18 +13,31 @@ use super::sampling::SamplingStrategy;
 use super::style::Style;
 use crate::card::Difficulty;
 
-static RELAXED: LazyLock<RuleBasedStrategy> = LazyLock::new(RuleBasedStrategy::new);
+static RELAXED: LazyLock<RuleBasedStrategy> =
+    LazyLock::new(|| RuleBasedStrategy::new().with_learned_bidding());
 static CHALLENGING: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()));
+    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_learned_bidding());
 
-static RELAXED_CAUTIOUS: LazyLock<RuleBasedStrategy> =
-    LazyLock::new(|| RuleBasedStrategy::new().with_style(Style::Cautious));
-static RELAXED_AGGRESSIVE: LazyLock<RuleBasedStrategy> =
-    LazyLock::new(|| RuleBasedStrategy::new().with_style(Style::Aggressive));
-static CHALLENGING_CAUTIOUS: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_style(Style::Cautious));
-static CHALLENGING_AGGRESSIVE: LazyLock<SamplingStrategy> =
-    LazyLock::new(|| SamplingStrategy::new(random_seed()).with_style(Style::Aggressive));
+static RELAXED_CAUTIOUS: LazyLock<RuleBasedStrategy> = LazyLock::new(|| {
+    RuleBasedStrategy::new()
+        .with_style(Style::Cautious)
+        .with_learned_bidding()
+});
+static RELAXED_AGGRESSIVE: LazyLock<RuleBasedStrategy> = LazyLock::new(|| {
+    RuleBasedStrategy::new()
+        .with_style(Style::Aggressive)
+        .with_learned_bidding()
+});
+static CHALLENGING_CAUTIOUS: LazyLock<SamplingStrategy> = LazyLock::new(|| {
+    SamplingStrategy::new(random_seed())
+        .with_style(Style::Cautious)
+        .with_learned_bidding()
+});
+static CHALLENGING_AGGRESSIVE: LazyLock<SamplingStrategy> = LazyLock::new(|| {
+    SamplingStrategy::new(random_seed())
+        .with_style(Style::Aggressive)
+        .with_learned_bidding()
+});
 
 /// A seed drawn from the operating system: the standard library keys each `RandomState` with
 /// random bits, so hashing nothing with it gives a random number.
@@ -90,6 +103,37 @@ mod tests {
             for_difficulty(Difficulty::Challenging),
             challenging
         ));
+    }
+
+    #[test]
+    fn relaxed_bots_bid_by_the_learned_evaluation_in_every_style() {
+        use crate::bidding::BiddingState;
+        use crate::card::Variant;
+        use crate::rng::SplitMix64;
+
+        for style in Style::ALL {
+            let learned = RuleBasedStrategy::new()
+                .with_style(style)
+                .with_learned_bidding();
+            let rules = RuleBasedStrategy::new().with_style(style);
+            let mut differing = 0;
+            for seed in 0..200 {
+                let bidding =
+                    BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+                let view = bidding.auction_view(bidding.active_seat());
+                let shipped = styled(Difficulty::Relaxed, style).decide_auction(&view);
+                assert_eq!(shipped, learned.decide_auction(&view), "{style:?} {seed}");
+                differing += usize::from(shipped != rules.decide_auction(&view));
+            }
+            assert!(differing > 0, "{style:?} bids as the rules do");
+        }
+    }
+
+    #[test]
+    fn challenging_bots_bid_with_the_learned_evaluation_in_every_style() {
+        assert!(CHALLENGING.learned_bidding());
+        assert!(CHALLENGING_CAUTIOUS.learned_bidding());
+        assert!(CHALLENGING_AGGRESSIVE.learned_bidding());
     }
 
     #[test]

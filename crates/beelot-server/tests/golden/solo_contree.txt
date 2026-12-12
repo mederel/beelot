@@ -1,99 +1,87 @@
 0001 start Device 3043da4171cea802b1806d265cd7ef470636fca27f3d5dc44963b2b4701496d6
-0002 Device Contract { value: 80, suit: Some(Clubs) } Device 693ed2cd50becb1d13bb60ab396c01ffcae4ced1ea7750cc5ad2815c7d022ee2
-0003 Device Pass Device d740159707d72291e55e0f9795853a02ffeeefc7b740e096b9091a4945ca7857
-0004 Device Card { rank: "J", suit: Diamonds, declare: Some(false) } Device fc86170fe727fb5c40a4f225c6063db94ffd588ee48e46b830826a62d3477418
-0005 Device ContinueTrick Device c2405664272d941ee06737895ae81758f6029c9553aed3a1b7f4717ae651ef1d
-0006 Device Card { rank: "8", suit: Hearts, declare: Some(true) } Device fb87b82b138768a37194f7dd66a45cf9ea1f06cf03243050f6ef028f40dd4a23
-0007 Device ContinueTrick Device 5b91235b2ada37daeab55ce4ad07d9d57d7aebf98e80b233a603be5cc35ca2bc
-0008 Device Card { rank: "9", suit: Clubs, declare: Some(false) } Device 74e7bcc6b33d8444ad67bd080061625bef2dd1acc0bcdc55b94be24b274146ab
-0009 Device ContinueTrick Device 3cbe1a4aa98eb5fbd0bd93c2f2361699431f794aba1d25686179ed44095316c7
-0010 Device Card { rank: "Q", suit: Spades, declare: Some(true) } Device 6a601a426b48fc4b408cccd40d65aa9d88285b495479a8282aab4b9c62fa9e19
-0011 Device ContinueTrick Device 51d4cc1593aa4edf9d4b36effa60b6743369f78de4f6a35e5a5f75f9a365d6d6
-0012 Device Card { rank: "7", suit: Clubs, declare: Some(false) } Device 77ccab662f68a155a3ea92b4559d8b3274f03e0fb457bab4fe9aa3b5b9a74a38
-0013 Device ContinueTrick Device 0ab445b16c787472f1d7a33a0557e4fece5de17329a83aa7801b1a3943f58291
-0014 Device Card { rank: "8", suit: Diamonds, declare: Some(true) } Device 39a731a8d8ea8c3b38a41baab5ccbb29d6acdc6dc6f2ddc3fa5259ad761c217f
-0015 Device ContinueTrick Device 1b3cb6bc97cccc92d3e3a7e897a945d853db40e58b599c2e05fafba3b181a9ca
-0016 Device Card { rank: "10", suit: Diamonds, declare: Some(false) } Device 38cb5befc1c7914d1c1ba658c30a49561fb002a97112e9758fa20b4976ed97e5
-0017 Device ContinueTrick Device d9e6b20290088ac10c27e6b055c388128152281a15aa2566f820b4e4cf19cb84
-0018 Device NextRound Device 72e0b165eb99783161efac867bd7daa9fe4c786ec8f460a31ffb60f1cb85814c
-0019 Device Pass Device 081cd45c47c0b7b8ab6ec48ac66ae27817ddc260d82bc010e4b7c154923484e3
-0020 Device Card { rank: "K", suit: Diamonds, declare: Some(false) } Device 2f85304eb17c4e7a0c92486d52eb6066395e7625f36cafb90c20f170be9c286d
-0021 Device ContinueTrick Device dee2408aa233fcd03a5a7c2b20d2ca9d80070958a6628075bcb9e8e7ca41f568
-0022 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device 98f289bb9b01a726bdb5f4f678f81418fa12631221d6de17f4de1c49bbbfbcf2
-0023 Device ContinueTrick Device cac48cb0a3dfbdf1ed46715228e4222f69f82e9a6b770af7fbe3479c44499490
-0024 Device Card { rank: "J", suit: Clubs, declare: Some(false) } Device 4f4212e68356898173ad4a394feb38b25ad803e01d01ca07f66c4d3cf54c7d82
-0025 Device ContinueTrick Device a9a9d33475dbbe54baf3058bb7c479f3609e80923b7db2fb72ae13baa9aae91b
-0026 Device Card { rank: "A", suit: Clubs, declare: Some(true) } Device e48f16771cefecdccc8a47e5d7a44ee7cd7807ec5b32a9e0f3dfdfe07e194322
-0027 Device ContinueTrick Device 9f76b46962991983600ff3abb2259798ca5ddf126c22b4d41271340377958874
-0028 Device Card { rank: "Q", suit: Clubs, declare: Some(false) } Device 489a231eb66474fa342e0164464caf995f696ced04bf9b81256c475013ed415a
-0029 Device ContinueTrick Device 0ae3d2f56cce6e60f0d9171cc7715754ceb3b2beb861080d8e7bc807bfe1214d
-0030 Device Card { rank: "A", suit: Spades, declare: Some(true) } Device 40b50ef6abcd58d1198327badfa4934786947789c4b24928843e6f2fa629a4b6
-0031 Device ContinueTrick Device 65fb9d9d3557796ebcc5a7789a31fe49640c84de91738eada5a7fe0f417a871f
-0032 Device Card { rank: "7", suit: Spades, declare: Some(false) } Device cecbe1484d854dbac92481a18d883e13890bc518186814735d4b360e3afab3da
-0033 Device ContinueTrick Device a6689d260bf013b6130edf8e9e812a37e35c2bad5a1f71efa4bcf5bb0b3370af
-0034 Device NextRound Device e37daa244c5b76711ec1fb278d41fc8fca77ecf204c92e99bf9a4f7669fac3da
-0035 Device Pass Device e7ee56ebd73ada3739b22085d9f3ee2362ad9c1c57594bd32bf0941bf73cba40
-0036 Device Card { rank: "8", suit: Clubs, declare: Some(false) } Device e443ff575449784cd0bf7b00f320810d6877a3583b81c0ab1b35763ea0133dd0
-0037 Device ContinueTrick Device c1d99a9a57aba61bd1cbbc4929d028a13bba9009ba5a2e783cd067d81d4e4074
-0038 Device Card { rank: "K", suit: Diamonds, declare: Some(true) } Device cac481c84734be7b467ab572c564b23caedf19fcd34672a1634c077a8c1e7b50
-0039 Device ContinueTrick Device 59fd15448c73327bf6780876092ee20b7568bf9ed03ee4045a5e44b5cdd7e80d
-0040 Device Card { rank: "10", suit: Hearts, declare: Some(false) } Device 20cb3016aa53062a82610be6c2015c46e0fa2cb39b1d256d41de914f3aa97be1
-0041 Device ContinueTrick Device b2438489b7dc42862440fe9ecbb56b8b9798424d2bf75cd209d3be883685dcda
-0042 Device Card { rank: "Q", suit: Clubs, declare: Some(true) } Device f513c3458623332bc2c4a9777dafbeb61a57686b7eda2af65bc1d3a39f97582b
-0043 Device ContinueTrick Device f44ed7bbfb69cd1da33f8369a6f88e552545e4564b3295bd364c985754d313c4
-0044 Device Card { rank: "8", suit: Diamonds, declare: Some(false) } Device fc07374e2fc1ac5663f73b2359ffa9ff3f6b5edfeb546b79f0ca802177a4526e
-0045 Device ContinueTrick Device 262428b7da9138512ef9dca4561d5edd558c7f82faacd8cdbeabc00e5f614705
-0046 Device Card { rank: "9", suit: Clubs, declare: Some(true) } Device bec02624c92a509b505ea3664bf722732c60b7a9fc0d925ead78c1db67e19b4d
-0047 Device ContinueTrick Device d26c4ec52c0a16ff03ebfeaf05b251cd355b40c26243ce4d4c952737463ae0e3
-0048 Device Card { rank: "Q", suit: Diamonds, declare: Some(false) } Device 50088ce26347778401eb6128867f9d157b44422a599778030a5be14f417c800a
-0049 Device ContinueTrick Device 1a74e7bb9dd9b49e07f1e7746cc12c4e0d0574356b68af7dbcf469e9b39c663e
-0050 Device NextRound Device b02a02f2fe90f04afda13004a56d1a5b77879064c205987fc33f45ffda4ffd31
-0051 Device Contract { value: 140, suit: Some(Diamonds) } Device 2f0c366b507bde72ccffe945216bcb777ef88514dc92be0bb2a27bf0b5acd4c0
-0052 Device Pass Device 7ab249a31c28ebe95341235658116bd3aaf5def43f3bb36b3b982cac51ba4449
-0053 Device Card { rank: "7", suit: Spades, declare: Some(true) } Device 3131c07c6b53e414aa6ad621d4893671beabe886475b2eb33a0779b35d87659b
-0054 Device ContinueTrick Device a1d907ff39313c51cb22cff602483714586bf0dc66239cac31eb02ad3b925c5b
-0055 Device Card { rank: "Q", suit: Spades, declare: Some(false) } Device 1a7e7a080ad597f489a6615a85b492d8988177d62a270fcd9691b0d7245f2e02
-0056 Device ContinueTrick Device bb6dff5ee8f8d133e88591fa4a5df67ea843ced5ba348272bb83009d951b2d0e
-0057 Device Card { rank: "9", suit: Clubs, declare: Some(true) } Device 5281b8a0dda61c5cea93d0fa62580612dfdb7795c6eaeec9d2c69f419ced347e
-0058 Device ContinueTrick Device d69ca5c24f099f77f9c962f3d5a85fbc8ac6f691c67e44577a300e538ae5a411
-0059 Device Card { rank: "K", suit: Clubs, declare: Some(false) } Device 44b504e8d10d5e12a918c94251cfb00fa1923b398e5546a262859520b9af3e13
-0060 Device ContinueTrick Device 87705c63b1f0470d8b75430699f5e689e914da44a1e90119926cf265a3c87a6f
-0061 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device e3c5ba5c5086d4f6cec6a901be2278b3e4ce355209c2c357bb6a13d991f6fd8c
-0062 Device ContinueTrick Device b733977d00690de5f462624d07b997363218b724d2a22a4ead795dab2f7e41e5
-0063 Device Card { rank: "7", suit: Clubs, declare: Some(false) } Device 6ee35b4f3831022bd9009fccf39b021e2bf1075ff0296ded636cd9b0e8d3ecf6
-0064 Device ContinueTrick Device 5fb540d8952f7c7a2bdd6335e31d7b970d0d06a0f458e4256f3428aa6e2a71b6
-0065 Device Card { rank: "10", suit: Hearts, declare: Some(true) } Device d21b7c04fb8c29f9f64004968569e01584046c753a0bdd4d04f7355a344c978d
-0066 Device ContinueTrick Device f35f97a2e96871a2d56a4e8d991cb0718de70ed00c3b13576b05697fbe99eb4a
-0067 Device NextRound Device 2bc2de97fd65a87ea0847a6cce0a33a4dc949d7ecc574180c3d4d7692491f3aa
-0068 Device Pass Device 3a6fe43f242ac1e9fd95264e525f2ea3a104d89e3e970134508f2d271b6b4f04
-0069 Device Contract { value: 160, suit: Some(Spades) } Device 80a0b62146783654d41221c39cb072cf39ce84b75e85e55389938cb1645cf651
-0070 Device Card { rank: "8", suit: Clubs, declare: Some(false) } Device 48af4649ba219e70d9e2416bc7a87c29c4aa0b8099962d9acdaef677346c8c70
-0071 Device ContinueTrick Device e7e83b11ea046759d902dd5044cc2aa029caebaa350596be1a9d708d29f20885
-0072 Device Card { rank: "A", suit: Hearts, declare: Some(true) } Device 83ae1dd94193a2bcf48416362813c1660c476ddf9dc2689548532019f7113133
-0073 Device ContinueTrick Device ff9757a6a615c909ab975e66fb5dd04ebf2a212265069b51720d76d619bb19df
-0074 Device Card { rank: "9", suit: Clubs, declare: Some(false) } Device 41fba6430604f5bc22aa730b16ef137575d79ef4c0820d9288e107bdcf8b5a91
-0075 Device ContinueTrick Device 273f237a7dff13503a0eec2f3deb0e65f036d3115475547c7597d137741bda4d
-0076 Device Card { rank: "9", suit: Spades, declare: Some(true) } Device 3a081514b65d2defadb1991b6346129b95625587e9544539492c2801a4ef0ff9
-0077 Device ContinueTrick Device e1ed8c28d913503807acde29e507ab38918c1d80c3fd063f899147dfb4c8526a
-0078 Device Card { rank: "7", suit: Diamonds, declare: Some(false) } Device e45fe47c7c32821fc646044cc7b7d69aa9569de8821129893c07f5bf7328043e
-0079 Device ContinueTrick Device 454a2035d0003eda1c44a0c79bdd38ec3a5528f2bed2f3154767876cc0395120
-0080 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device c351114bb41a5b70560f5b19f1dc5ce7ae2e79ee8fe5f524786e5f06c0edc379
-0081 Device ContinueTrick Device 8aef6ca863a19db598485c72295e13c8cdedddbb0d01398fa67be76279676757
-0082 Device Card { rank: "J", suit: Hearts, declare: Some(false) } Device 57167d899116bb193222553b98b5c62c853dd773d3b8ed24651d143bf47cd2c5
-0083 Device ContinueTrick Device 30ea111865e0c04d3a9753b43ef3d898f3522fb75477ff6c319947695418a09e
-0084 Device NextRound Device 9e427621de4e13c346ec56f06af02d71fd3bfa6549c8af0f31219f5e47602c5d
-0085 Device Pass Device 91978b123088c31416706aa41b36cda365565efb9337ba42eec7f6a7049c7d65
-0086 Device Card { rank: "7", suit: Spades, declare: Some(false) } Device 46ef98352d07dcdf654532bf3abccc0888524678350bd623ff35058ef01f714e
-0087 Device ContinueTrick Device 494ea5044f50f6eb1e720a84540eb82e4ec3b268bb3d18665e1012d6496bef5b
-0088 Device Card { rank: "Q", suit: Clubs, declare: Some(true) } Device 45d6239a28073017b665d66856f66cd8afe1c5a2e84d2274ccd92b4ce1684a26
-0089 Device ContinueTrick Device 9ff3139e78b49d809fe9f1f967b5676d9a86c44ba8e184b08829cae54ae4f493
-0090 Device Card { rank: "Q", suit: Hearts, declare: Some(false) } Device be99d9a2b0d6f44d8dae35d3ec1126cf450b8f8dbf246dd7b19cf684e2c06280
-0091 Device ContinueTrick Device dd53eedd934167d2439ac864cd4d12a95ad8d6e32b31311176c4af6e0f5ce9d4
-0092 Device Card { rank: "K", suit: Clubs, declare: Some(true) } Device c29cd8b21ff3acb5293fb689cadb9cd56ebbb2bc4f761ad40a22a849578f12ba
-0093 Device ContinueTrick Device bb60a540e811cd5af9ae7814c99f2b55331570689cd58f9a1d91036c7bdd5fe7
-0094 Device Card { rank: "10", suit: Clubs, declare: Some(false) } Device bf54a271ed78b4e7e2ecad85c1919912c2ea88f1e2afdff3caec37b23652ad7d
-0095 Device ContinueTrick Device 6f9d9bc2871cd4b4c306bbe52cc5904a3293a6d69c6415b1ffe3d1f056d6bf4f
-0096 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device ef159d6db625acee51908b4b3df4968fb0191e4c08f370925917fcfb9d119223
-0097 Device ContinueTrick Device 649c12a4b297eb0fe598166cc5ee49063bd363eb4e354f3482773da9a9158e6e
-0098 Device Card { rank: "A", suit: Hearts, declare: Some(false) } Device d06f239200c9e520845e2399ca182afbec331818c3970d06439fb17484c7d85a
-0099 Device ContinueTrick Device 3741c9fa63930b0c7d584109580b53efb41ddbf3498c04ce2e91041b46b6f8df
+0002 Device Contract { value: 80, suit: Some(Clubs) } Device c3cecf71746eeb77e193450849454948f2cdb58023af8239ba006f048ffbd501
+0003 Device Pass Device d6a0692d4cb0d077b3f526033baf324b9ee439f6aba30faf8d1edf9f30d0379e
+0004 Device Card { rank: "J", suit: Diamonds, declare: Some(false) } Device 67cdc98996eb30b26f76f56a1fb65278a0e270e3f7167dd0578b80c4d1affc2c
+0005 Device ContinueTrick Device 89ca385d681f4a2be9ba34eb3cf491be6566eccc100783417b38dce2616ef069
+0006 Device Card { rank: "9", suit: Clubs, declare: Some(true) } Device 2245f9f0d243254cb0ff68938a517d888756979a5f06ed09d1f470d3064bf944
+0007 Device ContinueTrick Device aec2032b44cf3bd4aaf7e07d83b3fc90e31c215806193895bee9d6227652e36d
+0008 Device Card { rank: "8", suit: Hearts, declare: Some(false) } Device ac8709ef55413aa30ec28325ac4d1493a86e2f9fc6b8b45bb92a3065b63996eb
+0009 Device ContinueTrick Device 44ac44a3c306503f08fb8042ea3638ef53b148b5ce38bd73a17d9a47b31c70ea
+0010 Device Card { rank: "7", suit: Clubs, declare: Some(true) } Device 4261f97697f18955b328e808f7fd6736941ed669c4e3cfaa65f2d6ee696c5f2d
+0011 Device ContinueTrick Device c9a7f27bd755b1affcd436efec2dc67dfac8d33321f839c10b5e994235e0058c
+0012 Device Card { rank: "Q", suit: Spades, declare: Some(false) } Device fb9a73edaee36d7abd0ef708d90b5df154a3b6f41c7812b40f8e29ae1a7ca5db
+0013 Device ContinueTrick Device 83583eeb104bce297933357b8cb4babeaf25fad940a27968fed33dcb3a4238ed
+0014 Device Card { rank: "8", suit: Diamonds, declare: Some(true) } Device e4d27947c6a1d2e419ea930bdcaaa0a1f3d2b68342be911bbf27a9f9a5fa024e
+0015 Device ContinueTrick Device 42bbcbd86653c1b8057b13dd37cd60f8c0bd34328737a75ae7a98936efbe2763
+0016 Device Card { rank: "10", suit: Spades, declare: Some(false) } Device 9a7cb40c73ffb122c6aed0fcbfe6e70d3517c0adcd1eb8d130cf8b735c4e526c
+0017 Device ContinueTrick Device ac9728b1182de71bae4f644fb7c426a3993d5b5d24e651a78986f22978d8b35d
+0018 Device NextRound Device 5eba31b36becbb0ebbdb85f5ff9f1a79116641e69f0494b6491f785342a7686f
+0019 Device Pass Device ada2558c0c01c55da1f0ebda52d41c61aab955295c9c4665cbc44ff15b6a6897
+0020 Device Coinche Device de0bd719b62a617d3f1faea2cb10abee4a5122b14182412a2d14dfa2f689192e
+0021 Device Card { rank: "9", suit: Clubs, declare: Some(true) } Device 0eebf7eab517bf65f6a93ce123f7a6c9cc8e6f302fd4723efb3d53e0582d0baa
+0022 Device ContinueTrick Device 04a4f100967504b9e53b9d9031bffc90f12493dac9d660e3a8d854200aa97fb2
+0023 Device Card { rank: "7", suit: Hearts, declare: Some(false) } Device 0f5e62b5d999f55c6b5b1bc99b6601950e6e462861e01a6f3c31a64dca258f75
+0024 Device ContinueTrick Device db79e8ccca7c52ecbef368823a3f57ec36c520a5657919a89fe81b56f326a496
+0025 Device Card { rank: "7", suit: Spades, declare: Some(true) } Device 9538f5de15cd546c54084f356bcb4ec656e52e3af47854048a1ac7a9da4e0707
+0026 Device ContinueTrick Device abe14bf37dd51b4914228b76ad76e50950c6b437ca84aafbd8ded2fd4c948155
+0027 Device Card { rank: "10", suit: Clubs, declare: Some(false) } Device 5ad691c0dc381cd936caba95fa0128da898f17131a58bd26ae7e7cc99582e096
+0028 Device ContinueTrick Device 5ff8b60ff2a26188ed75091b426db9f2896c2ca3f80de052a1ac22040601c1f1
+0029 Device Card { rank: "A", suit: Spades, declare: Some(true) } Device e32c29222b9114132ce1d2192d809694d09118912bf01c75ae9679e768ac5856
+0030 Device ContinueTrick Device 17699b639f5461735fda338feea8954d39c65bca23a412fbae7dc1701d56f0bf
+0031 Device Card { rank: "J", suit: Diamonds, declare: Some(false) } Device 24e10271b164d17b8ca4b29f591fc4c45e573288099ec402de0558a3cda4ca2e
+0032 Device ContinueTrick Device 002e7067556fd13a1d3a33ea2ccb87aa044cd00dcb4d27bc5e49a18c234c9f05
+0033 Device Card { rank: "8", suit: Spades, declare: Some(true) } Device 0ddaddc9d891d92f6e4068fe08e4b95937650c4cc9eb79cdc93ed0cd0bb5e0ef
+0034 Device ContinueTrick Device f08289518d14466a3b3d2d2589fb49a74e6de352b6ea782b28afe6dd91b2fd23
+0035 Device NextRound Device 172517b51b6a60b2f3bafee85c164ac69b0332c4ff80747706abf90eecf76aac
+0036 Device Contract { value: 120, suit: Some(Hearts) } Device 07641e807a02bc9aba11515e2080c8d23128c9480973953b050966c55be53f31
+0037 Device Pass Device 9e613992093feb6d13ed07cd55f7889512e0923317c4f42157a39d7fbcfb0893
+0038 Device Card { rank: "7", suit: Spades, declare: Some(false) } Device ac176ad8a5b5c677b9d586a4d9a28a9318479bbe7df16c8ad37c84d4005ace90
+0039 Device ContinueTrick Device cd545997004804a950c5dcb02431510bc26980d2cf7728e140465415a8b14e86
+0040 Device Card { rank: "K", suit: Spades, declare: Some(true) } Device 9364798e7eb51156ddf15b2ae32ab1296a57a8ebe77655bbc6e91f74a7dd5d0a
+0041 Device ContinueTrick Device ae17c02492e861759867920c1efcb81016d5838b747e4b9d3b687bc5338409a3
+0042 Device Card { rank: "10", suit: Hearts, declare: Some(false) } Device 8b174f46bb1dd5735c9556048880fcbfe52f6941fdaba9141aedd9fc02e838aa
+0043 Device ContinueTrick Device 01bdc3ef16059d05b2ddda8e1750f25cf8dbc5a8e98e2486485f9643d4873447
+0044 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device db5bf5aa54d74313514bc97fe7670f92564d5066642cf0cdeaae3553bc0ba930
+0045 Device ContinueTrick Device 0b65056ed1b5a2ddabb94e3020a80f2138b8a36614c7988a6f411368e0e01bcd
+0046 Device Card { rank: "8", suit: Spades, declare: Some(false) } Device ebb18ddb16af3cb581fdc17ed45d21c838a3debbbfbf9b34183ab021c3f140c6
+0047 Device ContinueTrick Device c04812a21f1c9eb30f185134875e76b320dad2e20f6d1dc385d2610b7cb08cf9
+0048 Device Card { rank: "J", suit: Hearts, declare: Some(true) } Device 435a5135ba4295b696887502941d239d79c8583c400134decb76f1c3251fa43b
+0049 Device ContinueTrick Device c949bfb985a68bf5229f53a1cbec2705a72e687ca0b75ecfe5b0aab1e710dedd
+0050 Device Card { rank: "7", suit: Hearts, declare: Some(false) } Device d05f0d0c21cf0c0117fcd2a6b327a4ab2596154ec1f4634d21c591ef6a2362b5
+0051 Device ContinueTrick Device e68c29ed73945169a0a160f73575b5c1e99bb0b7e1987c31abf4e90995c062c4
+0052 Device NextRound Device 685293a1e519d308a5a12ed891865bd04be13af46a185b8dcde21b7c8b183578
+0053 Device Pass Device cfe42c88012e4def95452dd8809b6f64102c0008434e6c155ed810eca436dd39
+0054 Device Contract { value: 150, suit: Some(Clubs) } Device bedfb2a0b24d1d2a305cdd730de736fdea5277d2fe64304241c018eb4e748782
+0055 Device Card { rank: "Q", suit: Diamonds, declare: Some(true) } Device 5ea1056d542f10b35eedc0ef05b9a0b5c353d80a5ccdb3cee8d94b67a1889515
+0056 Device ContinueTrick Device cbffb6d5be95758879a38e724495554ccdaf65455d7ff79387805783354c8eef
+0057 Device Card { rank: "9", suit: Clubs, declare: Some(false) } Device 358c5ca1955b628e0c9b3b5ce3681315bd16d1cb6d57241a9443d9e38f79c534
+0058 Device ContinueTrick Device 145d1f328692cdefccf2432fbfdb1f0256e52403845605cd7e9742abe1dfc963
+0059 Device Card { rank: "J", suit: Spades, declare: Some(true) } Device 1200d59fb894b3a96f7b4722229585a47ce703905d43bb41247572633b959690
+0060 Device ContinueTrick Device 8382aedc2010ad03af60843fef846affd13bb6dd051c7bfd66d439f761cd5ca3
+0061 Device Card { rank: "K", suit: Clubs, declare: Some(false) } Device 10b365717dda31d382fe98d23b07c9fe711f0ce26db95738a136df7f1d406be6
+0062 Device ContinueTrick Device 070abc7d71ce46548cecd64900fb82a6ff2984eeb0e3e561b7bac2e72e8ab4eb
+0063 Device Card { rank: "9", suit: Hearts, declare: Some(true) } Device 414c9c4c753150661c479c4fa23f2239f58a1d9307d03197d71f0a0ddc19cf0d
+0064 Device ContinueTrick Device 64db99048153889c643a12d071b1f5b2d517f867509985091700f7b0a3897c13
+0065 Device Card { rank: "A", suit: Hearts, declare: Some(false) } Device affdc8247d32108342ce77f6d0f2e9587080e7896ec4f6cc6c0be4ae9822edc2
+0066 Device ContinueTrick Device c58e212de8b8ad508346324bb4d565d0a3d256428e082b1d5164e0654c2e4572
+0067 Device Card { rank: "K", suit: Hearts, declare: Some(true) } Device aef34b23492ae661a28bd355631924135a12c38b27fe2647e1733dd76e9cce76
+0068 Device ContinueTrick Device 255b01e6567832334cd9b3bfdbc46739b350007125863ca6a1f2526c06682ab4
+0069 Device NextRound Device 3c729b187124e9946fb31e0af555a3dbe0f64e5e984ea06a9a122affba16de58
+0070 Device Pass Device f80690e3cd49cf7386ff98d9107fc5a99705815c7365c6f66ea42349bb77ba5e
+0071 Device Pass Device f27846b7e9baa8177995eb61268ed1aa67f43d9c09bf40f6cf05448acf15aaee
+0072 Device Pass Device cb3a3672002f0271058fbcf7fe7cd6fe58ef3fea9d86a0b36f5f69b2d1b00a9b
+0073 Device Pass Device 170d308b23d86d806c620e1308ba85a25959556225f08f2f07c4e88ebfa9b902
+0074 Device Card { rank: "A", suit: Clubs, declare: Some(false) } Device eef915eb017feca08443979d23626fadd61b392470d15f8d2c32e9f1e876a928
+0075 Device ContinueTrick Device 36432adc26276c1635f5225b5b507611982f32a9e890cd7fcf223078c1d8619a
+0076 Device Card { rank: "J", suit: Diamonds, declare: Some(true) } Device f3a837b165b5bc16447d7ca94af099f531ef14fa5858c95aeff8b3eb03bf0fcf
+0077 Device ContinueTrick Device 6f770f70d3c73f2c725137c4d21351a8fdd7f8ebc98e91bfabdc5298afda8f2b
+0078 Device Card { rank: "8", suit: Hearts, declare: Some(false) } Device f08f9e46067b2724cff1105052edcccf04841503edd666d5d945433139c510a4
+0079 Device ContinueTrick Device 3a965ff685cd02978fcf351509ec3d0864ad796d399721e85717f25d6eac036e
+0080 Device Card { rank: "K", suit: Diamonds, declare: Some(true) } Device 7d66b96c0759cfcbe4278948491a80ffcd94edd961d1bebfcd6c68f211e211db
+0081 Device ContinueTrick Device 9b8ac6c315d058af7c38b25b7e2cc757faa4a1e2e625c3f8947724488ae38180
+0082 Device Card { rank: "J", suit: Clubs, declare: Some(false) } Device 36edc7e61163350f58a62d8c1b8dbf0630bb91a2f9a9a3fcbb4ab8ffb728244e
+0083 Device ContinueTrick Device 291c8141c60ca61a62234082c5562e9dd0bde1324ae3cd178f8bb4fd74b4b858
+0084 Device Card { rank: "7", suit: Clubs, declare: Some(true) } Device 981088b86e4effb61458bff2f7758a665fe632cbd35b06cacc1f289ed532853a
+0085 Device ContinueTrick Device fd2268b344ae47e0924e111d864e037174c6b25704027e5eae6ae78fc3a28b81
+0086 Device Card { rank: "10", suit: Clubs, declare: Some(false) } Device 40cb7dd0ac26a1b65c3b5ed58452f657f4e2bf8d35a49de0d501ce62c2f87a3f
+0087 Device ContinueTrick Device ad664808acac46975ced2d1447e88d70ed3f4f6e83d169aa0d38cb6218bcefaf

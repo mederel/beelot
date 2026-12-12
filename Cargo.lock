@@ -393,6 +393,7 @@ dependencies = [
  "beelot-game",
  "beelot-table",
  "clap",
+ "serde",
  "serde_json",
  "time",
  "uuid",
