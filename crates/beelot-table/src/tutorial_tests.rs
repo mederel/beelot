@@ -1,8 +1,9 @@
 //! The tutorial table (US-199): lessons played through, a coach that accepts only its card, a free game that is never
 //! handed to the history.
 
-use beelot_game::Card;
 use beelot_game::bot::hints::{CardReason, WhyNot};
+use beelot_game::bot::strategies;
+use beelot_game::{Card, Difficulty};
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -186,4 +187,65 @@ fn an_origin_saved_before_tutorials_reads_as_none() {
     saved.as_object_mut().unwrap().remove("tutorial");
     let origin: crate::Origin = serde_json::from_value(saved).unwrap();
     assert_eq!(origin.tutorial, None);
+}
+
+/// Plays a lesson's script, then the rest of the round with `difficulty`'s bot in every seat (the player included, as
+/// a learner who keeps following good play would), and returns the awarded points of the player's team and of the
+/// opponents, and whether the player's team made its contract.
+fn play_out(lesson: &crate::tutorial::Lesson, difficulty: Difficulty) -> (i32, i32, bool) {
+    let mut board = lesson.bidding().into_board().expect("a preset board");
+    let script = lesson.script();
+    let rest = strategies::for_difficulty(difficulty);
+    for turn in 0..32 {
+        if board.reviewing_completed_trick() {
+            board.continue_after_trick().unwrap();
+        }
+        // The last trick is played by itself once the seventh is continued.
+        if board.round_result().is_some() {
+            break;
+        }
+        let seat = board.active_seat();
+        let view = board.play_view(seat);
+        let card = match script.get(turn) {
+            Some(&card) => card,
+            None => rest.choose_card(&view),
+        };
+        board.play(seat, card, false).unwrap();
+    }
+    let result = board.round_result().expect("the round is over");
+    (
+        result.north_south_awarded,
+        result.east_west_awarded,
+        result.contract_made,
+    )
+}
+
+#[test]
+fn every_lesson_is_won_by_the_players_team_however_the_rest_is_played() {
+    for lesson in lessons() {
+        // The Challenging bot draws its plays at random: several rounds, none of which may be lost.
+        let rounds = [Difficulty::Relaxed]
+            .into_iter()
+            .chain([Difficulty::Challenging; 5]);
+        for difficulty in rounds {
+            let (ours, theirs, made) = play_out(lesson, difficulty);
+            assert!(made, "{} ({difficulty:?}): the contract falls", lesson.id);
+            assert!(
+                ours > theirs,
+                "{} ({difficulty:?}): {ours} to {theirs}",
+                lesson.id
+            );
+        }
+    }
+}
+
+#[test]
+fn the_player_always_holds_a_trump_they_can_defend() {
+    for lesson in lessons() {
+        let [player, ..] = lesson.hands();
+        let jack_or_nine = player
+            .iter()
+            .any(|card| card.suit == lesson.trump && matches!(card.rank.label(), "J" | "9"));
+        assert!(jack_or_nine, "{}: no top trump for the player", lesson.id);
+    }
 }
