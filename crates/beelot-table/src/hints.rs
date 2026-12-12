@@ -1,5 +1,6 @@
 //! What a hint answers (US-065): the card or the call the Challenging bot would choose, and why.
 
+use beelot_game::bidding::AuctionDecision;
 use beelot_game::bot::hints::{AuctionReason, CardReason};
 use beelot_game::{Card, Suit, Trump};
 use serde::Serialize;
@@ -47,4 +48,27 @@ pub enum BidHint {
     Trump { suit: Suit },
     Contract { value: i32, suit: Trump },
     Coinche,
+}
+
+impl BidHint {
+    /// The call of the two Belote variants that offer hints and lessons.
+    ///
+    /// # Panics
+    ///
+    /// On the calls of Schieber, Coiffeur and Differenzler, which offer no hints (`Variant::has_hints`).
+    pub fn of(decision: AuctionDecision) -> Self {
+        match decision {
+            AuctionDecision::Pass => Self::Pass,
+            AuctionDecision::Trump { suit } => Self::Trump { suit },
+            AuctionDecision::Bid { value, trump } => Self::Contract { value, suit: trump },
+            AuctionDecision::Coinche | AuctionDecision::Recontra => Self::Coinche,
+            AuctionDecision::Choose { .. }
+            | AuctionDecision::ChooseCoiffeur { .. }
+            | AuctionDecision::Predict { .. } => {
+                unreachable!(
+                    "Schieber, Coiffeur and Differenzler offer no hints (Variant::has_hints)"
+                )
+            }
+        }
+    }
 }

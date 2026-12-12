@@ -1373,6 +1373,38 @@ mod tutorial {
     }
 
     #[tokio::test(start_paused = true)]
+    async fn a_bidding_lesson_shows_the_call_coach_and_refuses_another_call() {
+        let (registry, _) = registry();
+        let access = registry
+            .create_tutorial(Tutorial::Bidding {
+                id: "how-high".into(),
+            })
+            .unwrap();
+        let view = device_view(&registry, access.table_id).await;
+        let tutorial = &view["tutorial"];
+        assert_eq!(tutorial["lesson"], "how-high");
+        assert!(tutorial.get("coach").is_none());
+        let coach = &tutorial["callCoach"];
+        assert_eq!(coach["call"]["type"], "contract");
+        assert_eq!(coach["call"]["value"], 100);
+        assert_eq!(coach["why"], "BID_HAND_VALUE");
+        assert_eq!(coach["progress"]["number"], 4);
+        let others = coach["others"].as_array().unwrap();
+        assert!(
+            others.iter().any(|other| other["call"]["type"] == "pass"
+                && other["whyNot"] == "HAND_IS_STRONG_ENOUGH")
+        );
+        let error = act(&registry, &access, Action::Pass).await.unwrap_err();
+        assert!(matches!(
+            error,
+            AppError::Conflict {
+                code: "tutorial-call",
+                ..
+            }
+        ));
+    }
+
+    #[tokio::test(start_paused = true)]
     async fn a_solo_table_shows_neither_the_hands_nor_a_coach() {
         let (registry, _) = registry();
         let access = registry

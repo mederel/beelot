@@ -5,7 +5,7 @@
 use beelot_game::announcements::{self, Announcement};
 use beelot_game::bidding::BiddingState;
 use beelot_game::board::{GameBoard, ReviewedTrick};
-use beelot_game::bot::hints::{CardReason, WhyNot};
+use beelot_game::bot::hints::{AuctionReason, CardReason, WhyNot, WhyNotCall};
 use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurSlate};
 use beelot_game::match_score::MatchRecap;
 use beelot_game::scoring::{self, Declaration, RoundResult, RoundSummary};
@@ -19,7 +19,7 @@ use uuid::Uuid;
 
 use crate::tables::messages::{self, Coded, trump_name};
 use crate::tables::reactions::TableReaction;
-use crate::tables::{Connection, SeatKind, Status, Table, TableKind, Tutorial};
+use crate::tables::{BidHint, Connection, SeatKind, Status, Table, TableKind, Tutorial};
 pub use beelot_table::CardView;
 
 /// Whose view to build: an online player's seat, or a local table's device, which shows the hand of the human in
@@ -125,6 +125,26 @@ pub struct TutorialView {
     pub lesson_done: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coach: Option<CoachView>,
+    /// At a bidding lesson, on the player's turn to call (US-244).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub call_coach: Option<CallCoachView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CallCoachView {
+    pub progress: LessonProgressView,
+    pub call: BidHint,
+    pub why: AuctionReason,
+    /// Every other legal call and why it is not the coached one.
+    pub others: Vec<CallWhyNotView>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CallWhyNotView {
+    pub call: BidHint,
+    pub why_not: WhyNotCall,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -158,7 +178,7 @@ fn tutorial_view(table: &Table) -> Option<TutorialView> {
     let tutorial = table.tutorial_kind()?;
     Some(TutorialView {
         lesson: match tutorial {
-            Tutorial::Lesson { id } => Some(id.clone()),
+            Tutorial::Lesson { id } | Tutorial::Bidding { id } => Some(id.clone()),
             Tutorial::Free => None,
         },
         lesson_done: table.lesson_done(),
@@ -176,6 +196,24 @@ fn tutorial_view(table: &Table) -> Option<TutorialView> {
                 .into_iter()
                 .map(|(card, why_not)| WhyNotView {
                     card: card.into(),
+                    why_not,
+                })
+                .collect(),
+        }),
+        call_coach: table.call_coach().map(|coach| CallCoachView {
+            progress: LessonProgressView {
+                step: coach.lesson.step,
+                steps: coach.lesson.steps,
+                number: coach.lesson.number,
+                lessons: coach.lesson.lessons,
+            },
+            call: BidHint::of(coach.call),
+            why: coach.why,
+            others: coach
+                .others
+                .into_iter()
+                .map(|(call, why_not)| CallWhyNotView {
+                    call: BidHint::of(call),
                     why_not,
                 })
                 .collect(),

@@ -475,21 +475,7 @@ impl HintInput {
             }
             Self::Bid(view) => {
                 let hint = auction_hint(&view);
-                let action = match hint.decision {
-                    AuctionDecision::Pass => BidHint::Pass,
-                    AuctionDecision::Trump { suit } => BidHint::Trump { suit },
-                    AuctionDecision::Bid { value, trump } => {
-                        BidHint::Contract { value, suit: trump }
-                    }
-                    AuctionDecision::Coinche | AuctionDecision::Recontra => BidHint::Coinche,
-                    AuctionDecision::Choose { .. }
-                    | AuctionDecision::ChooseCoiffeur { .. }
-                    | AuctionDecision::Predict { .. } => {
-                        unreachable!(
-                            "Schieber, Coiffeur and Differenzler offer no hints (Variant::has_hints)"
-                        )
-                    }
-                };
+                let action = BidHint::of(hint.decision);
                 Hint::Bid {
                     action,
                     reason: hint.reason,
