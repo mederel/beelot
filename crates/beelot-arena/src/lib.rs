@@ -3,6 +3,7 @@
 
 pub mod arena;
 pub mod bid_data;
+pub mod bid_train;
 pub mod differenzler;
 pub mod fit;
 pub mod replay;
