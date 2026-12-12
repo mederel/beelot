@@ -26,7 +26,7 @@ pub(crate) const MIN_SAMPLES: usize = 24;
 
 /// The contract the rollouts favour.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Choice {
+pub struct Choice {
     pub value: i32,
     pub trump: Trump,
 }
@@ -116,7 +116,7 @@ fn deal(view: &AuctionView, random: &mut SplitMix64) -> [Vec<Card>; 4] {
 }
 
 /// Plays the round out with the given seat declaring, every seat playing by the rules.
-fn play_out(
+pub fn play_out(
     hands: &[Vec<Card>; 4],
     trump: Trump,
     declarer: Seat,
@@ -149,7 +149,13 @@ fn play_out(
 
 /// The score difference of the bot's team, if the round's card points were scored under a contract
 /// of the given value.
-fn score_for(result: &RoundResult, declarer: Seat, value: i32, trump: Trump, team: Team) -> i64 {
+pub fn score_for(
+    result: &RoundResult,
+    declarer: Seat,
+    value: i32,
+    trump: Trump,
+    team: Team,
+) -> i64 {
     let north_south_declares = declarer.is_multiple_of(2);
     let tricks = match result.capot_team {
         Some(Team::NorthSouth) => 8,

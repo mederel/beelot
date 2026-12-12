@@ -3,7 +3,7 @@
 
 pub mod arena;
 pub mod bid_model;
-pub(crate) mod bid_rollout;
+pub mod bid_rollout;
 pub mod coiffeur;
 pub mod differenzler;
 pub mod hand_features;

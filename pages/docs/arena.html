@@ -143,6 +143,18 @@ squares. To fit them again:</p>
 defence's, which the coinche uses. The command prints each feature's weight
 with its standard error and the fit's R²; the rounded weights go into
 <code>crates/beelot-game/src/bot/rule_based.rs</code>.</p>
+<h2 id="bid-data">Self-play data for the learned bidding</h2>
+<p>The bots' Contrée bidding uses a small model trained on bot self-play (US-241). <code>bid-export</code> plays seeded
+auctions, the bots named by <code>--bots</code> sitting in rotation, and writes one JSON line for every bidding turn where
+the seat does not just support its partner's contract:</p>
+<pre tabindex="0"><code>cargo run --release -p beelot-arena --bin bid-export -- --seed-from 1000000 --deals 200000 --out target/bid-data/train.jsonl</code></pre>
+<p>A line holds <code>seed</code> (the deal's seed), <code>view</code> (the seat's auction view, as the bots receive it:
+hand, auction so far, dealer, current contract), <code>bids</code> and <code>pass</code>. Each element of <code>bids</code>
+is <code>{"trump", "first_level", "scores"}</code>: the score difference of the seat's team if it bid
+<code>first_level</code>, <code>first_level + 10</code>, … up to 160 in that trump, the true deal played out with the
+rule-based bots and scored as a round. <code>pass</code> is the same for letting the auction go: the current contract played
+against the team, or 0 when nobody has bid. The files stay under <code>target/</code>: 10,000 deals make about 40,000 lines,
+41 MB, in 12 seconds.</p>
   </main>
 </div>
 <footer>
