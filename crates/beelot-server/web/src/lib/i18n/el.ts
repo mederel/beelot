@@ -1262,6 +1262,11 @@ export const elMessages: MessageTable = {
   "pilotta-rules-locked": "Οι κανόνες της Πιλόττας δεν αλλάζουν αφού ξεκινήσει το παιχνίδι.",
   // Written by the page, not sent by the server.
   "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "φύλλο" : "φύλλα"}`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Κανένας παίκτης συνδεδεμένος" : n === 1 ? "1 παίκτης συνδεδεμένος" : `${h.num(n)} παίκτες συνδεδεμένοι`;
+  },
   // Schieber (US-220).
   "call-schieben": "Σίμπεν",
   "auction-dealt-schieber": "Μοιράστηκαν εννέα φύλλα. Διάλεξε ατού, Obenabe ή Undenufe, ή δώσε την επιλογή στον συμπαίκτη σου.",

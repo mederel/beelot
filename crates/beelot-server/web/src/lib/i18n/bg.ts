@@ -1247,6 +1247,11 @@ export const bgMessages: MessageTable = {
   "declared-belote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} белот.`,
   "declared-rebelote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Вие обявявате" : `${p.name} обявява`} ребелот: 20 бонус точки.`,
   "cards-count": (p: Params) => `${p.count} ${Number(p.count) <= 1 ? "карта" : "карти"}`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Няма играчи онлайн" : n === 1 ? "1 играч онлайн" : `${h.num(n)} играчи онлайн`;
+  },
   // Bazar Blot (US-216)
   "call-contra": "Контра!",
   "call-recontra": "Реконтра!",

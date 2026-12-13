@@ -17,6 +17,8 @@ pub struct LobbyActivity {
     pub waiting: usize,
     /// The public tables in play with at least one human.
     pub tables: usize,
+    /// The human players with an open stream at a seat, at any table (US-247): no name, no table.
+    pub online: usize,
 }
 
 impl TableRegistry {
@@ -26,6 +28,7 @@ impl TableRegistry {
         let mut activity = LobbyActivity {
             waiting: 0,
             tables: 0,
+            online: self.connected_players(),
         };
         for id in self.public_ids() {
             let Some(handle) = self.handle(id) else {

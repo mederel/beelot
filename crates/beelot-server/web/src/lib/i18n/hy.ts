@@ -1222,6 +1222,11 @@ export const hyMessages: MessageTable = {
   "classic-rules-locked": "The Classic rules cannot change after the game starts.",
   "bazar-blot-target-choices": "Խաղի նպատակը պետք է լինի 101, 151, 201 կամ 301 միավոր։",
   "cards-count": (p: Params) => `${p.count} քարտ`, // Pilotta and Vida (US-217)
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Առցանց խաղացող չկա" : n === 1 ? "1 խաղացող առցանց" : `${h.num(n)} խաղացող առցանց`;
+  },
   "call-double": "Կոնտրա՛",
   "call-redouble": "Ռեկոնտրա՛",
   "call-vida": "Վիդա՛",

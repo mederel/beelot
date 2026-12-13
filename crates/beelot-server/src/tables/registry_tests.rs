@@ -1519,6 +1519,7 @@ async fn the_lobby_counts_the_humans_waiting_and_the_public_tables_in_play() {
         .unwrap();
     let activity = registry.lobby_activity();
     assert_eq!((activity.waiting, activity.tables), (2, 0));
+    assert_eq!(activity.online, 0);
     for name in ["Clara", "Dan", "Eve"] {
         registry
             .quick_match(name, Variant::Classic, None)

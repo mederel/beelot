@@ -101,6 +101,12 @@ export const hr: Dictionary = {
 };
 
 export const hrMessages: MessageTable = {
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    if (n === 0) return "Nema igrača na mreži";
+    return `${h.num(n)} ${new Intl.PluralRules("hr").select(n) === "one" ? "igrač" : "igrača"} na mreži`;
+  },
   "call-pass": "Dalje",
   "auction-dealt-bela": "Podijeljeno je šest karata. Zovi aduta ili reci dalje.",
   "dealer-must-choose-trump": "Djelitelj ne smije reći dalje: zovi aduta.",

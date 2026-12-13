@@ -6,7 +6,8 @@
   import { fly, scale } from "$lib/ui/motion";
   import { onMount } from "svelte";
   import { api, apiJson, ApiError } from "$lib/api/client";
-  import { t, formatNumber } from "$lib/i18n/i18n.svelte";
+  import { t, formatNumber, localized } from "$lib/i18n/i18n.svelte";
+  import { ONLINE_REFRESH_MS, playersOnline } from "$lib/models/players-online";
   import { forgetOnlineResume, forgetResume, onlineResumeCard, readOnlineResumes, readResume, resumeCard, type OnlineResumeCard, type ResumeCard } from "$lib/models/home-status";
   import { dailyCard, type DailyInfo } from "$lib/models/small";
   import { markTutorialSeen } from "$lib/models/prefs";
@@ -93,10 +94,23 @@
     refreshTutorialBanner();
   }
 
+  // Players online (US-247): asked again every half minute while the page is in view; an answer that fails or makes no
+  // sense hides the line instead of showing an old number.
+  let playersNow = $state<number | null>(null);
+  function loadPlayersOnline() {
+    if (document.hidden) return;
+    apiJson("/api/lobby/activity")
+      .then((body) => (playersNow = playersOnline(body)))
+      .catch(() => (playersNow = null));
+  }
+
   onMount(() => {
     loadResume();
     loadOnline();
     loadDaily();
+    loadPlayersOnline();
+    const refresh = setInterval(loadPlayersOnline, ONLINE_REFRESH_MS);
+    document.addEventListener("visibilitychange", loadPlayersOnline);
     apiJson("/api/version")
       .then((info) => {
         version = versionView(info);
@@ -104,6 +118,10 @@
         if (info?.browserTraces === true) import("$lib/models/telemetry").then((module) => module.install(window));
       })
       .catch(() => {});
+    return () => {
+      clearInterval(refresh);
+      document.removeEventListener("visibilitychange", loadPlayersOnline);
+    };
   });
 
   const modes = [
@@ -131,6 +149,10 @@
       <div class="cta">
         <Button size="lg" onclick={() => navigate("/play/bot")}>{t("Play now")} <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" /></Button>
       </div>
+      <!-- The line keeps its place while the count is unknown, so that the answer moves nothing below it. -->
+      <p class="online" data-testid="players-online">
+        {#if playersNow !== null}<span class="dot" aria-hidden="true"></span>{localized({ code: "players-online", params: { count: playersNow } })}{/if}
+      </p>
       <ul class="badges" aria-label={t("Game highlights")}>
         <li><Zap size={15} aria-hidden="true" />{t("Jump in instantly")}</li>
         <li><Sparkles size={15} aria-hidden="true" />{t("Sharp bots, two levels")}</li>
@@ -275,6 +297,21 @@
       width: auto;
       min-width: 16rem;
     }
+  }
+  .online {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .online .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 99px;
+    background: var(--color-mint-500);
   }
   .badges {
     display: flex;

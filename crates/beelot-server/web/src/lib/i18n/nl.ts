@@ -1252,6 +1252,11 @@ export const nlMessages: MessageTable = {
   "declared-belote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Belote.`,
   "declared-rebelote": (p: Params, h: Helpers) => `${h.you(p.name) ? "Jij meldt" : `${p.name} meldt`} Rebelote: 20 bonuspunten.`,
   "cards-count": (p: Params) => `${p.count} ${Number(p.count) <= 1 ? "kaart" : "kaarten"}`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Geen spelers online" : n === 1 ? "1 speler online" : `${h.num(n)} spelers online`;
+  },
   // Bazar Blot (US-216)
   "call-contra": "Contra!",
   "call-recontra": "Recontra!",

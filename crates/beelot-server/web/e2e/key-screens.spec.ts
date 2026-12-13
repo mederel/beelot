@@ -690,6 +690,38 @@ test.describe("the home hero table", () => {
   });
 });
 
+// The players online in the home hero (US-247): the line fits on the smallest common phone with a large number, in the
+// language with the longest wording and in Arabic, and it says so when nobody is online.
+test.describe("the players online in the home hero", () => {
+  for (const [language, online, text] of [
+    ["en", 1234567, "1,234,567 players online"],
+    ["en", 0, "No players online"],
+    ["fr", 1, "1 joueur en ligne"],
+    ["ar", 1234567, null]
+  ] as const) {
+    test.describe(`in ${language} with ${online}`, () => {
+      test.use({ language });
+      test("is shown whole on a phone", async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 667 });
+        await serveApi(page, { routes: { "/api/lobby/activity": { waiting: 0, tables: 0, online } } });
+        await page.goto("/", { waitUntil: "networkidle" });
+        const line = page.getByTestId("players-online");
+        if (text) await expect(line).toHaveText(text);
+        else await expect(line).not.toBeEmpty();
+        const box = await line.boundingBox();
+        expect(box && box.x >= 0 && box.x + box.width <= 375, "the line is inside the viewport").toBeTruthy();
+        await expectLayout(page, `the players online in ${language} with ${online}`);
+      });
+    });
+  }
+
+  test("is not there when the count is unavailable", async ({ page }) => {
+    await serveApi(page);
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("players-online")).toBeEmpty();
+  });
+});
+
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
 // page's direction and language. The fixtures' `problems` fixture fails the test on any content security policy
 // violation, so these passes also prove the Arabic font is served by the site itself.
