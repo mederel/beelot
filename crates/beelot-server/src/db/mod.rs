@@ -7,6 +7,7 @@ pub mod events;
 pub mod friends;
 pub mod leaves;
 pub mod matches;
+pub mod mistakes;
 pub mod passkeys;
 pub mod ratings;
 pub mod sessions;
