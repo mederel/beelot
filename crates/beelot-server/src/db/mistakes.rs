@@ -204,17 +204,15 @@ pub async fn rounds_of(pool: &MySqlPool, account: Uuid) -> anyhow::Result<Vec<St
                 },
             ));
         }
-        if let (Some(trick), Some(position), Some(points_lost), Some(reason)) =
-            (trick, position, points_lost, reason)
+        if let (Some(trick), Some(position), Some(points_lost), Some(reason), Some((_, round))) =
+            (trick, position, points_lost, reason, rounds.last_mut())
         {
-            if let Some((_, round)) = rounds.last_mut() {
-                round.cards.push(StoredCard {
-                    trick,
-                    position,
-                    points_lost,
-                    reason,
-                });
-            }
+            round.cards.push(StoredCard {
+                trick,
+                position,
+                points_lost,
+                reason,
+            });
         }
     }
     Ok(rounds.into_iter().map(|(_, round)| round).collect())
