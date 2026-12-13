@@ -27,6 +27,7 @@ export const fr: Dictionary = {
   "Progress": "Progrès",
   "Me": "Moi",
   "Game highlights": "Points forts du jeu",
+  "A Belote table: four cards in the trick and your hand of five.": "Une table de belote : quatre cartes dans le pli et votre main de cinq cartes.",
   "Game modes": "Modes de jeu",
 
   // Home

@@ -27,6 +27,7 @@ export const it: Dictionary = {
   "Progress": "Progressi",
   "Me": "Io",
   "Game highlights": "Momenti salienti",
+  "A Belote table: four cards in the trick and your hand of five.": "Un tavolo di belote: quattro carte nella presa e la tua mano di cinque carte.",
   "Game modes": "Modalità di gioco",
   "Deal in.": "Distribuisci.",
   "Good times": "Bei momenti",

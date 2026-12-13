@@ -27,6 +27,7 @@ export const bg: Dictionary = {
   "Progress": "Напредък",
   "Me": "Аз",
   "Game highlights": "Основни неща в играта",
+  "A Belote table: four cards in the trick and your hand of five.": "Маса за белот: четири карти в взятката и вашата ръка от пет карти.",
   "Game modes": "Режими на игра",
 
   // Home

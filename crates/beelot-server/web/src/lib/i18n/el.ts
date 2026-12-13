@@ -29,6 +29,7 @@ export const el: Dictionary = {
   "Progress": "Πρόοδος",
   "Me": "Εγώ",
   "Game highlights": "Στιγμές παιχνιδιού",
+  "A Belote table: four cards in the trick and your hand of five.": "Ένα τραπέζι μπελότ: τέσσερα φύλλα στη λήψη και το χέρι σας με πέντε φύλλα.",
   "Game modes": "Τρόποι παιχνιδιού",
   "Deal in.": "Μοίρασε.",
   "Good times": "Ωραίες στιγμές",
