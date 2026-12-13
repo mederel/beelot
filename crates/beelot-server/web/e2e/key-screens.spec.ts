@@ -498,7 +498,15 @@ test.describe("the pages", () => {
           byVariant: [],
           byDifficulty: [],
           recentMatches: [],
-          mistakes: { weeks: [{ week: "2026-11-23", rounds: 2, costly: 1, pointsLost: 12 }, { week: "2026-11-30", rounds: 1, costly: 0, pointsLost: 0 }], kinds: [{ reason: "LEAD_LOW", count: 1 }], analysedRounds: 3, partialRounds: 0 }
+          mistakes: {
+            weeks: [
+              { week: "2026-11-23", rounds: 2, costly: 1, pointsLost: 12 },
+              { week: "2026-11-30", rounds: 1, costly: 0, pointsLost: 0 }
+            ],
+            kinds: [{ reason: "LEAD_LOW", count: 1 }],
+            analysedRounds: 3,
+            partialRounds: 0
+          }
         },
         "/api/ratings": { ratings: [] }
       }
