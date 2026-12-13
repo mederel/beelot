@@ -454,6 +454,61 @@ test.describe("the pages", () => {
     await expectLayout(page, "the statistics", { exemptions: EXEMPTIONS });
   });
 
+  test("the statistics, with the costly cards of four weeks and their kinds (US-243)", async ({ page }) => {
+    const week = (monday: string, rounds: number, costly: number) => ({ week: monday, rounds, costly, pointsLost: costly * 13 });
+    await serveApi(page, {
+      account: signedIn,
+      routes: {
+        "/api/statistics": {
+          overall: { played: 4, won: 2, lost: 2, winRate: 50 },
+          contracts: { taken: 6, made: 4, coinchesByTeam: 0, coinchesByTeamWon: 0, coinchesAgainstTeam: 0, coinchesAgainstTeamWon: 0, capots: 0, belotes: 1 },
+          averagePointsPerRound: 80,
+          byVariant: [],
+          byDifficulty: [],
+          recentMatches: [],
+          mistakes: {
+            weeks: [week("2026-11-02", 3, 5), week("2026-11-16", 4, 4), week("2026-11-23", 2, 1), week("2026-11-30", 5, 2)],
+            kinds: [
+              { reason: "WIN_CHEAPLY", count: 6 },
+              { reason: "GIVE_POINTS", count: 4 },
+              { reason: "LEAD_TRUMPS", count: 2 }
+            ],
+            analysedRounds: 14,
+            partialRounds: 1
+          }
+        },
+        "/api/ratings": { ratings: [] }
+      }
+    });
+    await page.goto("/stats", { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { name: "My mistakes" })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Costly cards per round, by week/ })).toBeVisible();
+    await expect(page.getByText("Win the trick cheaply (6)")).toBeVisible();
+    await expectLayout(page, "the statistics with the costly cards", { exemptions: EXEMPTIONS });
+  });
+
+  test("the statistics, with the costly cards of two weeks: a list and no chart (US-243)", async ({ page }) => {
+    await serveApi(page, {
+      account: signedIn,
+      routes: {
+        "/api/statistics": {
+          overall: { played: 2, won: 1, lost: 1, winRate: 50 },
+          contracts: { taken: 2, made: 1, coinchesByTeam: 0, coinchesByTeamWon: 0, coinchesAgainstTeam: 0, coinchesAgainstTeamWon: 0, capots: 0, belotes: 0 },
+          averagePointsPerRound: 70,
+          byVariant: [],
+          byDifficulty: [],
+          recentMatches: [],
+          mistakes: { weeks: [{ week: "2026-11-23", rounds: 2, costly: 1, pointsLost: 12 }, { week: "2026-11-30", rounds: 1, costly: 0, pointsLost: 0 }], kinds: [{ reason: "LEAD_LOW", count: 1 }], analysedRounds: 3, partialRounds: 0 }
+        },
+        "/api/ratings": { ratings: [] }
+      }
+    });
+    await page.goto("/stats", { waitUntil: "networkidle" });
+    await expect(page.getByText("The chart appears once you have played in three different weeks.")).toBeVisible();
+    await expect(page.getByRole("img", { name: /Costly cards per round/ })).toHaveCount(0);
+    await expectLayout(page, "the statistics with two weeks of costly cards", { exemptions: EXEMPTIONS });
+  });
+
   test("the statistics, as a guest asked to sign in", async ({ page }) => {
     await serveApi(page, { routes: { "/api/statistics": { status: 401, json: {} } } });
     await page.goto("/stats", { waitUntil: "networkidle" });
