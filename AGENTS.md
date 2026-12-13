@@ -9,10 +9,11 @@ This repository holds Beelot's Rust backend and its frontend
 actions, bots' turns, undo and rematch), `beelot-arena` (the bot arena CLI) and
 `beelot-server` (the axum server, which serves the frontend in its `static/`
 folder). The frontend's sources are in `crates/beelot-server/web/` (Svelte 5, TypeScript, Tailwind CSS 4, Vite;
-`docs/adr/007-svelte-frontend.md`) and its build writes `static/`, which is committed. `fixtures/` holds recorded deals
+`docs/adr/007-svelte-frontend.md`) and its build writes `static/`, which is not committed (`docs/adr/008-build-the-frontend-in-ci.md`). `fixtures/` holds recorded deals
 (see `fixtures/SOURCE`).
 
-Run the server with `docker compose up -d --wait && cargo run -p beelot-server`;
+Build the frontend once (`npm ci && npm run build` in `crates/beelot-server/web/`), then run the server with
+`docker compose up -d --wait && cargo run -p beelot-server`; `cargo test` reads the built `static/` too;
 its configuration variables are listed in `pages/docs/configuration.html` (the site's configuration page).
 
 ## Build, test and format
@@ -34,8 +35,9 @@ under `cargo llvm-cov nextest` to report their coverage on the pull request; on 
 required check is the `ci` job: a new job goes in its `needs`. The server's database tests start MariaDB with
 Testcontainers: Docker must be running (or set `BEELOT_TEST_MARIADB_PORT`, see `pages/docs/develop.html`).
 
-`crates/beelot-server/static/` is generated: never edit it by hand. Whoever changes `web/` runs `npm run build` and commits
-the rebuilt `static/` with the change; CI fails when the build of the sources differs from the committed files. The content
+`crates/beelot-server/static/` is generated and ignored by git: never edit it. CI builds it once (the `frontend` job, the
+artifact `static`) and the release publishes it as `beelot-static-<version>.tar.gz`, which the Arch and Gentoo packages
+fetch. `npm test` builds it first. The content
 security policy allows no inline script or style: no `style="…"` attribute or `{@html}` in components (use `style:`
 directives). Every new text goes through `t()` with its French and Dutch in `src/lib/i18n/fr.ts` and `nl.ts`.
 

@@ -3,8 +3,8 @@
 #
 # Usage: build-gentoo-overlay.sh VERSION OUTDIR   (as root in a gentoo/stage3 container, from the repository's root,
 # with network access: it syncs the Portage tree, which the Manifest needs, and installs a binary Rust toolchain, which
-# `cargo metadata` needs for the crates' licences). The Manifest is made from the release tag's own tarball on GitHub,
-# so the tag must exist. Writes OUTDIR/beelot-gentoo-overlay-VERSION.tar.gz.
+# `cargo metadata` needs for the crates' licences). The Manifest is made from the release tag's own tarball and the release's
+# beelot-static-VERSION.tar.gz (the built frontend, ADR-008) on GitHub, so the tag and the release must exist. Writes OUTDIR/beelot-gentoo-overlay-VERSION.tar.gz.
 set -euo pipefail
 
 fail() {
@@ -33,6 +33,7 @@ export DISTDIR=/var/cache/distfiles
 manifest=$repo/games-board/beelot/Manifest
 [ -f "$manifest" ] || fail "no Manifest was written"
 grep -q "^DIST beelot-$version.tar.gz " "$manifest" || fail "the Manifest does not list the source tarball of v$version"
+grep -q "^DIST beelot-static-$version.tar.gz " "$manifest" || fail "the Manifest does not list the built frontend of v$version"
 [ -f "$repo/games-board/beelot/beelot-$version.ebuild" ] || fail "no ebuild was written"
 if grep -q '@[A-Z]*@' "$repo/games-board/beelot/beelot-$version.ebuild"; then fail "the ebuild has an unfilled placeholder"; fi
 

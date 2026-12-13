@@ -4,6 +4,7 @@
 - Date: 2026-11-22
 - Decision makers: Product and engineering
 - Amends: ADR-001 (the frontend gains a build step; the server and the packages do not change)
+- Amended by: ADR-008 (the build output is no longer committed: decisions 3 and 4 below are replaced)
 
 ## Context
 

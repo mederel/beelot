@@ -83,7 +83,7 @@
       "automerge": true
     },
     {
-      "description": "The frontend's packages (crates/beelot-server/web, ADR-007) change the built files committed in crates/beelot-server/static, which CI checks: an update needs `npm run build` and the rebuilt files committed by a person, so these are grouped and never merged on their own. Its major updates go with the build and tooling majors (the rules below).",
+      "description": "The frontend's packages (crates/beelot-server/web, ADR-007) change the built files in crates/beelot-server/static, which CI builds from the sources (ADR-008) and does not commit: these are grouped and never merged on their own, so that a person sees the page they change. Its major updates go with the build and tooling majors (the rules below).",
       "matchManagers": [
         "npm"
       ],

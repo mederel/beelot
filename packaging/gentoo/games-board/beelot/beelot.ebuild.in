@@ -15,6 +15,7 @@ DESCRIPTION="A Belote card game server"
 HOMEPAGE="https://github.com/mederel/beelot"
 SRC_URI="
 	https://github.com/mederel/beelot/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
+	https://github.com/mederel/beelot/releases/download/v${PV}/${PN}-static-${PV}.tar.gz
 	${CARGO_CRATE_URIS}
 "
 
@@ -46,7 +47,8 @@ src_install() {
 	dobin "$(cargo_target_dir)/beelot-server"
 
 	insinto /usr/share/beelot
-	doins -r crates/beelot-server/static
+	# The built frontend is the release's own archive, not part of the tag's source (ADR-008): it unpacks to ${WORKDIR}/static.
+	doins -r "${WORKDIR}/static"
 
 	# The unit and the settings are the Debian package's, shared by every package.
 	systemd_dounit packaging/debian/beelot.service

@@ -53,8 +53,9 @@
   <main id="main" class="doc">
     <h1 id="release-build-and-releases">Release build and releases</h1>
 <h2 id="release-build">Release build</h2>
-<pre tabindex="0"><code>cargo build --release</code></pre>
-<p>The server is <code>target/release/beelot-server</code>. It finds the frontend in the
+<pre tabindex="0"><code>(cd crates/beelot-server/web &amp;&amp; npm ci &amp;&amp; npm run build)
+cargo build --release</code></pre>
+<p>The frontend is built first (Node 22 or later): <code>static/</code> is not committed. The server is <code>target/release/beelot-server</code>. It finds the frontend in the
 crate's <code>static/</code> folder at the path it was built from; when the binary runs
 elsewhere, copy <code>crates/beelot-server/static/</code> next to it and point
 <code>BEELOT_STATIC_DIR</code> at the copy.</p>
@@ -62,8 +63,9 @@ elsewhere, copy <code>crates/beelot-server/static/</code> next to it and point
 <p>Every push to <code>main</code> that changes more than documentation, and passes the
 checks, publishes a release: a <code>vMAJOR.MINOR.PATCH</code> tag, a GitHub release and a
 workflow artifact holding <code>beelot-&lt;version&gt;-linux-x86_64.tar.gz</code> (the server,
-its <code>static/</code> folder and the README; run it with <code>BEELOT_STATIC_DIR=static</code>)
-and the Debian packages and RPMs of both architectures (see
+its <code>static/</code> folder and the README; run it with <code>BEELOT_STATIC_DIR=static</code>),
+<code>beelot-static-&lt;version&gt;.tar.gz</code> (the built frontend alone, which the Arch and Gentoo packages fetch because the
+tag's source has none) and the Debian packages and RPMs of both architectures (see
 <a href="install.html#install-from-the-apt-repository">Install from the apt repository</a>).
 The first release is <code>v1.0.0</code>. After that, the version goes up by a minor when
 a commit since the previous tag is a feature (its subject starts with <code>feat:</code> or

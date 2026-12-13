@@ -61,11 +61,12 @@ The server needs MariaDB; `compose.yaml` starts one with the server's defaults.
 
 ```sh
 docker compose up -d --wait
+(cd crates/beelot-server/web && npm ci && npm run build)   # once, and after a change of the frontend (Node 22 or later)
 cargo run -p beelot-server
 ```
 
 Then open <http://localhost:8080>. The server applies its database migrations at
-startup, serves the frontend from `crates/beelot-server/static/`, and stops
+startup, serves the frontend from `crates/beelot-server/static/` (built by the command above, not committed), and stops
 cleanly on Ctrl-C. It refuses to start until its privacy settings are set: for a
 local run, see [Configuration](https://mederel.github.io/beelot/docs/configuration.html).
 It also refuses to start, with a message naming `BEELOT_DATABASE_URL`, when that URL does not parse.
