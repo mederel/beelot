@@ -9,6 +9,7 @@ pub mod differenzler;
 pub mod hand_features;
 pub mod hints;
 pub mod klaberjass;
+pub mod load;
 pub(crate) mod memory;
 pub mod mistake;
 pub(crate) mod prior;

@@ -120,6 +120,9 @@ pub struct Config {
     pub browser_traces: bool,
     /// The frontend's files: `BEELOT_STATIC_DIR`, by default the crate's `static/` folder.
     pub static_dir: PathBuf,
+    /// The cores the bots may use (`BEELOT_BOT_CORES`, US-242): beyond this many searches at once, each takes fewer
+    /// samples. 0 is the machine's parallelism.
+    pub bot_cores: usize,
     pub limits: Limits,
 }
 
@@ -141,6 +144,7 @@ impl Default for Config {
             trust_forwarded_headers: false,
             browser_traces: false,
             static_dir: PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/static")),
+            bot_cores: 0,
             limits: Limits::default(),
         }
     }
@@ -182,6 +186,13 @@ impl Config {
         };
         let trust_forwarded_headers = flag("BEELOT_TRUST_FORWARDED_HEADERS")?;
         let browser_traces = flag("BEELOT_BROWSER_TRACES")?;
+        let bot_cores = match var("BEELOT_BOT_CORES") {
+            Some(value) => value.trim().parse().map_err(|_| ConfigError::Invalid {
+                name: "BEELOT_BOT_CORES",
+                value,
+            })?,
+            None => defaults.bot_cores,
+        };
         let public_url = text("BEELOT_PUBLIC_URL", defaults.public_url);
         if let Err(problem) = crate::auth::relying_party::RelyingParty::of(&public_url) {
             return Err(ConfigError::Invalid {
@@ -229,6 +240,7 @@ impl Config {
             static_dir: var("BEELOT_STATIC_DIR")
                 .map(PathBuf::from)
                 .unwrap_or(defaults.static_dir),
+            bot_cores,
             limits: Limits::default(),
         })
     }
@@ -264,6 +276,15 @@ mod tests {
             .expect("android/gradle.properties sets beeloApplicationId");
         assert_eq!(application_id, "fr.beelot");
         assert_eq!(Config::default().android_package, application_id);
+    }
+
+    #[test]
+    fn the_bots_cores_are_read_and_a_bad_number_is_refused() {
+        assert_eq!(from(&[("BEELOT_BOT_CORES", "3")]).unwrap().bot_cores, 3);
+        assert_eq!(from(&[("BEELOT_BOT_CORES", "0")]).unwrap().bot_cores, 0);
+        assert_eq!(from(&[]).unwrap().bot_cores, 0);
+        assert!(from(&[("BEELOT_BOT_CORES", "many")]).is_err());
+        assert!(from(&[("BEELOT_BOT_CORES", "-1")]).is_err());
     }
 
     #[test]

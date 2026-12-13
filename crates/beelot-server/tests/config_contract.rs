@@ -90,6 +90,7 @@ fn variables() -> Vec<(&'static str, &'static str, Value)> {
             "flag",
             json!(defaults.browser_traces),
         ),
+        ("BEELOT_BOT_CORES", "number", json!(defaults.bot_cores)),
         // The default is the crate's own `static/` folder, which depends on where it was built.
         (
             "BEELOT_STATIC_DIR",
