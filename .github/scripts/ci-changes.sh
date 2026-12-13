@@ -4,7 +4,7 @@
 #
 #   code     anything but documentation (docs/ and Markdown): lint runs
 #   rust     the Rust crates, the lock, the toolchain, the fixtures: the Rust tests, the builds, the browser tests, Arch
-#   web      the frontend's sources and its built files: the frontend's checks, the Rust tests (they serve static/), the
+#   web      the frontend's sources: the frontend's checks, the Rust tests (they serve the built static/), the
 #            builds and the browser tests
 #   pkg      the packaging, the CI scripts and the Lighthouse run: the builds, the packages, the stack, Arch
 #   android  the Android app

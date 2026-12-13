@@ -20,8 +20,11 @@ id builder > /dev/null 2>&1 || useradd --create-home builder
 work=/home/builder/build
 rm -rf "$work" && mkdir -p "$work"
 git archive --format=tar.gz --prefix=beelot-0.0.0/ -o "$work/src.tar.gz" HEAD
+# The built frontend is not committed: it is packed as the release packs it (ADR-008).
+[ -f crates/beelot-server/static/index.html ] || fail "build the frontend first: npm run build in crates/beelot-server/web"
+tar -C crates/beelot-server -czf "$work/static.tar.gz" static
 chown -R builder "$work"
-su builder -c "'$root/packaging/arch/prepare-pkgbuild.sh' 0.0.0 '$work/pkg' '$work/src.tar.gz'"
+su builder -c "'$root/packaging/arch/prepare-pkgbuild.sh' 0.0.0 '$work/pkg' '$work/src.tar.gz' '$work/static.tar.gz'"
 su builder -c "cd '$work/pkg' && makepkg --noconfirm --nodeps"
 package=$(ls "$work"/pkg/beelot-0.0.0-1-x86_64.pkg.tar.* | head -1)
 [ -f "$package" ] || fail "no package was built"

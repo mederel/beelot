@@ -15,3 +15,6 @@ __pycache__/
 /crates/beelot-server/web/browserstack.yml
 /crates/beelot-server/web/real-devices-report
 /crates/beelot-server/web/log
+
+# The frontend's build (npm run build in crates/beelot-server/web, ADR-008): never committed.
+/crates/beelot-server/static/

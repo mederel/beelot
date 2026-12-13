@@ -3,7 +3,9 @@ name: ci
 # Every check of a pull request and of main, then, on main, the release (release.yml) from the binaries the checks tested.
 # The jobs:
 #
-#   changes ─┬─ lint, web, rust-test, rust-doc, arch, gentoo, android, bots (pull requests only)
+#   changes ─┬─ lint, web, android, bots (pull requests only)
+#            ├─ frontend ─┬─ rust-test, rust-doc, arch, gentoo
+#            │            └─ (the built frontend, as the artifact `static`, goes to every job below that serves or packs it)
 #            └─ build [amd64, arm64] ─┬─ browser [10 shards] ── browser-report
 #                                     ├─ screenshots
 #                                     ├─ lighthouse
@@ -129,9 +131,8 @@ jobs:
       - if: failure() && github.event_name != 'push'
         uses: ./.github/actions/stop-run
 
-  # The frontend (ADR-007): Svelte and TypeScript in crates/beelot-server/web, built into crates/beelot-server/static, which is
-  # committed so that the packages need no Node. Its type check and tests run here, then the build must give back exactly
-  # the committed files.
+  # The frontend (ADR-007, ADR-008): Svelte and TypeScript in crates/beelot-server/web. Its type check, lint and tests run
+  # here (`npm test` builds first: some tests read the built page).
   web:
     needs: changes
     if: needs.changes.outputs.web == 'true'
@@ -143,29 +144,45 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-web
-      - name: Check, test and build the frontend
+      - name: Check and test the frontend
         working-directory: crates/beelot-server/web
         run: |
           node --version
           npm run check
           npm run lint
           npm test
-          npm run build
-      - name: Check that the built frontend is committed
-        run: |
-          if [ -n "$(git status --porcelain crates/beelot-server/static)" ]; then
-            git status --porcelain crates/beelot-server/static
-            git diff --stat crates/beelot-server/static
-            echo "::error::crates/beelot-server/static does not match crates/beelot-server/web: run npm run build in web/ and commit static/"
-            exit 1
-          fi
+      - if: failure() && github.event_name != 'push'
+        uses: ./.github/actions/stop-run
+
+  # The built frontend (ADR-008): crates/beelot-server/static is not committed, so it is built here once, from the
+  # sources of the commit, and every job that serves or packs it downloads the artifact `static`.
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup-web
+      - name: Build the frontend
+        working-directory: crates/beelot-server/web
+        run: npm run build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
+          if-no-files-found: error
+          retention-days: 7
       - if: failure() && github.event_name != 'push'
         uses: ./.github/actions/stop-run
 
   # The workspace's tests with coverage, reported on the pull request. The database tests share one MariaDB (the service
   # below) instead of starting a container each: cargo-nextest runs every test in a process of its own.
   rust-test:
-    needs: changes
+    needs: [changes, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -187,6 +204,10 @@ jobs:
       BEELOT_TEST_MARIADB_PORT: "3306"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: ./.github/actions/setup-rust
         with:
           components: llvm-tools-preview
@@ -220,7 +241,7 @@ jobs:
 
   # The doctests, and the queries and the time to save 1,000 changes of 100 tables (US-172), printed in the log.
   rust-doc:
-    needs: changes
+    needs: [changes, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -241,6 +262,10 @@ jobs:
       BEELOT_TEST_MARIADB_PORT: "3306"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: ./.github/actions/setup-rust
         with:
           cache-key: test
@@ -288,7 +313,7 @@ jobs:
   # a few minutes; when one nears its limit, add a shard to its engine here. The tests are in crates/beelot-server/web/e2e.
   # The Android app itself is not run here: that needs an emulator.
   browser:
-    needs: [changes, build]
+    needs: [changes, build, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true'
     strategy:
       fail-fast: false
@@ -321,6 +346,10 @@ jobs:
       BEELOT_TRUST_FORWARDED_HEADERS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: server-amd64
@@ -421,7 +450,7 @@ jobs:
   # container (.github/scripts/screenshots.sh), never updated here. A change of look is approved by committing the new images
   # (see develop.html). A failure keeps the expected, actual and diff images of each failed screen.
   screenshots:
-    needs: [changes, build]
+    needs: [changes, build, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -438,6 +467,10 @@ jobs:
       BEELOT_TRUST_FORWARDED_HEADERS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: server-amd64
@@ -495,7 +528,7 @@ jobs:
   # its margin (lighthouse/lib.mjs, MARGINS), twice in a row; the budgets of lighthouse/lighthouserc.json are reported. The reports
   # are the artifact lighthouse-report; the medians, beside main's, are in the job's summary.
   lighthouse:
-    needs: [changes, build]
+    needs: [changes, build, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.pkg == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -512,6 +545,10 @@ jobs:
       BEELOT_TRUST_FORWARDED_HEADERS: "true"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: server-amd64
@@ -561,7 +598,9 @@ jobs:
             exit 0
           fi
           mkdir -p "$RUNNER_TEMP/baseline"
-          git archive FETCH_HEAD crates/beelot-server/static | tar -x -C "$RUNNER_TEMP/baseline"
+          # static/ is not committed (ADR-008): main's page is built from main's sources.
+          git archive FETCH_HEAD crates/beelot-server/web | tar -x -C "$RUNNER_TEMP/baseline"
+          (cd "$RUNNER_TEMP/baseline/crates/beelot-server/web" && npm ci --silent && npm run build)
           BEELOT_BIND=0.0.0.0:8081 BEELOT_STATIC_DIR="$RUNNER_TEMP/baseline/crates/beelot-server/static" \
             nohup target/release/beelot-server > baseline.log 2>&1 &
           for _ in $(seq 60); do
@@ -610,7 +649,7 @@ jobs:
   # The Debian package and the RPM of the binary just built, on amd64 and arm64 (US-137), checked and installed. On main it
   # keeps them, with the tarball, for the release. It signs and deploys nothing and uses no secret.
   package:
-    needs: [changes, build]
+    needs: [changes, build, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.pkg == 'true'
     strategy:
       fail-fast: false
@@ -629,6 +668,10 @@ jobs:
       RPM_VERSION: ${{ needs.changes.outputs.version || '0.0.0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: server-${{ matrix.arch }}
@@ -670,7 +713,7 @@ jobs:
           .github/scripts/stage-container.sh target/release/beelot-server crates/beelot-server/static target/container
           docker build --build-arg VERSION="$VERSION" -t beelot:ci target/container
           .github/scripts/test-container.sh beelot:ci
-      - name: Pack the tarball
+      - name: Pack the tarball and the built frontend
         if: github.event_name == 'push' && needs.changes.outputs.version != '' && matrix.arch == 'amd64'
         env:
           NAME: beelot-${{ needs.changes.outputs.version }}-linux-x86_64
@@ -679,6 +722,8 @@ jobs:
           cp target/release/beelot-server README.md "target/$NAME/"
           cp -r crates/beelot-server/static "target/$NAME/static"
           tar -C target -czf "dist/$NAME.tar.gz" "$NAME"
+          # The built frontend alone: the Arch and Gentoo packages build from the tag's source, which has no static/ (ADR-008).
+          tar -C crates/beelot-server -czf "dist/beelot-static-${{ needs.changes.outputs.version }}.tar.gz" static
       - if: github.event_name == 'push' && needs.changes.outputs.version != ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -696,7 +741,7 @@ jobs:
   # backup and restore (US-153), and the compose stack with OpenObserve (US-157), whose search, dashboard and alert must see
   # what the server sent.
   stack:
-    needs: [changes, build]
+    needs: [changes, build, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.web == 'true' || needs.changes.outputs.pkg == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -705,6 +750,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: server-amd64
@@ -728,7 +777,7 @@ jobs:
   # Builds the Arch Linux package from source in a clean Arch container, installs it and checks it (US-136). It publishes
   # nothing and uses no secret.
   arch:
-    needs: changes
+    needs: [changes, frontend]
     if: needs.changes.outputs.rust == 'true' || needs.changes.outputs.pkg == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 45
@@ -737,6 +786,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - name: Build, install and check the package
         run: docker run --rm -v "$PWD":/w -w /w archlinux:latest .github/scripts/test-arch-package.sh
       - if: failure() && github.event_name != 'push'
@@ -746,7 +799,7 @@ jobs:
   # compiles the server on top of syncing Portage, so it runs only when the ebuild, its scripts or Cargo.lock change. It
   # publishes nothing and uses no secret.
   gentoo:
-    needs: changes
+    needs: [changes, frontend]
     if: needs.changes.outputs.gentoo == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 120
@@ -755,6 +808,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - name: Try the ebuild
         run: docker run --rm -v "$PWD":/w -w /w gentoo/stage3:latest .github/scripts/test-gentoo-ebuild.sh
       - if: failure() && github.event_name != 'push'
@@ -856,7 +913,7 @@ jobs:
   # skipped because the change did not need it counts as passed. A new job goes in `needs` and nowhere else: the ruleset
   # need not change.
   ci:
-    needs: [changes, lint, web, rust-test, rust-doc, build, browser, screenshots, lighthouse, package, stack, arch, gentoo, android, bots]
+    needs: [changes, lint, web, frontend, rust-test, rust-doc, build, browser, screenshots, lighthouse, package, stack, arch, gentoo, android, bots]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -15,7 +15,7 @@ on:
 permissions: {}
 
 jobs:
-  # The GitHub release: the tarball, and the Debian package and the RPM of both architectures.
+  # The GitHub release: the tarball, the built frontend (beelot-static-VERSION.tar.gz, which the Arch and Gentoo packages fetch), and the Debian package and the RPM of both architectures.
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -54,7 +54,7 @@ jobs:
         run: |
           ls -l dist
           gh release create "v$VERSION" \
-            "dist/beelot-$VERSION-linux-x86_64.tar.gz" \
+            "dist/beelot-$VERSION-linux-x86_64.tar.gz" "dist/beelot-static-$VERSION.tar.gz" \
             "dist/beelot_${VERSION}_amd64.deb" "dist/beelot_${VERSION}_arm64.deb" \
             "dist/beelot-${VERSION}-1.x86_64.rpm" "dist/beelot-${VERSION}-1.aarch64.rpm" \
             --target "$GITHUB_SHA" --title "v$VERSION" --generate-notes
@@ -84,6 +84,10 @@ jobs:
         with:
           name: server-${{ matrix.arch }}
           path: target/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: static
+          path: crates/beelot-server/static
       - name: Build the image from the release
         run: |
           chmod +x target/release/beelot-server

@@ -16,10 +16,13 @@ backup=(etc/beelot/beelot.env)
 # makepkg's default link-time optimisation of C code breaks the ring crate's objects when sqlx's macros load (undefined
 # symbol ring_core_*): build without it.
 options=(!lto)
+# The built frontend is not in the tag's source (ADR-008): the release publishes it as its own archive, which makepkg
+# extracts to $srcdir/static.
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
+        "$pkgname-static-$pkgver.tar.gz::$url/releases/download/v$pkgver/$pkgname-static-$pkgver.tar.gz"
         beelot.sysusers
         beelot.tmpfiles)
-sha256sums=(SKIP SKIP SKIP)
+sha256sums=(SKIP SKIP SKIP SKIP)
 
 prepare() {
   cd "beelot-$pkgver"
@@ -38,7 +41,7 @@ package() {
   cd "beelot-$pkgver"
   install -Dm755 target/release/beelot-server "$pkgdir/usr/bin/beelot-server"
   install -d "$pkgdir/usr/share/beelot"
-  cp -r crates/beelot-server/static "$pkgdir/usr/share/beelot/static"
+  cp -r "$srcdir/static" "$pkgdir/usr/share/beelot/static"
   find "$pkgdir/usr/share/beelot/static" -type d -exec chmod 755 {} +
   find "$pkgdir/usr/share/beelot/static" -type f -exec chmod 644 {} +
   install -Dm644 packaging/debian/beelot.service "$pkgdir/usr/lib/systemd/system/beelot.service"

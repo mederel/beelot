@@ -23,7 +23,11 @@ emerge --quiet --getbinpkg --noreplace dev-lang/rust-bin dev-util/pkgcheck
 
 # The source is the working tree, as a release tarball would hold it.
 mkdir -p "$distdir"
-tar -C "$root" --exclude=./target --exclude=./.git --transform "s,^\./,beelot-$version/," -czf "$distdir/beelot-$version.tar.gz" .
+tar -C "$root" --exclude=./target --exclude=./.git --exclude=./crates/beelot-server/static --transform "s,^\./,beelot-$version/," \
+  -czf "$distdir/beelot-$version.tar.gz" .
+# The built frontend is the release's own archive (ADR-008).
+[ -f "$root/crates/beelot-server/static/index.html" ] || fail "build the frontend first: npm run build in crates/beelot-server/web"
+tar -C "$root/crates/beelot-server" -czf "$distdir/beelot-static-$version.tar.gz" static
 
 mkdir -p /etc/portage/repos.conf /etc/portage/package.use /etc/portage/package.accept_keywords
 # A repos.conf directory replaces Portage's default configuration, so the Gentoo repository is declared in it too
@@ -39,7 +43,7 @@ echo 'games-board/beelot ~amd64' > /etc/portage/package.accept_keywords/beelot
 export FEATURES="-sandbox -usersandbox -network-sandbox -pid-sandbox -ipc-sandbox"
 export DISTDIR=$distdir
 
-"$root/.github/scripts/prepare-ebuild.sh" "$version" "$repo" "$distdir/beelot-$version.tar.gz" > /dev/null
+"$root/.github/scripts/prepare-ebuild.sh" "$version" "$repo" "$distdir/beelot-$version.tar.gz" "$distdir/beelot-static-$version.tar.gz" > /dev/null
 ebuild_file=$repo/games-board/beelot/beelot-$version.ebuild
 [ -f "$ebuild_file" ] || fail "no ebuild was written"
 [ -f "$repo/games-board/beelot/Manifest" ] || fail "no Manifest was written"

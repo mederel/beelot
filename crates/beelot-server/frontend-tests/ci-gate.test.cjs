@@ -20,7 +20,7 @@ const jobIn = (workflow) => (name) => {
 const job = jobIn(ci);
 const releaseJob = jobIn(release);
 
-const CHECKS = ["changes", "lint", "web", "rust-test", "rust-doc", "build", "browser", "screenshots", "lighthouse", "package", "stack", "arch", "gentoo", "android", "bots"];
+const CHECKS = ["changes", "lint", "web", "frontend", "rust-test", "rust-doc", "build", "browser", "screenshots", "lighthouse", "package", "stack", "arch", "gentoo", "android", "bots"];
 // The jobs whose failure stops a pull request's run. Not the browser shards: their results are only of use complete, and the
 // merged report needs every shard to have run.
 const FAIL_FAST = CHECKS.filter((name) => name !== "browser");
@@ -91,7 +91,7 @@ test("the server is built once per architecture, and the browser tests, the pack
   assert.match(job("build"), /BEELOT_VERSION: \$\{\{ needs\.changes\.outputs\.version \|\| '0\.0\.0-ci' \}\}/);
   assert.match(job("build"), /name: server-\$\{\{ matrix\.arch \}\}/);
   for (const name of ["browser", "screenshots", "lighthouse", "package", "stack"]) {
-    assert.match(job(name), /needs: \[changes, build\]/, name);
+    assert.match(job(name), /needs: \[changes, build, frontend\]/, name);
     assert.doesNotMatch(job(name), /cargo build/, `${name} compiles nothing`);
   }
   assert.match(job("package"), /build-deb\.sh --prebuilt "\$VERSION"/);
