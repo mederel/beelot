@@ -38,7 +38,14 @@
     position: relative;
     width: 100%;
     height: 100%;
-    --cw: clamp(3rem, 13vw, 5.2rem);
+    --cw: clamp(3rem, 13vw, 4.2rem);
+  }
+  /* From 900 px the art is 24rem tall and sits beside the copy: the cards may grow. */
+  @media (min-width: 900px) {
+    .table,
+    .scene {
+      --cw: clamp(3rem, 13vw, 5.2rem);
+    }
   }
   .scene {
     overflow: clip;
@@ -54,7 +61,7 @@
   .trick {
     position: absolute;
     left: 50%;
-    top: 40%;
+    top: 44%;
     width: 1px;
     height: 1px;
   }
@@ -86,7 +93,12 @@
     bottom: 0;
     width: 1px;
     height: 1px;
-    --cw: clamp(2.6rem, 11vw, 4.4rem);
+    --cw: clamp(2.6rem, 11vw, 3.7rem);
+  }
+  @media (min-width: 900px) {
+    .hand {
+      --cw: clamp(2.6rem, 11vw, 4.4rem);
+    }
   }
   .held {
     position: absolute;
