@@ -6,7 +6,7 @@
 // Every presentation runs under a generation number: a newer snapshot, or leaving the table, bumps it, and a sequence that
 // finds its number outdated after a pause stops there.
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
-import { api, type ApiError, currentSnapshot, forgetTableSession, setPrivateSession, tableToken } from "$lib/api/client";
+import { api, apiResponse, type ApiError, currentSnapshot, forgetTableSession, jsonBody, setPrivateSession, tableToken } from "$lib/api/client";
 import { callKeyOf } from "$lib/models/coach";
 import type {
   BidAction,
@@ -31,8 +31,9 @@ import { sfx, type SoundName } from "$lib/audio/sfx";
 import { buzz } from "$lib/fx/haptics";
 import { flyPacket, pause, boxOf, type Box } from "$lib/fx/flight";
 import { burst } from "$lib/fx/particles";
-import { cardName, formatNumber, localized, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
+import { cardName, formatNumber, language, localized, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
 import { countMatch, dismissOffer, loadOffer, saveOffer, shouldOffer } from "$lib/models/account-offer";
+import { countFeedbackMatch, funAnswer, loadFeedback, markAsked, saveFeedback, shouldAskFun } from "$lib/models/game-feedback";
 import { auctionSheet, callsAfterOwn, KAPUT_BID, type AuctionSheetModel } from "$lib/models/auction-sheet";
 import { pilottaCallCode, pilottaMultiplier } from "$lib/models/pilotta";
 import { coiffeurCellLabel, coiffeurPlayCode, coiffeurPlayLabel, isSuitCell } from "$lib/models/coiffeur";
@@ -508,6 +509,7 @@ export class TableGame {
   private matchEndShown = false;
   private matchEndLast: MatchEndModel | null = null;
   private offer = loadOffer(local);
+  private feedback = loadFeedback(local);
   private requestId = 0;
   private renderedVersion = -1;
   private countdownTimer = 0;
@@ -1544,6 +1546,13 @@ export class TableGame {
   }
 
   private openMatchEnd(model: MatchEndModel, animate: boolean): void {
+    // A match that has just finished may ask whether it was fun (US-245), never on coming back to it, and not on top of
+    // the offer of an account.
+    if (animate) {
+      this.feedback = countFeedbackMatch(this.feedback, `fun:${this.id}:${model.winner}:${model.recap.rounds}:${model.podium.map((step) => step.score).join("-")}`);
+      saveFeedback(local, this.feedback);
+      model.feedback = !model.offer && shouldAskFun(this.feedback);
+    }
     this.review = null;
     this.matchEndShown = true;
     this.matchEndLast = model;
@@ -1579,6 +1588,22 @@ export class TableGame {
     this.offer = dismissOffer(this.offer);
     saveOffer(local, this.offer);
     if (this.matchEnd) this.matchEnd = { ...this.matchEnd, offer: false };
+  }
+
+  // The answer to "was this game fun?" (US-245) is optional: asked once per cooldown, and a failed send is not retried.
+  async answerFun(fun: boolean): Promise<void> {
+    this.closeFeedback();
+    try {
+      await apiResponse("/api/feedback/fun", { method: "POST", ...jsonBody(funAnswer(fun, this.info?.variant ?? "", language())) });
+    } catch {
+      // The answer is optional.
+    }
+  }
+
+  closeFeedback(): void {
+    this.feedback = markAsked(this.feedback);
+    saveFeedback(local, this.feedback);
+    if (this.matchEnd) this.matchEnd = { ...this.matchEnd, feedback: false };
   }
 
   async nextRound(): Promise<void> {

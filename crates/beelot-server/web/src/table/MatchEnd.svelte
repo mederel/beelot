@@ -17,6 +17,8 @@
   import { winnerTitle, type TableGame } from "./game.svelte";
   import CoiffeurSlate from "./CoiffeurSlate.svelte";
   import DifferenzlerResult from "./DifferenzlerResult.svelte";
+  import FeedbackPrompt from "./FeedbackPrompt.svelte";
+  import ReportLink from "$lib/ui/ReportLink.svelte";
 
   let { game }: { game: TableGame } = $props();
   const model = $derived(game.matchEnd!);
@@ -102,6 +104,8 @@
       </section>
     {/if}
 
+    {#if model.feedback}<FeedbackPrompt {game} />{/if}
+
     <div class="actions">
       <Button bind:element={playButton} size="lg" block disabled={rematch.disabled} onclick={() => game.rematch()}><Repeat size={18} aria-hidden="true" />{rematch.label}</Button>
       <div class="row">
@@ -110,6 +114,7 @@
       </div>
       <Button variant="ghost" onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
       <Button variant="ghost" size="sm" data-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => game.downloadDebugFile()}><Download size={16} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</Button>
+      <ReportLink class="report" />
     </div>
   </div>
 </div>
@@ -250,6 +255,14 @@
     width: 100%;
     padding: 1rem;
     border-radius: 1.2rem;
+  }
+  .match-end :global(.report) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    font-size: 0.85rem;
+    color: var(--color-faint);
   }
   .actions {
     display: grid;

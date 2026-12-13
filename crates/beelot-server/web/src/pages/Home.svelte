@@ -11,6 +11,7 @@
   import { dailyCard, type DailyInfo } from "$lib/models/small";
   import { markTutorialSeen } from "$lib/models/prefs";
   import { versionView } from "$lib/models/version";
+  import ReportLink from "$lib/ui/ReportLink.svelte";
   import { account, refreshTutorialBanner } from "$lib/stores/account.svelte";
   import { goals, goalText } from "$lib/stores/goals.svelte";
   import { navigate } from "$lib/stores/router.svelte";
@@ -226,6 +227,7 @@
   <p class="rule-note">{t("Shuffle up, team up, and race to 1,000 points.")}</p>
   <footer class="footer">
     <a class="link" href="/privacy">{t("Privacy policy")}</a>
+    <ReportLink class="link" />
     {#if version}
       {#if version.href}<a class="link" href={version.href} target="_blank" rel="noopener noreferrer" title={t("Release notes")}>{version.text}</a>{:else}<span>{version.text}</span>{/if}
     {/if}

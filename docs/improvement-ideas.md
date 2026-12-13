@@ -75,7 +75,7 @@ In order of value:
   contract on small screens, haptics and sound on mobile. *Done: US-114, US-147, US-096, US-099, US-027.*
 - **Performance.** Keep the bundle small and the load fast (Lighthouse is already in the repository). *Done: US-208.*
 - **Feedback loop.** An in-app "report a problem or suggest something" link to GitHub issues, and an
-  optional "was this game fun?" rating after a match. *US-245.*
+  optional "was this game fun?" rating after a match. *Done: the report link and the anonymous "was this game fun?" counters (US-245).*
 
 ## Suggested order
 

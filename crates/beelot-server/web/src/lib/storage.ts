@@ -34,6 +34,8 @@ export const KEYS = {
   // The goals' ledger of a guest, and the offer to create an account.
   goals: "beelot.goals",
   accountOffer: "beelot.account-offer",
+  // The matches counted since the last "was this game fun?" (US-245), so the question does not come back at once.
+  feedback: "beelot.feedback",
   // The solo match and the online seats the player can resume: they hold the table id and the player token.
   resume: "beelot.resume",
   resumeOnline: "beelot.resume-online",

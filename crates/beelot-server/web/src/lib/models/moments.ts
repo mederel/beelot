@@ -140,6 +140,8 @@ export interface MatchEndModel {
   rematch?: RematchView;
   goal?: { celebration: "firstWin" | "firstGame" | null; message: string } | null;
   offer?: boolean;
+  /** Ask "was this game fun?" (US-245). */
+  feedback?: boolean;
 }
 
 // The model of the screen, or null when the match has not finished or carries no recap.

@@ -13,8 +13,8 @@ pub async fn record_fun(
 ) -> anyhow::Result<()> {
     crate::traces::db("feedback.record_fun", async move {
         sqlx::query(
-            "INSERT INTO game_feedback (day, variant, language, answer, total) VALUES (?, ?, ?, ?, 1) \
-             ON DUPLICATE KEY UPDATE total = total + 1",
+            "INSERT INTO game_feedback (day, variant, language, answer, total) \
+             VALUES (?, ?, ?, ?, 1) ON DUPLICATE KEY UPDATE total = total + 1",
         )
         .bind(day)
         .bind(variant)
@@ -37,7 +37,8 @@ pub async fn total(
 ) -> anyhow::Result<u64> {
     crate::traces::db("feedback.total", async move {
         let total: Option<u32> = sqlx::query_scalar(
-            "SELECT total FROM game_feedback WHERE day = ? AND variant = ? AND language = ? AND answer = ?",
+            "SELECT total FROM game_feedback \
+             WHERE day = ? AND variant = ? AND language = ? AND answer = ?",
         )
         .bind(day)
         .bind(variant)
