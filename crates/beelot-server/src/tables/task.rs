@@ -121,6 +121,40 @@ impl Outcomes {
     }
 }
 
+/// A solo round that just ended, for the background analysis of its player's mistakes (US-243).
+pub struct RoundEnd {
+    pub account: Uuid,
+    pub input: beelot_table::ReviewInput,
+    pub at: OffsetDateTime,
+}
+
+/// What the finished rounds are handed to.
+pub type RoundHandler = Arc<dyn Fn(RoundEnd) + Send + Sync>;
+
+/// The handler `AppState` sets, shared by every table task.
+#[derive(Clone, Default)]
+pub struct RoundOffers(Arc<RwLock<Option<RoundHandler>>>);
+
+impl RoundOffers {
+    pub fn set(&self, handler: RoundHandler) {
+        *self
+            .0
+            .write()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(handler);
+    }
+
+    fn offer(&self, end: RoundEnd) {
+        let handler = self
+            .0
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone();
+        if let Some(handler) = handler {
+            handler(end);
+        }
+    }
+}
+
 /// What is not the table's own: the tokens that act at it, its stream tickets, its open streams and the last read.
 #[derive(Debug)]
 struct Shared {
@@ -576,6 +610,8 @@ pub(super) struct TaskConfig {
     pub trick_review: Duration,
     pub clock: Arc<dyn Clock>,
     pub outcomes: Outcomes,
+    /// Where the rounds a signed-in player finished alone are offered for analysis.
+    pub rounds: RoundOffers,
     pub cancel: CancellationToken,
     /// Removes the table from the registry when the task ends, however it ends.
     pub removal: Removal,
@@ -656,6 +692,8 @@ pub(super) fn spawn(
         .writer
         .clone()
         .map(|writer| Persist::new(writer, &table, resume.saved, resume.links));
+    // A table brought back from its saved events with a finished round has offered it already.
+    let round_offered = round_is_over(&table);
     let mut task = Task {
         handle: handle.clone(),
         publisher,
@@ -664,6 +702,7 @@ pub(super) fn spawn(
         stalled: false,
         recorder,
         persist,
+        round_offered,
     };
     // The first change goes out before any token is issued, so the writer has the table before its tokens.
     task.save(Vec::new());
@@ -684,10 +723,19 @@ struct Task {
     recorder: Recorder,
     /// How the changes are saved, when they are.
     persist: Option<Persist>,
+    /// The round on the table is over and was offered already, so a round is offered once.
+    round_offered: bool,
 }
 
 /// How long a task waits again after a due deadline that its table could not settle.
 const STALLED_WAIT: Duration = Duration::from_secs(1);
+
+/// The round on the table has been played to its end.
+fn round_is_over(table: &Table) -> bool {
+    table
+        .board()
+        .is_some_and(|board| board.round_summary().is_some())
+}
 
 /// The table is gone: a search panicked.
 struct Lost;
@@ -846,9 +894,31 @@ impl Task {
         self.publish_with(Vec::new());
     }
 
+    /// Offers the round that just ended to the analysis of its player's mistakes, once: only a solo table of a signed-in
+    /// player has a review input and an account to keep the costly cards in (US-243).
+    fn offer_finished_round(&mut self) {
+        let table = self.table.as_ref().expect("the table is in its task");
+        if !round_is_over(table) {
+            self.round_offered = false;
+            return;
+        }
+        if std::mem::replace(&mut self.round_offered, true) {
+            return;
+        }
+        let Ok(input) = table.review_input(Actor::Device) else {
+            return;
+        };
+        let Some(account) = table.lobby().seat(input.seat).and_then(|seat| seat.account) else {
+            return;
+        };
+        let at = self.config.clock.now();
+        self.config.rounds.offer(RoundEnd { account, input, at });
+    }
+
     /// Publishes the table if it changed, and saves it with the matches the change finished.
     fn publish_with(&mut self, finished: Vec<FinishedMatch>) {
         self.save(finished);
+        self.offer_finished_round();
         let table = self.table.as_ref().expect("the table is in its task");
         if self.publisher.borrow().version != table.version() {
             let published = Published::of(table);

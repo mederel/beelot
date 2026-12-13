@@ -26,6 +26,8 @@ pub struct Limits {
     pub solves_per_window: u32,
     /// How many hints and analyses run at once, across all clients: half the cores, at least one (US-173).
     pub max_concurrent_solves: usize,
+    /// How many finished rounds the background analysis of the players' mistakes solves at once (US-243).
+    pub max_concurrent_mistake_solves: usize,
     /// Invitation codes a client may get wrong per window, on joining or watching a table.
     pub failed_codes_per_window: u32,
     pub rate_window: Duration,
@@ -69,6 +71,7 @@ impl Default for Limits {
             solves_per_window: 30,
             max_concurrent_solves: std::thread::available_parallelism()
                 .map_or(1, |cores| (cores.get() / 2).max(1)),
+            max_concurrent_mistake_solves: 1,
             failed_codes_per_window: 10,
             rate_window: MINUTE,
             max_local_tables: 5000,
