@@ -222,6 +222,9 @@
   .table-screen {
     position: relative;
     display: grid;
+    /* One column as wide as the screen, never wider: an implicit column grows to its widest item, and a WebKit that does not clamp it
+       pushed the hand and the reactions button off a 390 px phone. */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr auto;
     height: 100dvh;
     overflow: hidden;
