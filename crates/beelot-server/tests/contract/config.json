@@ -20,6 +20,10 @@
       "default": "0.0.0.0:8080",
       "kind": "address"
     },
+    "BEELOT_BOT_CORES": {
+      "default": 0,
+      "kind": "number"
+    },
     "BEELOT_BROWSER_TRACES": {
       "default": false,
       "kind": "flag"

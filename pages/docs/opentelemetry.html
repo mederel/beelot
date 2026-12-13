@@ -172,6 +172,18 @@ are sent when the server stops (five seconds at most).</p>
 <td><code>beelot.table.kind</code>: how long a seat stayed disconnected before its player came back</td>
 </tr>
 <tr>
+<td><code>beelot.bot.decision.duration</code></td>
+<td>histogram</td>
+<td><code>s</code></td>
+<td><code>beelot.bot.decision.kind</code> (<code>card</code> or <code>bid</code>): the time a bot took to search a decision (US-242); it stays within the 200&nbsp;ms budget</td>
+</tr>
+<tr>
+<td><code>beelot.bot.decision.samples</code></td>
+<td>histogram</td>
+<td></td>
+<td><code>beelot.bot.decision.kind</code>: the samples a bot's search used; it falls when more tables search at once than <code>BEELOT_BOT_CORES</code></td>
+</tr>
+<tr>
 <td><code>beelot.seats.taken_over</code></td>
 <td>counter</td>
 <td></td>

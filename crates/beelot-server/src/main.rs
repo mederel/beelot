@@ -40,6 +40,9 @@ async fn main() -> anyhow::Result<()> {
         );
     }
     beelot_server::privacy::tokens::init(&config.ip_token_secret);
+    // The bots search on fewer samples when more tables search than the cores allow, and each decision is measured (US-242).
+    beelot_game::bot::load::set_cores(config.bot_cores);
+    beelot_game::bot::load::set_observer(beelot_server::metrics::bot_decision);
     let admin_token = config.admin_token.trim();
     if !admin_token.is_empty() && admin_token.chars().count() < MIN_TOKEN_CHARS {
         anyhow::bail!(

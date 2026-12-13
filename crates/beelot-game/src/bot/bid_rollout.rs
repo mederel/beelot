@@ -74,9 +74,9 @@ pub struct Choice {
 /// each bid and passing are valued at [`MODEL_WEIGHT`] of the rollouts' mean and the rest of the
 /// model's value.
 ///
-/// `Some(Some(bid))` for the best bid, `Some(None)` when passing (or coinching) is expected to
+/// With the number of samples it used: `Some(Some(bid))` for the best bid, `Some(None)` when passing (or coinching) is expected to
 /// score at least as well, and `None` when the budget allowed fewer than [`MIN_SAMPLES`] samples.
-pub(crate) fn best_bid(
+pub(crate) fn best_bid_counted(
     view: &AuctionView,
     players: &RuleBasedStrategy,
     samples: usize,
@@ -84,10 +84,10 @@ pub(crate) fn best_bid(
     random: &mut SplitMix64,
     margin: f64,
     model: Option<&BidModel>,
-) -> Option<Option<Choice>> {
+) -> (Option<Option<Choice>>, usize) {
     let first_level = MIN_BID.max(view.highest_bid + 10);
     if first_level > MAX_BID {
-        return Some(None);
+        return (Some(None), 0);
     }
     let levels: Vec<i32> = (first_level..=MAX_BID).step_by(10).collect();
     let mut contracts: Vec<Trump> = Trump::ALL
@@ -117,7 +117,7 @@ pub(crate) fn best_bid(
         done += 1;
     }
     if done < MIN_SAMPLES {
-        return None;
+        return (None, done);
     }
     let mut best: Option<(f64, Choice)> = None;
     for (index, &trump) in contracts.iter().enumerate() {
@@ -141,9 +141,12 @@ pub(crate) fn best_bid(
     if let Some(model) = model {
         passing = blend(passing, model.pass_value(view));
     }
-    Some(
-        best.filter(|(mean, _)| *mean > passing + margin)
-            .map(|(_, choice)| choice),
+    (
+        Some(
+            best.filter(|(mean, _)| *mean > passing + margin)
+                .map(|(_, choice)| choice),
+        ),
+        done,
     )
 }
 

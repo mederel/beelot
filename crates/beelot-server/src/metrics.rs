@@ -153,6 +153,34 @@ pub fn seat_reconnected(kind: TableKind, away: Duration) {
         );
 }
 
+/// A bot's searched decision (US-242): the time it took and the samples it used, by kind (`card` or `bid`).
+pub fn bot_decision(decision: &beelot_game::bot::load::Decision) {
+    static TIME: OnceLock<Histogram<f64>> = OnceLock::new();
+    static SAMPLES: OnceLock<Histogram<u64>> = OnceLock::new();
+    let kind = [KeyValue::new(
+        "beelot.bot.decision.kind",
+        decision.kind.label(),
+    )];
+    TIME.get_or_init(|| {
+        meter()
+            .f64_histogram("beelot.bot.decision.duration")
+            .with_unit("s")
+            .with_description("The time a bot took to search a decision")
+            .build()
+    })
+    .record(decision.elapsed.as_secs_f64(), &kind);
+    SAMPLES
+        .get_or_init(|| {
+            meter()
+                .u64_histogram("beelot.bot.decision.samples")
+                .with_description(
+                    "The samples a bot's search used: fewer when many tables search at once",
+                )
+                .build()
+        })
+        .record(decision.samples as u64, &kind);
+}
+
 /// A bot took the seat of a player who stayed away past the reconnection delay.
 pub fn seat_taken_over(kind: TableKind) {
     static COUNTER: OnceLock<Counter<u64>> = OnceLock::new();

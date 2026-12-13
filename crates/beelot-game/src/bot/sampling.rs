@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 use super::BotStrategy;
 use super::bid_model::BidModel;
 use super::bid_rollout;
+use super::load::{self, Decision, DecisionKind, Search};
 use super::memory::CardMemory;
 use super::prior::Prior;
 use super::rule_based::RuleBasedStrategy;
@@ -31,6 +32,8 @@ use crate::scoring::{self, Declaration, Totals};
 pub const DEFAULT_BUDGET: Duration = Duration::from_millis(200);
 pub const DEFAULT_SAMPLES: usize = 50;
 pub const DEFAULT_FIRST_SEARCHED_TRICK: usize = 3;
+/// Under load (US-242) a card is never searched on fewer samples than this.
+pub const MIN_LOADED_SAMPLES: usize = 10;
 /// Samples per Contrée bid (US-237).
 pub const DEFAULT_BID_SAMPLES: usize = 400;
 const DEAL_ATTEMPTS: usize = 50;
@@ -153,23 +156,33 @@ impl SamplingStrategy {
         {
             return rule;
         }
-        let deadline = self
-            .budget
-            .and_then(|budget| Instant::now().checked_add(budget));
+        let started = Instant::now();
+        let search = Search::begin();
+        let samples = search.samples(self.bid_samples, bid_rollout::MIN_SAMPLES);
+        let deadline = self.budget.and_then(|budget| started.checked_add(budget));
         let mut random = SplitMix64::new(self.seed ^ auction_fingerprint(view));
         let margin = match self.bid_model {
             Some(_) => self.style.learned_margin(),
             None => self.style.rollout_margin(),
         };
-        match bid_rollout::best_bid(
+        let (best, used) = bid_rollout::best_bid_counted(
             view,
             &self.rollout_rules,
-            self.bid_samples,
+            samples,
             deadline,
             &mut random,
             margin,
             self.bid_model,
-        ) {
+        );
+        load::observe(&Decision {
+            kind: DecisionKind::Bid,
+            elapsed: started.elapsed(),
+            samples: used,
+            full_samples: self.bid_samples,
+            searching: search.searching,
+        });
+        drop(search);
+        match best {
             Some(Some(choice)) => AuctionDecision::Bid {
                 value: choice.value,
                 trump: choice.trump,
@@ -189,7 +202,8 @@ impl SamplingStrategy {
         legal: &[Card],
         solver: &mut DoubleDummySolver,
         deadline: Option<Instant>,
-    ) -> Card {
+        samples: usize,
+    ) -> (Card, usize) {
         let in_time = || deadline.is_none_or(|deadline| Instant::now() < deadline);
         let memory = CardMemory::new(view);
         let mut random = SplitMix64::new(self.seed ^ fingerprint(view));
@@ -201,7 +215,7 @@ impl SamplingStrategy {
         let mut totals = vec![0i64; legal.len()];
         let mut squares = vec![0i128; legal.len()];
         let mut solved = 0;
-        while solved < self.samples && in_time() {
+        while solved < samples && in_time() {
             let Some(hands) = deal_with(view, &memory, &prior, &mut random) else {
                 break;
             };
@@ -223,9 +237,12 @@ impl SamplingStrategy {
             solved += 1;
         }
         if solved == 0 {
-            return self.rules.choose_card(view);
+            return (self.rules.choose_card(view), 0);
         }
-        legal[best_index(&totals, &squares, solved, self.style.risk_weight())]
+        (
+            legal[best_index(&totals, &squares, solved, self.style.risk_weight())],
+            solved,
+        )
     }
 }
 
@@ -269,16 +286,24 @@ impl BotStrategy for SamplingStrategy {
         {
             return self.rules.choose_card(view);
         }
-        let deadline = self
-            .budget
-            .and_then(|budget| Instant::now().checked_add(budget));
+        let started = Instant::now();
+        let search = Search::begin();
+        let samples = search.samples(self.samples, MIN_LOADED_SAMPLES);
+        let deadline = self.budget.and_then(|budget| started.checked_add(budget));
         let pooled = SOLVERS.lock().unwrap_or_else(PoisonError::into_inner).pop();
         let mut solver = pooled.unwrap_or_default();
-        let card = self.search(view, legal, &mut solver, deadline);
+        let (card, used) = self.search(view, legal, &mut solver, deadline, samples);
         SOLVERS
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .push(solver);
+        load::observe(&Decision {
+            kind: DecisionKind::Card,
+            elapsed: started.elapsed(),
+            samples: used,
+            full_samples: self.samples,
+            searching: search.searching,
+        });
         card
     }
 }
