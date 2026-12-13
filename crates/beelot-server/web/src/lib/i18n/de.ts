@@ -1264,6 +1264,11 @@ export const deMessages: MessageTable = {
   "schieber-target-choices": "Das Ziel der Partie muss 1500, 2500 oder 3000 Punkte sein.",
   "schieber-single-target-choices": "Ohne Multiplikatoren muss das Ziel der Partie 1000 oder 1500 Punkte sein.",
   "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "Karte" : "Karten"}`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Keine Spieler online" : n === 1 ? "1 Spieler online" : `${h.num(n)} Spieler online`;
+  },
   // Coiffeur (US-221).
   "auction-dealt-coiffeur": "Neun Karten wurden gegeben. Wähl eine Ansage deiner Tafel, oder schieb deinem Partner.",
   "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Du sagst" : `${p.name} sagt`} ${coiffeurPlay(p.play, h)} an.`,

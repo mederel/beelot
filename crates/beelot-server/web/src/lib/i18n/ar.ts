@@ -1242,6 +1242,24 @@ export const arMessages: MessageTable = {
     const form = { zero: "بطاقات", one: "بطاقة", two: "بطاقتان", few: "بطاقات", many: "بطاقة", other: "بطاقات" }[new Intl.PluralRules("ar").select(n)];
     return `${h.num(p.count)} ${form}`;
   },
+  // Written by the page (US-247): the humans connected to a table, in the six plural forms of Arabic.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    switch (new Intl.PluralRules("ar").select(n)) {
+      case "zero":
+        return "لا يوجد لاعبون متصلون";
+      case "one":
+        return "لاعب واحد متصل";
+      case "two":
+        return "لاعبان متصلان";
+      case "few":
+        return `${h.num(p.count)} لاعبين متصلين`;
+      case "many":
+        return `${h.num(p.count)} لاعبًا متصلًا`;
+      default:
+        return `${h.num(p.count)} لاعب متصل`;
+    }
+  },
   // Bazar Blot (US-216)
   "call-contra": "كونترا!",
   "call-recontra": "ريكونترا!",

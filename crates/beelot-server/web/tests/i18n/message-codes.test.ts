@@ -25,7 +25,7 @@ const today: Record<string, Record<"en" | "fr" | "nl", string>> = fixture("messa
 const LANGUAGES: Array<"en" | "fr" | "nl"> = ["en", "fr", "nl"];
 const CODE_LANGUAGES: Language[] = ["en", "fr", "nl", "bg", "hy", "el", "de", "it", "ar"];
 // Texts the page writes itself with the same machinery: not sent by the server, so not in its catalogue.
-const PAGE_CODES = ["cards-count"];
+const PAGE_CODES = ["cards-count", "players-online"];
 const messageTexts = {
   en: englishMessages,
   fr: frMessages,

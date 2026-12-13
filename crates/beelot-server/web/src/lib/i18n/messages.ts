@@ -189,6 +189,11 @@ export const englishMessages: MessageTable = {
   "schieber-single-target-choices": "Without multipliers, the match target must be 1,000 or 1,500 points.",
   // Written by the page, not sent by the server.
   "cards-count": (p: Params) => `${p.count} cards`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "No players online" : n === 1 ? "1 player online" : `${h.num(n)} players online`;
+  },
   // Coiffeur (US-221).
   "auction-dealt-coiffeur": "Nine cards have been dealt. Choose a contract of your slate, or push to your partner.",
   "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${p.name} chooses ${coiffeurPlay(p.play, h, true)}.`,

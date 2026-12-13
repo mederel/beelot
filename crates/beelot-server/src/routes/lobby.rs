@@ -1,5 +1,6 @@
-//! `GET /api/lobby/activity`: how many players wait at the public tables and how many public tables are in play (US-229).
-//! The counts come from the registry, are the same for everyone, and are kept for a few seconds.
+//! `GET /api/lobby/activity`: how many players wait at the public tables, how many public tables are in play (US-229)
+//! and how many humans are connected to a table (US-247). The counts come from the registry, are the same for everyone,
+//! and are kept for a few seconds.
 
 use std::convert::Infallible;
 
@@ -19,6 +20,8 @@ pub fn routes() -> Router<AppState> {
 struct Activity {
     waiting: usize,
     tables: usize,
+    /// The humans connected to a table, whatever its kind (US-247).
+    online: usize,
 }
 
 async fn activity(State(state): State<AppState>) -> Json<Activity> {
@@ -36,5 +39,6 @@ async fn activity(State(state): State<AppState>) -> Json<Activity> {
     Json(Activity {
         waiting: counts.waiting,
         tables: counts.tables,
+        online: counts.online,
     })
 }

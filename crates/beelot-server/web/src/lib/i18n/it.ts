@@ -1262,6 +1262,11 @@ export const itMessages: MessageTable = {
   "schieber-target-choices": "L'obiettivo della partita deve essere di 1500, 2500 o 3000 punti.",
   "schieber-single-target-choices": "Senza moltiplicatori, l'obiettivo della partita deve essere di 1000 o 1500 punti.",
   "cards-count": (p: Params) => `${p.count} ${Number(p.count) === 1 ? "carta" : "carte"}`,
+  // Written by the page (US-247): the humans connected to a table, in the language's own plural.
+  "players-online": (p: Params, h: Helpers) => {
+    const n = Number(p.count);
+    return n === 0 ? "Nessun giocatore online" : n === 1 ? "1 giocatore online" : `${h.num(n)} giocatori online`;
+  },
   // Coiffeur (US-221).
   "auction-dealt-coiffeur": "Sono state distribuite nove carte. Scegli un contratto della tua lavagna, o passa la scelta al tuo compagno.",
   "auction-chooses-coiffeur": (p: Params, h: Helpers) => `${h.you(p.name) ? "Scegli" : `${p.name} sceglie`} ${coiffeurPlay(p.play, h)}.`,
