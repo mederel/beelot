@@ -22,6 +22,8 @@ pub struct CostlyCard {
     pub played: Card,
     pub best: Card,
     pub points_lost: i32,
+    /// Why the better card is better, from the seat's own view (US-243).
+    pub reason: CardReason,
 }
 
 /// The costly cards in the order played, and whether every card was examined within the time budget.
@@ -78,6 +80,8 @@ pub fn costly_cards(
     seat: Seat,
     budget: Duration,
     direction: Direction,
+    variant: Variant,
+    declaring_seat: Seat,
 ) -> Analysis {
     let started = Instant::now();
     let Some(first_leader) = tricks
@@ -114,12 +118,58 @@ pub fn costly_cards(
                     played: played.card,
                     best: best_card,
                     points_lost: lost,
+                    reason: card_reason(
+                        &view_at(tricks, trump, variant, declaring_seat, trick, position),
+                        best_card,
+                    ),
                 });
             }
         }
     }
     costly.sort_by_key(|card| (card.trick, card.position));
     Analysis { costly, complete }
+}
+
+/// What the seat that played the card at `trick`/`position` knew then: its own cards still to play, the tricks
+/// already played and the cards already on the table, never another seat's hand.
+fn view_at(
+    tricks: &[Vec<SeatCard>],
+    trump: Trump,
+    variant: Variant,
+    declaring_seat: Seat,
+    trick: usize,
+    position: usize,
+) -> PlayView {
+    let cards = &tricks[trick];
+    let played = cards[position];
+    let hand: Vec<Card> = tricks[trick..]
+        .iter()
+        .flatten()
+        .filter(|card| card.seat == played.seat)
+        .map(|card| card.card)
+        .collect();
+    let on_table = &cards[..position];
+    let table_cards: Vec<Card> = on_table.iter().map(|card| card.card).collect();
+    PlayView {
+        seat: played.seat,
+        legal_cards: rules::legal_cards(&hand, &table_cards, trump),
+        hand,
+        trump,
+        variant,
+        // Neither reads the contract's value nor a coinche, and the reasons need no more than the cards.
+        contract_value: 0,
+        coinched: false,
+        declaring_seat,
+        tricks: tricks[..trick].to_vec(),
+        current_trick: on_table.to_vec(),
+        announcements: false,
+        revealed_announcements: Vec::new(),
+        // Reviews are of four-seat team rounds (`Variant::has_hints`).
+        players: 4,
+        predictions: Vec::new(),
+        direction: Direction::Clockwise,
+        auction: Vec::new(),
+    }
 }
 
 /// Why a seat played a card (US-149): the hint engine's reason for the card, from what that seat knew at the time.
@@ -148,34 +198,7 @@ pub fn play_reasons(
             if !seats.contains(&played.seat) {
                 continue;
             }
-            let hand: Vec<Card> = tricks[trick..]
-                .iter()
-                .flatten()
-                .filter(|card| card.seat == played.seat)
-                .map(|card| card.card)
-                .collect();
-            let on_table = &cards[..position];
-            let table_cards: Vec<Card> = on_table.iter().map(|card| card.card).collect();
-            let view = PlayView {
-                seat: played.seat,
-                legal_cards: rules::legal_cards(&hand, &table_cards, trump),
-                hand,
-                trump,
-                variant,
-                // Neither reads the contract's value nor a coinche, and the reasons need no more than the cards.
-                contract_value: 0,
-                coinched: false,
-                declaring_seat,
-                tricks: tricks[..trick].to_vec(),
-                current_trick: on_table.to_vec(),
-                announcements: false,
-                revealed_announcements: Vec::new(),
-                // Reviews are of four-seat team rounds (`Variant::has_hints`).
-                players: 4,
-                predictions: Vec::new(),
-                direction: Direction::Clockwise,
-                auction: Vec::new(),
-            };
+            let view = view_at(tricks, trump, variant, declaring_seat, trick, position);
             let reason = card_reason(&view, played.card);
             if reason != CardReason::BestForRound {
                 found.push(PlayReason {
@@ -264,5 +287,40 @@ mod play_reason_tests {
             found.first().map(|reason| reason.reason),
             Some(CardReason::CashMaster)
         );
+    }
+}
+
+#[cfg(test)]
+mod costly_reason_tests {
+    use super::*;
+
+    fn seat_card(seat: Seat, code: &str) -> SeatCard {
+        SeatCard {
+            seat,
+            card: code.parse().unwrap(),
+        }
+    }
+
+    #[test]
+    fn the_view_of_a_play_holds_only_the_cards_its_seat_still_had() {
+        let tricks = vec![
+            vec![
+                seat_card(0, "7S"),
+                seat_card(1, "8S"),
+                seat_card(2, "QS"),
+                seat_card(3, "9S"),
+            ],
+            vec![
+                seat_card(2, "AH"),
+                seat_card(3, "7H"),
+                seat_card(0, "KH"),
+                seat_card(1, "8H"),
+            ],
+        ];
+        let view = view_at(&tricks, Trump::Hearts, Variant::Classic, 0, 1, 2);
+        assert_eq!(view.seat, 0);
+        assert_eq!(view.hand, vec!["KH".parse::<Card>().unwrap()]);
+        assert_eq!(view.current_trick.len(), 2);
+        assert_eq!(view.tricks.len(), 1);
     }
 }

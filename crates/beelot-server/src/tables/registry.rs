@@ -17,7 +17,7 @@ use super::accounts::AccountTables;
 use super::counts::{Place, TableCounts};
 use super::messages as msg;
 use super::store::{self, TableStore, Writer};
-use super::task::{self, Outcomes, Removal, Resume, TaskConfig};
+use super::task::{self, Outcomes, Removal, Resume, RoundEnd, RoundOffers, TaskConfig};
 use super::{
     Action, Actor, Lobby, Outcome, Table, TableKind, TableSetup, Tutorial, codes, local_seats,
     required_name, valid_target_for,
@@ -101,6 +101,7 @@ pub struct TableRegistry {
     reaction_sequence: Arc<AtomicU64>,
     setup: Box<dyn Fn() -> TableSetup + Send + Sync>,
     outcomes: Outcomes,
+    rounds: RoundOffers,
     tasks: TaskTracker,
     cancel: CancellationToken,
     /// Where the tables are saved, once a store is given (US-169).
@@ -134,6 +135,7 @@ impl TableRegistry {
             reaction_sequence: Arc::default(),
             setup: Box::new(TableSetup::default),
             outcomes: Outcomes::default(),
+            rounds: RoundOffers::default(),
             tasks: TaskTracker::new(),
             cancel: CancellationToken::new(),
             writer: std::sync::OnceLock::new(),
@@ -191,6 +193,11 @@ impl TableRegistry {
     /// What the tables' own changes leave (a takeover that ends a match, say) goes to `handler`.
     pub fn on_outcome(&self, handler: impl Fn(Outcome) + Send + Sync + 'static) {
         self.outcomes.set(Arc::new(handler));
+    }
+
+    /// The rounds that solo players signed in finish go to `handler`, for the analysis of their mistakes (US-243).
+    pub fn on_round_end(&self, handler: impl Fn(RoundEnd) + Send + Sync + 'static) {
+        self.rounds.set(Arc::new(handler));
     }
 
     pub fn now(&self) -> OffsetDateTime {
@@ -338,6 +345,7 @@ impl TableRegistry {
             trick_review: self.trick_review,
             clock: self.clock.clone(),
             outcomes: self.outcomes.clone(),
+            rounds: self.rounds.clone(),
             cancel: self.cancel.clone(),
             removal: Removal {
                 id,

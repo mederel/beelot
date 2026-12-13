@@ -11,7 +11,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 use crate::db::matches::{self, difficulty_code, mode_code, team_code, variant_code};
-use crate::db::{accounts, events as events_db, passkeys};
+use crate::db::{accounts, events as events_db, mistakes as mistakes_db, passkeys};
 use crate::privacy::events::{EventType, Outcome, SecurityEvents};
 use crate::tables::messages::trump_name;
 
@@ -57,6 +57,27 @@ pub struct DataExport {
     pub matches: Vec<Match>,
     /// The tables in progress that are saved with a seat of this account (US-169).
     pub saved_tables: Vec<SavedTable>,
+    /// The costly cards of the rounds played alone, as the progress chart reads them (US-243).
+    pub mistake_rounds: Vec<MistakeRound>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MistakeRound {
+    #[serde(with = "instant")]
+    pub played_at: OffsetDateTime,
+    pub variant: String,
+    pub complete: bool,
+    pub cards: Vec<MistakeCard>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MistakeCard {
+    pub trick: i32,
+    pub position: i32,
+    pub points_lost: i32,
+    pub reason: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -198,6 +219,9 @@ pub async fn export(
     let event_rows = events_db::of_account(pool, account_id).await?;
     let played = matches::played_by(pool, account_id).await?;
     let saved_tables = crate::db::tables::of_account(pool, account_id).await?;
+    let mistake_rounds = mistakes_db::rounds_of(pool, account_id)
+        .await
+        .map_err(|error| sqlx::Error::Protocol(error.to_string()))?;
     let export = DataExport {
         format: FORMAT,
         exported_at: now,
@@ -218,6 +242,24 @@ pub async fn export(
             .map(|(table_id, last_activity)| SavedTable {
                 table_id,
                 last_activity,
+            })
+            .collect(),
+        mistake_rounds: mistake_rounds
+            .into_iter()
+            .map(|round| MistakeRound {
+                played_at: round.played_at,
+                variant: round.variant,
+                complete: round.complete,
+                cards: round
+                    .cards
+                    .into_iter()
+                    .map(|card| MistakeCard {
+                        trick: card.trick,
+                        position: card.position,
+                        points_lost: card.points_lost,
+                        reason: card.reason,
+                    })
+                    .collect(),
             })
             .collect(),
         security_events: event_rows

@@ -1529,3 +1529,95 @@ async fn the_lobby_counts_the_humans_waiting_and_the_public_tables_in_play() {
     let activity = registry.lobby_activity();
     assert_eq!((activity.waiting, activity.tables), (1, 1));
 }
+
+#[tokio::test(start_paused = true)]
+async fn a_finished_solo_round_is_offered_once_with_the_players_account() {
+    let (registry, _) = registry();
+    let offered = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let sink = offered.clone();
+    registry.on_round_end(move |end| {
+        sink.lock()
+            .unwrap()
+            .push((end.account, end.input.tricks.len()))
+    });
+    let account = Uuid::new_v4();
+    let access = registry
+        .create_local(
+            Variant::Contree,
+            Difficulty::Relaxed,
+            LocalOptions::default(),
+            None,
+            Some(account),
+        )
+        .unwrap();
+    loop {
+        let action = read(&registry, access.table_id, |table| match table.board() {
+            None if table.bidding().unwrap().highest_bid() < 80 => Some(Action::Contract {
+                value: 80,
+                suit: Some(beelot_game::Trump::Hearts),
+            }),
+            None => Some(Action::Pass),
+            Some(board) if board.round_summary().is_some() => None,
+            Some(board) if board.reviewing_completed_trick() => Some(Action::ContinueTrick),
+            Some(board) => {
+                let card = board.legal_cards(0)[0];
+                Some(Action::Card {
+                    rank: card.rank.label().into(),
+                    suit: card.suit,
+                    declare: None,
+                })
+            }
+        })
+        .await;
+        let Some(action) = action else { break };
+        act(&registry, &access, action).await.unwrap();
+    }
+    settle().await;
+    assert_eq!(*offered.lock().unwrap(), vec![(account, 8)]);
+    // Reading the table again, or any other change, does not offer the same round twice.
+    settle().await;
+    assert_eq!(offered.lock().unwrap().len(), 1);
+}
+
+#[tokio::test(start_paused = true)]
+async fn a_round_of_a_guest_is_not_offered() {
+    let (registry, _) = registry();
+    let offered = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let count = offered.clone();
+    registry.on_round_end(move |_| {
+        count.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    });
+    let access = registry
+        .create_local(
+            Variant::Contree,
+            Difficulty::Relaxed,
+            LocalOptions::default(),
+            None,
+            None,
+        )
+        .unwrap();
+    loop {
+        let action = read(&registry, access.table_id, |table| match table.board() {
+            None if table.bidding().unwrap().highest_bid() < 80 => Some(Action::Contract {
+                value: 80,
+                suit: Some(beelot_game::Trump::Hearts),
+            }),
+            None => Some(Action::Pass),
+            Some(board) if board.round_summary().is_some() => None,
+            Some(board) if board.reviewing_completed_trick() => Some(Action::ContinueTrick),
+            Some(board) => {
+                let card = board.legal_cards(0)[0];
+                Some(Action::Card {
+                    rank: card.rank.label().into(),
+                    suit: card.suit,
+                    declare: None,
+                })
+            }
+        })
+        .await;
+        let Some(action) = action else { break };
+        act(&registry, &access, action).await.unwrap();
+    }
+    settle().await;
+    assert_eq!(offered.load(std::sync::atomic::Ordering::SeqCst), 0);
+}

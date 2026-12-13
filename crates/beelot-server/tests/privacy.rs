@@ -19,6 +19,7 @@ use beelot_server::auth::sessions;
 use beelot_server::clock::{Clock, FakeClock};
 use beelot_server::config::{Config, Limits, PrivacyConfig};
 use beelot_server::db::accounts::{self, Account};
+use beelot_server::db::mistakes::{self, NewCard, NewRound};
 use beelot_server::db::{matches, passkeys};
 use beelot_server::history::HistoryRecorder;
 use beelot_server::privacy::events::{EventType, Outcome, SecurityEvents};
@@ -341,6 +342,23 @@ async fn export_holds_account_events_and_matches() {
     HistoryRecorder::new(world.pool.clone())
         .record(private_match(account, other, world.clock.now()))
         .await;
+    mistakes::insert_round(
+        &world.pool,
+        &NewRound {
+            account,
+            variant: Variant::Classic,
+            played_at: world.clock.now(),
+            complete: false,
+            cards: vec![NewCard {
+                trick: 2,
+                position: 1,
+                points_lost: 14,
+                reason: beelot_game::bot::hints::CardReason::WinCheaply,
+            }],
+        },
+    )
+    .await
+    .unwrap();
 
     let response = world
         .send("GET", "/api/account/export", Some(&session), None)
@@ -387,6 +405,15 @@ async fn export_holds_account_events_and_matches() {
         "only the last sign-in is kept (US-129)"
     );
     assert!(export["account"]["passkey"].is_null());
+    let mistake_rounds = export["mistakeRounds"].as_array().unwrap();
+    assert_eq!(mistake_rounds.len(), 1);
+    assert_eq!(mistake_rounds[0]["playedAt"], "2026-10-24T12:00:00Z");
+    assert_eq!(mistake_rounds[0]["variant"], "CLASSIC");
+    assert_eq!(mistake_rounds[0]["complete"], false);
+    assert_eq!(
+        mistake_rounds[0]["cards"],
+        json!([{"trick": 2, "position": 1, "pointsLost": 14, "reason": "WIN_CHEAPLY"}])
+    );
     let events = export["securityEvents"].as_array().unwrap();
     assert!(events.iter().any(|event| event["type"] == "SIGN_IN"));
     assert_eq!(

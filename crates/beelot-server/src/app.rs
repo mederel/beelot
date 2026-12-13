@@ -90,6 +90,16 @@ impl AppState {
         let (sink, pool) = (self.sink.clone(), self.pool.clone());
         self.registry
             .on_outcome(move |outcome| hand_over_one(&sink, &pool, outcome));
+        // Without a runtime (a test of the routing alone) there is no worker, and finished rounds are not analysed.
+        if tokio::runtime::Handle::try_current().is_ok() {
+            let queue = crate::mistakes::MistakeQueue::spawn(
+                self.pool.clone(),
+                self.config.limits.max_concurrent_mistake_solves,
+            );
+            self.registry.on_round_end(move |end| {
+                queue.offer(end.account, end.input, end.at);
+            });
+        }
         self
     }
 

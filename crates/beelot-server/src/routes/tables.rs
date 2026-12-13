@@ -21,6 +21,7 @@ use crate::api::analysis::{AnalysisView, CostlyCardView};
 use crate::app::AppState;
 use crate::auth::MaybeSession;
 use crate::error::AppError;
+use crate::mistakes::ANALYSIS_BUDGET;
 use crate::tables::registry::LocalOptions;
 use crate::tables::{Access, Action, Actor, Hint, Tutorial};
 use beelot_table::MistakeStep;
@@ -291,9 +292,6 @@ async fn hint(
     Ok(Json(blocking(move || input.solve()).await?))
 }
 
-/// The time the analysis of a round may take; the cards not examined by then are left out.
-const ANALYSIS_BUDGET: std::time::Duration = std::time::Duration::from_secs(4);
-
 /// The cards of the finished round that cost the player's team ten points or more, found by the solver (US-067).
 /// Solving runs off the async threads and never holds the table, so the next round is never held up.
 async fn analysis(
@@ -320,6 +318,8 @@ async fn analysis(
             input.seat,
             ANALYSIS_BUDGET,
             input.direction,
+            input.variant,
+            input.declarer,
         )
     })
     .await?;
@@ -334,6 +334,7 @@ async fn analysis(
                 played: card.played.into(),
                 best: card.best.into(),
                 points_lost: card.points_lost,
+                reason: card.reason,
             })
             .collect(),
     });

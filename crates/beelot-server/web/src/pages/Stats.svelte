@@ -8,6 +8,8 @@
   import { apiJson, type ApiError } from "$lib/api/client";
   import { formatNumber, language, localized, playerName, t } from "$lib/i18n/i18n.svelte";
   import { ratingRows, sparklinePoints, statsPanel, type RatingRow } from "$lib/models/small";
+  import { kindRows, showChart, trendPoints, type MistakeWeek } from "$lib/models/mistake-trend";
+  import { HINT_REASONS } from "../table/game.svelte";
   import { goals, goalText } from "$lib/stores/goals.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
   import Button from "$lib/ui/Button.svelte";
@@ -86,6 +88,12 @@
   });
   const dateFormat = $derived(new Intl.DateTimeFormat(language(), { dateStyle: "medium", timeStyle: "short" }));
   const winRate = $derived(stats?.overall?.winRate ?? 0);
+  // The costly cards of the rounds played alone (US-243); an older server sends none.
+  const weeks = $derived<MistakeWeek[]>(stats?.mistakes?.weeks ?? []);
+  const kinds = $derived(kindRows(stats?.mistakes?.kinds));
+  const points = $derived(trendPoints(weeks, 300, 60));
+  const weekDate = (week: string) => new Intl.DateTimeFormat(language(), { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${week}T00:00:00Z`));
+  const rate = (value: number) => formatNumber(Math.round(value * 100) / 100);
 </script>
 
 <div class="page stats">
@@ -158,6 +166,40 @@
         <p class="note">{t("Public matches with only human players change your rating (Glicko-2). A rating stays provisional until its uncertainty is small.")}</p>
       </section>
     {/if}
+
+    <section class="card glass" aria-labelledby="mistakes-title">
+      <h2 id="mistakes-title">{t("My mistakes")}</h2>
+      {#if weeks.length === 0}
+        <p class="muted">{t("Play a few solo rounds while signed in and your progress appears here.")}</p>
+      {:else}
+        {#if showChart(weeks)}
+          <svg class="trend" viewBox="-6 -6 312 72" role="img" aria-label={t("Costly cards per round, by week: from {0} to {1}", rate(points[0].rate), rate(points[points.length - 1].rate))}>
+            <polyline points={points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ")} />
+            {#each points as point (point.week)}<circle cx={point.x} cy={point.y} r="3" />{/each}
+          </svg>
+        {:else}
+          <p class="note">{t("The chart appears once you have played in three different weeks.")}</p>
+        {/if}
+        <div class="scroll">
+          <table class="data-table">
+            <caption class="visually-hidden">{t("Costly cards per round, by week")}</caption>
+            <thead><tr><th scope="col"></th><th scope="col">{t("Rounds")}</th><th scope="col">{t("Costly cards")}</th><th scope="col">{t("Per round")}</th><th scope="col">{t("Points lost")}</th></tr></thead>
+            <tbody>
+              {#each weeks as row (row.week)}
+                <tr><th scope="row">{t("Week of {0}", weekDate(row.week))}</th><td>{formatNumber(row.rounds)}</td><td>{formatNumber(row.costly)}</td><td>{rate(row.costly / row.rounds)}</td><td>{formatNumber(row.pointsLost)}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+        {#if kinds.length}
+          <h3>{t("What you miss most often")}</h3>
+          <ul class="kinds">
+            {#each kinds as kind (kind.reason)}<li>{t("{0} ({1})", t(HINT_REASONS[kind.reason] ?? "The best card for the rest of the round"), formatNumber(kind.count))}</li>{/each}
+          </ul>
+        {/if}
+        <p class="note">{t("Rounds analysed: {0}", formatNumber(stats.mistakes.analysedRounds))}{#if stats.mistakes.partialRounds > 0}{" · "}{t("Analysed only in part: {0}", formatNumber(stats.mistakes.partialRounds))}{/if}</p>
+      {/if}
+    </section>
 
     <section class="card glass">
       <h2>{t("Contracts")}</h2>
@@ -345,6 +387,24 @@
     stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
+  }
+  .trend {
+    width: 100%;
+    height: 6rem;
+  }
+  .trend polyline {
+    fill: none;
+    stroke: var(--color-violet-400);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .trend circle {
+    fill: var(--color-violet-400);
+  }
+  .kinds {
+    margin: 0;
+    padding-left: 1.2rem;
   }
   .note {
     color: var(--color-faint);
