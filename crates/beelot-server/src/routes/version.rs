@@ -36,6 +36,8 @@ async fn version(State(state): State<AppState>) -> Response {
     let body = json!({
         "version": VERSION,
         "releaseUrl": release_url(&state.config.repository_url, VERSION),
+        // Where "Report a problem" opens an issue (US-245).
+        "repositoryUrl": state.config.repository_url.trim().trim_end_matches('/'),
         // The client loads its tracing script only when the spans have somewhere to go (US-158).
         "browserTraces": crate::browser_traces::active(&state.config),
     });
