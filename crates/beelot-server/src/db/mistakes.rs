@@ -95,8 +95,8 @@ pub async fn weekly(
                     CAST(COALESCE(SUM(r.costly_count), 0) AS SIGNED), \
                     CAST(COALESCE(SUM(p.lost), 0) AS SIGNED) \
              FROM mistake_round r \
-             LEFT JOIN (SELECT round_id, SUM(points_lost) AS lost FROM mistake_card GROUP BY round_id) p \
-                    ON p.round_id = r.id \
+             LEFT JOIN (SELECT round_id, SUM(points_lost) AS lost FROM mistake_card \
+                        GROUP BY round_id) p ON p.round_id = r.id \
              WHERE r.account_id = ? AND r.played_at >= ? \
              GROUP BY week ORDER BY week",
         )
