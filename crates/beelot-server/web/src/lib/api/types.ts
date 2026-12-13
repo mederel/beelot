@@ -24,12 +24,9 @@ export type CoiffeurCell = "SPADES" | "CLUBS" | "DIAMONDS" | "HEARTS" | "OBENABE
 /** Which order a Slalom or Gustav plays first: Obenabe's (top down) or Undenufe's (bottom up). */
 export type CoiffeurOrder = "TOP_DOWN" | "BOTTOM_UP";
 /** What is played in a Coiffeur cell. */
-export type CoiffeurPlay =
-  | { kind: "SUIT"; suit: Suit }
-  | { kind: "OBENABE" }
-  | { kind: "UNDENUFE" }
-  | { kind: "SLALOM"; first: CoiffeurOrder }
-  | { kind: "GUSTAV"; first: CoiffeurOrder };
+export type CoiffeurPlaySuit = { kind: "SUIT"; suit: Suit };
+export type CoiffeurPlayOrdered = { kind: "SLALOM" | "GUSTAV"; first: CoiffeurOrder };
+export type CoiffeurPlay = CoiffeurPlaySuit | CoiffeurPlayOrdered | { kind: "OBENABE" } | { kind: "UNDENUFE" };
 export interface CoiffeurChoice {
   cell: CoiffeurCell;
   play: CoiffeurPlay;
