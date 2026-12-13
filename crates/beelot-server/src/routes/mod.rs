@@ -6,6 +6,7 @@ pub mod assetlinks;
 pub mod clubs;
 pub mod daily;
 pub mod events;
+pub mod feedback;
 pub mod friends;
 pub mod hands;
 pub mod health;
@@ -33,6 +34,7 @@ use crate::error::AppError;
 pub fn api() -> Router<AppState> {
     tables::routes()
         .merge(events::routes())
+        .merge(feedback::routes())
         .merge(account::routes())
         .merge(passkeys::routes())
         .merge(statistics::routes())
