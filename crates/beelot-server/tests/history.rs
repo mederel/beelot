@@ -9,6 +9,7 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::bot::hints::CardReason;
 use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
 use beelot_game::{Difficulty, Team, Trump, Variant};
@@ -17,6 +18,7 @@ use beelot_server::auth::sessions;
 use beelot_server::clock::Clock;
 use beelot_server::db::accounts::{self, Account};
 use beelot_server::db::matches;
+use beelot_server::db::mistakes::{self, NewCard, NewRound};
 use beelot_server::history::HistoryRecorder;
 use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode};
 use common::{body_json, test_state_with_clock};
@@ -436,6 +438,89 @@ async fn a_player_sees_only_their_own_statistics() {
     assert_eq!(statistics["recentMatches"][0]["mode"], "SOLO");
     assert_eq!(statistics["contracts"]["taken"], 1);
     assert_eq!(statistics["averagePointsPerRound"], 150.0);
+    assert_eq!(statistics["mistakes"]["analysedRounds"], 0);
+    assert_eq!(statistics["mistakes"]["weeks"], json!([]));
+}
+
+#[tokio::test]
+async fn the_statistics_hold_the_weekly_mistakes_and_their_kinds() {
+    let pool = db::test_pool().await;
+    let (state, clock) = test_state_with_clock();
+    let app = router(state.with_pool(pool.clone()));
+    let finn = account(&pool, "Finn").await;
+    let gail = account(&pool, "Gail").await;
+    let card = |trick, reason| NewCard {
+        trick,
+        position: 0,
+        points_lost: 12,
+        reason,
+    };
+    let now = clock.now();
+    let round = |account, at, cards| NewRound {
+        account,
+        variant: Variant::Classic,
+        played_at: at,
+        complete: true,
+        cards,
+    };
+    let rounds = [
+        round(
+            finn,
+            now - time::Duration::days(14),
+            vec![card(0, CardReason::WinCheaply)],
+        ),
+        round(
+            finn,
+            now,
+            vec![
+                card(1, CardReason::GivePoints),
+                card(2, CardReason::GivePoints),
+            ],
+        ),
+        round(finn, now, vec![]),
+        // Another player's round, and a round older than the 26 weeks shown.
+        round(gail, now, vec![card(0, CardReason::LeadTrumps)]),
+        round(
+            finn,
+            now - time::Duration::weeks(30),
+            vec![card(0, CardReason::LeadTrumps)],
+        ),
+    ];
+    for stored in &rounds {
+        mistakes::insert_round(&pool, stored).await.unwrap();
+    }
+    let token = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    let request = Request::get("/api/statistics")
+        .header(header::COOKIE, format!("BEELOT_SESSION={token}"))
+        .body(Body::empty())
+        .unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let shown = body_json(response).await["mistakes"].clone();
+    assert_eq!(shown["analysedRounds"], 3);
+    let weeks = shown["weeks"].as_array().unwrap();
+    assert_eq!(
+        weeks.len(),
+        2,
+        "the week between has no rounds and no entry"
+    );
+    assert_eq!(
+        (weeks[0]["rounds"].clone(), weeks[0]["costly"].clone()),
+        (json!(1), json!(1))
+    );
+    assert_eq!(
+        (
+            weeks[1]["rounds"].clone(),
+            weeks[1]["costly"].clone(),
+            weeks[1]["pointsLost"].clone()
+        ),
+        (json!(2), json!(2), json!(24))
+    );
+    assert!(weeks[0]["week"].as_str().unwrap() < weeks[1]["week"].as_str().unwrap());
+    assert_eq!(
+        shown["kinds"],
+        json!([{"reason": "GIVE_POINTS", "count": 2}, {"reason": "WIN_CHEAPLY", "count": 1}])
+    );
 }
 
 /// A match of the fixture below: `account` sits at `seat` (0 is North), the others are bots.
@@ -612,6 +697,7 @@ async fn the_statistics_of_several_matches_are_pinned() {
                 "coinchesAgainstTeam": 1, "coinchesAgainstTeamWon": 0, "capots": 3, "belotes": 3,
             },
             "rounds": 8,
+            "mistakes": {"weeks": [], "kinds": [], "analysedRounds": 0, "partialRounds": 0},
             "averagePointsPerRound": 231.8,
         })
     );

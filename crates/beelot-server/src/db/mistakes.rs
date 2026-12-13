@@ -117,6 +117,26 @@ pub async fn weekly(
         .collect())
 }
 
+/// How many analysed rounds since `since` had their time budget run out.
+pub async fn partial_rounds(
+    pool: &MySqlPool,
+    account: Uuid,
+    since: OffsetDateTime,
+) -> anyhow::Result<i64> {
+    let count = crate::traces::db("mistakes.partial_rounds", async move {
+        sqlx::query_scalar(
+            "SELECT COUNT(*) FROM mistake_round \
+             WHERE account_id = ? AND played_at >= ? AND NOT complete",
+        )
+        .bind(id(account))
+        .bind(utc(since))
+        .fetch_one(pool)
+        .await
+    })
+    .await?;
+    Ok(count)
+}
+
 /// How often a kind of mistake (a hint reason's code) happened.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KindRow {

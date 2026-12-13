@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-29",
+  "version": "2026-12-13",
   "title": {
     "en": "Privacy policy",
     "fr": "Politique de confidentialité",
@@ -21,7 +21,8 @@
     "account",
     "matches",
     "securityEvents",
-    "savedTables"
+    "savedTables",
+    "mistakeRounds"
   ],
   "sections": [
     {
@@ -84,6 +85,11 @@
           "en": "Your games in progress: so that an update of Beelot does not end them, the moves of each table in progress are saved: the cards dealt, the calls, the cards played, the pseudonyms at the seats and the hashes of the tokens that act at the table, never the tokens. The seat of a signed-in player is linked to the account in a separate record, which is deleted with the account. Legal basis: the contract.",
           "fr": "Vos parties en cours : pour qu’une mise à jour de Beelot ne les interrompe pas, les coups de chaque table en cours sont enregistrés : les cartes distribuées, les annonces, les cartes jouées, les pseudonymes aux places et les empreintes des jetons qui agissent à la table, jamais les jetons eux-mêmes. La place d’un joueur connecté est liée au compte dans un enregistrement distinct, supprimé avec le compte. Base légale : le contrat.",
           "nl": "Je lopende spellen: zodat een update van Beelot ze niet beëindigt, worden de zetten van elke lopende tafel bewaard: de gedeelde kaarten, de biedingen, de gespeelde kaarten, de pseudoniemen op de plaatsen en de hashes van de tokens waarmee aan de tafel wordt gehandeld, nooit de tokens zelf. De plaats van een aangemelde speler is aan het account gekoppeld in een apart record, dat met het account wordt verwijderd. Rechtsgrond: de overeenkomst."
+        },
+        {
+          "en": "Your costly cards: for each round you play alone against bots while signed in, its date and variant, and the cards that cost your team ten points or more, with the points lost and why another card was better, to chart your progress. They are deleted with your account. Legal basis: the contract between you and Beelot (GDPR article 6(1)(b)).",
+          "fr": "Vos cartes coûteuses : pour chaque manche jouée seul contre des robots en étant connecté, sa date et sa variante, et les cartes qui ont coûté dix points ou plus à votre équipe, avec les points perdus et la raison pour laquelle une autre carte était meilleure, pour tracer votre progression. Elles sont supprimées avec votre compte. Base légale : le contrat entre vous et Beelot (article 6, paragraphe 1, b) du RGPD).",
+          "nl": "Je dure kaarten: voor elke ronde die je aangemeld alleen tegen bots speelt, de datum en de variant, en de kaarten die je team tien punten of meer kostten, met de verloren punten en waarom een andere kaart beter was, om je vooruitgang weer te geven. Ze worden met je account verwijderd. Rechtsgrond: de overeenkomst tussen jou en Beelot (AVG artikel 6, lid 1, onder b)."
         },
         {
           "en": "Security events: sign-ups, sign-ins and failed sign-ins, sign-outs, expired sessions, refused requests, data downloads and account deletions, each with its time, outcome and an IP token (see below). They help detect and investigate abuse. Legal basis: our legitimate interest in keeping Beelot secure (GDPR article 6(1)(f)).",
