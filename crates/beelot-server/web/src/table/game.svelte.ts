@@ -1011,11 +1011,11 @@ export class TableGame {
     return this.seats.findIndex((seat) => seat.name === name);
   }
 
-  // Shows a call on its seat: earlier calls fade back so the newest is the focus, the contract badge follows.
+  // Shows a call on its seat: earlier calls fade back so the newest is the focus, the contract badge follows. A call is
+  // always new here, even when it reads like the seat's last one: a player who passed and is asked again passes again (#636).
   private showCall(seatIndex: number, call: Coded | null): boolean {
     if (seatIndex < 0 || !call) return false;
     const seat = this.seats[seatIndex];
-    if (seat.call && localized(seat.call) === localized(call)) return false;
     const kind = callKind(call);
     this.seats = this.seats.map((item) =>
       item.index === seatIndex ? { ...item, call, callFresh: item.callFresh + 1, stale: false, thinking: false } : { ...item, stale: Boolean(item.call) }
@@ -1033,8 +1033,6 @@ export class TableGame {
   private async announceCall(name: string, call: Coded | null, gen: number): Promise<void> {
     const seatIndex = this.seatIndexOf(name);
     if (seatIndex < 0 || !call) return;
-    const seat = this.seats[seatIndex];
-    if (seat.call && localized(seat.call) === localized(call)) return;
     this.seats = this.seats.map((item) => (item.index === seatIndex ? { ...item, thinking: true } : item));
     await pause(paced("biddingThink"));
     if (gen !== this.gen) return;
