@@ -3,9 +3,10 @@
 use std::time::Duration;
 
 use beelot_game::board::SeatCard;
+use beelot_game::bot::hints::CardReason;
 use beelot_game::bot::review::{COSTLY_POINTS, costly_cards};
 use beelot_game::bot::solver::{DoubleDummySolver, Position};
-use beelot_game::card::{Card, Direction, Seat, Trump};
+use beelot_game::card::{Card, Direction, Seat, Trump, Variant};
 use beelot_game::rng::{RandomSource, SplitMix64, shuffle};
 use beelot_game::rules;
 
@@ -58,7 +59,15 @@ fn a_round_played_with_the_best_card_every_time_has_no_costly_card() {
         solver.solve(position).best_card.unwrap()
     });
     for seat in 0..4 {
-        let analysis = costly_cards(&tricks, Trump::Hearts, seat, BUDGET, Direction::Clockwise);
+        let analysis = costly_cards(
+            &tricks,
+            Trump::Hearts,
+            seat,
+            BUDGET,
+            Direction::Clockwise,
+            Variant::Classic,
+            0,
+        );
         assert!(analysis.complete);
         assert!(
             analysis.costly.is_empty(),
@@ -76,7 +85,15 @@ fn costly_cards_are_ten_points_or_more_and_never_the_best_card() {
             legal[random.next_int(legal.len() as i32) as usize]
         });
         for seat in 0..4 {
-            let analysis = costly_cards(&tricks, Trump::Spades, seat, BUDGET, Direction::Clockwise);
+            let analysis = costly_cards(
+                &tricks,
+                Trump::Spades,
+                seat,
+                BUDGET,
+                Direction::Clockwise,
+                Variant::Classic,
+                0,
+            );
             assert!(analysis.complete);
             let order: Vec<(usize, usize)> = analysis
                 .costly
@@ -87,6 +104,8 @@ fn costly_cards_are_ten_points_or_more_and_never_the_best_card() {
             for costly in &analysis.costly {
                 assert!(costly.points_lost >= COSTLY_POINTS);
                 assert_ne!(costly.played, costly.best);
+                // A better card exists, so the seat had a choice: the reason is never the lack of one.
+                assert_ne!(costly.reason, CardReason::OnlyLegalCard);
                 assert_eq!(tricks[costly.trick][costly.position].card, costly.played);
                 assert_eq!(tricks[costly.trick][costly.position].seat, seat);
             }
@@ -106,6 +125,8 @@ fn an_exhausted_budget_reports_an_incomplete_analysis() {
         0,
         Duration::ZERO,
         Direction::Clockwise,
+        Variant::Classic,
+        0,
     );
     assert!(!analysis.complete);
 }

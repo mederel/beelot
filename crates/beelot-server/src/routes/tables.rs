@@ -320,6 +320,8 @@ async fn analysis(
             input.seat,
             ANALYSIS_BUDGET,
             input.direction,
+            input.variant,
+            input.declarer,
         )
     })
     .await?;
@@ -334,6 +336,7 @@ async fn analysis(
                 played: card.played.into(),
                 best: card.best.into(),
                 points_lost: card.points_lost,
+                reason: card.reason,
             })
             .collect(),
     });
