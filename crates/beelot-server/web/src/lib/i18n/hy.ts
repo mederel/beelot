@@ -28,6 +28,7 @@ export const hy: Dictionary = {
   "Progress": "Առաջընթաց",
   "Me": "Ես",
   "Game highlights": "Խաղի կարևոր պահեր",
+  "A Belote table: four cards in the trick and your hand of five.": "Բելոտի սեղան՝ չորս թուղթ խաղաշրջանում և ձեր հինգ թղթանոց ձեռքը։",
   "Game modes": "Խաղի ռեժիմներ",
   "Deal in.": "Բաժանի՛ր։",
   "Good times": "Լավ պահեր",

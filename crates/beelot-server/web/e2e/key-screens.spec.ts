@@ -658,6 +658,38 @@ test.describe("the sheets", () => {
   });
 });
 
+// The table drawn in the home hero (US-246): on the smallest common phone and on a wide screen it is shown whole, inside the
+// viewport, and the page does not scroll sideways; asked for less motion, its loop does not run.
+test.describe("the home hero table", () => {
+  for (const size of [
+    { name: "a phone", width: 375, height: 667 },
+    { name: "a wide screen", width: 1440, height: 900 }
+  ]) {
+    test(`is drawn whole on ${size.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await serveApi(page);
+      await page.goto("/", { waitUntil: "networkidle" });
+      const table = page.locator("[data-hero-table]");
+      await expect(table).toBeVisible();
+      await expect(table).toHaveAttribute("role", "img");
+      await expect(table.locator(".trick [data-card]")).toHaveCount(4);
+      await expect(table.locator(".hand [data-card]")).toHaveCount(5);
+      const box = await table.boundingBox();
+      expect(box && box.x >= 0 && box.x + box.width <= size.width, "the table is inside the viewport").toBeTruthy();
+      await expectLayout(page, `the home hero on ${size.name}`);
+    });
+  }
+
+  test.describe("asked for less motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("its loop does not run", async ({ page }) => {
+      await serveApi(page);
+      await page.goto("/", { waitUntil: "networkidle" });
+      await expect(page.locator("[data-hero-table] .trick .south")).toHaveCSS("animation-name", "none");
+    });
+  });
+});
+
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
 // page's direction and language. The fixtures' `problems` fixture fails the test on any content security policy
 // violation, so these passes also prove the Arabic font is served by the site itself.
