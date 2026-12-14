@@ -9,7 +9,7 @@
   import { t } from "$lib/i18n/i18n.svelte";
   import { seatCountOf } from "$lib/models/seat-count";
   import type { SetupMode } from "$lib/models/routes";
-  import { CLASSIC_RULES, createRequest, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, type Setup } from "$lib/models/setup-form";
+  import { CLASSIC_RULES, createRequest, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, withVariant, type Setup } from "$lib/models/setup-form";
   import { account, defaultPlayerName } from "$lib/stores/account.svelte";
   import { navigate, route } from "$lib/stores/router.svelte";
   import { openHelp } from "$lib/stores/sheets.svelte";
@@ -57,12 +57,7 @@
   }
 
   function changeVariant(next: Setup["variant"]) {
-    // A target still at the previous variant's default follows the new variant's default (US-130), as does one the new
-    // variant does not offer (Bazar Blot's are in tens, US-216).
-    if (setup.target === defaultTarget(setup.variant, setup.multipliers) || !targetsOf(next, setup.multipliers).includes(setup.target)) {
-      setup.target = defaultTarget(next, setup.multipliers);
-    }
-    setup.variant = next;
+    setup = withVariant(setup, next);
   }
 
   // Schieber's targets follow the multipliers (US-220): a target at the default, or one no longer offered, follows them.
