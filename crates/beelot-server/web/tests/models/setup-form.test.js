@@ -15,7 +15,10 @@ import {
   submitLabel,
   targetsOf,
   CLASSIC_RULES,
-  MOROCCAN_RULES
+  MOROCCAN_RULES,
+  heroMode,
+  rememberHeroMode,
+  withVariant
 } from "$lib/models/setup-form";
 import { seatCountOf } from "$lib/models/seat-count";
 
@@ -377,4 +380,34 @@ test("Classic is played by the classic or the Moroccan rules, chosen in the shee
   assert.deepEqual(loadSetup(storage, "solo").classicRules, CLASSIC_RULES);
   saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "CLASSIC", classicRules: { direction: "SIDEWAYS" } });
   assert.deepEqual(loadSetup(storage, "solo").classicRules, CLASSIC_RULES);
+});
+
+// The home hero's two modes (US-248).
+test("the hero offers the mode the solo setup remembers, and none for another variant", () => {
+  const storage = memoryStorage();
+  assert.equal(heroMode(storage), "CLASSIC");
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "BELA", target: defaultTarget("BELA") });
+  assert.equal(heroMode(storage), null);
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, variant: "CONTREE", target: 2000 });
+  assert.equal(heroMode(storage), "CONTREE");
+});
+
+test("choosing a hero mode is remembered, keeps the other choices and gives the mode's default target", () => {
+  const storage = memoryStorage();
+  saveSetup(storage, "solo", { ...DEFAULT_SETUP, difficulty: "CHALLENGING", announcements: false });
+  rememberHeroMode(storage, "CONTREE");
+  const contree = loadSetup(storage, "solo");
+  assert.deepEqual([contree.variant, contree.difficulty, contree.announcements, contree.target], ["CONTREE", "CHALLENGING", false, 2000]);
+  assert.equal(heroMode(storage), "CONTREE");
+  rememberHeroMode(storage, "CLASSIC");
+  assert.deepEqual([loadSetup(storage, "solo").variant, loadSetup(storage, "solo").target], ["CLASSIC", 1000]);
+  // Another mode's remembered setup is not touched.
+  assert.deepEqual(loadSetup(storage, "pass"), DEFAULT_SETUP);
+});
+
+test("a target the player chose survives the change of variant when the new variant offers it", () => {
+  const chosen = { ...DEFAULT_SETUP, target: 500 };
+  assert.equal(withVariant(chosen, "CONTREE").target, TARGETS.includes(500) ? 500 : 2000);
+  assert.equal(withVariant(DEFAULT_SETUP, "CONTREE").target, 2000);
+  assert.equal(withVariant({ ...DEFAULT_SETUP, target: 1500 }, "BAZAR_BLOT").target, 301);
 });

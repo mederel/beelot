@@ -722,6 +722,29 @@ test.describe("the players online in the home hero", () => {
   });
 });
 
+// The mode choice in the home hero (US-248): both pills fit inside the smallest phones, in the languages with the longest
+// words, next to the main call to action.
+test.describe("the mode choice in the home hero", () => {
+  for (const language of ["en", "fr", "nl", "de", "el", "hy", "ar"] as const) {
+    test.describe(`in ${language}`, () => {
+      test.use({ language });
+      for (const width of [320, 375]) {
+        test(`fits on ${width} px`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 667 });
+          await serveApi(page);
+          await page.goto("/", { waitUntil: "networkidle" });
+          const radios = page.locator('input[name="hero-mode"]');
+          await expect(radios).toHaveCount(2);
+          const group = page.locator('[role="radiogroup"]').filter({ has: radios.first() });
+          const box = await group.boundingBox();
+          expect(box && box.x >= 0 && box.x + box.width <= width, "the choice is inside the viewport").toBeTruthy();
+          await expectLayout(page, `the home hero's mode choice in ${language} at ${width}`);
+        });
+      }
+    });
+  }
+});
+
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
 // page's direction and language. The fixtures' `problems` fixture fails the test on any content security policy
 // violation, so these passes also prove the Arabic font is served by the site itself.

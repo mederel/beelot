@@ -137,6 +137,30 @@ export function saveSetup(storage: Store, mode: SetupMode, setup: Partial<Setup>
   writeJson(storage, setupKey(mode), setup);
 }
 
+// The setup with another variant. A target still at the previous variant's default follows the new variant's default
+// (US-130), as does one the new variant does not offer (Bazar Blot's are in tens, US-216).
+export function withVariant(setup: Setup, variant: Setup["variant"]): Setup {
+  const keeps = setup.target !== defaultTarget(setup.variant, setup.multipliers) && targetsOf(variant, setup.multipliers).includes(setup.target);
+  return { ...setup, variant, target: keeps ? setup.target : defaultTarget(variant, setup.multipliers) };
+}
+
+// The two modes the home hero offers (US-248). They are the variant of the solo setup, so that the setup sheet opens with
+// the choice made there and one device remembers one choice. Another variant, chosen in the sheet, leaves the hero with
+// no mode selected.
+export const HERO_MODES = ["CLASSIC", "CONTREE"] as const;
+export type HeroMode = (typeof HERO_MODES)[number];
+
+export function heroMode(storage: Store): HeroMode | null {
+  const { variant } = loadSetup(storage, "solo");
+  return (HERO_MODES as readonly string[]).includes(variant) ? (variant as HeroMode) : null;
+}
+
+export function rememberHeroMode(storage: Store, variant: HeroMode): void {
+  const next = withVariant(loadSetup(storage, "solo"), variant);
+  const { difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules } = next;
+  saveSetup(storage, "solo", { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules });
+}
+
 // Which parts of the sheet a mode shows.
 export function setupBlocks(mode: SetupMode, variant: string) {
   const played = mode !== "crew";
