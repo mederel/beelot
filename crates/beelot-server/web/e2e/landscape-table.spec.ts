@@ -4,6 +4,7 @@
 // three seats, at the three text sizes of Settings (US-236). The other sizes run the specs of their own and skip these.
 import type { Page } from "@playwright/test";
 import { differenzlerTrick } from "./differenzler";
+import { findTextFaults, worstCase } from "./extremes";
 import { expect, test } from "./fixtures";
 import { expectLayout } from "./layout";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
@@ -66,4 +67,14 @@ test.describe("the landscape table", () => {
       });
     }
   }
+
+  test("the longest names in every seat: no label is cut and the layout holds", async ({ page }) => {
+    test.skip(!landscape(page), "a phone on its side");
+    await serveApi(page, { table: worstCase("trick_under_review") });
+    await page.goto(`/online/private/table/${TABLE_ID}`, { waitUntil: "networkidle" });
+    await expect(page.locator(".trick")).toBeVisible();
+    await expectLayout(page, "the landscape table with the longest names", TABLE);
+    await expectPlayedCardsVisible(page, "the landscape table with the longest names");
+    expect(await findTextFaults(page), "labels cut or wrapped too far").toEqual([]);
+  });
 });
