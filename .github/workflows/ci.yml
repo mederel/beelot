@@ -919,7 +919,7 @@ jobs:
   # skipped because the change did not need it counts as passed. A new job goes in `needs` and nowhere else: the ruleset
   # need not change.
   ci:
-    needs: [changes, lint, web, frontend, rust-test, rust-doc, build, browser, screenshots, lighthouse, package, stack, arch, gentoo, android, bots]
+    needs: [changes, lint, web, frontend, rust-test, rust-doc, build, browser, browser-report, screenshots, lighthouse, package, stack, arch, gentoo, android, bots]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

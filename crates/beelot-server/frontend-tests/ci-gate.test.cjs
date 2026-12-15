@@ -50,7 +50,9 @@ test("the old workflows are gone: ci.yml and release.yml replace build.yml and a
 
 test("the gate waits for every check, always runs, and fails on a failed or cancelled job only", () => {
   const gate = job("ci");
-  assert.match(gate, new RegExp(`needs: \\[${CHECKS.join(", ")}\\]`));
+  // The browser report is waited for too: cancel-closed-pr cancels a merged pull request's run, so the merge must wait for it.
+  const gated = [...CHECKS.slice(0, CHECKS.indexOf("browser") + 1), "browser-report", ...CHECKS.slice(CHECKS.indexOf("browser") + 1)];
+  assert.match(gate, new RegExp(`needs: \\[${gated.join(", ")}\\]`));
   assert.match(gate, /if: \$\{\{ always\(\) \}\}/);
   assert.match(gate, /grep -Eq '"\(failure\|cancelled\)"'/);
 });
