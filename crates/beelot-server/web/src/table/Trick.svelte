@@ -163,4 +163,13 @@
     white-space: nowrap;
     z-index: 3;
   }
+  /* A phone on its side (US-263): the played cards do not grow with the text size here (TableView), and the two stacked in the middle
+     leave room for a caption under each of them at the normal size only: the caption keeps its size in pixels. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .who {
+      margin-top: calc(0.15rem / var(--text-scale, 1));
+      padding: calc(0.05rem / var(--text-scale, 1)) calc(0.4rem / var(--text-scale, 1));
+      font-size: calc(0.6rem / var(--text-scale, 1));
+    }
+  }
 </style>

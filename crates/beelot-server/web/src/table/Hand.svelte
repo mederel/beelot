@@ -251,4 +251,11 @@
     60% { translate: -4px 0; }
     80% { translate: 2px 0; }
   }
+  /* A phone on its side (US-263): the hand lies over the felt's edge, so the room above its cards, where a chosen card rises, is as small
+     as it can be. TableView's --fan-room is the same height. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .hand {
+      height: calc(var(--hand-cw) * 1.4 + 0.9rem);
+    }
+  }
 </style>

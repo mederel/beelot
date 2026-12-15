@@ -97,4 +97,16 @@
       grid-column: 1 / -1;
     }
   }
+  /* A phone on its side (US-263): the deal's line stands beside the players' cards, so that the header stays one bar of 44 px. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .scores {
+      grid-auto-flow: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .deal {
+      max-width: 5.5rem;
+      text-align: start;
+    }
+  }
 </style>

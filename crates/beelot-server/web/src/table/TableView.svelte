@@ -333,12 +333,6 @@
     height: calc(var(--trick-cw) * 1.4 * 2.1);
     z-index: 4;
   }
-  /* On a phone on its side the felt is too short for the lower centre: the bottom card would reach the hand. */
-  @media (max-height: 640px) and (orientation: landscape) {
-    .centre {
-      top: 54%;
-    }
-  }
   .upturned-card {
     position: absolute;
     left: 50%;
@@ -583,14 +577,24 @@
     .table-screen {
       grid-template-rows: auto minmax(0, 1fr);
       --hand-cw: clamp(2.9rem / var(--text-scale, 1), 9dvh, 4.2rem / var(--text-scale, 1));
-      --trick-cw: clamp(3rem / var(--text-scale, 1), 12dvh, 4.2rem / var(--text-scale, 1));
+      --trick-cw: clamp(2.8rem / var(--text-scale, 1), 11dvh, 4.2rem / var(--text-scale, 1));
       /* The height of the fan that lies over the felt: what the trick must leave free at the bottom of it. */
-      --fan-room: calc(var(--hand-cw) * 1.4 + 1.6rem);
+      --fan-room: calc(var(--hand-cw) * 1.4 + 0.9rem);
     }
     .bottom {
       position: absolute;
       inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
       bottom: 0;
+      /* The fan leaves the seat chip at its left and the reactions button at its right alone; the box itself takes no touch. */
+      padding-inline: 11rem 4rem;
+      pointer-events: none;
+    }
+    .bottom > :global(*) {
+      pointer-events: auto;
+    }
+    /* The trick is centred between the top seat (3.4rem) and the fan, which is laid over the lower edge of the felt. */
+    .centre {
+      top: calc((3.4rem + 100% - var(--fan-room)) / 2);
     }
     .me {
       position: absolute;
