@@ -329,14 +329,22 @@
       top: 4%;
     }
   }
+  /* The played cards sit over the seats (#666): the seat across the felt, on top of its own card, hid the card of the player who
+     sat there, and its points. The centre is lower, so the top card clears most of that seat. */
   .centre {
     position: absolute;
     left: 50%;
-    top: 54%;
+    top: 68%;
     translate: -50% -50%;
     width: calc(var(--trick-cw) * 3.2);
     height: calc(var(--trick-cw) * 1.4 * 2.1);
-    z-index: 2;
+    z-index: 4;
+  }
+  /* On a phone on its side the felt is too short for the lower centre: the bottom card would reach the hand. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .centre {
+      top: 54%;
+    }
   }
   .upturned-card {
     position: absolute;
@@ -376,7 +384,8 @@
   }
   .bot-line {
     position: absolute;
-    z-index: 6;
+    /* Over the seats, under the played cards: a bubble that covered a card hid what the player played (#666). */
+    z-index: 3;
     max-width: 11rem;
     padding: 0.55rem 0.8rem;
     border-radius: 1rem;
