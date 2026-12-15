@@ -482,13 +482,21 @@ impl RuleBasedStrategy {
         if self.trump_control && trick_points(trick, trump) < self.style.low_value_trick() {
             winning.retain(|card| !self.trump_honour(*card, trump));
         }
-        let sure = first_min(
-            winning
-                .iter()
-                .copied()
-                .filter(|card| holds(*card, lead, players_after, view, memory)),
-            by_value(trump),
-        );
+        let sure_winning: Vec<Card> = winning
+            .iter()
+            .copied()
+            .filter(|card| holds(*card, lead, players_after, view, memory))
+            .collect();
+        // A sure ace of a plain suit wins now and cannot be cut later, so it is played before a
+        // lower sure winner (issue #668).
+        if let Some(ace) = sure_winning
+            .iter()
+            .copied()
+            .find(|card| card.rank == Rank::Ace && !trump.is_trump(card.suit))
+        {
+            return ace;
+        }
+        let sure = first_min(sure_winning, by_value(trump));
         if let Some(sure) = sure {
             return sure;
         }
@@ -1621,6 +1629,48 @@ mod tests {
         assert_eq!(styled(Style::Balanced).choose_card(&eleven), card("7C"));
         assert_eq!(styled(Style::Balanced).choose_card(&fifteen), card("9S"));
         assert_eq!(styled(Style::Cautious).choose_card(&fifteen), card("7C"));
+    }
+
+    /// The bot at seat 1 follows a spade led by seat 0 with its `hand`, hearts being trump.
+    fn follows_a_spade(hand: &str) -> PlayView {
+        let hand = cards(hand);
+        let played = vec![card("9S")];
+        PlayView {
+            seat: 1,
+            legal_cards: crate::rules::legal_cards(&hand, &played, Trump::Hearts),
+            hand,
+            trump: Trump::Hearts,
+            variant: Variant::Classic,
+            contract_value: 0,
+            coinched: false,
+            declaring_seat: 0,
+            tricks: Vec::new(),
+            current_trick: vec![SeatCard {
+                seat: 0,
+                card: card("9S"),
+            }],
+            announcements: false,
+            revealed_announcements: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
+            direction: Direction::Clockwise,
+            auction: Vec::new(),
+        }
+    }
+
+    /// A bot that can win the trick with its ace plays the ace, not a lower sure winner, so the ace
+    /// is not kept back to be cut later (issue #668).
+    #[test]
+    fn a_bot_wins_a_trick_with_its_sure_ace_rather_than_a_lower_card() {
+        let strategy = RuleBasedStrategy::new();
+        assert_eq!(
+            strategy.choose_card(&follows_a_spade("AS KS 7C")),
+            card("AS")
+        );
+        assert_eq!(
+            strategy.choose_card(&follows_a_spade("AS 10S 7C")),
+            card("AS")
+        );
     }
 
     /// Rounding goes half up, also for negative values.
