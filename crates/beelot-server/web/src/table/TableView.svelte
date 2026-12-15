@@ -596,6 +596,16 @@
     .centre {
       top: calc((3.4rem + 100% - var(--fan-room)) / 2);
     }
+    /* A phone of 320 px high or less on its side (the smallest, held sideways): two cards and their captions no longer fit one above
+       the other, so the cards keep the room and the captions go; the seats say who plays. */
+    @media (max-height: 360px) {
+      .table-screen {
+        --trick-cw: calc(2.4rem / var(--text-scale, 1));
+      }
+      .centre :global(.who) {
+        display: none;
+      }
+    }
     .me {
       position: absolute;
       inset-inline-start: 0;
