@@ -223,13 +223,14 @@ fn leads_an_ace_an_opponent_void_in_the_suit_cannot_trump() {
     assert_eq!(trick(&board), cards("AS"));
 }
 
+/// The ace is played to win the trick rather than the cheaper 10 that also wins it (issue #668).
 #[test]
-fn wins_with_its_cheapest_card_sure_to_win_and_keeps_its_ace() {
+fn wins_with_its_sure_ace_rather_than_its_cheaper_sure_winner() {
     let mut board = board(0, "7S", "8S", "9S 10S JS AS", "");
     play(&mut board, 0, "7S");
     play(&mut board, 1, "8S");
     bot_plays(&mut board);
-    assert_eq!(trick(&board), cards("7S 8S 10S"));
+    assert_eq!(trick(&board), cards("7S 8S AS"));
 }
 
 #[test]
