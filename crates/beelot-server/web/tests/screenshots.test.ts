@@ -10,6 +10,7 @@ import { ENGLISH_EXTRAS, IMAGES, SCREENS, TRANSLATED } from "../e2e/screenshot-l
 const WEB = join(__dirname, "..");
 const IMAGES_DIR = join(WEB, "e2e/screenshots");
 const SCRIPT = join(WEB, "../../../.github/scripts/screenshots.sh");
+const IMAGE_SCRIPT = join(WEB, "../../../.github/scripts/playwright-image.sh");
 
 test("the story's screens and sizes: eight screens on six sizes, and one screen in each of French, Dutch, Armenian, Greek, German and Italian", () => {
   assert.deepEqual([...SCREENS], ["home", "setup", "auction", "mid-trick", "round-result", "match-end", "lobby", "settings"]);
@@ -25,9 +26,12 @@ test("the story's screens and sizes: eight screens on six sizes, and one screen 
 test("Playwright is pinned to an exact version, and the container's image is taken from it", () => {
   const { devDependencies } = JSON.parse(readFileSync(join(WEB, "package.json"), "utf8"));
   assert.match(devDependencies["@playwright/test"], /^\d+\.\d+\.\d+$/);
+  // The image is derived by playwright-image.sh, which the browser tests share: the screenshots take it from there.
   const script = readFileSync(SCRIPT, "utf8");
-  assert.match(script, /image=mcr\.microsoft\.com\/playwright:v\$version-noble/);
-  assert.match(script, /devDependencies\['@playwright\/test'\]/);
+  assert.match(script, /playwright-image\.sh/);
+  const imageScript = readFileSync(IMAGE_SCRIPT, "utf8");
+  assert.match(imageScript, /mcr\.microsoft\.com\/playwright:v\$version-noble/);
+  assert.match(imageScript, /devDependencies\['@playwright\/test'\]/);
   // The flag is only ever the caller's: the script passes its arguments through and adds none.
   assert.doesNotMatch(script.replace(/^#.*$/gm, ""), /--update-snapshots/, "the script never updates the images by itself");
 });

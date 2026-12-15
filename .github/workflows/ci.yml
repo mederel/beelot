@@ -309,7 +309,8 @@ jobs:
         uses: ./.github/actions/stop-run
 
   # The page in a browser (US-198): the release server and its database, and the projects of web/e2e/devices.ts (US-202,
-  # US-203), split by engine and then in shards, each on a runner of its own that installs its engine only. Each shard is
+  # US-203), split by engine and then in shards, each on a runner of its own. The tests run in Playwright's pinned container
+  # (.github/scripts/browser-tests.sh), which has all three engines: nothing is downloaded or installed here. Each shard is
   # a few minutes; when one nears its limit, add a shard to its engine here. The tests are in crates/beelot-server/web/e2e.
   # The Android app itself is not run here: that needs an emulator.
   browser:
@@ -331,7 +332,7 @@ jobs:
           - { engine: firefox, shard: 1, of: 1 }
     name: browser (${{ matrix.engine }} ${{ matrix.shard }}/${{ matrix.of }})
     runs-on: ubuntu-latest
-    # The tests of a shard take up to some 15 minutes; the install has its own limit below.
+    # The tests of a shard take up to some 15 minutes; the pull of the container image has the rest of the limit.
     timeout-minutes: 30
     permissions:
       contents: read
@@ -355,24 +356,6 @@ jobs:
           name: server-amd64
           path: target/release
       - uses: ./.github/actions/setup-web
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ matrix.engine }}-${{ hashFiles('crates/beelot-server/web/package-lock.json') }}
-      # About a minute, but the runner's Ubuntu mirror is sometimes slow (WebKit's system packages took 10 to 20 minutes on
-      # 2026-12-03, and more than 12 minutes on 2026-12-15, which failed the job): the limit is 30 minutes, and a failed
-      # attempt is retried once, since apt keeps the packages it has downloaded.
-      - name: Install the browser
-        timeout-minutes: 30
-        working-directory: crates/beelot-server/web
-        env:
-          ENGINE: ${{ matrix.engine }}
-        run: |
-          for attempt in 1 2; do
-            npx playwright install --with-deps "$ENGINE" && exit 0
-            echo "::warning::The browser install failed on attempt $attempt of 2"
-          done
-          exit 1
       - name: Start the database and the server
         run: |
           docker compose up -d --wait
@@ -401,12 +384,11 @@ jobs:
           echo "::error::the server did not start"
           exit 1
       - name: Run the browser tests
-        working-directory: crates/beelot-server/web
         env:
-          BEELOT_ENGINE: ${{ matrix.engine }}
-          SHARD: ${{ matrix.shard }}/${{ matrix.of }}
-          PLAYWRIGHT_BLOB_OUTPUT_NAME: blob-${{ matrix.engine }}-${{ matrix.shard }}.zip
-        run: npx playwright test --shard="$SHARD"
+          ENGINE: ${{ matrix.engine }}
+          SHARD: ${{ matrix.shard }}
+          OF: ${{ matrix.of }}
+        run: .github/scripts/browser-tests.sh "$ENGINE" "$SHARD" "$OF"
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
