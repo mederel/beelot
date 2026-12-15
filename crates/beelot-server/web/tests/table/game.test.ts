@@ -96,6 +96,31 @@ test("a failed contract's score text says who lost it and who takes all 162 poin
   assert.doesNotMatch(plain, /take all 162/);
 });
 
+test("a failed contract that the announcements decided says what each team's total was", () => {
+  const round = {
+    contractMade: false,
+    capotTeam: null,
+    northSouthCardPoints: 87,
+    eastWestCardPoints: 65,
+    northSouthDixDeDer: 10,
+    eastWestDixDeDer: 0,
+    northSouthBeloteBonus: 0,
+    eastWestBeloteBonus: 0,
+    northSouthAnnouncements: 0,
+    eastWestAnnouncements: 120,
+    northSouthAwarded: 0,
+    eastWestAwarded: 282,
+    northSouthBid: 0,
+    eastWestBid: 0
+  };
+  const board = { variant: "CLASSIC", declaringTeam: "North–South", coinched: false, announcements: [] } as never;
+  const text = module.roundScoreText(round as never, board);
+  assert.match(text, /North–South 97 vs East–West 185 \(including 120 in announcements\): contract failed\. North–South: 87 card points/);
+  // Card points alone decide it: the defence needs no announcement, so no comparison is added.
+  const cardsDecide = { ...round, northSouthCardPoints: 50, eastWestCardPoints: 112, eastWestAnnouncements: 0, eastWestAwarded: 162, northSouthDixDeDer: 0 };
+  assert.doesNotMatch(module.roundScoreText(cardsDecide as never, board), /contract failed\./);
+});
+
 test("a Klaverjas round's score text counts the roem, and says nat or pit (US-213)", () => {
   const { roundResult, ...board } = read("round_over_with_announcements").board;
   const klaverjas = { ...board, variant: "KLAVERJAS", declaringTeam: "North–South" };

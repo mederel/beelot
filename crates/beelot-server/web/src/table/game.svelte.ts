@@ -368,6 +368,22 @@ function allPointsLine(round: any, board: Board): string {
   return board.coinched ? `${t("Coinche: {0} made the contract and take all 162 points.", t(declarers))} ` : "";
 }
 
+// A failed contract that the announcements decided: the card points, Dix de der and Belote alone would have made the
+// contract (or tied it), so the two totals compared, with the announcements in them, say why the defence won.
+function announcementsDecidedLine(round: any, board: Board): string {
+  if (round.capotTeam || round.contractMade || !board.declaringTeam || board.variant === "CONTREE" || board.variant === "DIFFERENZLER") return "";
+  const declarers = board.declaringTeam === "North–South" ? "North–South" : "East–West";
+  const defence = declarers === "North–South" ? "East–West" : "North–South";
+  const base = (side: "northSouth" | "eastWest") => round[`${side}CardPoints`] + round[`${side}DixDeDer`] + round[`${side}BeloteBonus`];
+  const declaringSide = declarers === "North–South" ? "northSouth" : "eastWest";
+  const defenceSide = declaringSide === "northSouth" ? "eastWest" : "northSouth";
+  if (base(declaringSide) < base(defenceSide)) return "";
+  const declaringTotal = base(declaringSide) + round[`${declaringSide}Announcements`];
+  const defenceTotal = base(defenceSide) + round[`${defenceSide}Announcements`];
+  const announcements = round.northSouthAnnouncements + round.eastWestAnnouncements;
+  return `${t("{0} {1} vs {2} {3} (including {4} in announcements): contract failed.", t(declarers), declaringTotal, t(defence), defenceTotal, announcements)} `;
+}
+
 export function roundScoreText(round: any, board: Board): string {
   if (board.variant === "COIFFEUR") return coiffeurScoreText(round, board);
   if (board.variant === "SCHIEBER") return schieberScoreText(round, board);
@@ -378,6 +394,7 @@ export function roundScoreText(round: any, board: Board): string {
   const detail =
     capot +
     allPointsLine(round, board) +
+    announcementsDecidedLine(round, board) +
     t(
       "North–South: {0} card points + {1} Dix de der + {2} Belote = {3}. East–West: {4} card points + {5} Dix de der + {6} Belote = {7}.",
       round.northSouthCardPoints,
