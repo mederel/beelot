@@ -247,13 +247,6 @@
     --coach-room: min(9.5rem, 26dvh);
     --auction-reserve: calc(8.3rem + var(--hand-cw) * 1.4 + 1.6rem + env(safe-area-inset-top) + env(safe-area-inset-bottom) + var(--coach-room));
   }
-  @media (max-height: 640px) and (orientation: landscape) {
-    .table-screen {
-      /* The screen is as high as it was: larger text (--text-scale, US-236) must not make the cards bigger in it. */
-      --hand-cw: clamp(3.2rem / var(--text-scale, 1), 9dvh, 4.6rem / var(--text-scale, 1));
-      --trick-cw: clamp(3rem / var(--text-scale, 1), 12dvh, 4.2rem / var(--text-scale, 1));
-    }
-  }
   /* Until the table has arrived, the header has no status row, the bottom has no hand and no bids, and the felt takes all the room they
      will leave it: drawn then, everything below the header would move when they come (a layout shift of 0.33 on a phone, US-208).
      Hidden, the parts keep their place in the layout and show once, where they stay. */
@@ -581,5 +574,29 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
     margin-top: 0.4rem;
+  }
+  /* Last of the rules, so that it wins over the base rules above it. */
+  /* A phone on its side (US-263): the felt takes all the height under the bar, and the hand is laid over its lower edge instead of
+     under it, with the player's seat as a chip at its left. The screen is as high as it was: larger text (--text-scale, US-236)
+     must not make the cards bigger in it. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .table-screen {
+      grid-template-rows: auto minmax(0, 1fr);
+      --hand-cw: clamp(2.9rem / var(--text-scale, 1), 9dvh, 4.2rem / var(--text-scale, 1));
+      --trick-cw: clamp(3rem / var(--text-scale, 1), 12dvh, 4.2rem / var(--text-scale, 1));
+      /* The height of the fan that lies over the felt: what the trick must leave free at the bottom of it. */
+      --fan-room: calc(var(--hand-cw) * 1.4 + 1.6rem);
+    }
+    .bottom {
+      position: absolute;
+      inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+      bottom: 0;
+    }
+    .me {
+      position: absolute;
+      inset-inline-start: 0;
+      bottom: 0.6rem;
+      justify-content: flex-start;
+    }
   }
 </style>
