@@ -1,8 +1,8 @@
 <script lang="ts">
   // Home (Play tab): the hero, "Play now" (it opens the setup sheet, US-154), the matches to resume (US-122, US-145), the
-  // daily deal (US-150), the goal line (US-113), the tutorial banner (US-104) and the game modes.
+  // daily deal (US-150), the sticky bar of anchors (US-250), the goal line (US-113), the tutorial banner (US-104) and the game modes.
   import { BOT_LEVELS } from "$lib/models/bot-levels";
-  import { ArrowRight, BookOpen, CalendarDays, Globe, Repeat2, ScrollText, Sparkles, Users, X, Zap } from "@lucide/svelte";
+  import { ArrowRight, BookOpen, CalendarDays, Globe, Repeat2, Sparkles, Users, X, Zap } from "@lucide/svelte";
   import { local } from "$lib/storage";
   import { fly, scale } from "$lib/ui/motion";
   import { onMount } from "svelte";
@@ -24,6 +24,7 @@
   import Bee from "$lib/brand/Bee.svelte";
   import HeroTable from "$lib/brand/HeroTable.svelte";
   import Logo from "$lib/brand/Logo.svelte";
+  import HomeNav from "../shell/HomeNav.svelte";
 
   let resume = $state<ResumeCard | null>(null);
 
@@ -132,11 +133,11 @@
     };
   });
 
-  const modes = [
-    { href: "/online/private", icon: Users, title: "Bring the crew", text: "Open a private table and invite your favourite rivals.", tone: "honey" },
+  const modes: { href: string; anchor?: "private" | "learn"; icon: typeof Users; title: string; text: string; tone: string }[] = [
+    { href: "/online/private", anchor: "private", icon: Users, title: "Bring the crew", text: "Open a private table and invite your favourite rivals.", tone: "honey" },
     { href: "/online/public", icon: Globe, title: "Find a game", text: "Join an open table — bots fill in if nobody shows up.", tone: "violet" },
     { href: "/play/local", icon: Repeat2, title: "Pass and play", text: "Share one device and take turns with your hand.", tone: "mint" },
-    { href: "/tutorial", icon: BookOpen, title: "Learn the basics", text: "Master trump and tricks without the pressure.", tone: "coral" }
+    { href: "/tutorial", anchor: "learn", icon: BookOpen, title: "Learn the basics", text: "Master trump and tricks without the pressure.", tone: "coral" }
   ];
   const full = $derived(settings.effects === "full");
 </script>
@@ -146,7 +147,9 @@
     <span class="mobile-logo"><Logo size="md" /></span>
   </header>
 
-  <section class="hero" aria-labelledby="home-title">
+  <HomeNav />
+
+  <section class="hero" id="play" aria-labelledby="home-title">
     <div class="hero-copy">
       <p class="eyebrow">{t("Classic & Contrée")}</p>
       <h1 id="home-title" class="headline">
@@ -232,19 +235,13 @@
   <section class="modes" aria-label={t("Game modes")}>
     {#each modes as mode, index (mode.href)}
       {@const Icon = mode.icon}
-      <a class="mode {mode.tone}" href={mode.href} in:fly={{ y: 24, duration: full ? 500 : 0, delay: full ? 200 + index * 70 : 0 }}>
+      <a class="mode {mode.tone}" id={mode.anchor} href={mode.href} in:fly={{ y: 24, duration: full ? 500 : 0, delay: full ? 200 + index * 70 : 0 }}>
         <span class="mode-icon"><Icon size={24} strokeWidth={2.2} aria-hidden="true" /></span>
         <strong>{t(mode.title)}</strong>
         <small>{t(mode.text)}</small>
         <span class="arrow"><ArrowRight size={18} aria-hidden="true" /></span>
       </a>
     {/each}
-    <a class="mode device" href="/rules">
-      <span class="mode-icon"><ScrollText size={24} strokeWidth={2.2} aria-hidden="true" /></span>
-      <strong>{t("Rules reference")}</strong>
-      <small>{t("Everything you need to settle a rules debate.")}</small>
-      <span class="arrow"><ArrowRight size={18} aria-hidden="true" /></span>
-    </a>
   </section>
 
   <p class="rule-note">{t("Shuffle up, team up, and race to 1,000 points.")}</p>
@@ -599,15 +596,11 @@
     --tone: linear-gradient(140deg, #ffb3c1, var(--color-coral-500));
     --ink-on: #fff;
   }
-  .device {
-    --tone: linear-gradient(140deg, #9ad8ff, #3b82f6);
-    --ink-on: #fff;
-  }
-  @media (max-width: 899px) {
-    .device {
-      grid-column: span 2;
-      min-height: auto;
-    }
+  /* A jump to a section stops under the sticky bar (US-250). */
+  #play,
+  #private,
+  #learn {
+    scroll-margin-top: 4.25rem;
   }
   .rule-note {
     text-align: center;

@@ -123,6 +123,9 @@ export const nl: Dictionary = {
   "Deal next round": "Volgende ronde delen",
   "Rematch": "Revanche",
   "Rules reference": "Spelregels",
+  "Learn": "Leren",
+  "Private tables": "Privétafels",
+  "Home sections": "Secties van de startpagina",
   "Leave table": "Tafel verlaten",
 
   // Bidding

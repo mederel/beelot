@@ -747,6 +747,37 @@ test.describe("the mode choice in the home hero", () => {
   }
 });
 
+// The sticky bar of the home page (US-250): it fits the smallest phones in the languages with the longest words (it may scroll
+// sideways inside itself), stays at the top while the page scrolls, and a jump to a section does not hide it under the bar.
+test.describe("the home page's sticky bar", () => {
+  for (const language of ["en", "fr", "nl", "de", "el", "hy", "ar"] as const) {
+    test.describe(`in ${language}`, () => {
+      test.use({ language });
+      for (const width of [320, 375]) {
+        test(`fits on ${width} px and keeps the sections clear`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 667 });
+          await page.emulateMedia({ reducedMotion: "reduce" });
+          await serveApi(page);
+          await page.goto("/", { waitUntil: "networkidle" });
+          const bar = page.getByTestId("home-nav");
+          const box = await bar.boundingBox();
+          expect(box && box.x >= 0 && box.x + box.width <= width, "the bar is inside the viewport").toBeTruthy();
+          await expectLayout(page, `the home's sticky bar in ${language} at ${width}`);
+          await bar.locator('a[href="#learn"]').click();
+          await expect(bar.locator('a[href="#learn"]')).toHaveAttribute("aria-current", "location");
+          const barBox = (await bar.boundingBox())!;
+          expect(barBox.y, "the bar stays at the top").toBeLessThan(40);
+          const target = (await page.locator("#learn").boundingBox())!;
+          expect(
+            target.y >= barBox.y + barBox.height - 1 || (await page.evaluate(() => innerHeight + scrollY >= document.documentElement.scrollHeight - 2)),
+            "the section is not under the bar"
+          ).toBeTruthy();
+        });
+      }
+    });
+  }
+});
+
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the
 // page's direction and language. The fixtures' `problems` fixture fails the test on any content security policy
 // violation, so these passes also prove the Arabic font is served by the site itself.
