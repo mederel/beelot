@@ -13,12 +13,7 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
 web=crates/beelot-server/web
-version=$(node -p "require('$root/$web/package.json').devDependencies['@playwright/test']")
-if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "@playwright/test is '$version' in $web/package.json: pin an exact version, the container image is taken from it" >&2
-  exit 1
-fi
-image=mcr.microsoft.com/playwright:v$version-noble
+image=$("$root/.github/scripts/playwright-image.sh")
 
 # The container runs as root (Chromium's sandbox needs it) and hands what it wrote back to the caller.
 docker run --rm --init --ipc=host --network host \
