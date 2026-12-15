@@ -17,7 +17,7 @@ the felt and the status line covers it. Measured at 667×375: header 60, status 
   layout returns. Nothing is reloaded and nothing is lost: the game, the hand, an open sheet and the focus stay.
 - At 667×375 and 844×390 the four played cards, the player's hand, both scores, the status and every seat are fully
   visible and none covers another.
-- One condition decides it, `(orientation: landscape) and (max-height: 640px)`, written the same everywhere. The three
+- One condition decides it, `(max-height: 640px) and (orientation: landscape)`, written the same everywhere. The three
   existing landscape rules (`TableView`, `PredictionPanel`, `DifferenzlerResult`) are folded into it. A tablet (1024×768)
   and a desktop window taller than 640 px keep today's layout.
 - The layout works with 2, 3 and 4 seats, with Large and Extra large text (`--text-scale`), and with the notch on the
