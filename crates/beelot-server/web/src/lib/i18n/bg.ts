@@ -113,6 +113,9 @@ export const bg: Dictionary = {
   "Deal next round": "Раздай следващата игра",
   "Rematch": "Реванш",
   "Rules reference": "Справка за правилата",
+  "Learn": "Научи",
+  "Private tables": "Частни маси",
+  "Home sections": "Раздели на началната страница",
   "Leave table": "Напусни масата",
 
   // Bidding
