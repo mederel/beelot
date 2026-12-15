@@ -614,7 +614,8 @@
     color: var(--color-faint);
     font-size: 0.9rem;
   }
-  .footer .link {
+  /* :global: the report link is drawn by ReportLink, a child component, and the footer's rule must reach it (#663). */
+  .footer :global(.link) {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
