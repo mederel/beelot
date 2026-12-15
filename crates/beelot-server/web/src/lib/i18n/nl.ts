@@ -780,6 +780,7 @@ export const nl: Dictionary = {
   "queens": "vrouwen",
   "Announcements: {0} {1} ({2}).": "Meldingen: {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "Meldingen: {0} {1} ({2}), die naar {3} gaan.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "{0} ({1}) telde niet mee: {2} heeft een hogere melding ({3}).",
   "tierce": "tierce",
   "cinquante": "cinquante",
   "cent": "cent",

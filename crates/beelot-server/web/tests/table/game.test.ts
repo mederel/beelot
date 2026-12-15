@@ -85,6 +85,21 @@ test("a round's score text lists each team's card points, dix de der and belote"
   assert.match(text, /East–West: \d+ card points/);
 });
 
+test("an announcement that did not score is still named in the round result, with the reason (issue #669)", () => {
+  const { roundResult, ...board } = read("round_over_with_announcements").board;
+  const announcement = (kind: string, value: number) => ({ kind, cards: [], topCard: "KS", value });
+  const revealed = [
+    { player: "Luc", seat: 1, team: "East–West", scored: false, announcements: [announcement("TIERCE", 20)] },
+    { player: "Emile", seat: 2, team: "North–South", scored: true, announcements: [announcement("CINQUANTE", 50)] }
+  ];
+  const text = module.roundScoreText(
+    { ...roundResult, contractMade: true, capotTeam: null, northSouthAnnouncements: 50, eastWestAnnouncements: 0 },
+    { ...board, announcements: true, revealedAnnouncements: revealed, declaringTeam: "North–South", coinched: false }
+  );
+  assert.match(text, /Announcements: North–South 50 \(cinquante\)\./);
+  assert.match(text, /tierce \(Luc\) did not score: North–South has a higher announcement \(cinquante\)\./);
+});
+
 test("a failed contract's score text says who lost it and who takes all 162 points", () => {
   const { roundResult, ...board } = read("round_over_with_announcements").board;
   const declared = { ...board, declaringTeam: "North–South" };

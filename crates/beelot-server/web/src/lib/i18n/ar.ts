@@ -768,6 +768,7 @@ export const ar: Dictionary = {
   "queens": "سيدات",
   "Announcements: {0} {1} ({2}).": "الإعلانات: {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "الإعلانات: {0} {1} ({2})، وتذهب إلى {3}.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "{0} ({1}) لم تُحتسب: لدى {2} إعلان أعلى ({3}).",
   "tierce": "تيرس",
   "cinquante": "خمسين",
   "cent": "مية",
