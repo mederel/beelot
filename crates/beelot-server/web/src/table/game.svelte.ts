@@ -1483,7 +1483,8 @@ export class TableGame {
     const board = snapshot.board!;
     const match = snapshot.match!;
     const round = board.roundResult!;
-    if (revealed) await pause(500);
+    // The last trick is held as long as any other completed trick (trickHold, issue #667) before the result replaces it.
+    if (revealed) await pause(paced("trickHold"));
     if (gen !== this.gen) return;
     const rows = this.differenzler?.rows;
     const myTeam = board.currentPlayerIndex % 2;

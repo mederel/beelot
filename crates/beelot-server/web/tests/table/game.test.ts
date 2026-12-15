@@ -448,6 +448,33 @@ test("a finished round shows its result with the score of each team and the next
   assert.equal(game.handLive, false);
 });
 
+test("the last trick of a deal stays on the table as long as the others before the result replaces it (issue #667)", async () => {
+  // The fixture's last trick is complete with the round's result. Before it, the same table has three of its cards.
+  const finished = read("round_over_with_announcements");
+  const beforeLastCard = structuredClone(finished);
+  beforeLastCard.board.reviewingCompletedTrick = false;
+  beforeLastCard.board.roundResult = null;
+  beforeLastCard.board.trickWinner = null;
+  beforeLastCard.board.completedTricks = 7;
+  beforeLastCard.board.currentTrick = finished.board.currentTrick.slice(0, 3);
+  table.mockResolvedValue(beforeLastCard);
+  const game = open(`/play/bot/game/${ID}`, null);
+  await game.loadSolo();
+  await settle();
+  assert.equal(game.round, null);
+  assert.equal(game.trick.length, 3);
+
+  // The fourth card lands: the trick is shown, and the result waits for it to be read, as every other trick does.
+  table.mockResolvedValue(finished);
+  const landing = game.loadSolo();
+  await vi.advanceTimersByTimeAsync(1500);
+  assert.equal(game.trick.length, 4, "the last card is on the table");
+  assert.equal(game.round, null, "the result does not replace the last trick at once");
+  await vi.advanceTimersByTimeAsync(1500);
+  await landing;
+  assert.ok(game.round, "the result follows once the trick has been held");
+});
+
 test("the next round is asked of the server, and the player goes to the new auction", async () => {
   table.mockResolvedValue(read("round_over_with_announcements"));
   act.mockResolvedValue({});
