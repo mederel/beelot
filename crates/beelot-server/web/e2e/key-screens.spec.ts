@@ -690,6 +690,43 @@ test.describe("the home hero table", () => {
   });
 });
 
+// The home footer (#663): "Report a problem" is a link of the footer like the privacy policy, so it has the same height and sits on
+// the same line. It is rendered by its own component, which must get the footer's link style too.
+test.describe("the home footer", () => {
+  for (const size of [
+    { name: "a phone", width: 375, height: 667 },
+    { name: "a wide screen", width: 1440, height: 900 }
+  ]) {
+    test(`its links are aligned on ${size.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await serveApi(page, {
+        routes: { "/api/version": { version: "9.43.0", releaseUrl: null, repositoryUrl: "https://github.com/mederel/beelot", browserTraces: false } }
+      });
+      await page.goto("/", { waitUntil: "networkidle" });
+      const footer = page.locator("footer.footer");
+      const privacy = footer.getByRole("link", { name: "Privacy policy" });
+      const report = footer.getByRole("link", { name: "Report a problem" });
+      await expect(report).toBeVisible();
+      const [privacyBox, reportBox] = await Promise.all([privacy.boundingBox(), report.boundingBox()]);
+      expect(privacyBox && reportBox, "both links are drawn").toBeTruthy();
+      expect(reportBox?.height ?? 0, "the report link is a touch target").toBeGreaterThanOrEqual(44);
+      expect(Math.abs((reportBox?.y ?? 0) - (privacyBox?.y ?? 0)), "the links sit on one line").toBeLessThan(1);
+      // The text of each link is centred in its box, as the privacy policy's is (the report link's text was at the top).
+      const offset = (link: typeof report) =>
+        link.evaluate((el) => {
+          const box = el.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          return (text.top + text.bottom) / 2 - (box.top + box.bottom) / 2;
+        });
+      expect(Math.abs(await offset(privacy)), "the privacy policy's text is centred").toBeLessThan(1);
+      expect(Math.abs(await offset(report)), "the report link's text is centred").toBeLessThan(1);
+      await expectLayout(page, `the home footer on ${size.name}`);
+    });
+  }
+});
+
 // The players online in the home hero (US-247): the line fits on the smallest common phone with a large number, in the
 // language with the longest wording and in Arabic, and it says so when nobody is online.
 test.describe("the players online in the home hero", () => {
