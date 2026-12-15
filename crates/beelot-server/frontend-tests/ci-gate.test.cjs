@@ -117,7 +117,7 @@ test("the server is built once per architecture, and the browser tests, the pack
   assert.doesNotMatch(release, /cargo build/, "the release compiles nothing");
 });
 
-test("the browser tests run in shards of one engine each, which install that engine only", () => {
+test("the browser tests run in shards of one engine each, in Playwright's container, which installs nothing", () => {
   const browser = job("browser");
   const legs = [...browser.matchAll(/\{ engine: (\w+), shard: (\d+), of: (\d+) \}/g)].map((m) => ({ engine: m[1], shard: +m[2], of: +m[3] }));
   for (const engine of ["chromium", "webkit", "firefox"]) {
@@ -134,16 +134,20 @@ test("the browser tests run in shards of one engine each, which install that eng
     );
   }
   assert.match(browser, /fail-fast: false/);
-  assert.match(browser, /npx playwright install --with-deps "\$ENGINE"/);
-  assert.match(browser, /BEELOT_ENGINE: \$\{\{ matrix\.engine \}\}/);
-  assert.match(browser, /npx playwright test --shard="\$SHARD"/);
+  // The tests run in Playwright's pinned container, which carries all three engines: no job installs or caches one.
+  assert.doesNotMatch(browser, /playwright install|actions\/cache/, "the container carries the browsers");
+  assert.match(browser, /ENGINE: \$\{\{ matrix\.engine \}\}/);
+  assert.match(browser, /\.github\/scripts\/browser-tests\.sh "\$ENGINE" "\$SHARD" "\$OF"/);
+  const shardScript = read(".github/scripts/browser-tests.sh");
+  assert.match(shardScript, /npx playwright test --shard="\$SHARD"/);
+  assert.match(shardScript, /-e BEELOT_ENGINE="\$engine"/);
   // The compose database has no health check, so --wait does not wait for it to take connections.
   assert.ok(browser.includes("mariadb-admin ping"), "the job waits for the database");
   // Over TCP: during its first start MariaDB runs a temporary server on the socket only, then restarts.
   assert.match(browser, /mariadb-admin ping -h 127\.0\.0\.1 --protocol=TCP/);
   assert.match(browser, /::error::the database did not start/);
   assert.ok(browser.indexOf("mariadb-admin ping") < browser.indexOf("nohup target/release/beelot-server"), "the server starts once the database answers");
-  assert.match(browser, /PLAYWRIGHT_BLOB_OUTPUT_NAME: blob-\$\{\{ matrix\.engine \}\}-\$\{\{ matrix\.shard \}\}\.zip/, "the shards' reports do not overwrite each other");
+  assert.match(shardScript, /PLAYWRIGHT_BLOB_OUTPUT_NAME="blob-\$engine-\$shard\.zip"/, "the shards' reports do not overwrite each other");
   assert.match(job("browser-report"), /npx playwright merge-reports --reporter html/);
 });
 
