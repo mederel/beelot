@@ -360,13 +360,19 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ matrix.engine }}-${{ hashFiles('crates/beelot-server/web/package-lock.json') }}
       # About a minute, but the runner's Ubuntu mirror is sometimes slow (WebKit's system packages took 10 to 20 minutes on
-      # 2026-12-03): this limit keeps a stalled install from taking the tests' time unnoticed.
+      # 2026-12-03, and more than 12 minutes on 2026-12-15, which failed the job): the limit is 30 minutes, and a failed
+      # attempt is retried once, since apt keeps the packages it has downloaded.
       - name: Install the browser
-        timeout-minutes: 12
+        timeout-minutes: 30
         working-directory: crates/beelot-server/web
         env:
           ENGINE: ${{ matrix.engine }}
-        run: npx playwright install --with-deps "$ENGINE"
+        run: |
+          for attempt in 1 2; do
+            npx playwright install --with-deps "$ENGINE" && exit 0
+            echo "::warning::The browser install failed on attempt $attempt of 2"
+          done
+          exit 1
       - name: Start the database and the server
         run: |
           docker compose up -d --wait
