@@ -384,4 +384,44 @@
     font-size: 0.75rem;
     color: var(--color-muted);
   }
+  /* A phone on its side (US-263): the header and the status line are one bar of 44 px. The room of the account button (US-200) moves
+     from the header to the bar, so that the status keeps clear of it. The scores are two lines (the name over the score), the
+     progress bar a thread along the bottom edge. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .top {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding-inline-end: 10rem;
+    }
+    :global(html) .top > .header {
+      flex: 0 1 auto;
+      padding-inline-end: 0;
+    }
+    .top .team {
+      grid-template-areas: "name points" "score points";
+      padding: 0.2rem 0.5rem 0.25rem;
+    }
+    .top .bar {
+      position: absolute;
+      inset-inline: 0.5rem;
+      bottom: 0.15rem;
+      height: 0.16rem;
+      margin-top: 0;
+    }
+    .status-row {
+      flex: 1;
+      flex-wrap: nowrap;
+      min-width: 0;
+      min-height: 0;
+      margin-top: 0;
+    }
+    .status {
+      min-width: 0;
+      padding-block: 0.2rem;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+  }
 </style>
