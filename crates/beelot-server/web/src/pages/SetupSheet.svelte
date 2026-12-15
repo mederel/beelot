@@ -7,6 +7,7 @@
   import { slide } from "$lib/ui/motion";
   import { api, setPrivateSession } from "$lib/api/client";
   import { t } from "$lib/i18n/i18n.svelte";
+  import { BOT_LEVELS } from "$lib/models/bot-levels";
   import { seatCountOf } from "$lib/models/seat-count";
   import type { SetupMode } from "$lib/models/routes";
   import { CLASSIC_RULES, createRequest, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, withVariant, type Setup } from "$lib/models/setup-form";
@@ -186,7 +187,7 @@
       <div class="bots" role="radiogroup" aria-label={t("Bots")} transition:slide={{ duration: 220 }}>
         <span class="label">{t("Bots")}</span>
         <div class="bot-choices">
-          {#each [{ value: "RELAXED", title: "Relaxed", text: "Play by the rules of thumb", faces: ["Camille", "Hugo"] }, { value: "CHALLENGING", title: "Challenging", text: "Think ahead before every card", faces: ["Manon", "Luc"] }] as level (level.value)}
+          {#each BOT_LEVELS as level (level.value)}
             <label class="bot" class:checked={setup.difficulty === level.value}>
               <input type="radio" name="setup-difficulty" value={level.value} checked={setup.difficulty === level.value} onchange={() => (setup.difficulty = level.value as Setup["difficulty"])} />
               <span class="faces">{#each level.faces as face (face)}<Avatar name={face} size="2rem" expression={setup.difficulty === level.value ? "pleased" : "neutral"} />{/each}</span>

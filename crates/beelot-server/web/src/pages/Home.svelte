@@ -1,6 +1,7 @@
 <script lang="ts">
   // Home (Play tab): the hero, "Play now" (it opens the setup sheet, US-154), the matches to resume (US-122, US-145), the
   // daily deal (US-150), the goal line (US-113), the tutorial banner (US-104) and the game modes.
+  import { BOT_LEVELS } from "$lib/models/bot-levels";
   import { ArrowRight, BookOpen, CalendarDays, Globe, Repeat2, ScrollText, Sparkles, Users, X, Zap } from "@lucide/svelte";
   import { local } from "$lib/storage";
   import { fly, scale } from "$lib/ui/motion";
@@ -168,6 +169,11 @@
         <li><Sparkles size={15} aria-hidden="true" />{t("Sharp bots, two levels")}</li>
         <li><Users size={15} aria-hidden="true" />{t("Better with friends")}</li>
       </ul>
+      <dl class="levels" aria-label={t("Bots")} data-testid="bot-levels">
+        {#each BOT_LEVELS as level (level.value)}
+          <div><dt>{t(level.title)}</dt><dd>{t(level.text)}</dd></div>
+        {/each}
+      </dl>
     </div>
     <div class="hero-art">
       <HeroTable />
@@ -344,6 +350,25 @@
   }
   .badges :global(svg) {
     color: var(--color-honey-400);
+  }
+  .levels {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+  .levels dt {
+    display: inline;
+    font-weight: 700;
+    color: var(--color-honey-400);
+  }
+  .levels dt::after {
+    content: ": ";
+  }
+  .levels dd {
+    display: inline;
+    margin: 0;
   }
   .hero-art {
     position: relative;

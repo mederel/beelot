@@ -738,6 +738,8 @@ test.describe("the mode choice in the home hero", () => {
           const group = page.locator('[role="radiogroup"]').filter({ has: radios.first() });
           const box = await group.boundingBox();
           expect(box && box.x >= 0 && box.x + box.width <= width, "the choice is inside the viewport").toBeTruthy();
+          const levels = await page.getByTestId("bot-levels").boundingBox();
+          expect(levels && levels.x >= 0 && levels.x + levels.width <= width, "the level descriptions are inside the viewport").toBeTruthy();
           await expectLayout(page, `the home hero's mode choice in ${language} at ${width}`);
         });
       }
