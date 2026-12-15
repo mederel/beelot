@@ -229,7 +229,11 @@ jobs:
           done
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.secrets.outputs.ready == 'true'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq dpkg-dev apt-utils gnupg createrepo-c
+        run: |
+          # The runner image ships a Microsoft apt source that was unavailable on 2026-12-14 (403, no longer signed), which
+          # failed the update. This job installs nothing from it, so the source is removed first.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          sudo apt-get update -qq && sudo apt-get install -y -qq dpkg-dev apt-utils gnupg createrepo-c
       - name: Collect the latest releases' packages
         if: steps.secrets.outputs.ready == 'true'
         env:
