@@ -211,19 +211,48 @@ export function announcementName(announcement: { kind: string; cards: Card[]; to
   return announcement.kind === "CARRE" ? t("Carré of {0}", t(CARRE_RANKS[announcement.cards[0].rank])) : t(SEQUENCE_NAMES[announcement.kind], cardName(announcement.topCard));
 }
 
+const announcementKind = (announcement: { kind: string }) => t(announcement.kind === "CARRE" ? "carré" : announcement.kind.toLowerCase());
+
 function announcementsLine(round: any, board: Board): string {
+  return [scoredAnnouncementsLine(round, board), ...refusedAnnouncementsLines(board)].filter(Boolean).join(" ");
+}
+
+function scoredAnnouncementsLine(round: any, board: Board): string {
   const points = round.northSouthAnnouncements || round.eastWestAnnouncements;
   if (!points) return t("Announcements: none.");
   const team = round.northSouthAnnouncements ? "North–South" : "East–West";
   const kinds = (board.revealedAnnouncements || [])
     .filter((declaration) => declaration.scored)
     .flatMap((declaration) => declaration.announcements)
-    .map((announcement) => t(announcement.kind === "CARRE" ? "carré" : announcement.kind.toLowerCase()));
+    .map(announcementKind);
   // A failed contract hands every announcement that scored to the defence.
   const defence = board.declaringTeam === "North–South" ? "East–West" : "North–South";
   return round.contractMade || team === defence
     ? t("Announcements: {0} {1} ({2}).", t(team), points, kinds.join(" + "))
     : t("Announcements: {0} {1} ({2}), which go to {3}.", t(team), points, kinds.join(" + "), t(defence));
+}
+
+// Only the team with the best announcement scores, so a declaration that did not score (issue #669) is always the other
+// team's: the round result names it and the announcement that beat it, instead of leaving it out without a reason.
+function refusedAnnouncementsLines(board: Board): string[] {
+  const declarations = board.revealedAnnouncements || [];
+  const scored = declarations.filter((declaration) => declaration.scored);
+  if (!scored.length) return [];
+  const winning = scored
+    .flatMap((declaration) => declaration.announcements)
+    .map(announcementKind)
+    .join(" + ");
+  return declarations
+    .filter((declaration) => !declaration.scored)
+    .map((declaration) =>
+      t(
+        "{0} ({1}) did not score: {2} has a higher announcement ({3}).",
+        declaration.announcements.map(announcementKind).join(" + "),
+        playerName(declaration.player),
+        t(scored[0].team),
+        winning
+      )
+    );
 }
 
 // Contrée (US-130): the bid is counted once, for the team that wins the contract, and shown as its own line.

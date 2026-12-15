@@ -788,6 +788,7 @@ export const fr: Dictionary = {
   "queens": "dames",
   "Announcements: {0} {1} ({2}).": "Annonces : {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "Annonces : {0} {1} ({2}), qui reviennent à {3}.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "{0} ({1}) n'a pas compté : {2} a une annonce plus forte ({3}).",
   "tierce": "tierce",
   "cinquante": "cinquante",
   "cent": "cent",

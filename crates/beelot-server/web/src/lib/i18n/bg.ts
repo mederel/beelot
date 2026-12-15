@@ -767,6 +767,7 @@ export const bg: Dictionary = {
   "queens": "дами",
   "Announcements: {0} {1} ({2}).": "Анонси: {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "Анонси: {0} {1} ({2}), които отиват при {3}.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "{0} ({1}) не се брои: {2} има по-висок анонс ({3}).",
   "tierce": "терца",
   "cinquante": "петдесетарка",
   "cent": "стотарка",

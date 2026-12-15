@@ -762,6 +762,7 @@ export const it: Dictionary = {
   "queens": "donne",
   "Announcements: {0} {1} ({2}).": "Dichiarazioni: {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "Dichiarazioni: {0} {1} ({2}), che vanno a {3}.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "{0} ({1}) non conta: {2} ha una dichiarazione più alta ({3}).",
   "tierce": "terza",
   "cinquante": "cinquanta",
   "cent": "cento",

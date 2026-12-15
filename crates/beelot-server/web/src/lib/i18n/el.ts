@@ -768,6 +768,7 @@ export const el: Dictionary = {
   "queens": "ντάμες",
   "Announcements: {0} {1} ({2}).": "Δηλώσεις: {0} {1} ({2}).",
   "Announcements: {0} {1} ({2}), which go to {3}.": "Δηλώσεις: {0} {1} ({2}), που πάνε στους {3}.",
+  "{0} ({1}) did not score: {2} has a higher announcement ({3}).": "Η δήλωση {0} ({1}) δεν μετρά: η {2} έχει υψηλότερη δήλωση ({3}).",
   "tierce": "τιέρτσα",
   "cinquante": "πενήντα",
   "cent": "εκατό",
