@@ -4,7 +4,7 @@
 // The tests that play a real round (solo-round, auction-layout) call the same helper on the live game.
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
-import { TABLE } from "./table-layout";
+import { expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
@@ -250,6 +250,7 @@ test.describe("the table", () => {
     await expect(page.locator(".hand")).toBeVisible();
     await expect(page.locator(".trick")).toBeVisible();
     await expectLayout(page, "a Klaberjass trick", TABLE);
+    await expectPlayedCardsVisible(page, "a Klaberjass trick");
   });
 
   test("mid-trick: the cards played, the hand and the scores", async ({ page }) => {
@@ -257,6 +258,7 @@ test.describe("the table", () => {
     await expect(page.locator(".hand")).toBeVisible();
     await expect(page.locator(".trick")).toBeVisible();
     await expectLayout(page, "mid-trick", TABLE);
+    await expectPlayedCardsVisible(page, "mid-trick");
   });
 
   test("the round result and its review", async ({ page }) => {
