@@ -17,6 +17,11 @@
     current = activeAnchor(tops, line, atEnd);
   }
 
+  // A link the keyboard reaches is brought whole into the bar: the browser's own scroll leaves a link at the edge partly hidden.
+  function reveal(event: FocusEvent) {
+    (event.currentTarget as HTMLElement).scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
   function go(event: MouseEvent, anchor: HomeAnchor | null) {
     if (!anchor || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -38,7 +43,7 @@
 
 <nav class="homenav" bind:this={bar} aria-label={t("Home sections")} data-testid="home-nav">
   {#each HOME_NAV as item (item.label)}
-    <a href={item.href} aria-current={item.anchor && item.anchor === current ? "location" : undefined} onclick={(event) => go(event, item.anchor)}>{t(item.label)}</a>
+    <a href={item.href} aria-current={item.anchor && item.anchor === current ? "location" : undefined} onclick={(event) => go(event, item.anchor)} onfocus={reveal}>{t(item.label)}</a>
   {/each}
 </nav>
 
@@ -51,6 +56,8 @@
     gap: 0.25rem;
     padding: 0.25rem;
     overflow-x: auto;
+    /* A focused link scrolls whole into the bar, not just to its edge (the keyboard's Tab). */
+    scroll-padding-inline: 0.5rem;
     scrollbar-width: none;
     border-radius: 1.2rem;
     background: linear-gradient(180deg, rgb(32 28 62 / 0.78), rgb(16 14 32 / 0.86));
