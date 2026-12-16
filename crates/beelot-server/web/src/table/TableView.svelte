@@ -590,7 +590,15 @@
       /* The box takes no touch: what lies in it does (below), so the reactions button under its right end stays reachable. */
       pointer-events: none;
     }
+    /* The row of chips is a full-width box: only its chips take the touch, so the reactions button under its right end stays reachable. */
     .bottom > :global(*) {
+      pointer-events: auto;
+    }
+    .bottom :global(.chips-slot),
+    .bottom :global(.chips) {
+      pointer-events: none;
+    }
+    .bottom :global(.chips > *) {
       pointer-events: auto;
     }
     /* The trick is centred between the top seat (3.4rem) and the fan, which is laid over the lower edge of the felt. */
