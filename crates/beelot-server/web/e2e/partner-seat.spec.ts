@@ -28,11 +28,18 @@ test("the partner's avatar and name sit on the centre line of the table, with th
   await expect(seat.locator(".badge")).toContainText("110");
 
   const seatBox = (await seat.boundingBox())!;
-  const axis = seatBox.x + seatBox.width / 2;
   const avatar = (await seat.locator(".avatar-wrap").boundingBox())!;
   const name = (await seat.locator(".details").boundingBox())!;
-  expect(Math.abs(avatar.x + avatar.width / 2 - axis), "the avatar is centred on the seat").toBeLessThan(2);
-  expect(Math.abs(name.x + name.width / 2 - axis), "the name is centred on the seat").toBeLessThan(2);
+  const viewport = page.viewportSize()!;
+  if (viewport.width > viewport.height && viewport.height <= 640) {
+    // A phone on its side (US-263): the seat is one line, the avatar and the name side by side, so they share a centre line
+    // across the seat instead of stacking on the table's axis.
+    expect(Math.abs(avatar.y + avatar.height / 2 - (name.y + name.height / 2)), "the avatar and the name share a line").toBeLessThan(2);
+  } else {
+    const axis = seatBox.x + seatBox.width / 2;
+    expect(Math.abs(avatar.x + avatar.width / 2 - axis), "the avatar is centred on the seat").toBeLessThan(2);
+    expect(Math.abs(name.x + name.width / 2 - axis), "the name is centred on the seat").toBeLessThan(2);
+  }
   // And nothing of the table is pushed off the screen or over another control by that badge.
   await expectLayout(page, "the table with the partner's contract badge", { pageScrolls: false });
 });
