@@ -27,7 +27,6 @@ export const nl: Dictionary = {
   "Progress": "Voortgang",
   "Me": "Ik",
   "Game highlights": "Spelhoogtepunten",
-  "A Belote table: four cards in the trick and your hand of five.": "Een belotetafel: vier kaarten in de slag en uw hand van vijf kaarten.",
   "Game modes": "Spelmodi",
 
   // Home

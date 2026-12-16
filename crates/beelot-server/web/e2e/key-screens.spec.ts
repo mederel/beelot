@@ -660,38 +660,6 @@ test.describe("the sheets", () => {
   });
 });
 
-// The table drawn in the home hero (US-246): on the smallest common phone and on a wide screen it is shown whole, inside the
-// viewport, and the page does not scroll sideways; asked for less motion, its loop does not run.
-test.describe("the home hero table", () => {
-  for (const size of [
-    { name: "a phone", width: 375, height: 667 },
-    { name: "a wide screen", width: 1440, height: 900 }
-  ]) {
-    test(`is drawn whole on ${size.name}`, async ({ page }) => {
-      await page.setViewportSize({ width: size.width, height: size.height });
-      await serveApi(page);
-      await page.goto("/", { waitUntil: "networkidle" });
-      const table = page.locator("[data-hero-table]");
-      await expect(table).toBeVisible();
-      await expect(table).toHaveAttribute("role", "img");
-      await expect(table.locator(".trick [data-card]")).toHaveCount(4);
-      await expect(table.locator(".hand [data-card]")).toHaveCount(5);
-      const box = await table.boundingBox();
-      expect(box && box.x >= 0 && box.x + box.width <= size.width, "the table is inside the viewport").toBeTruthy();
-      await expectLayout(page, `the home hero on ${size.name}`);
-    });
-  }
-
-  test.describe("asked for less motion", () => {
-    test.use({ reducedMotion: "reduce" });
-    test("its loop does not run", async ({ page }) => {
-      await serveApi(page);
-      await page.goto("/", { waitUntil: "networkidle" });
-      await expect(page.locator("[data-hero-table] .trick .south")).toHaveCSS("animation-name", "none");
-    });
-  });
-});
-
 // The home footer (#663): "Report a problem" is a link of the footer like the privacy policy, so it has the same height and sits on
 // the same line. It is rendered by its own component, which must get the footer's link style too.
 test.describe("the home footer", () => {
@@ -759,6 +727,43 @@ test.describe("the players online in the home hero", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.getByTestId("players-online")).toBeEmpty();
   });
+});
+
+// The fan of cards in the home hero (US-266): every card is inside the art that holds it (it clips sideways) and inside the
+// viewport, the fan does not reach the text under it, and the page does not scroll sideways, on the sizes where the hero is
+// tightest. Under the art the cards may hang a little into the gap: nothing clips them there.
+test.describe("the home hero's fan of cards", () => {
+  const sizes = [
+    { name: "a 320 px phone", width: 320, height: 568 },
+    { name: "a tablet", width: 768, height: 1024 },
+    { name: "a phone on its side", width: 844, height: 390 }
+  ];
+  for (const language of ["en", "ar"] as const) {
+    for (const textSize of ["normal", "extra-large"]) {
+      test.describe(`in ${language} at the ${textSize} text size`, () => {
+        test.use({ language });
+        for (const size of sizes) {
+          test(`is whole on ${size.name}`, async ({ page }) => {
+            await page.addInitScript((value) => localStorage.setItem("beelot.text-size", value), textSize);
+            await page.setViewportSize({ width: size.width, height: size.height });
+            await serveApi(page);
+            await page.goto("/", { waitUntil: "networkidle" });
+            const cards = page.locator(".hero-art .fan-card");
+            await expect(cards).toHaveCount(5);
+            const art = (await page.locator(".hero-art").boundingBox())!;
+            for (const card of await cards.all()) {
+              const box = (await card.locator("[data-card]").boundingBox())!;
+              expect(box.x, "the card's left edge").toBeGreaterThanOrEqual(Math.max(0, art.x) - 1);
+              expect(box.x + box.width, "the card's right edge").toBeLessThanOrEqual(Math.min(size.width, art.x + art.width) + 1);
+              expect(box.y, "the card's top edge").toBeGreaterThanOrEqual(art.y - 1);
+              expect(box.y + box.height, "the card's bottom edge").toBeLessThanOrEqual((await page.locator(".eyebrow").boundingBox())!.y);
+            }
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy();
+          });
+        }
+      });
+    }
+  }
 });
 
 // The key screens in Arabic, right to left (US-224): the same checks as above, with language-neutral selectors, plus the

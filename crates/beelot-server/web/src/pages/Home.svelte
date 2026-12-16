@@ -19,8 +19,8 @@
   import { navigate } from "$lib/stores/router.svelte";
   import { settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
+  import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import Bee from "$lib/brand/Bee.svelte";
-  import HeroTable from "$lib/brand/HeroTable.svelte";
   import Logo from "$lib/brand/Logo.svelte";
 
   let resume = $state<ResumeCard | null>(null);
@@ -35,6 +35,14 @@
   let message = $state("");
   let version = $state<{ text: string; href: string | null } | null>(null);
   let dailyBusy = $state(false);
+
+  const heroCards = [
+    { rank: "J", suit: "HEARTS" },
+    { rank: "9", suit: "CLUBS" },
+    { rank: "A", suit: "SPADES" },
+    { rank: "10", suit: "DIAMONDS" },
+    { rank: "K", suit: "HEARTS" }
+  ] as const;
 
   async function loadResume() {
     const record = readResume(local);
@@ -165,8 +173,15 @@
         {/each}
       </dl>
     </div>
-    <div class="hero-art">
-      <HeroTable />
+    <div class="hero-art" aria-hidden="true">
+      <div class="halo"></div>
+      <div class="fan" class:float={full}>
+        {#each heroCards as card, index (index)}
+          <div class="fan-card" style:--i={index - 2} in:fly={{ y: 160, duration: full ? 900 : 0, delay: full ? 120 + index * 90 : 0, opacity: 0 }}>
+            <PlayingCard {card} label={false} />
+          </div>
+        {/each}
+      </div>
       <div class="flyer" class:flying={full}><Bee size="3.4rem" /></div>
     </div>
   </section>
@@ -363,7 +378,7 @@
   .hero-art {
     position: relative;
     order: 1;
-    height: 15rem;
+    height: 13.5rem;
     /* the art is rem-sized and does not shrink with a larger font: it must not make the page wider (US-204) */
     overflow-x: clip;
     display: grid;
@@ -374,6 +389,33 @@
       order: 2;
       height: 24rem;
     }
+  }
+  .halo {
+    position: absolute;
+    width: 18rem;
+    height: 18rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 194 46 / 0.35), rgb(139 108 255 / 0.15) 45%, transparent 70%);
+    filter: blur(10px);
+  }
+  .fan {
+    position: relative;
+    width: 1px;
+    height: 1px;
+    /* Never more than the viewport can fan out: at Extra large text the rem minimum cut the outer card at 320 px. */
+    --cw: min(clamp(4.4rem, 20vw, 6.8rem), 22vw);
+  }
+  .fan.float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .fan-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -42%;
+    transform-origin: 50% 160%;
+    rotate: calc(var(--i) * 13deg);
+    filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.45));
   }
   .flyer {
     position: absolute;

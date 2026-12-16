@@ -29,7 +29,6 @@ export const ar: Dictionary = {
   "Progress": "التقدم",
   "Me": "أنا",
   "Game highlights": "أبرز اللحظات",
-  "A Belote table: four cards in the trick and your hand of five.": "طاولة بيلوت: أربع أوراق في اللفة ويدك المكوّنة من خمس أوراق.",
   "Game modes": "أنماط اللعب",
 
   // Home
