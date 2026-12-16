@@ -247,13 +247,6 @@
     --coach-room: min(9.5rem, 26dvh);
     --auction-reserve: calc(8.3rem + var(--hand-cw) * 1.4 + 1.6rem + env(safe-area-inset-top) + env(safe-area-inset-bottom) + var(--coach-room));
   }
-  @media (max-height: 640px) and (orientation: landscape) {
-    .table-screen {
-      /* The screen is as high as it was: larger text (--text-scale, US-236) must not make the cards bigger in it. */
-      --hand-cw: clamp(3.2rem / var(--text-scale, 1), 9dvh, 4.6rem / var(--text-scale, 1));
-      --trick-cw: clamp(3rem / var(--text-scale, 1), 12dvh, 4.2rem / var(--text-scale, 1));
-    }
-  }
   /* Until the table has arrived, the header has no status row, the bottom has no hand and no bids, and the felt takes all the room they
      will leave it: drawn then, everything below the header would move when they come (a layout shift of 0.33 on a phone, US-208).
      Hidden, the parts keep their place in the layout and show once, where they stay. */
@@ -329,14 +322,16 @@
       top: 4%;
     }
   }
+  /* The played cards sit over the seats (#666): the seat across the felt, on top of its own card, hid the card of the player who
+     sat there, and its points. The centre is lower, so the top card clears most of that seat. */
   .centre {
     position: absolute;
     left: 50%;
-    top: 54%;
+    top: 68%;
     translate: -50% -50%;
     width: calc(var(--trick-cw) * 3.2);
     height: calc(var(--trick-cw) * 1.4 * 2.1);
-    z-index: 2;
+    z-index: 4;
   }
   .upturned-card {
     position: absolute;
@@ -376,7 +371,8 @@
   }
   .bot-line {
     position: absolute;
-    z-index: 6;
+    /* Over the seats, under the played cards: a bubble that covered a card hid what the player played (#666). */
+    z-index: 3;
     max-width: 11rem;
     padding: 0.55rem 0.8rem;
     border-radius: 1rem;
@@ -572,5 +568,58 @@
     grid-template-columns: 1fr 1fr;
     gap: 0.5rem;
     margin-top: 0.4rem;
+  }
+  /* Last of the rules, so that it wins over the base rules above it. */
+  /* A phone on its side (US-263): the felt takes all the height under the bar, and the hand is laid over its lower edge instead of
+     under it, with the player's seat as a chip at its left. The screen is as high as it was: larger text (--text-scale, US-236)
+     must not make the cards bigger in it. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .table-screen {
+      grid-template-rows: auto minmax(0, 1fr);
+      /* The felt reaches the bottom of the screen, so it keeps clear of the home indicator itself (the hand's box does the same). */
+      padding-bottom: env(safe-area-inset-bottom);
+      --hand-cw: clamp(2.9rem / var(--text-scale, 1), 9dvh, 4.2rem / var(--text-scale, 1));
+      --trick-cw: clamp(2.8rem / var(--text-scale, 1), 11dvh, 4.2rem / var(--text-scale, 1));
+      /* The height of the fan that lies over the felt: what the trick must leave free at the bottom of it. */
+      --fan-room: calc(var(--hand-cw) * 1.4 + 0.9rem);
+    }
+    .bottom {
+      position: absolute;
+      inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
+      bottom: 0;
+      /* The box takes no touch: what lies in it does (below), so the reactions button under its right end stays reachable. */
+      pointer-events: none;
+    }
+    /* The row of chips is a full-width box: only its chips take the touch, so the reactions button under its right end stays reachable. */
+    .bottom > :global(*) {
+      pointer-events: auto;
+    }
+    .bottom :global(.chips-slot),
+    .bottom :global(.chips) {
+      pointer-events: none;
+    }
+    .bottom :global(.chips > *) {
+      pointer-events: auto;
+    }
+    /* The trick is centred between the top seat (3.4rem) and the fan, which is laid over the lower edge of the felt. */
+    .centre {
+      top: calc((3.4rem + 100% - var(--fan-room)) / 2);
+    }
+    /* A phone of 320 px high or less on its side (the smallest, held sideways): two cards and their captions no longer fit one above
+       the other, so the cards keep the room and the captions go; the seats say who plays. */
+    @media (max-height: 360px) {
+      .table-screen {
+        --trick-cw: calc(2.4rem / var(--text-scale, 1));
+      }
+      .centre :global(.who) {
+        display: none;
+      }
+    }
+    .me {
+      position: absolute;
+      inset-inline-start: 0;
+      bottom: 0.6rem;
+      justify-content: flex-start;
+    }
   }
 </style>

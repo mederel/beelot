@@ -55,7 +55,7 @@
 <div class="seat {placement}" class:active={seat.active} class:self role="group" aria-label={label} data-team={side}>
   <div class="avatar-wrap" bind:this={avatar}>
     <span class="halo" aria-hidden="true"></span>
-    <Avatar name={seat.name} avatar={seat.avatar ?? (self ? settings.avatar : null)} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "2.4rem" : "3rem"} />
+    <Avatar name={seat.name} avatar={seat.avatar ?? (self ? settings.avatar : null)} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "var(--self-avatar, 2.4rem)" : "var(--seat-avatar, 3rem)"} />
     {#if seat.dealer}
       <span class="dealer hex" title={t("Dealer")} aria-label={t("Dealer")} role="img" use:dealerToken>D</span>
     {/if}
@@ -381,6 +381,31 @@
     .left .backs,
     .right .backs {
       display: block;
+    }
+  }
+  /* A phone on its side (US-263): the top seat is one line of 36 px (the avatar, the name and the count side by side), the side
+     seats an avatar over a name and a count. The backs of the cards, which only decorate, are left out; the count says the same. */
+  @media (max-height: 640px) and (orientation: landscape) {
+    .seat {
+      --seat-avatar: 1.75rem;
+      --self-avatar: 2.2rem;
+    }
+    .seat.top {
+      flex-direction: row;
+      gap: 0.4rem;
+      padding: 0.15rem 0.7rem 0.15rem 0.2rem;
+      border-radius: 99px;
+      text-align: start;
+    }
+    .top .details {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4rem;
+      text-align: start;
+    }
+    .left .backs,
+    .right .backs {
+      display: none;
     }
   }
 </style>

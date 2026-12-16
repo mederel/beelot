@@ -207,6 +207,18 @@ network, set <code>BEELOT_URL=http://host.docker.internal:8080</code>. CI never 
 at each one before committing it. <a href="develop.html#screenshots">Develop and verify</a> says when a diff is to be
 approved and when the page is to be fixed.</p>
 
+<h2 id="landscape">The landscape table</h2>
+<p>A phone on its side gets a table layout of its own: one bar for the scores and the status, the felt down to the bottom
+margin and the hand fanned over its lower edge. It is the same markup under other CSS, switched on by one media condition,
+<code>(max-height: 640px) and (orientation: landscape)</code>, so a tablet or a desktop window taller than 640&nbsp;px keeps the
+portrait layout. Every landscape rule copies that condition exactly, and <code>tests/landscape-condition.test.ts</code> fails
+on any other spelling.</p>
+<p><code>e2e/landscape-table.spec.ts</code> runs on every landscape entry of the matrix (it skips the others): the four layout
+checks, <code>expectPlayedCardsVisible</code> (no played card is covered), the one-bar header, the felt reaching the bottom and the
+captions under the played cards, for a table of four, two and three seats at the three text sizes, and once with the longest
+names. The rotation tests of <code>e2e/phone-browser.spec.ts</code> keep the state, the focus and the open menu through a turn.
+Below 360&nbsp;px high the captions under the played cards are hidden to give the cards their room.</p>
+
 <h2 id="layout-bugs">A layout bug's regression test</h2>
 <p>A bug fix carries a test that fails before the fix (see <code>AGENTS.md</code>). For a layout bug, that test is one of
 these:</p>

@@ -9,7 +9,7 @@
 import type { Locator, Page, TestInfo } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
-import { TABLE } from "./table-layout";
+import { expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
 
 type Insets = { top: number; bottom: number; left: number; right: number };
@@ -296,11 +296,47 @@ test.describe("turning the phone", () => {
     await page.setViewportSize({ width: view.height, height: view.width });
     await expect(page.locator(".hand")).toBeVisible();
     await expectLayout(page, "turned", TABLE);
+    await expectPlayedCardsVisible(page, "turned");
     expect(await state(page), "the state turned").toEqual(before);
 
     await page.setViewportSize(view);
     await expect(page.locator(".hand")).toBeVisible();
     await expectLayout(page, "turned back", TABLE);
+    await expectPlayedCardsVisible(page, "turned back");
     expect(await state(page), "the state turned back").toEqual(before);
+  });
+
+  // The landscape table is the same markup under other rules (US-263): turning must not remount what the player is using.
+  test("the focus on a card and the open menu stay where they were when the phone is turned", async ({ page }, info) => {
+    test.skip(!isPhone(info), "a phone");
+    const view = size(info);
+    await serveApi(page, { table: fixture("trick_under_review") });
+    await page.goto(`/online/private/table/${TABLE_ID}`, { waitUntil: "networkidle" });
+    await expect(page.locator(".hand")).toBeVisible();
+
+    const card = page.locator(".hand .hand-card").first();
+    await card.focus();
+    const focused = () => page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.className ?? "");
+    const name = await focused();
+    for (const [step, viewport] of [
+      ["turned", { width: view.height, height: view.width }],
+      ["turned back", view]
+    ] as const) {
+      await page.setViewportSize(viewport);
+      await expect(page.locator(".hand")).toBeVisible();
+      expect(await focused(), `the focus, ${step}`).toBe(name);
+    }
+
+    const menu = page.getByRole("button", { name: /^menu$/i });
+    await menu.click();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    for (const [step, viewport] of [
+      ["turned", { width: view.height, height: view.width }],
+      ["turned back", view]
+    ] as const) {
+      await page.setViewportSize(viewport);
+      await expect(menu, `the menu, ${step}`).toHaveAttribute("aria-expanded", "true");
+      await expectLayout(page, `the menu open, ${step}`, TABLE);
+    }
   });
 });
