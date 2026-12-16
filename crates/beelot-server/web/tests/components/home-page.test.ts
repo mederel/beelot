@@ -59,3 +59,16 @@ test("the hero asks for one action: no mode to choose above Play now", async () 
   await mountHome();
   assert.ok(!document.querySelector('.hero [role="radiogroup"]'), "the hero still offers a choice of mode");
 });
+
+test("the hero shows the fan of five cards, floating at full effects only", async () => {
+  const { settings } = await import("$lib/stores/settings.svelte");
+  settings.effects = "full";
+  await mountHome();
+  assert.equal(document.querySelectorAll(".hero-art .fan .fan-card [data-card]").length, 5);
+  assert.ok(document.querySelector(".hero-art .fan.float"), "the fan floats at full effects");
+  assert.ok(!document.querySelector("[data-hero-table]"), "the drawn table is still there");
+  const { flushSync } = await import("svelte");
+  settings.effects = "reduced";
+  flushSync();
+  assert.ok(!document.querySelector(".hero-art .fan.float"), "the fan is still at reduced effects");
+});
