@@ -256,6 +256,9 @@
   @media (max-height: 640px) and (orientation: landscape) {
     .hand {
       height: calc(var(--hand-cw) * 1.4 + 0.9rem);
+      /* The fan leaves the seat chip at its left and the reactions button at its right alone. */
+      width: auto;
+      margin-inline: 11rem 4rem;
     }
   }
 </style>

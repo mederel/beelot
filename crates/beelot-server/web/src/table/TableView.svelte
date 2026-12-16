@@ -585,8 +585,7 @@
       position: absolute;
       inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
       bottom: 0;
-      /* The fan leaves the seat chip at its left and the reactions button at its right alone; the box itself takes no touch. */
-      padding-inline: 11rem 4rem;
+      /* The box takes no touch: what lies in it does (below), so the reactions button under its right end stays reachable. */
       pointer-events: none;
     }
     .bottom > :global(*) {
