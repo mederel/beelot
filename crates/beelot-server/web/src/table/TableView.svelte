@@ -576,6 +576,8 @@
   @media (max-height: 640px) and (orientation: landscape) {
     .table-screen {
       grid-template-rows: auto minmax(0, 1fr);
+      /* The felt reaches the bottom of the screen, so it keeps clear of the home indicator itself (the hand's box does the same). */
+      padding-bottom: env(safe-area-inset-bottom);
       --hand-cw: clamp(2.9rem / var(--text-scale, 1), 9dvh, 4.2rem / var(--text-scale, 1));
       --trick-cw: clamp(2.8rem / var(--text-scale, 1), 11dvh, 4.2rem / var(--text-scale, 1));
       /* The height of the fan that lies over the felt: what the trick must leave free at the bottom of it. */
