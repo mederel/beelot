@@ -54,3 +54,8 @@ test("the rules are reached from the game modes", async () => {
   await mountHome();
   assert.ok(document.querySelector('a.mode[href="/rules"]'));
 });
+
+test("the hero asks for one action: no mode to choose above Play now", async () => {
+  await mountHome();
+  assert.ok(!document.querySelector('.hero [role="radiogroup"]'), "the hero still offers a choice of mode");
+});
