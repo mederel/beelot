@@ -13,8 +13,6 @@
   import { dailyCard, type DailyInfo } from "$lib/models/small";
   import { markTutorialSeen } from "$lib/models/prefs";
   import { versionView } from "$lib/models/version";
-  import { heroMode, HERO_MODES, rememberHeroMode, type HeroMode } from "$lib/models/setup-form";
-  import Segmented from "$lib/ui/Segmented.svelte";
   import ReportLink from "$lib/ui/ReportLink.svelte";
   import { account, refreshTutorialBanner } from "$lib/stores/account.svelte";
   import { goals, goalText } from "$lib/stores/goals.svelte";
@@ -26,11 +24,6 @@
   import Logo from "$lib/brand/Logo.svelte";
 
   let resume = $state<ResumeCard | null>(null);
-
-  // The mode of the next game, Classic or Contrée (US-248): the remembered solo setup's variant, which the setup sheet
-  // opens with. Empty when that setup plays another variant: then "Play now" opens the sheet as it was left.
-  let mode = $state<HeroMode | "">(heroMode(local) ?? "");
-  const modeLabels: Record<HeroMode, string> = { CLASSIC: "Classic Belote", CONTREE: "Contrée" };
 
   // The score on a resume card: both teams', or in Differenzler (US-222) the deal and the viewer's penalty points.
   const scoreLine = ({ variantLabel, yours, theirs, individual }: ResumeCard | OnlineResumeCard) =>
@@ -154,9 +147,6 @@
         {t("await.")}
       </h1>
       <p class="intro">{t("Play Belote with friends or bots. Free, no account needed.")}</p>
-      <div class="modes">
-        <Segmented name="hero-mode" label={t("Game variant")} visibleLabel={false} bind:value={mode} onchange={(next) => rememberHeroMode(local, next as HeroMode)} options={HERO_MODES.map((value) => ({ value, label: t(modeLabels[value]) }))} />
-      </div>
       <div class="cta">
         <Button size="lg" onclick={() => navigate("/play/bot")}>{t("Play now")} <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" /></Button>
       </div>
