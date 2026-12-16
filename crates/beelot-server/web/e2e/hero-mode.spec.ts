@@ -1,6 +1,7 @@
 // A game started from each mode of the home hero (US-248): the mode picked next to "Play now" is preselected in the setup
 // sheet, is the variant of the table the server creates, and is still the choice on the next visit.
 import { expect, test } from "./fixtures";
+import { serveApi } from "./mock";
 
 for (const [mode, variant] of [
   ["Contrée", "CONTREE"],
@@ -28,3 +29,14 @@ for (const [mode, variant] of [
     await expect(page.getByRole("radio", { name: mode, exact: true })).toBeChecked();
   });
 }
+
+// The chosen pill keeps its honey background under the pointer (#677): the hover tint replaced it and left dark text on the
+// dark page.
+test("keeps the chosen mode readable under the pointer", async ({ page }) => {
+  await serveApi(page);
+  await page.goto("/");
+  const pill = page.locator("label.pill", { hasText: "Contrée" });
+  await pill.click();
+  await pill.hover();
+  await expect(pill).toHaveCSS("background-image", /linear-gradient/);
+});
