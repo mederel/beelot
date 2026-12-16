@@ -123,9 +123,6 @@ export const fr: Dictionary = {
   "Deal next round": "Donner la manche suivante",
   "Rematch": "Revanche",
   "Rules reference": "Rappel des règles",
-  "Learn": "Apprendre",
-  "Private tables": "Tables privées",
-  "Home sections": "Sections de l'accueil",
   "Leave table": "Quitter la table",
 
   // Bidding

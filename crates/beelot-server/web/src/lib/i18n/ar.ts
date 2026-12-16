@@ -125,9 +125,6 @@ export const ar: Dictionary = {
   "Deal next round": "وزّع الجولة التالية",
   "Rematch": "إعادة المباراة",
   "Rules reference": "مرجع القواعد",
-  "Learn": "تعلّم",
-  "Private tables": "طاولات خاصة",
-  "Home sections": "أقسام الصفحة الرئيسية",
   "Leave table": "مغادرة الطاولة",
 
   // Bidding

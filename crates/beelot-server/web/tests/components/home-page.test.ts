@@ -1,0 +1,56 @@
+// The home page has one navigation only, the app's (US-265): no bar of its own, and the rules stay one tap away.
+import assert from "node:assert/strict";
+import { afterEach, beforeEach, test, vi } from "vitest";
+
+let app: Record<string, unknown> | null = null;
+
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("{}", { status: 404 }))
+  );
+  window.scrollTo = vi.fn() as never;
+  Element.prototype.scrollIntoView = vi.fn() as never;
+  window.matchMedia = ((query: string) => ({
+    matches: query.includes("reduce"),
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {}
+  })) as never;
+  vi.resetModules();
+});
+
+afterEach(async () => {
+  const { unmount } = await import("svelte");
+  if (app) unmount(app);
+  app = null;
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+
+async function mountHome() {
+  const i18n = await import("$lib/i18n/i18n.svelte");
+  await i18n.loadLanguage("en");
+  await i18n.setLanguage("en");
+  const { flushSync, mount } = await import("svelte");
+  const { default: Page } = await import("../../src/pages/Home.svelte");
+  const target = document.createElement("div");
+  document.body.append(target);
+  app = mount(Page, { target, props: {} });
+  flushSync();
+}
+
+test("the page has no bar of its own and no section anchors", async () => {
+  await mountHome();
+  assert.ok(!document.querySelector('[data-testid="home-nav"]'), "the home page still has its own bar");
+  for (const id of ["play", "learn", "private"]) assert.ok(!document.getElementById(id), id);
+});
+
+test("the rules are reached from the game modes", async () => {
+  await mountHome();
+  assert.ok(document.querySelector('a.mode[href="/rules"]'));
+});
