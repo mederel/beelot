@@ -77,7 +77,8 @@
     padding: 0.35rem 0.85rem;
     font-size: 0.875rem;
   }
-  .pill:hover:not(.disabled) {
+  /* Not the chosen pill: the tint would replace its honey gradient and leave dark text on the dark page (#677). */
+  .pill:hover:not(.disabled, .checked) {
     background: rgb(255 255 255 / 0.11);
   }
   .pill:active:not(.disabled) {
