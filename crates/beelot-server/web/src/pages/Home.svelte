@@ -561,7 +561,8 @@
   .join-code {
     display: grid;
     gap: 0.75rem;
-    padding: 1rem 1.1rem;
+    /* Pixels at the sides: a padding in rem leaves the six boxes under 44 px on a 375 px screen at Extra large text. */
+    padding: 1rem 8px;
     border-radius: 1.4rem;
   }
   .join-code h2 {

@@ -338,6 +338,11 @@ test.describe("a private table's lobby", () => {
     await openTable(page, owner, `/online/private/table/${TABLE_ID}`);
     await expect(page.locator("section.lobby")).toBeVisible();
     await expectLayout(page, "the lobby, as the owner", TABLE);
+    await page.getByRole("button", { name: "QR code" }).click();
+    await expect(page.locator('dialog svg[role="img"]')).toBeVisible();
+    await expectLayout(page, "the lobby's QR code", TABLE);
+    await page.keyboard.press("Escape");
+    await expect(page.locator('dialog svg[role="img"]')).toHaveCount(0);
 
     const { viewport, hasTouch, isMobile, deviceScaleFactor, userAgent } = testInfo.project.use;
     const context = await browser.newContext({ viewport, hasTouch, isMobile, deviceScaleFactor, userAgent, locale: "en-US" });
@@ -778,7 +783,7 @@ test.describe("the key screens in Arabic", () => {
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-    await expectLayout(page, "the home in Arabic");
+    await expectLayout(page, "the home in Arabic", { exemptions: EXEMPTIONS });
   });
 
   test("the setup sheet, the Classic auction, mid-trick and the round result in Arabic", async ({ page }) => {

@@ -79,7 +79,8 @@
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.35s var(--ease-spring);
   }
   .box:focus {
-    outline: none;
+    /* Transparent, not none: forced colours drop the shadow and draw this outline instead. */
+    outline: 2px solid transparent;
     border-color: var(--color-honey-400);
     box-shadow: 0 0 0 4px rgb(255 194 46 / 0.18);
   }
