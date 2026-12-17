@@ -72,3 +72,38 @@ test("the hero shows the fan of five cards, floating at full effects only", asyn
   flushSync();
   assert.ok(!document.querySelector(".hero-art .fan.float"), "the fan is still at reduced effects");
 });
+
+test("a code typed on the home page opens its invite", async () => {
+  await mountHome();
+  const form = document.querySelector<HTMLFormElement>("form.join-code");
+  assert.ok(form, "no join form");
+  const box = form.querySelector("input") as HTMLInputElement;
+  box.value = "abc-234";
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+  const { flushSync } = await import("svelte");
+  flushSync();
+  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  assert.equal(location.pathname, "/join/ABC234");
+});
+
+test("the six boxes of the home form are required", async () => {
+  await mountHome();
+  const boxes = [...document.querySelectorAll<HTMLInputElement>("form.join-code input")];
+  assert.equal(boxes.length, 6);
+  assert.ok(boxes.every((box) => box.required));
+});
+
+// A browser cuts a paste at the box's maxlength before `input` fires, so the boxes read the clipboard themselves.
+for (const pasted of ["ABC-234", " abc 234 "]) {
+  test(`pasting "${pasted}" fills all six boxes`, async () => {
+    await mountHome();
+    const boxes = [...document.querySelectorAll<HTMLInputElement>("form.join-code input")];
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, "clipboardData", { value: { getData: () => pasted } });
+    boxes[0]?.dispatchEvent(paste);
+    const { flushSync } = await import("svelte");
+    flushSync();
+    assert.ok(paste.defaultPrevented, "the browser still pastes its cut text");
+    assert.equal(boxes.map((box) => box.value).join(""), "ABC234");
+  });
+}

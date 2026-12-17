@@ -19,6 +19,7 @@
   import { navigate } from "$lib/stores/router.svelte";
   import { settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
+  import CodeBoxes from "$lib/ui/CodeBoxes.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import Bee from "$lib/brand/Bee.svelte";
   import Logo from "$lib/brand/Logo.svelte";
@@ -96,6 +97,13 @@
   function forget(tableId: string) {
     forgetOnlineResume(local, tableId);
     online = online.filter((card) => card.tableId !== tableId);
+  }
+
+  // A friend's code (US-252): the invite link's own page takes it from here, so there is one way to join a table.
+  let code = $state("");
+  function openInvite(event: SubmitEvent) {
+    event.preventDefault();
+    navigate(`/join/${code}`);
   }
 
   function dismissTutorial() {
@@ -233,6 +241,12 @@
       </div>
     </aside>
   {/if}
+
+  <form class="join-code glass" onsubmit={openInvite}>
+    <h2 id="join-code-title">{t("Have a code?")}</h2>
+    <CodeBoxes bind:value={code} labelledby="join-code-title" />
+    <Button type="submit" variant="secondary">{t("Join table")}</Button>
+  </form>
 
   <section class="modes" aria-label={t("Game modes")}>
     {#each modes as mode, index (mode.href)}
@@ -543,6 +557,27 @@
     flex-wrap: wrap;
     gap: 0.4rem;
     margin-top: 0.5rem;
+  }
+  .join-code {
+    display: grid;
+    gap: 0.75rem;
+    /* Pixels at the sides: a padding in rem leaves the six boxes under 44 px on a 375 px screen at Extra large text. */
+    padding: 1rem 8px;
+    border-radius: 1.4rem;
+  }
+  .join-code h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  @media (min-width: 560px) {
+    .join-code {
+      grid-template-columns: minmax(0, 22rem) auto;
+      justify-content: start;
+      align-items: center;
+    }
+    .join-code h2 {
+      grid-column: 1 / -1;
+    }
   }
   .modes {
     display: grid;

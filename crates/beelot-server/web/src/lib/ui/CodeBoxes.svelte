@@ -14,7 +14,10 @@
   });
 
   function input(index: number, event: Event) {
-    const typed = normalizeCode((event.currentTarget as HTMLInputElement).value);
+    fill(index, normalizeCode((event.currentTarget as HTMLInputElement).value));
+  }
+
+  function fill(index: number, typed: string) {
     // The boxes as they are on screen: a character just deleted from this one is gone, and stays gone.
     boxes = spreadCode(
       inputs.map((box) => box?.value ?? ""),
@@ -24,6 +27,14 @@
     for (let i = 0; i < CODE_LENGTH; i += 1) if (inputs[i]) inputs[i].value = boxes[i];
     value = joinedCode(boxes);
     inputs[typed ? Math.min(index + typed.length, CODE_LENGTH - 1) : index]?.focus();
+  }
+
+  // Read from the clipboard: the browser cuts a paste at `maxlength` before `input`, so "ABC-234" would lose its end.
+  function paste(index: number, event: ClipboardEvent) {
+    const text = normalizeCode(event.clipboardData?.getData("text"));
+    if (!text) return;
+    event.preventDefault();
+    fill(index, text);
   }
 
   function keydown(index: number, event: KeyboardEvent) {
@@ -51,6 +62,7 @@
       aria-label={t("Character {0} of 6", index + 1)}
       value={box}
       oninput={(event) => input(index, event)}
+      onpaste={(event) => paste(index, event)}
       onkeydown={(event) => keydown(index, event)}
     />
   {/each}
@@ -79,7 +91,8 @@
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.35s var(--ease-spring);
   }
   .box:focus {
-    outline: none;
+    /* Transparent, not none: forced colours drop the shadow and draw this outline instead. */
+    outline: 2px solid transparent;
     border-color: var(--color-honey-400);
     box-shadow: 0 0 0 4px rgb(255 194 46 / 0.18);
   }
