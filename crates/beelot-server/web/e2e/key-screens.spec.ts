@@ -875,3 +875,19 @@ test.describe("the key screens in Arabic", () => {
     await expectLayout(page, "the rules sheet in Arabic", { exemptions: EXEMPTIONS });
   });
 });
+
+// The bee next to the name is the brand mark of the favicon and the README (US-267): the rail's on a wide screen, the
+// home header's on a narrow one.
+test("the name has the brand mark beside it, at the top left", async ({ page }) => {
+  await serveApi(page);
+  await page.goto("/", { waitUntil: "networkidle" });
+  const mark = page.locator(".logo img:visible");
+  await expect(mark).toHaveCount(1);
+  await expect(mark).toHaveAttribute("src", "/favicon.svg");
+  expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  const box = await mark.boundingBox();
+  const width = page.viewportSize()?.width ?? 0;
+  expect(box?.width).toBeGreaterThan(20);
+  expect(box?.x).toBeLessThan(width / 4);
+  expect(box?.y).toBeLessThan(120);
+});
