@@ -72,3 +72,23 @@ test("the hero shows the fan of five cards, floating at full effects only", asyn
   flushSync();
   assert.ok(!document.querySelector(".hero-art .fan.float"), "the fan is still at reduced effects");
 });
+
+test("a code typed on the home page opens its invite", async () => {
+  await mountHome();
+  const form = document.querySelector<HTMLFormElement>("form.join-code");
+  assert.ok(form, "no join form");
+  const box = form.querySelector("input") as HTMLInputElement;
+  box.value = "abc-234";
+  box.dispatchEvent(new Event("input", { bubbles: true }));
+  const { flushSync } = await import("svelte");
+  flushSync();
+  form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  assert.equal(location.pathname, "/join/ABC234");
+});
+
+test("the six boxes of the home form are required", async () => {
+  await mountHome();
+  const boxes = [...document.querySelectorAll<HTMLInputElement>("form.join-code input")];
+  assert.equal(boxes.length, 6);
+  assert.ok(boxes.every((box) => box.required));
+});

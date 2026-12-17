@@ -21,6 +21,8 @@ export const hr: Dictionary = {
   "Deal in.": "Podijeli karte.",
   "Quick game": "Brza igra",
   "Play now": "Igraj odmah",
+  "Have a code?": "Imaš kod?",
+  "Join table": "Pridruži se stolu",
   "Bring the crew": "Pozovi ekipu",
   "Learn the basics": "Nauči osnove",
   "Tutorial": "Vodič",

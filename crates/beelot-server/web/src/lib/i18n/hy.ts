@@ -36,6 +36,7 @@ export const hy: Dictionary = {
   "⚡ Jump in instantly": "⚡ Միացիր անմիջապես",
   "Customise": "Հարմարեցնել",
   "Play now": "Խաղալ հիմա",
+  "Have a code?": "Կոդ ունե՞ք։",
   "Quick game": "Արագ խաղ",
   "Grab a seat and take on three lively bots.": "Նստիր սեղանի շուրջ և մրցիր երեք աշխույժ բոտերի դեմ։",
   "Bring the crew": "Բեր թիմը",

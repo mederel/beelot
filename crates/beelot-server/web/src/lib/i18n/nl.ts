@@ -37,6 +37,7 @@ export const nl: Dictionary = {
   "⚡ Jump in instantly": "⚡ Speel meteen",
   "Customise": "Aanpassen",
   "Play now": "Nu spelen",
+  "Have a code?": "Heb je een code?",
   "Quick game": "Snel spel",
   "Grab a seat and take on three lively bots.": "Ga zitten en neem het op tegen drie levendige bots.",
   "Bring the crew": "Breng je maten mee",

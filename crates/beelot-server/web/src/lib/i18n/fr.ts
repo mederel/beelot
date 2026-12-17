@@ -37,6 +37,7 @@ export const fr: Dictionary = {
   "⚡ Jump in instantly": "⚡ Jouez tout de suite",
   "Customise": "Personnaliser",
   "Play now": "Jouer maintenant",
+  "Have a code?": "Vous avez un code ?",
   "Quick game": "Partie rapide",
   "Grab a seat and take on three lively bots.": "Prenez place face à trois bots pleins d'entrain.",
   "Bring the crew": "Réunissez la bande",

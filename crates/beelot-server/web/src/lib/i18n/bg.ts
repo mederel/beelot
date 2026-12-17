@@ -37,6 +37,7 @@ export const bg: Dictionary = {
   "⚡ Jump in instantly": "⚡ Влезте веднага",
   "Customise": "Персонализиране",
   "Play now": "Играйте сега",
+  "Have a code?": "Имате код?",
   "Quick game": "Бърза игра",
   "Grab a seat and take on three lively bots.": "Седнете и излезте срещу трима енергични бота.",
   "Bring the crew": "Съберете компанията",

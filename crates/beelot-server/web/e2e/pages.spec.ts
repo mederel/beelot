@@ -52,3 +52,29 @@ test("the invitation code boxes keep a deleted character deleted", async ({ page
   await page.keyboard.press("Backspace");
   expect(await boxes.evaluateAll((all) => all.map((box) => (box as HTMLInputElement).value || "_").join(""))).toBe("AB_234");
 });
+
+test("a friend joins by typing the code on the home page", async ({ page, browser }, testInfo) => {
+  await page.goto("/online/private/new", { waitUntil: "networkidle" });
+  await page.locator('dialog input[name="playerName"]').fill("Ana");
+  await page.locator('dialog button[type="submit"]').click();
+  await expect(page.locator("section.lobby")).toBeVisible();
+  const code = (await page.locator("section.lobby .code").textContent()) ?? "";
+
+  const { viewport, hasTouch, isMobile, deviceScaleFactor, userAgent } = testInfo.project.use;
+  const context = await browser.newContext({ viewport, hasTouch, isMobile, deviceScaleFactor, userAgent, locale: "en-US", extraHTTPHeaders: { "X-Forwarded-For": "10.252.0.1" } });
+  try {
+    await context.addInitScript(() => localStorage.setItem("beelot.language", "en"));
+    const friend = await context.newPage();
+    await friend.goto("/", { waitUntil: "networkidle" });
+    const boxes = friend.locator("form.join-code input");
+    await boxes.first().click();
+    await friend.keyboard.type(code.toLowerCase());
+    await friend.locator("form.join-code").getByRole("button", { name: "Join table" }).click();
+    await expect(friend).toHaveURL(/\/online\/private$/);
+    await friend.locator('input[name="playerName"]').fill("Benoit");
+    await friend.getByRole("button", { name: "Join table" }).click();
+    for (const lobby of [friend, page]) await expect(lobby.locator("section.lobby .seat:not(.empty)")).toHaveCount(2);
+  } finally {
+    await context.close();
+  }
+});

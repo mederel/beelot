@@ -39,6 +39,7 @@ export const ar: Dictionary = {
   "⚡ Jump in instantly": "⚡ انضم فورًا",
   "Customise": "خصّص",
   "Play now": "العب الآن",
+  "Have a code?": "لديك رمز؟",
   "Quick game": "لعبة سريعة",
   "Grab a seat and take on three lively bots.": "خذ مقعدًا وواجه ثلاثة بوتات نشيطين.",
   "Bring the crew": "اجمع أصدقاءك",

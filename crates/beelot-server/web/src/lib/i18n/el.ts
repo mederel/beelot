@@ -37,6 +37,7 @@ export const el: Dictionary = {
   "⚡ Jump in instantly": "⚡ Μπες αμέσως",
   "Customise": "Προσαρμογή",
   "Play now": "Παίξε τώρα",
+  "Have a code?": "Έχεις κωδικό;",
   "Quick game": "Γρήγορο παιχνίδι",
   "Grab a seat and take on three lively bots.": "Πάρε μια θέση και αντιμετώπισε τρία ζωηρά μποτ.",
   "Bring the crew": "Φέρε την παρέα",
