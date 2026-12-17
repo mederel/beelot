@@ -1,5 +1,4 @@
-// The bee is drawn with gradients that other elements reference by id. Several bees live in one page (the logo of the nav,
-// which is hidden on a phone, and the bees of the home page), so each one needs its own ids: a copy that shares the
+// The bee is drawn with gradients that other elements reference by id. Several bees live in one page (the bees of the home page), so each one needs its own ids: a copy that shares the
 // first one's ids loses its gradients when that first copy sits in a hidden element, and the bee turns black.
 import assert from "node:assert/strict";
 import { afterEach, test } from "vitest";

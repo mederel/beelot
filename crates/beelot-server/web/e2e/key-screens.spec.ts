@@ -2,6 +2,7 @@
 // clipped, nothing overlapping, touch targets of 44 px. The tables are the recorded snapshots of tests/contract, served from the
 // page's side (mock.ts), so that a state like the match end is reached in one step and is the same on every run and every size.
 // The tests that play a real round (solo-round, auction-layout) call the same helper on the live game.
+import { tabs } from "../src/lib/models/routes";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
 import { expectPlayedCardsVisible, TABLE } from "./table-layout";
@@ -876,18 +877,24 @@ test.describe("the key screens in Arabic", () => {
   });
 });
 
-// The bee next to the name is the brand mark of the favicon and the README (US-267): the rail's on a wide screen, the
-// home header's on a narrow one.
+// The bee next to the name is the brand mark of the favicon and the README (US-267): the rail's on every tab of a wide
+// screen, the home header's on a narrow one.
 test("the name has the brand mark beside it, at the top left", async ({ page }) => {
   await serveApi(page);
-  await page.goto("/", { waitUntil: "networkidle" });
-  const mark = page.locator(".logo img:visible");
-  await expect(mark).toHaveCount(1);
-  await expect(mark).toHaveAttribute("src", "/favicon.svg");
-  expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  const box = await mark.boundingBox();
   const width = page.viewportSize()?.width ?? 0;
-  expect(box?.width).toBeGreaterThan(20);
-  expect(box?.x).toBeLessThan(width / 4);
-  expect(box?.y).toBeLessThan(120);
+  for (const { href } of tabs) {
+    await page.goto(href, { waitUntil: "networkidle" });
+    const names = page.locator(".logo:visible");
+    if (width >= 1024 || href === "/") await expect(names, href).toHaveCount(1);
+    else await expect(names, href).toHaveCount(0);
+    if ((await names.count()) === 0) continue;
+    const mark = names.locator("img");
+    await expect(mark, href).toBeVisible();
+    await expect(mark, href).toHaveAttribute("src", "/favicon.svg");
+    expect(await mark.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), href).toBe(true);
+    const box = await mark.boundingBox();
+    expect(box?.width, href).toBeGreaterThan(20);
+    expect(box?.x, href).toBeLessThan(width / 4);
+    expect(box?.y, href).toBeLessThan(120);
+  }
 });

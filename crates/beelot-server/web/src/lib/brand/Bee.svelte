@@ -3,7 +3,7 @@
   // effects, and a small smile.
   let { size = "3rem", flutter = true, class: extra = "" }: { size?: string; flutter?: boolean; class?: string } = $props();
   // Each bee has its own gradient ids: the page holds several bees, and a copy that shares another's ids loses its
-  // gradients when that copy sits in a hidden element (the nav's logo on a phone), so it renders black.
+  // gradients when that copy sits in a hidden element (on a narrow screen, say), so it renders black.
   const uid = $props.id();
 </script>
 
