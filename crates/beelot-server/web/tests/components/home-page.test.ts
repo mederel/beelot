@@ -92,3 +92,18 @@ test("the six boxes of the home form are required", async () => {
   assert.equal(boxes.length, 6);
   assert.ok(boxes.every((box) => box.required));
 });
+
+// A browser cuts a paste at the box's maxlength before `input` fires, so the boxes read the clipboard themselves.
+for (const pasted of ["ABC-234", " abc 234 "]) {
+  test(`pasting "${pasted}" fills all six boxes`, async () => {
+    await mountHome();
+    const boxes = [...document.querySelectorAll<HTMLInputElement>("form.join-code input")];
+    const paste = new Event("paste", { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, "clipboardData", { value: { getData: () => pasted } });
+    boxes[0]?.dispatchEvent(paste);
+    const { flushSync } = await import("svelte");
+    flushSync();
+    assert.ok(paste.defaultPrevented, "the browser still pastes its cut text");
+    assert.equal(boxes.map((box) => box.value).join(""), "ABC234");
+  });
+}
