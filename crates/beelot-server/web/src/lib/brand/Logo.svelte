@@ -1,11 +1,11 @@
 <script lang="ts">
-  // The wordmark: the bee and "beelot" in Bricolage, honey on night. Live text, so it is crisp at every size.
-  import Bee from "./Bee.svelte";
+  // The wordmark: the brand mark of the favicon and the README, and "beelot" in Bricolage, honey on night. Live text, so it
+  // is crisp at every size. The mark is an image (US-267): the file's gradient ids cannot clash with another copy's.
   let { size = "md" }: { size?: "sm" | "md" | "lg" } = $props();
 </script>
 
 <span class="logo {size}">
-  <Bee size="1.35em" flutter={size === "lg"} />
+  <img class="mark" src="/favicon.svg" alt="" />
   <span class="word">beelot</span>
 </span>
 
@@ -18,6 +18,10 @@
     font-weight: 800;
     letter-spacing: -0.045em;
     line-height: 1;
+  }
+  .mark {
+    width: 1.35em;
+    height: 1.35em;
   }
   .sm {
     font-size: 1.35rem;
