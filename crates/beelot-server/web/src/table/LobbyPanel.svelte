@@ -2,7 +2,7 @@
   // The online lobby (US-121): the invitation code to copy or share, the seats (sit in an empty one), the owner's friends to
   // invite (US-070), the table's rules for the owner (timer, announcements, spectators, tout-atout, target), the summary,
   // and ready, start, start with bots, or leave a public table while it looks for players.
-  import { Check, Copy, Link2, Share2, UserPlus, Bot, Wifi, WifiOff } from "@lucide/svelte";
+  import { Check, Copy, Link2, QrCode as QrIcon, Share2, UserPlus, Bot, Wifi, WifiOff } from "@lucide/svelte";
   import { fly } from "$lib/ui/motion";
   import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
   import { friends, inviteFriend } from "$lib/stores/friends.svelte";
@@ -11,6 +11,8 @@
   import { settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
+  import QrCode from "$lib/ui/QrCode.svelte";
+  import Sheet from "$lib/ui/Sheet.svelte";
   import Avatar from "$lib/avatars/Avatar.svelte";
   import type { TableGame } from "./game.svelte";
   import type { ClassicRules, KlaverjasRules, PilottaRules } from "$lib/api/types";
@@ -20,6 +22,7 @@
   const model = $derived(lobby.model);
   let copied = $state(false);
   let linkCopied = $state(false);
+  let showQr = $state(false);
   let invited = $state<string[]>([]);
 
   async function copy() {
@@ -89,12 +92,20 @@
       <div class="code-actions">
         <Button size="sm" variant="secondary" onclick={copy}>{#if copied}<Check size={16} aria-hidden="true" />{t("Copied")}{:else}<Copy size={16} aria-hidden="true" />{t("Copy")}{/if}</Button>
         <Button size="sm" variant="secondary" onclick={copyLink}>{#if linkCopied}<Check size={16} aria-hidden="true" />{t("Copied")}{:else}<Link2 size={16} aria-hidden="true" />{t("Copy link")}{/if}</Button>
+        <Button size="sm" variant="secondary" onclick={() => (showQr = true)}><QrIcon size={16} aria-hidden="true" />{t("QR code")}</Button>
         {#if typeof navigator !== "undefined" && "share" in navigator}
           <Button size="sm" variant="secondary" onclick={share}><Share2 size={16} aria-hidden="true" />{t("Share")}</Button>
         {/if}
       </div>
     </div>
   {/if}
+
+  <Sheet bind:open={showQr} variant="dialog" backCloses labelledby="qr-title">
+    <div class="qr">
+      <h2 id="qr-title">{t("Scan to join this table")}</h2>
+      <QrCode text={inviteLinkUrl(location.origin, model.code)} label={t("QR code")} />
+    </div>
+  </Sheet>
 
   <div class="seats" aria-label={t("Seats")}>
     {#each model.seats as seat (seat.position)}
@@ -249,6 +260,14 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+  }
+  .qr {
+    display: grid;
+    gap: 1rem;
+    text-align: center;
+  }
+  .qr h2 {
+    padding-inline: 2.5rem;
   }
   .seats {
     display: grid;
