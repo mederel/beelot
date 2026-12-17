@@ -971,6 +971,20 @@ async fn joining_with_a_wrong_code_is_refused() {
     assert_eq!(error["message"], "The invitation code is invalid.");
 }
 
+#[tokio::test]
+async fn a_full_table_refuses_its_code() {
+    let (app, _) = app();
+    let (_, code) = private(&app, "Ana", "CONTREE").await;
+    for name in ["Benoit", "Chloe", "David"] {
+        join(&app, &code, name).await;
+    }
+    let body = json!({"code": code, "playerName": "Eve"});
+    let (status, error) = call(&app, json_request("POST", "/api/tables/join", None, body)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(error["code"], "table-full");
+    assert!(error.get("playerToken").is_none(), "{error}");
+}
+
 // MatchmakingControllerTest
 
 #[tokio::test]
