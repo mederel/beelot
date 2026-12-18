@@ -214,12 +214,13 @@ impl SamplingStrategy {
         };
         let mut totals = vec![0i64; legal.len()];
         let mut squares = vec![0i128; legal.len()];
+        let mut kept = vec![0i64; legal.len()];
         let mut solved = 0;
         while solved < samples && in_time() {
             let Some(hands) = deal_with(view, &memory, &prior, &mut random) else {
                 break;
             };
-            let mut scores = vec![0i64; legal.len()];
+            let mut scores = vec![(0i64, 0i64); legal.len()];
             let mut complete = true;
             let mut index = 0;
             while index < legal.len() && complete {
@@ -230,9 +231,15 @@ impl SamplingStrategy {
             if !complete {
                 break;
             }
-            for ((total, square), score) in totals.iter_mut().zip(&mut squares).zip(&scores) {
+            for (((total, square), held), (score, own)) in totals
+                .iter_mut()
+                .zip(&mut squares)
+                .zip(&mut kept)
+                .zip(&scores)
+            {
                 *total = total.wrapping_add(*score);
                 *square += i128::from(*score) * i128::from(*score);
+                *held = held.wrapping_add(*own);
             }
             solved += 1;
         }
@@ -240,26 +247,38 @@ impl SamplingStrategy {
             return (self.rules.choose_card(view), 0);
         }
         (
-            legal[best_index(&totals, &squares, solved, self.style.risk_weight())],
+            legal[best_index(&totals, &squares, &kept, solved, self.style.risk_weight())],
             solved,
         )
     }
 }
 
 /// The card with the best average score over the samples, plus the risk weight times the
-/// standard deviation of its scores; the first of equals.
-fn best_index(totals: &[i64], squares: &[i128], solved: usize, risk: f64) -> usize {
+/// standard deviation of its scores. Cards that score alike keep the most card points for the
+/// bot's team (issue #695): a failed contract scores the same whatever the cards are worth, so
+/// the points the team keeps decide. The first of the rest.
+fn best_index(totals: &[i64], squares: &[i128], kept: &[i64], solved: usize, risk: f64) -> usize {
     let value = |index: usize| {
         let mean = totals[index] as f64 / solved as f64;
         let variance = squares[index] as f64 / solved as f64 - mean * mean;
         mean + risk * variance.max(0.0).sqrt()
     };
     let better = |index: usize, best: usize| {
-        if risk == 0.0 {
+        let (ahead, behind) = if risk == 0.0 {
             // The totals compare exactly.
-            totals[index] > totals[best]
+            (totals[index], totals[best])
         } else {
-            value(index) > value(best)
+            // The values are floats: the points break only a tie of values.
+            let (a, b) = (value(index), value(best));
+            if a != b {
+                return a > b;
+            }
+            (0, 0)
+        };
+        if ahead != behind {
+            ahead > behind
+        } else {
+            kept[index] > kept[best]
         }
     };
     (1..totals.len()).fold(
@@ -399,13 +418,14 @@ fn allows(seat: Seat, card: Card, view: &PlayView, memory: &CardMemory) -> bool 
     seat != view.seat && !memory.shown_void(seat, card.suit)
 }
 
-/// The score difference the bot's team can force in the sample after playing the card.
+/// The score difference the bot's team can force in the sample after playing the card, and the card
+/// points the team keeps there (they break a tie between cards that score alike).
 fn score(
     view: &PlayView,
     hands: &[Vec<Card>; 4],
     card: Card,
     solver: &mut DoubleDummySolver,
-) -> i64 {
+) -> (i64, i64) {
     let mut remaining = hands.clone();
     let own = &mut remaining[view.seat];
     if let Some(index) = own.iter().position(|&held| held == card) {
@@ -429,11 +449,19 @@ fn score(
         first_leader: view.seat,
         direction: view.direction,
     });
-    outcome(
-        view,
-        hands,
-        solution.north_south_points,
-        solution.east_west_points,
+    let kept = if view.seat.is_multiple_of(2) {
+        solution.north_south_points
+    } else {
+        solution.east_west_points
+    };
+    (
+        outcome(
+            view,
+            hands,
+            solution.north_south_points,
+            solution.east_west_points,
+        ),
+        i64::from(kept),
     )
 }
 
@@ -863,7 +891,7 @@ mod tests {
         let totals = [first, second].map(|samples| samples.iter().sum());
         let squares = [first, second]
             .map(|samples| samples.iter().map(|&score| i128::from(score * score)).sum());
-        best_index(&totals, &squares, 2, risk)
+        best_index(&totals, &squares, &[0, 0], 2, risk)
     }
 
     #[test]
@@ -874,9 +902,26 @@ mod tests {
     }
 
     #[test]
+    fn a_tie_keeps_the_card_that_keeps_the_points() {
+        // Issue #695: a lost contract scores alike for every card, so the points the team keeps decide.
+        for risk in [0.0, -0.15, 0.15] {
+            assert_eq!(
+                best_index(&[-252, -252], &[0, 0], &[49, 60], 1, risk),
+                1,
+                "the card that keeps the ace's points, at risk {risk}"
+            );
+        }
+        assert_eq!(
+            best_index(&[-252, -250], &[0, 0], &[49, 60], 1, 0.0),
+            1,
+            "a better score still wins"
+        );
+    }
+
+    #[test]
     fn one_sample_has_no_spread() {
         for risk in [-0.15, 0.15] {
-            assert_eq!(best_index(&[10, 20], &[100, 400], 1, risk), 1);
+            assert_eq!(best_index(&[10, 20], &[100, 400], &[0, 0], 1, risk), 1);
         }
     }
 
@@ -1016,6 +1061,57 @@ mod tests {
         assert_eq!(
             fingerprint(&view),
             start.wrapping_mul(0x9E3779B97F4A7C15_u64 as i64) ^ (31 * 65)
+        );
+    }
+
+    /// Issue #695: at trick 6 the Challenging bot (seat 2) is void in clubs and trumps, holds ♠A ♠7 ♦8, and its
+    /// opponents win the trick. Discarding the ♠A gives them 11 points and loses the ace that wins the last spade trick.
+    #[test]
+    fn a_bot_does_not_discard_its_ace_onto_a_trick_its_opponents_win() {
+        let seed: i64 = -8957457535913285579;
+        let mut bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+        bidding.pass(0).unwrap();
+        bidding.bid(1, 80, Trump::Spades).unwrap();
+        bidding.bid(2, 90, Trump::Hearts).unwrap();
+        bidding.coinche(3).unwrap();
+        while bidding.completed_board().is_none() {
+            let seat = bidding.active_seat();
+            bidding.pass(seat).unwrap();
+        }
+        let mut board = bidding.into_board().unwrap();
+
+        let tricks = [
+            [(0, "7C"), (1, "AC"), (2, "KC"), (3, "9C")],
+            [(1, "8C"), (2, "8H"), (3, "QC"), (0, "JC")],
+            [(2, "7D"), (3, "AD"), (0, "9D"), (1, "KD")],
+            [(3, "10H"), (0, "9S"), (1, "7H"), (2, "JH")],
+            [(2, "QH"), (3, "9H"), (0, "JD"), (1, "KH")],
+        ];
+        for trick in tricks {
+            for (seat, code) in trick {
+                board.play(seat, card(code), false).unwrap();
+            }
+            if board.reviewing_completed_trick() {
+                board.continue_after_trick().unwrap();
+            }
+        }
+        // Trick 6: its opponents' cards, then the bot's own turn.
+        for (seat, code) in [(3, "10C"), (0, "QD"), (1, "JS")] {
+            board.play(seat, card(code), false).unwrap();
+        }
+        let view = board.play_view(2);
+        let mut held = view.hand.clone();
+        held.sort_by_key(|card| card.to_string());
+        let mut expected = cards("AS 7S 8D");
+        expected.sort_by_key(|card| card.to_string());
+        assert_eq!(held, expected, "the bot's last three cards");
+
+        let bot = SamplingStrategy::with_settings(seed, 50, None, 1);
+        let choice = bot.choose_card(&view);
+        assert_ne!(
+            choice,
+            card("AS"),
+            "the bot gave its sure ace to the opponents"
         );
     }
 }
