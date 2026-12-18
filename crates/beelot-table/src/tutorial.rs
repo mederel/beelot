@@ -447,8 +447,8 @@ static BIDDING_LESSONS: [BiddingLesson; 6] = [
     BiddingLesson {
         id: "coinche",
         variant: Variant::Contree,
-        dealer: 1,
-        seed: 162,
+        dealer: 0,
+        seed: 166,
         calls: &[AuctionDecision::Coinche],
         teaches: AuctionReason::Coinche,
         contract_made: false,
