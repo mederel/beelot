@@ -123,6 +123,12 @@ pub enum Event {
         mistake: Option<Mistake>,
     },
     TrickCollected,
+    /// The last trick of a round, which the board plays for the seats once the trick before it is collected (their
+    /// one card each, from the leader on). Logged after the collection so that the record shows every trick; a replay
+    /// reaches the same cards without it.
+    LastTrickPlayed {
+        plays: Vec<(usize, Card)>,
+    },
     /// The solo player took their last card back.
     CardTakenBack,
     RematchAsked {
