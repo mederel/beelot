@@ -979,6 +979,25 @@ impl GameBoard {
         self.completed_tricks
     }
 
+    /// The cards that `continue_after_trick` plays for the seats, in the order it plays them, once the trick before
+    /// the last one is collected. Empty otherwise.
+    pub fn last_trick_plays(&self) -> Vec<(Seat, Card)> {
+        if !self.reviewing
+            || self.round_result.is_some()
+            || self.completed_tricks + 1 != self.tricks_per_round()
+        {
+            return Vec::new();
+        }
+        let mut seat = self.next_leader;
+        (0..self.seats())
+            .map(|_| {
+                let play = (seat, self.hands[seat][0]);
+                seat = self.direction().next(seat, self.seats());
+                play
+            })
+            .collect()
+    }
+
     pub fn next_leader(&self) -> Seat {
         self.next_leader
     }

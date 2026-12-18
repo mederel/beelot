@@ -286,6 +286,22 @@ pub fn deals(entries: &[Entry]) -> Vec<Deal> {
                     deal.tricks.push(std::mem::take(&mut trick));
                 }
             }
+            // The last trick, played by the board once the one before it was collected (the trick buffer is empty).
+            Event::LastTrickPlayed { plays } => {
+                if let Some(deal) = deals.last_mut() {
+                    deal.tricks.push(
+                        plays
+                            .iter()
+                            .map(|&(seat, card)| Played {
+                                seat,
+                                card: card.to_string(),
+                                declare: false,
+                                by_bot: true,
+                            })
+                            .collect(),
+                    );
+                }
+            }
             _ => {}
         }
     }

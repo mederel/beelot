@@ -1405,6 +1405,8 @@ impl Table {
                 self.record_round_if_complete(at);
                 self.give_seats_back(at);
             }
+            // The board played these cards when the trick before was collected: nothing more to do.
+            Event::LastTrickPlayed { .. } => {}
             Event::CardTakenBack => {
                 let point = self
                     .game
@@ -1760,7 +1762,7 @@ impl Table {
             Action::ContinueTrick => {
                 self.seat_of(actor)?;
                 self.started_board()?;
-                self.emit(now, Event::TrickCollected)?;
+                self.collect_trick_event(now)?;
                 self.drive_bots(now)?;
             }
             Action::NextRound => {
@@ -1974,7 +1976,7 @@ impl Table {
                 && self.simulating()
             {
                 // The bots play a bidding lesson's round without waiting for anyone to look at each trick.
-                self.emit(now, Event::TrickCollected)?;
+                self.collect_trick_event(now)?;
                 continue;
             }
             if board.round_result().is_some()
@@ -1999,6 +2001,20 @@ impl Table {
                     mistake,
                 },
             )?;
+        }
+        Ok(())
+    }
+
+    /// Collects the trick on show. On the last trick the board plays the round's last cards for the seats, which the
+    /// log records right after the collection.
+    fn collect_trick_event(&mut self, now: OffsetDateTime) -> Result<(), Refusal> {
+        let plays = self
+            .board()
+            .map(|board| board.last_trick_plays())
+            .unwrap_or_default();
+        self.emit(now, Event::TrickCollected)?;
+        if !plays.is_empty() {
+            self.emit(now, Event::LastTrickPlayed { plays })?;
         }
         Ok(())
     }
@@ -2324,7 +2340,7 @@ impl Table {
         if !board.reviewing_completed_trick() || board.completed_tricks() != expected_tricks {
             return None;
         }
-        self.emit(now, Event::TrickCollected).ok()?;
+        self.collect_trick_event(now).ok()?;
         if let Err(error) = self.drive_bots(now) {
             tracing::warn!(table = %self.id, %error, "the bots could not play after the trick");
         }

@@ -109,3 +109,24 @@ fn a_changed_summary_or_an_unknown_format_is_refused() {
     other.format = "beelot-debug-9".into();
     assert!(other.check().is_err());
 }
+
+#[test]
+fn every_deal_shows_all_its_tricks() {
+    // The last trick is played by the board, not by a player: the file must still show its four cards (issues #690
+    // and #697).
+    for variant in [Variant::Contree, Variant::Klaverjas] {
+        let accounts = [(); 4].map(|()| Uuid::new_v4());
+        let table = finished_match(variant, &accounts);
+        let file = DebugFile::of(&table, Some(0), T0, "1.0.0");
+        assert!(!file.summary.deals.is_empty());
+        for (number, deal) in file.summary.deals.iter().enumerate() {
+            let sizes: Vec<usize> = deal.tricks.iter().map(Vec::len).collect();
+            assert_eq!(
+                sizes,
+                vec![4; 8],
+                "{variant:?}: the tricks of deal {number}"
+            );
+        }
+        file.check().unwrap();
+    }
+}
