@@ -20,7 +20,7 @@ use super::bid_rollout;
 use super::load::{self, Decision, DecisionKind, Search};
 use super::memory::CardMemory;
 use super::prior::Prior;
-use super::rule_based::RuleBasedStrategy;
+use super::rule_based::{RuleBasedStrategy, holds};
 use super::solver::{DoubleDummySolver, Position};
 use super::style::Style;
 use crate::bidding::{AuctionDecision, AuctionView};
@@ -305,6 +305,9 @@ impl BotStrategy for SamplingStrategy {
         {
             return self.rules.choose_card(view);
         }
+        if let Some(ace) = sure_ace_lead(view) {
+            return ace;
+        }
         let started = Instant::now();
         let search = Search::begin();
         let samples = search.samples(self.samples, MIN_LOADED_SAMPLES);
@@ -325,6 +328,21 @@ impl BotStrategy for SamplingStrategy {
         });
         card
     }
+}
+
+/// The sure ace of a plain suit that the bot leads with, if it holds one: no opponent can beat it
+/// nor trump it. Sampling scores the leads on average, and a sure ace can score below a lower card
+/// in a few samples, so it is cashed before it can be lost to a discard (issue #696).
+fn sure_ace_lead(view: &PlayView) -> Option<Card> {
+    if !view.current_trick.is_empty() {
+        return None;
+    }
+    let memory = CardMemory::new(view);
+    view.legal_cards.iter().copied().find(|card| {
+        card.rank == Rank::Ace
+            && !view.trump.is_trump(card.suit)
+            && holds(*card, card.suit, 3, view, &memory)
+    })
 }
 
 /// Deals the unseen cards to the other three seats: each seat first receives the cards it revealed
@@ -1113,5 +1131,51 @@ mod tests {
             card("AS"),
             "the bot gave its sure ace to the opponents"
         );
+    }
+
+    /// Issue #696: at trick 3 the Challenging declarer (seat 2) leads with ♥J Q, ♠A 7, ♦8 7, and its
+    /// opponents hold ♠K and ♠J 10 8, so its ♠A is a sure winner. It must not lead the ♦7 into the
+    /// opponents' ♦A and ♦K.
+    #[test]
+    fn a_declarer_cashes_its_sure_ace_on_lead() {
+        let seed: i64 = -8957457535913285579;
+        let mut bidding = BiddingState::new(Variant::Contree, 3, Box::new(SplitMix64::new(seed)));
+        bidding.pass(0).unwrap();
+        bidding.bid(1, 80, Trump::Spades).unwrap();
+        bidding.bid(2, 90, Trump::Hearts).unwrap();
+        bidding.coinche(3).unwrap();
+        while bidding.completed_board().is_none() {
+            let seat = bidding.active_seat();
+            bidding.pass(seat).unwrap();
+        }
+        let mut board = bidding.into_board().unwrap();
+
+        let tricks = [
+            [(0, "7C"), (1, "AC"), (2, "KC"), (3, "9C")],
+            [(1, "8C"), (2, "8H"), (3, "QC"), (0, "JC")],
+        ];
+        for trick in tricks {
+            for (seat, code) in trick {
+                board.play(seat, card(code), false).unwrap();
+            }
+            if board.reviewing_completed_trick() {
+                board.continue_after_trick().unwrap();
+            }
+        }
+        let view = board.play_view(2);
+        let mut held = view.hand.clone();
+        held.sort_by_key(|card| card.to_string());
+        let mut expected = cards("JH QH AS 7S 8D 7D");
+        expected.sort_by_key(|card| card.to_string());
+        assert_eq!(held, expected, "the bot's cards on trick 3");
+
+        for bot_seed in 0..12_i64 {
+            let bot = SamplingStrategy::with_settings(bot_seed * 7919 + 3, 50, None, 1);
+            assert_eq!(
+                bot.choose_card(&view),
+                card("AS"),
+                "the declarer leads its sure ace whatever the sample"
+            );
+        }
     }
 }
