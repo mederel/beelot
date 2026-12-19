@@ -266,6 +266,7 @@ test.describe("the table", () => {
     await openTable(page, fixture("round_over_with_announcements"), `/play/bot/game/${TABLE_ID}`);
     const result = page.locator("section.result");
     await expect(result).toBeVisible();
+    await expectResultTitleClear(page);
     await expectLayout(page, "the round result", TABLE);
     await result.getByRole("button", { name: /review round/i }).click();
     await expect(page.getByRole("dialog", { name: /review round/i })).toBeVisible();
