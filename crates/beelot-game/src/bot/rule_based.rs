@@ -817,7 +817,7 @@ pub fn support_raise(hand: &[Card], suit: Suit) -> i32 {
 /// Whether the card, winning a trick led in the given suit, stays the winner: none of the
 /// opponents among the given number of seats still to play after the bot may hold a card that
 /// beats it.
-fn holds(
+pub(crate) fn holds(
     winner: Card,
     lead: Suit,
     players_after: usize,
