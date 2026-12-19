@@ -216,7 +216,7 @@
     "currentPlayerIndex": 0,
     "currentTrick": [
       {
-        "rank": "10",
+        "rank": "Q",
         "suit": "HEARTS",
         "symbol": "♥"
       },
@@ -227,11 +227,11 @@
       },
       {
         "rank": "A",
-        "suit": "SPADES",
-        "symbol": "♠"
+        "suit": "CLUBS",
+        "symbol": "♣"
       },
       {
-        "rank": "K",
+        "rank": "A",
         "suit": "HEARTS",
         "symbol": "♥"
       }
@@ -241,11 +241,11 @@
     "declarers": [],
     "declaringPlayerIndex": 2,
     "declaringTeam": "North–South",
-    "eastWestScore": 56,
+    "eastWestScore": 77,
     "hand": [],
     "illegalCards": [],
     "legalCards": [],
-    "northSouthScore": 126,
+    "northSouthScore": 105,
     "ownAnnouncements": [],
     "recontra": false,
     "revealedAnnouncements": [
@@ -395,19 +395,19 @@
         }
       ],
       "capotTeam": null,
-      "contractMade": true,
+      "contractMade": false,
       "eastWestAnnouncements": 0,
-      "eastWestAwarded": 56,
+      "eastWestAwarded": 302,
       "eastWestBeloteBonus": 0,
-      "eastWestBid": 0,
-      "eastWestCardPoints": 56,
-      "eastWestDixDeDer": 0,
+      "eastWestBid": 120,
+      "eastWestCardPoints": 67,
+      "eastWestDixDeDer": 10,
       "northSouthAnnouncements": 20,
-      "northSouthAwarded": 246,
+      "northSouthAwarded": 0,
       "northSouthBeloteBonus": 0,
-      "northSouthBid": 120,
-      "northSouthCardPoints": 96,
-      "northSouthDixDeDer": 10,
+      "northSouthBid": 0,
+      "northSouthCardPoints": 85,
+      "northSouthDixDeDer": 0,
       "review": [
         {
           "cards": [
@@ -577,9 +577,9 @@
             },
             {
               "card": {
-                "rank": "A",
-                "suit": "HEARTS",
-                "symbol": "♥"
+                "rank": "K",
+                "suit": "CLUBS",
+                "symbol": "♣"
               },
               "seat": 1
             },
@@ -592,18 +592,10 @@
               "seat": 2
             }
           ],
-          "winner": 1
+          "winner": 2
         },
         {
           "cards": [
-            {
-              "card": {
-                "rank": "K",
-                "suit": "CLUBS",
-                "symbol": "♣"
-              },
-              "seat": 1
-            },
             {
               "card": {
                 "rank": "8",
@@ -627,6 +619,14 @@
                 "symbol": "♣"
               },
               "seat": 0
+            },
+            {
+              "card": {
+                "rank": "10",
+                "suit": "CLUBS",
+                "symbol": "♣"
+              },
+              "seat": 1
             }
           ],
           "winner": 1
@@ -635,15 +635,15 @@
           "cards": [
             {
               "card": {
-                "rank": "10",
-                "suit": "CLUBS",
-                "symbol": "♣"
+                "rank": "K",
+                "suit": "HEARTS",
+                "symbol": "♥"
               },
               "seat": 1
             },
             {
               "card": {
-                "rank": "Q",
+                "rank": "10",
                 "suit": "HEARTS",
                 "symbol": "♥"
               },
@@ -660,8 +660,8 @@
             {
               "card": {
                 "rank": "A",
-                "suit": "CLUBS",
-                "symbol": "♣"
+                "suit": "SPADES",
+                "symbol": "♠"
               },
               "seat": 0
             }
@@ -672,7 +672,7 @@
           "cards": [
             {
               "card": {
-                "rank": "10",
+                "rank": "Q",
                 "suit": "HEARTS",
                 "symbol": "♥"
               },
@@ -689,21 +689,21 @@
             {
               "card": {
                 "rank": "A",
-                "suit": "SPADES",
-                "symbol": "♠"
+                "suit": "CLUBS",
+                "symbol": "♣"
               },
               "seat": 0
             },
             {
               "card": {
-                "rank": "K",
+                "rank": "A",
                 "suit": "HEARTS",
                 "symbol": "♥"
               },
               "seat": 1
             }
           ],
-          "winner": 2
+          "winner": 1
         }
       ]
     },
@@ -735,7 +735,7 @@
     ],
     "trickPoints": 28,
     "trickRoem": 0,
-    "trickWinner": "Luc",
+    "trickWinner": "Camille",
     "trump": "Hearts",
     "variant": "CONTREE"
   },
@@ -743,8 +743,8 @@
   "kind": "LOCAL",
   "match": {
     "complete": false,
-    "eastWest": 56,
-    "northSouth": 246,
+    "eastWest": 302,
+    "northSouth": 0,
     "target": 1000,
     "winner": null
   },

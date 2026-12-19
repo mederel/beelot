@@ -20,7 +20,7 @@ use super::bid_rollout;
 use super::load::{self, Decision, DecisionKind, Search};
 use super::memory::CardMemory;
 use super::prior::Prior;
-use super::rule_based::{RuleBasedStrategy, holds, plain_ten};
+use super::rule_based::{RuleBasedStrategy, holds, keeping_trumps_in_defence, plain_ten};
 use super::solver::{DoubleDummySolver, Position};
 use super::style::Style;
 use crate::bidding::{AuctionDecision, AuctionView};
@@ -309,9 +309,8 @@ impl BotStrategy for SamplingStrategy {
         if let Some(ace) = sure_ace_lead(view) {
             return ace;
         }
-        let legal: Vec<Card> = legal
-            .iter()
-            .copied()
+        let legal: Vec<Card> = keeping_trumps_in_defence(view, legal)
+            .into_iter()
             .filter(|&card| !gambles_a_ten(view, card))
             .collect();
         let started = Instant::now();
