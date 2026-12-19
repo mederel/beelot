@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Beelot — Complete experience remake wireframes and mockups</title>
+<style>
+  :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#eef2f7;font-synthesis:none}
+  *{box-sizing:border-box}body{margin:0}button,input{font:inherit}a{color:#0e5a4c}
+  .gallery-header{padding:22px max(20px,calc((100vw - 1280px)/2));background:#173f35;color:#fff}.gallery-header strong{display:block;font-size:25px}.gallery-header span{color:#c7ddd5}
+  .gallery-nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;padding:10px max(20px,calc((100vw - 1280px)/2));background:#fffdf8;border-bottom:1px solid #d8d0c2}.gallery-nav a{padding:7px 10px;border-radius:8px;background:#e4ece7;color:#173f35;text-decoration:none;font-size:13px;font-weight:700}
+  main{max-width:1280px;margin:auto;padding:24px 20px 50px}.gallery-section{scroll-margin-top:80px;margin-bottom:34px;padding:24px;border:1px solid #d5dde8;border-radius:18px;background:#fff;box-shadow:0 8px 24px #1720330b}.gallery-section>h2:first-child{margin-top:0}.subtitle{color:#64748b}.artifact-links{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.artifact-links a{padding:10px 13px;border-radius:9px;background:#173f35;color:#fff;text-decoration:none;font-weight:700}.artifact-note{padding:12px 14px;border-left:4px solid #f2b84b;background:#fff8e7;color:#17231f}
+  .ia-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}.ia-card{padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.ia-card strong{display:block;margin-bottom:5px;color:#0e5a4c}.ia-card p{margin:0;color:#475569;font-size:14px}.ia-flow{padding:14px;border-radius:12px;background:#173f35;color:#fff;font-weight:800;text-align:center}.ia-notes{line-height:1.55}.gallery-footer{max-width:1280px;margin:auto;padding:0 20px 30px;color:#64748b;font-size:13px}
+  .cards{display:grid;gap:14px}.card{min-width:0;padding:14px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.options{display:grid;gap:12px}.option{display:flex;gap:12px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}.option .letter{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#173f35;color:#fff;font-weight:800}.option .content{min-width:0;flex:1}.mock-nav{padding:10px;border-radius:9px;background:#e2e8f0;color:#0f172a}.mock-button{display:inline-block;padding:9px 12px;border-radius:8px;background:#0f172a;color:#fff}.mock-input{display:block;width:100%;padding:9px;border:1px solid #94a3b8;border-radius:8px}.placeholder{padding:20px;border:1px dashed #94a3b8;color:#64748b}.section{margin:16px 0}.label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#64748b}.vd-option{cursor:default!important}
+  .fg-choice strong,.fg-choice small{display:block}.fg-choice small{margin-top:3px}
+  pre{max-width:100%;overflow:auto;white-space:pre-wrap}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}img{max-width:100%}
+  @media(max-width:640px){main{padding:14px 10px 30px}.gallery-section{padding:14px;border-radius:12px}.gallery-nav{position:static}.gallery-header{padding:18px 20px}}
+  @media print{.gallery-nav{display:none}.gallery-section{break-inside:avoid;box-shadow:none}body{background:#fff}main{max-width:none}}
+</style>
+</head>
+<body>
+<header class="gallery-header"><strong>♦ Beelot · Complete experience remake</strong><span>Approved wireframes and high-fidelity mockups · 2026-12-19</span></header>
+<nav class="gallery-nav" aria-label="Mockup sections"><a href="#overview">IA</a><a href="#first-game">First game</a><a href="#table">Table</a><a href="#hubs">Player hubs</a><a href="#visual-directions">Three looks</a><a href="#design-system">Design system</a><a href="#public">Public site</a><a href="#operator">Operator</a></nav>
+<main>
+<section class="gallery-section" id="overview">
+  <h2>1 · Approved information architecture</h2>
+  <p class="subtitle">Five clear destinations, one-tap play and full-screen utilities. This is a static design artifact: controls illustrate the proposal and are not a working app.</p>
+  <div class="artifact-links"><a href="2026-12-19-complete-experience-remake-design.md">Program specification</a><a href="2026-12-19-first-game-funnel-design.md">First implementation slice</a></div>
+  <div class="ia-grid">
+    <div class="ia-card"><strong>Play</strong><p>Deal now · Repeat last setup · Resume · Game library · Pass &amp; play · Learn</p></div>
+    <div class="ia-card"><strong>Tables</strong><p>Quick match · Private create/join/watch · Friends · Invites · Open tables</p></div>
+    <div class="ia-card"><strong>Daily</strong><p>Today’s deal · Goals/streak · Result · Today/yesterday board</p></div>
+    <div class="ia-card"><strong>Progress</strong><p>Stats · Ratings · Mistakes · Matches · Season rankings</p></div>
+    <div class="ia-card"><strong>Me</strong><p>Account · Settings · Privacy · Data · Help · About</p></div>
+  </div>
+  <div class="ia-flow">Visit → Deal now → Dealing → Auction → First card</div>
+  <ul class="ia-notes"><li>Rules and Help remain utilities from Play and the table, not a sixth tab.</li><li>Deal now uses the last successful setup or Classic Belote defaults on a first visit; Choose game opens the full flow.</li><li>Existing URLs remain aliases, the table stays full-screen, and Learn/Rules never disappear.</li><li>One design system supports Club, Hive and Café; clubs/tournaments UI remains deferred to its own later story.</li></ul>
+</section>
+<section class="gallery-section" id="first-game">
+
+<style>
+  .fg-flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 22px;font-weight:700}.fg-flow span{padding:8px 12px;border:1px solid #cbd5e1;border-radius:999px;background:#fff}.fg-flow b{color:#64748b}
+  .fg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start}.fg-item{min-width:0}.fg-item>h3{margin:0 0 8px;font-size:1rem}.fg-item>p{font-size:.82rem;color:#64748b;min-height:2.5em}
+  .fg-phone{width:100%;max-width:280px;min-height:570px;margin:auto;padding:12px;border:3px solid #334155;border-radius:28px;background:#f8fafc;color:#0f172a;box-shadow:0 12px 28px #0f172a18;font-size:11px}.fg-head{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 12px;font-weight:800;font-size:15px}.fg-online{font-size:9px;color:#047857;font-weight:600}
+  .fg-hero{position:relative;overflow:hidden;padding:16px;border-radius:16px;background:#e2e8f0;min-height:104px}.fg-hero strong{display:block;max-width:150px;font-size:20px;line-height:1.05}.fg-hero small{display:block;margin-top:8px;color:#475569}.fg-cards{position:absolute;right:8px;bottom:-12px;font-size:35px;letter-spacing:-15px;transform:rotate(-10deg);color:#334155}
+  .fg-card{display:block;margin-top:10px;padding:12px;border:1px solid #cbd5e1;border-radius:14px;background:#fff}.fg-card.emphasis{border:2px solid #0f172a}.fg-label{display:block;color:#64748b;font-size:8px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}.fg-card strong{display:block;margin:4px 0;font-size:14px}.fg-card small{color:#64748b}.fg-button{display:block;width:100%;box-sizing:border-box;margin-top:9px;padding:11px 8px;border:0;border-radius:10px;background:#0f172a;color:#fff;text-align:center;font-weight:800}.fg-button.secondary{margin-top:6px;padding:7px;background:#e2e8f0;color:#0f172a}.fg-button.honey{background:#f5b942;color:#1f2937}.fg-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.fg-row div{padding:9px 3px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;text-align:center;font-weight:700}.fg-section-title{margin:14px 2px 0;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}.fg-game{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid #e2e8f0}.fg-game small{display:block;color:#64748b}.fg-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:12px;padding:8px 3px;border-radius:12px;background:#e2e8f0;text-align:center;font-size:8px;font-weight:700}.fg-nav .active{padding:4px 0;border-radius:7px;background:#0f172a;color:#fff}.fg-search{padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#64748b}.fg-chips{display:flex;gap:5px;margin:9px 0}.fg-chips span{padding:5px 8px;border-radius:999px;background:#e2e8f0;font-size:9px}.fg-chips .selected{background:#0f172a;color:#fff}.fg-choice{margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}.fg-choice.selected{border:2px solid #0f172a}.fg-segment{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}.fg-segment span{padding:8px 2px;border-radius:8px;background:#e2e8f0;text-align:center;font-size:9px}.fg-segment .selected{background:#0f172a;color:#fff}.fg-note{margin-top:20px;padding:16px;border-left:4px solid #0f172a;background:#f1f5f9}.fg-note li{margin:6px 0}
+</style>
+
+<h2>2 · The first-game funnel</h2>
+<p class="subtitle">Wireframe proposal for the approved five-destination IA. The default path removes Setup entirely; customization is always one tap away.</p>
+
+<div class="fg-flow"><span>Visit</span><b>→</b><span><strong>Deal now</strong></span><b>→</b><span>Dealing…</span><b>→</b><span>Auction</span><b>→</b><span>First card</span></div>
+
+<div class="fg-grid">
+  <div class="fg-item">
+    <h3>Play · first visit</h3>
+    <p>No account, no forced tutorial and no setup sheet before the first deal.</p>
+    <div class="fg-phone">
+      <div class="fg-head"><span>♣ Beelot</span><span class="fg-online">● 128 online</span></div>
+      <div class="fg-hero"><strong>Your table is ready.</strong><small>Free · no account needed</small><div class="fg-cards">A♥ K♠</div></div>
+      <div class="fg-card emphasis"><span class="fg-label">Start with the classic</span><strong>Classic Belote</strong><small>3 relaxed bots · first to 1,000</small><div class="fg-button honey">Deal now →</div><div class="fg-button secondary">Choose game</div></div>
+      <div class="fg-row"><div>□<br>Daily</div><div>⇆<br>Pass &amp; play</div><div>♟<br>Tables</div></div>
+      <div class="fg-section-title">Learn when you want</div>
+      <div class="fg-card"><strong>New to Belote?</strong><small>Three-minute coached lesson →</small></div>
+      <div class="fg-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="fg-item">
+    <h3>Play · returning player</h3>
+    <p>Resume is visible without hiding the ability to start a new game. The usual setup is one tap.</p>
+    <div class="fg-phone">
+      <div class="fg-head"><span>♣ Beelot</span><span class="fg-online">● 128 online</span></div>
+      <div class="fg-card emphasis"><span class="fg-label">In progress · trick 3 of 8</span><strong>Contrée</strong><small>Your team 640 · Their team 520</small><div class="fg-button">Resume match →</div></div>
+      <div class="fg-card"><span class="fg-label">Your usual table · latest Recent success</span><strong>Klaverjas</strong><small>Solo · Amsterdam · first to 1,500</small><div class="fg-button honey">Deal now →</div><div class="fg-button secondary">Choose game</div></div>
+      <div class="fg-row"><div>□<br>Daily · 4 day streak</div><div>⇆<br>Pass &amp; play</div><div>♟<br>Tables</div></div>
+      <div class="fg-section-title">Recent games</div>
+      <div class="fg-game"><span><strong>Klaverjas</strong><small>Solo · Amsterdam · 4 players</small></span><span>→</span></div>
+      <div class="fg-game"><span><strong>Schieber</strong><small>Pass &amp; play · Swiss deck · 4 players</small></span><span>→</span></div>
+      <div class="fg-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="fg-item">
+    <h3>Choose game · step 1</h3>
+    <p>Search, recents and favorites replace eleven equal-weight radio cards. Every variant remains available.</p>
+    <div class="fg-phone">
+      <div class="fg-head"><span>← Play</span><span>Choose game</span><span>?</span></div>
+      <div class="fg-search">⌕ Search Belote, Jass, Klaverjas…</div>
+      <div class="fg-chips"><span class="selected">All 11</span><span>Recent</span><span>Favorites</span><span>2 players</span></div>
+      <div class="fg-choice selected"><strong>✓ Classic Belote</strong><small>4 players · classic auction</small></div>
+      <div class="fg-choice"><strong>Contrée</strong><small>4 players · 80–160 · coinche</small></div>
+      <div class="fg-choice"><strong>Klaverjas</strong><small>4 players · Amsterdam / Rotterdam</small></div>
+      <div class="fg-choice"><strong>Schieber</strong><small>4 players · Swiss Jass</small></div>
+      <div class="fg-choice"><strong>Klaberjass</strong><small>2 players</small></div>
+      <div class="fg-choice"><strong>Coiffeur · Differenzler · more…</strong><small>Regional rules and variants</small></div>
+      <div class="fg-button">Continue with Classic Belote →</div>
+    </div>
+  </div>
+
+  <div class="fg-item">
+    <h3>Table setup · step 2</h3>
+    <p>Only meaningful choices remain. Advanced rules stay collapsed; memory is per variant and mode.</p>
+    <div class="fg-phone">
+      <div class="fg-head"><span>← Games</span><span>Table setup</span><span>?</span></div>
+      <div class="fg-card emphasis"><span class="fg-label">Selected game</span><strong>Contrée</strong><small>Change →</small></div>
+      <div class="fg-section-title">How will you play?</div>
+      <div class="fg-segment"><span class="selected">Solo</span><span>Pass &amp; play</span><span>Private</span></div>
+      <div class="fg-card"><span class="fg-label">Bots</span><strong>Relaxed · Challenging</strong><small>Choose the opposition</small></div>
+      <div class="fg-card"><span class="fg-label">Match target</span><strong>500 · 1,000 · 1,500 · 2,000</strong></div>
+      <div class="fg-card"><strong>＋ More rules</strong><small>Announcements, variant options, timer…</small></div>
+      <div class="fg-card"><strong>Remember for Contrée · Solo</strong><small>Used by Deal now next time</small></div>
+      <div class="fg-button honey">Deal the cards →</div>
+      <div class="fg-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="fg-note">
+  <strong>Behavior that makes this flow safe</strong>
+  <ul>
+    <li><strong>Deal now</strong> creates the game directly with the last successful setup, or Classic Belote defaults on a first visit. <strong>Choose game</strong> is the two-step path above.</li>
+    <li>Existing <strong>/play/bot</strong>, <strong>/play/local</strong> and <strong>/online/private/new</strong> links open the equivalent setup path; old bookmarks never break.</li>
+    <li>A resumable table is never silently abandoned. Quick match or a new private table asks before replacing an active seat.</li>
+    <li>Dealing, connection failure and retry states appear on the table itself—never as a blank interstitial. Tutorial and sign-in stay optional.</li>
+  </ul>
+</div>
+
+</section>
+<section class="gallery-section" id="table">
+
+<style>
+  .tb-flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:16px 0 22px;font-weight:700}.tb-flow span{padding:7px 10px;border:1px solid #cbd5e1;border-radius:999px;background:#fff}.tb-flow b{color:#64748b}
+  .tb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start}.tb-item{min-width:0}.tb-item>h3{margin:0 0 8px;font-size:1rem}.tb-item>p{font-size:.82rem;color:#64748b;min-height:2.5em}
+  .tb-phone{width:100%;max-width:270px;min-height:550px;margin:auto;padding:11px;border:3px solid #334155;border-radius:27px;background:#f8fafc;color:#0f172a;box-shadow:0 12px 28px #0f172a18;font-size:10px}.tb-top{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:3px 1px 9px;font-weight:800}.tb-score{padding:7px 2px;border-radius:8px;background:#e2e8f0;text-align:center;font-weight:800}.tb-score small{display:block;font-size:8px;color:#64748b}.tb-stage{display:grid;grid-template-columns:1fr 1.35fr 1fr;grid-template-rows:auto 1fr auto;gap:6px;min-height:265px;padding:10px;border-radius:16px;background:#dbe5e1}.tb-seat{padding:7px 4px;border:1px solid #94a3b8;border-radius:10px;background:#fff;text-align:center}.tb-seat small{display:block;color:#64748b}.tb-seat.north{grid-column:2}.tb-seat.west{grid-column:1;grid-row:2}.tb-seat.east{grid-column:3;grid-row:2}.tb-seat.south{grid-column:2;grid-row:3}.tb-trick{grid-column:2;grid-row:2;display:grid;place-items:center;min-height:90px}.tb-cards{font-size:25px;letter-spacing:-8px;white-space:nowrap}.tb-mini-cards{font-size:15px;letter-spacing:-4px}.tb-status{margin:8px 1px;padding:8px;border-radius:8px;background:#e2e8f0;text-align:center;font-weight:700}.tb-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px}.tb-actions span{padding:8px 2px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;text-align:center;font-weight:700}.tb-hand{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:74px;margin-top:6px}.tb-hand span{display:grid;place-items:center;width:25px;height:52px;border:1px solid #64748b;border-radius:4px;background:#fff;font-size:13px}.tb-hand .legal{transform:translateY(-9px);border:2px solid #0f172a}.tb-button{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:11px 7px;border:0;border-radius:9px;background:#0f172a;color:#fff;text-align:center;font-weight:800}.tb-button.secondary{margin-top:5px;padding:7px;background:#e2e8f0;color:#0f172a}.tb-button.honey{background:#f5b942;color:#1f2937}.tb-card{display:block;margin-top:8px;padding:10px;border:1px solid #cbd5e1;border-radius:11px;background:#fff}.tb-card strong{display:block;margin:3px 0;font-size:13px}.tb-card small{color:#64748b}.tb-label{color:#64748b;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.tb-sheet{margin:8px -3px -3px;padding:12px;border:2px solid #334155;border-radius:18px 18px 20px 20px;background:#fff}.tb-sheet h4{margin:0 0 8px;font-size:14px}.tb-options{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:7px 0}.tb-options span{padding:7px 2px;border-radius:7px;background:#e2e8f0;text-align:center}.tb-options .selected{background:#0f172a;color:#fff}.tb-history{padding:7px;border-radius:7px;background:#f1f5f9;color:#475569}.tb-result{ margin-top:22px;padding:16px;border:2px solid #334155;border-radius:18px;background:#fff;text-align:center}.tb-result h4{margin:4px;font-size:20px}.tb-result .big{font-size:28px;font-weight:800}.tb-review{border:2px solid #334155;border-radius:12px;padding:10px;background:#fff}.tb-stepper{display:flex;justify-content:space-between;align-items:center;margin:8px 0}.tb-state-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:18px}.tb-state{padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}.tb-state h4{margin:0 0 6px}.tb-state p{color:#475569}.tb-notes{margin-top:18px;padding:16px;border-left:4px solid #0f172a;background:#f1f5f9}.tb-notes li{margin:6px 0}
+</style>
+
+<h2>3 · One table, every match state</h2>
+<p class="subtitle">The navigation disappears during play. Lobby, auction, result and review are layers of one continuous table—not separate competing pages.</p>
+
+<div class="tb-flow"><span>Lobby</span><b>→</b><span>Auction</span><b>→</b><span>Play</span><b>→</b><span>Round result</span><b>→</b><span>Review or next deal</span><b>→</b><span>Match end</span><b>→</b><span>Rematch</span></div>
+
+<div class="tb-grid">
+  <div class="tb-item"><h3>Online lobby</h3><p>The table itself is the lobby. Invite, seats, rules and readiness share one screen.</p>
+    <div class="tb-phone"><div class="tb-top"><span>☰</span><span>Private table</span><span>?</span></div>
+      <div class="tb-card"><span class="tb-label">Invite friends</span><strong>ABC123</strong><small>Copy · Share · QR code</small></div>
+      <div class="tb-stage"><div class="tb-seat north"><strong>Open seat</strong><small>Sit here</small></div><div class="tb-seat west"><strong>Anna</strong><small>Ready ✓</small></div><div class="tb-trick"><strong>Contrée</strong><br>1,000 points</div><div class="tb-seat east"><strong>Open seat</strong><small>Bot available</small></div><div class="tb-seat south"><strong>You</strong><small>Ready ✓</small></div></div>
+      <div class="tb-card"><strong>Table rules⌄</strong><small>30s timer · spectators off · announcements on</small></div>
+      <div class="tb-button">Start table →</div><div class="tb-button secondary">Fill open seats with bots</div>
+    </div>
+  </div>
+
+  <div class="tb-item"><h3>Auction</h3><p>A sheet over the visible table and hand. Each variant keeps its own legal actions and explanations.</p>
+    <div class="tb-phone"><div class="tb-top"><span>☰</span><span>Contrée · auction</span><span>?</span></div>
+      <div class="tb-stage" style="min-height:190px;opacity:.72"><div class="tb-seat north"><strong>Luc</strong><small>Thinking…</small></div><div class="tb-seat west"><strong>Anna</strong><small>80 ♦</small></div><div class="tb-trick"><div class="tb-cards">A♥</div><small>Upturned card</small></div><div class="tb-seat east"><strong>Manon</strong><small>Pass</small></div><div class="tb-seat south"><strong>You</strong><small>8 cards</small></div></div>
+      <div class="tb-sheet"><h4>Your call</h4><div class="tb-history">Anna: 80 ♦ · Luc: pass · Manon: pass</div><div class="tb-options"><span>80</span><span>90</span><span class="selected">100</span><span>110</span></div><div class="tb-options"><span>♠</span><span class="selected">♥</span><span>♦</span><span>♣</span></div><div class="tb-button honey">Bid 100 ♥ →</div><div class="tb-actions"><span>Pass</span><span>Take ♥</span><span>Hint</span></div><small>Coinche appears only when legal; every disabled action explains why.</small></div>
+    </div>
+  </div>
+
+  <div class="tb-item"><h3>Play</h3><p>Scores, seats, trick and hand stay visible together. Legal cards rise; the current instruction is explicit.</p>
+    <div class="tb-phone"><div class="tb-top"><span>☰</span><span>Trick 3 / 8</span><span>●</span></div><div class="tb-score">Us 640 <small>first to 1,000</small> Them 520</div>
+      <div class="tb-stage"><div class="tb-seat north"><strong>Luc</strong><small>5 cards · ♣ dealer</small></div><div class="tb-seat west"><strong>Anna</strong><small>4 cards · your team</small></div><div class="tb-trick"><div><div class="tb-cards tb-mini-cards">K♥</div><div class="tb-cards tb-mini-cards">7♠ A♣</div></div></div><div class="tb-seat east"><strong>Manon</strong><small>4 cards</small></div><div class="tb-seat south"><strong>You</strong><small>Contract 100 ♥</small></div></div>
+      <div class="tb-status">Your turn · follow hearts</div><div class="tb-actions"><span>💡 Hint</span><span>♢ Declare</span><span>😀 React</span></div><div class="tb-hand"><span class="legal">A♥</span><span class="legal">K♥</span><span>9♠</span><span>J♣</span><span>10♦</span><span>Q♠</span><span>8♣</span><span>7♥</span></div>
+    </div>
+  </div>
+
+  <div class="tb-item"><h3>Round result</h3><p>The outcome and next action come first. Details and review never push the primary action off-screen.</p>
+    <div class="tb-phone"><div class="tb-top"><span>Round 4</span><span>Contrée</span><span>☰</span></div><div class="tb-score">Us 760 <small>first to 1,000</small> Them 520</div>
+      <div class="tb-result"><span class="tb-label">Contract 100 ♥</span><h4>Contract made ✓</h4><div class="big">+120</div><p>Tricks 92 · Belote 20 · announcements 8</p></div>
+      <div class="tb-card"><strong>Score details⌄</strong><small>Contract, tricks, declarations and bonuses</small></div><div class="tb-button honey">Deal next round →</div><div class="tb-button secondary">Review this round</div><div class="tb-button secondary">Results</div>
+    </div>
+  </div>
+
+  <div class="tb-item"><h3>Round review</h3><p>A focused full-screen replay with every hand, per-card reasons and a shareable hand.</p>
+    <div class="tb-phone"><div class="tb-top"><span>← Result</span><span>Round review</span><span>↗</span></div><div class="tb-stepper"><span>← Previous</span><strong>Trick 3 / 8</strong><span>Next →</span></div>
+      <div class="tb-stage" style="min-height:220px"><div class="tb-seat north"><strong>Luc</strong><small class="tb-mini-cards">A♠ 10♠</small></div><div class="tb-seat west"><strong>Anna</strong><small class="tb-mini-cards">K♥ 9♥</small></div><div class="tb-trick"><div class="tb-cards tb-mini-cards">K♠<br>A♣<br>7♥</div></div><div class="tb-seat east"><strong>Manon</strong><small class="tb-mini-cards">Q♠ J♣</small></div><div class="tb-seat south"><strong>You</strong><small class="tb-mini-cards">K♠ 8♦</small></div></div>
+      <div class="tb-review"><strong>Your K♠ cost your team 14 points.</strong><p>A♠ was better. The other players followed spades; Luc’s A♠ won the trick.</p><span>Why did Luc play A♠? →</span></div><div class="tb-button">Next trick →</div><div class="tb-button secondary">Share this hand</div>
+    </div>
+  </div>
+
+  <div class="tb-item"><h3>Match end</h3><p>One primary rematch action; secondary utilities move into an overflow menu instead of competing for attention.</p>
+    <div class="tb-phone"><div class="tb-top"><span>Match complete</span><span>☰</span></div><div class="tb-result"><div class="big">🏆</div><span class="tb-label">First to 1,000</span><h4>Your team wins</h4><div class="big">1,020 – 880</div><p>8 rounds · biggest round +162 · 2 belotes</p></div>
+      <div class="tb-button honey">Rematch →</div><div class="tb-button secondary">Back to Play</div><div class="tb-card"><strong>Save your stats</strong><small>Optional passkey · no email · dismiss</small></div><div class="tb-card"><strong>More⌄</strong><small>View table · New game · Download · Feedback · Report</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="tb-state-grid">
+  <div class="tb-state"><h4>Pass &amp; play handoff</h4><p><strong>Pass the device to Anna.</strong> Her cards stay covered until she taps <strong>“I’m Anna — show my hand.”</strong></p></div>
+  <div class="tb-state"><h4>Leave confirmation</h4><p><strong>Leave this table?</strong> Explain bot takeover or seat loss before confirming. <strong>Stay</strong> and <strong>Leave</strong> are equally clear; exit returns to Play, not Setup.</p></div>
+  <div class="tb-state"><h4>Reconnect / missed moves</h4><p><strong>Connection lost. Your table is safe.</strong> Show missed moves and <strong>Reconnect now</strong> inline; never discard the match.</p></div>
+</div>
+
+<div class="tb-notes"><strong>Responsive and interaction rules</strong><ul>
+  <li><strong>Interaction:</strong> tap once to lift a card, tap again to play; keyboard Enter/Space and swipe remain available. Illegal cards explain the rule instead of only shaking.</li>
+  <li><strong>Phone portrait:</strong> no tab bar or floating account button; primary actions sit above the hand. <strong>Landscape:</strong> compact header, flatter hand and an unobstructed central trick.</li>
+  <li><strong>Desktop:</strong> centred stage with an optional side panel for reactions and match details. <strong>Spectators</strong> get a read-only view with a clear badge.</li>
+  <li><strong>Variant coverage:</strong> take/suit/bid/coinche, contra/recontra, schieben, Coiffeur slate and Differenzler prediction use the same shell and state model. Large text, RTL and long variant names are layout cases, not exceptions.</li>
+</ul></div>
+
+</section>
+<section class="gallery-section" id="hubs">
+
+<style>
+  .hb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:start;margin-top:20px}.hb-item{min-width:0}.hb-item>h3{margin:0 0 8px;font-size:1rem}.hb-item>p{font-size:.82rem;color:#64748b;min-height:2.5em}
+  .hb-phone{width:100%;max-width:270px;min-height:550px;margin:auto;padding:11px;border:3px solid #334155;border-radius:27px;background:#f8fafc;color:#0f172a;box-shadow:0 12px 28px #0f172a18;font-size:10px}.hb-head{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 12px;font-size:16px;font-weight:800}.hb-segment{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:10px;background:#e2e8f0}.hb-segment span{padding:8px 2px;border-radius:7px;text-align:center;font-weight:700}.hb-segment .selected{background:#0f172a;color:#fff}.hb-card{display:block;margin-top:10px;padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}.hb-card.emphasis{border:2px solid #0f172a}.hb-card strong{display:block;margin:3px 0;font-size:13px}.hb-card small{color:#64748b}.hb-label{color:#64748b;font-size:8px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.hb-button{display:block;width:100%;box-sizing:border-box;margin-top:9px;padding:11px 7px;border:0;border-radius:9px;background:#0f172a;color:#fff;text-align:center;font-weight:800}.hb-button.secondary{margin-top:5px;padding:7px;background:#e2e8f0;color:#0f172a}.hb-button.honey{background:#f5b942;color:#1f2937}.hb-code{display:flex;gap:4px;margin:9px 0}.hb-code span{display:grid;place-items:center;width:28px;height:34px;border:1px solid #94a3b8;border-radius:6px;background:#fff;font-size:15px;font-weight:800}.hb-row{display:flex;justify-content:space-between;gap:8px;padding:10px 2px;border-bottom:1px solid #e2e8f0}.hb-row small{display:block;color:#64748b}.hb-nav{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin-top:12px;padding:8px 3px;border-radius:12px;background:#e2e8f0;text-align:center;font-size:8px;font-weight:700}.hb-nav .active{padding:4px 0;border-radius:7px;background:#0f172a;color:#fff}.hb-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.hb-stat{padding:12px 8px;border:1px solid #cbd5e1;border-radius:11px;background:#fff}.hb-stat strong{display:block;font-size:20px}.hb-stat small{color:#64748b}.hb-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0}.hb-week span{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#e2e8f0;font-weight:800}.hb-week .done{background:#0f172a;color:#fff}.hb-week .today{border:2px solid #0f172a}.hb-settings{padding:0 4px}.hb-settings .hb-row{padding:13px 2px}.hb-lesson{display:flex;gap:8px;align-items:center;padding:10px 2px;border-bottom:1px solid #e2e8f0}.hb-check{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:#e2e8f0;font-weight:800}.hb-check.done{background:#0f172a;color:#fff}.hb-utility{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:20px}.hb-utility section{padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}.hb-utility h3{margin:0 0 7px;font-size:1rem}.hb-utility p,.hb-utility li{color:#475569;font-size:.9rem}.hb-utility li{margin:5px 0}
+</style>
+
+<h2>4 · Every player destination</h2>
+<p class="subtitle">Wireframes for the approved Play / Tables / Daily / Progress / Me structure, plus Learn and full-screen utility views.</p>
+
+<div class="hb-grid">
+  <div class="hb-item"><h3>Tables · Find a game</h3><p>Quick match is direct, but an active seat is never sacrificed silently.</p>
+    <div class="hb-phone"><div class="hb-head"><span>Tables</span><span>?</span></div><div class="hb-segment"><span class="selected">Find game</span><span>Private</span><span>Friends</span></div>
+      <div class="hb-card emphasis"><span class="hb-label">Quick match</span><strong>Contrée⌄</strong><small>Change game · 128 players online</small><div class="hb-button honey">Find a game →</div></div>
+      <div class="hb-card"><strong>Your open tables</strong><div class="hb-row"><span><strong>Private · ABC123</strong><small>2 of 4 seats filled</small></span><span>→</span></div><div class="hb-row"><span><strong>Public · Trick 2/8</strong><small>Your team 82 · Them 61</small></span><span>→</span></div></div>
+      <div class="hb-card"><strong>Active seat? Ask first.</strong><small>If matchmaking would replace a private seat, show “Keep current table” and “Leave and find a game”.</small></div>
+      <div class="hb-nav"><span>Play</span><span class="active">Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="hb-item"><h3>Tables · Private</h3><p>Create, join and watch are peers. Invite codes and open tables stay visible.</p>
+    <div class="hb-phone"><div class="hb-head"><span>Tables</span><span>?</span></div><div class="hb-segment"><span>Find game</span><span class="selected">Private</span><span>Friends</span></div>
+      <div class="hb-button honey">Create a private table →</div>
+      <div class="hb-card"><span class="hb-label">Have an invite?</span><strong>Enter the six-character code</strong><div class="hb-code"><span>A</span><span>B</span><span>C</span><span>1</span><span>2</span><span>3</span></div><div class="hb-button">Join table →</div><div class="hb-button secondary">Watch this table</div></div>
+      <div class="hb-card"><strong>Your open tables</strong><small>Resume a lobby or match, or forget it explicitly.</small></div>
+      <div class="hb-nav"><span>Play</span><span class="active">Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="hb-item"><h3>Daily</h3><p>The deal, streak and board finally share one destination.</p>
+    <div class="hb-phone"><div class="hb-head"><span>Daily deal</span><span>?</span></div><span class="hb-label">4-day streak</span><div class="hb-week"><span class="done">M</span><span class="done">T</span><span class="done">W</span><span class="done today">T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="hb-card emphasis"><span class="hb-label">Today · same hand for everyone</span><strong>Contrée</strong><small>Challenging bots · one attempt</small><div class="hb-button honey">Play today’s deal →</div></div>
+      <div class="hb-card"><strong>Already played? ✓ 132 points</strong><small>Your result and board are ready.</small></div>
+      <div class="hb-segment" style="grid-template-columns:1fr 1fr;margin-top:10px"><span class="selected">Today</span><span>Yesterday</span></div><div class="hb-row"><strong>Your rank · #42</strong><span>132</span></div><div class="hb-row"><span>1 · Camille</span><span>162</span></div><div class="hb-row"><span>2 · Luc</span><span>151</span></div>
+      <div class="hb-nav"><span>Play</span><span>Tables</span><span class="active">Daily</span><span>Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="hb-item"><h3>Progress</h3><p>Statistics are scannable; rankings and matches are peer views, not buried links.<br><code>/stats</code> Overview · <code>/leaderboard</code> Rankings · <code>/stats?panel=matches</code> Matches.</p>
+    <div class="hb-phone"><div class="hb-head"><span>Progress</span><span>?</span></div><div class="hb-segment"><span class="selected">Overview</span><span>Rankings</span><span>Matches</span></div>
+      <div class="hb-card"><strong>Guest mode</strong><small>Sign in only if you want to sync stats. Rankings and Daily stay browsable.</small></div>
+      <div class="hb-stats"><div class="hb-stat"><strong>62%</strong><small>Win rate</small></div><div class="hb-stat"><strong>1512</strong><small>Rating · +24</small></div><div class="hb-stat"><strong>18</strong><small>Contracts made</small></div><div class="hb-stat"><strong>↘ 3</strong><small>Costly cards / week</small></div></div>
+      <div class="hb-card"><strong>Recent matches</strong><div class="hb-row"><span><strong>Contrée · Won</strong><small>1,020–880 · Challenging</small></span><span>Review →</span></div><div class="hb-row"><span><strong>Klaverjas · Lost</strong><small>740–1,000 · Relaxed</small></span><span>Review →</span></div></div>
+      <div class="hb-nav"><span>Play</span><span>Tables</span><span>Daily</span><span class="active">Progress</span><span>Me</span></div>
+    </div>
+  </div>
+
+  <div class="hb-item"><h3>Me</h3><p>Account is optional. Every preference has a permanent, grouped home.</p>
+    <div class="hb-phone"><div class="hb-head"><span>Me</span><span>?</span></div><div class="hb-card emphasis"><span class="hb-label">Playing as</span><strong>Guest · CamilleFan</strong><small>Optional passkey sign-in · no email</small></div>
+      <div class="hb-settings"><div class="hb-row"><strong>Language</strong><span>English ›</span></div><div class="hb-row"><strong>Appearance</strong><span>Club Honey ›</span></div><div class="hb-row"><strong>Sound &amp; haptics</strong><span>On ›</span></div><div class="hb-row"><strong>Table preferences</strong><span>4 settings ›</span></div><div class="hb-row"><strong>Notifications</strong><span>Invites only ›</span></div><div class="hb-row"><strong>Privacy &amp; your data</strong><span>›</span></div><div class="hb-row"><strong>Learn &amp; help</strong><span>›</span></div><div class="hb-row"><strong>About Beelot</strong><span>Version ›</span></div></div>
+      <div class="hb-nav"><span>Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span class="active">Me</span></div>
+    </div>
+  </div>
+
+  <div class="hb-item"><h3>Learn</h3><p>Lessons and rules are two views of one utility, reachable from Play and contextual table Help.</p>
+    <div class="hb-phone"><div class="hb-head"><span>← Play</span><span>Learn</span><span>⌕</span></div><div class="hb-segment" style="grid-template-columns:1fr 1fr"><span class="selected">Lessons</span><span>Rules</span></div>
+      <div class="hb-card emphasis"><span class="hb-label">New to Belote?</span><strong>Start with the basics</strong><small>About 3 minutes · coached cards</small><div class="hb-button honey">Start lesson →</div></div><div class="hb-card"><strong>Your course · 2 of 12 complete</strong><small>Progress saved on this device</small></div>
+      <div class="hb-lesson"><span class="hb-check done">✓</span><span><strong>What a trick is</strong><small>Basics</small></span></div><div class="hb-lesson"><span class="hb-check done">✓</span><span><strong>The trump suit and its jack</strong><small>Basics</small></span></div><div class="hb-lesson"><span class="hb-check">3</span><span><strong>Card points</strong><small>Basics</small></span></div><div class="hb-lesson"><span class="hb-check">4</span><span><strong>Follow suit</strong><small>Basics</small></span></div>
+      <div class="hb-card"><strong>Free game</strong><small>Practice without a lesson objective →</small></div>
+    </div>
+  </div>
+</div>
+
+<div class="hb-utility">
+  <section><h3>Tables · Friends</h3><p>Your friend link with copy/share, incoming requests, online presence and <strong>Invite to table</strong>. <strong>/friends/add/{code}</strong> opens a dedicated confirmation, not a generic redirect chain.</p></section>
+  <section><h3>Progress · Rankings &amp; Matches</h3><ul><li>Variant selector and all-time / quarterly seasons</li><li>Own rank, eligibility explanation and top 50</li><li>Rating history and sparklines</li><li>Recent matches with result and review</li><li>Daily board links to the Daily hub</li></ul></section>
+  <section><h3>Me · Complete settings matrix</h3><p>Ten languages + RTL · display name/avatar · seven themes and unlocks · effects · pace · text size · four card faces · sound · music/volume · vibration · reactions · bot comments · notifications · leaderboard visibility · export · delete · privacy · report · version.</p></section>
+  <section><h3>Learn · Rules</h3><p>Search, card order and every variant reference; works offline. Table Help opens the current variant and legal-card guidance first, with a link to the full reference and relevant lesson.</p></section>
+  <section><h3>Hand replay</h3><p><strong>/hand/{token}</strong> remains full-screen and navigation-free: card-by-card stepper, every hand, <strong>What if?</strong>, explanation and share. It reuses the review player rather than introducing another table implementation.</p></section>
+  <section><h3>Privacy &amp; system states</h3><p>Readable localized policy with effective date and export/delete links. Every hub has loading, empty, offline, error and retry states; no blank screen, invisible destination or sign-in wall around public rankings.</p></section>
+</div>
+
+</section>
+<section class="gallery-section" id="visual-directions">
+<p class="artifact-note"><strong>Exploration record:</strong> all three directions were approved as selectable expressions of one shared system, not three competing implementations. The binding token mapping follows in the next section.</p>
+<style>
+  .vd-intro{display:flex;justify-content:space-between;gap:16px;align-items:start;padding:14px 16px;border-left:4px solid #0f172a;background:#f1f5f9}.vd-list{display:grid;gap:22px;margin-top:20px}.vd-option{display:block!important;max-width:none!important;padding:18px!important;cursor:pointer}.vd-option>h3{margin:0}.vd-subtitle{margin:5px 0 14px;color:#64748b}.vd-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;align-items:center;padding:18px;border-radius:16px;background:var(--stage)}.vd-phone{--radius:18px;position:relative;width:100%;max-width:250px;height:510px;box-sizing:border-box;margin:auto;padding:13px;overflow:hidden;border:3px solid var(--frame);border-radius:30px;background:var(--bg);color:var(--ink);box-shadow:0 16px 35px #0f172a25;font-family:var(--font-ui);font-size:10px}.vd-phone *{box-sizing:border-box}.vd-home{background-image:var(--pattern)}.vd-head{position:relative;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}.vd-logo{display:flex;align-items:center;gap:5px;font-family:var(--font-display);font-size:17px}.vd-bee{display:grid;place-items:center;width:25px;height:25px;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink)}.vd-online{color:var(--muted);font-size:8px}.vd-hero{position:relative;margin-top:14px;padding:8px 2px 14px}.vd-hero h4{position:relative;z-index:1;max-width:170px;margin:0;font-family:var(--font-display);font-size:26px;line-height:1.02;letter-spacing:-.04em}.vd-hero p{position:relative;z-index:1;color:var(--muted)}.vd-fan{position:absolute;right:-4px;bottom:0;transform:rotate(-9deg);font-size:29px;letter-spacing:-13px;color:var(--secondary);opacity:.85}.vd-panel{position:relative;margin-top:9px;padding:12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow)}.vd-panel strong{display:block;margin:3px 0;font-size:13px}.vd-panel small{color:var(--muted)}.vd-label{color:var(--muted);font-size:7px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.vd-button{display:block;margin-top:9px;padding:11px 8px;border-radius:calc(var(--radius) * .65);background:var(--accent);color:var(--accent-ink);text-align:center;font-weight:800}.vd-button.secondary{margin-top:5px;padding:7px;background:var(--soft);color:var(--ink)}.vd-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}.vd-quick span{padding:9px 2px;border:1px solid var(--line);border-radius:calc(var(--radius) * .6);background:var(--panel);text-align:center;font-weight:700}.vd-nav{position:absolute;right:10px;bottom:10px;left:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 3px;border:1px solid var(--line);border-radius:calc(var(--radius) * .8);background:var(--panel);box-shadow:var(--shadow);text-align:center;font-size:7px;font-weight:700}.vd-nav .active{padding:4px 0;border-radius:6px;background:var(--secondary);color:var(--on-secondary)}.vd-table{background:var(--table);color:var(--table-ink);background-image:var(--table-pattern)}.vd-table .vd-head{padding-bottom:8px}.vd-score{margin-bottom:8px;padding:8px;border:1px solid var(--table-line);border-radius:calc(var(--radius) * .6);background:var(--table-panel);text-align:center;font-weight:800}.vd-score small{display:block;color:var(--table-muted);font-size:7px}.vd-stage{display:grid;grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:auto 1fr auto;gap:6px;height:260px;padding:9px;border:1px solid var(--table-line);border-radius:var(--radius);background:var(--table-panel)}.vd-seat{padding:7px 3px;border:1px solid var(--table-line);border-radius:calc(var(--radius) * .55);background:var(--seat);text-align:center}.vd-seat small{display:block;color:var(--table-muted)}.vd-seat.n{grid-column:2}.vd-seat.w{grid-column:1;grid-row:2}.vd-seat.e{grid-column:3;grid-row:2}.vd-seat.s{grid-column:2;grid-row:3}.vd-trick{grid-column:2;grid-row:2;display:grid;place-items:center;text-align:center}.vd-playing-card{display:inline-grid;place-items:center;width:31px;height:44px;margin:2px;border-radius:4px;background:#fffaf0;color:#17142e;box-shadow:0 3px 8px #0004;font-size:16px;font-weight:800;vertical-align:middle}.vd-playing-card.red{color:#c0182f}.vd-status{margin:8px 0;padding:7px;border-radius:7px;background:var(--table-panel);text-align:center;font-weight:700}.vd-hand{position:absolute;right:8px;bottom:12px;left:8px;display:flex;justify-content:center;align-items:flex-end;height:75px}.vd-hand .vd-playing-card{width:25px;height:48px;margin:0 -1px;font-size:12px}.vd-hand .legal{transform:translateY(-9px);border:2px solid var(--accent)}.vd-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;font-size:.9rem}.vd-meta h4{margin:0 0 5px}.vd-meta ul{margin:0;padding-left:18px}.vd-palette{display:flex;gap:6px;align-items:center;margin-top:10px}.vd-dot{width:22px;height:22px;border:1px solid #64748b55;border-radius:50%;background:var(--dot)}.vd-type{font-family:var(--font-display);font-size:1.2rem;font-weight:700}
+  .theme-club{--stage:#e7e0d2;--frame:#173f35;--bg:#f5f0e6;--panel:#fffdf8;--ink:#17231f;--muted:#64736c;--accent:#f2b84b;--accent-ink:#17231f;--secondary:#0e5a4c;--on-secondary:#fff;--soft:#e4ece7;--line:#d8d0c2;--shadow:0 5px 14px #173f3510;--table:#0e4f41;--table-ink:#fff;--table-muted:#c7ddd5;--table-line:#ffffff2b;--table-panel:#ffffff08;--seat:#ffffff12;--pattern:radial-gradient(circle at 90% 10%,#f2b84b25,transparent 38%);--table-pattern:radial-gradient(circle at 50% 45%,#ffffff0b,transparent 55%);--font-display:"Trebuchet MS",sans-serif;--font-ui:Arial,sans-serif}
+  .theme-hive{--stage:#111022;--frame:#8b6cff;--bg:#0b0a14;--panel:#1d1a3acc;--ink:#f6f3ff;--muted:#aaa4cc;--accent:#ffc22e;--accent-ink:#1b1203;--secondary:#8b6cff;--on-secondary:#fff;--soft:#2a2552;--line:#ffffff1c;--shadow:0 8px 24px #0008,inset 0 1px #ffffff12;--table:#15122b;--table-ink:#f6f3ff;--table-muted:#aaa4cc;--table-line:#8b6cff55;--table-panel:#8b6cff0b;--seat:#1d1a3a;--pattern:radial-gradient(circle at 85% 5%,#8b6cff35,transparent 40%),radial-gradient(circle at 5% 45%,#ffc22e18,transparent 35%);--table-pattern:radial-gradient(circle at 50% 45%,#8b6cff22,transparent 58%);--font-display:"Trebuchet MS",sans-serif;--font-ui:Arial,sans-serif}
+  .theme-cafe{--stage:#ddd0b8;--frame:#7a2638;--bg:#f2e8d5;--panel:#fff8ea;--ink:#302521;--muted:#7b6a5c;--accent:#7a2638;--accent-ink:#fff8ea;--secondary:#244d3a;--on-secondary:#fff8ea;--soft:#e7d9bd;--line:#d5c4a5;--shadow:3px 3px 0 #7a263818;--table:#244d3a;--table-ink:#fff8ea;--table-muted:#d8cfb8;--table-line:#d5c4a555;--table-panel:#00000012;--seat:#fff8ea12;--pattern:linear-gradient(135deg,transparent 75%,#7a263809 75%);--table-pattern:repeating-linear-gradient(45deg,transparent,transparent 12px,#ffffff05 12px,#ffffff05 13px);--font-display:Georgia,serif;--font-ui:Arial,sans-serif;--radius:7px}
+  .theme-cafe .vd-phone{border-radius:12px}.theme-cafe .vd-hero h4{letter-spacing:-.02em}.theme-hive .vd-phone{box-shadow:0 0 28px #8b6cff35}.theme-hive .vd-bee{box-shadow:0 0 18px #ffc22e66}
+</style>
+
+<h2>5 · Visual direction — high-fidelity mockups</h2>
+<p class="subtitle">The same approved Home and Table wireframes in three expressions of one shared design system. Club is the default; Hive and Café are selectable alternatives.</p>
+<div class="vd-intro"><div><strong>Approved: Club default · Hive dark · Café editorial</strong><br>All three share components, tokens, accessibility and game behavior; only expression changes.</div><div class="vd-type">Deal in.</div></div>
+
+<div class="cards vd-list">
+  <div class="card vd-option theme-club">
+    <h3>A · The Modern Card Club — default</h3>
+    <p class="vd-subtitle">Warm paper, deep club-green felt and honey gold. Crisp, social and premium without looking like a casino or a generic arcade.</p>
+    <div class="vd-pair">
+      <div class="vd-phone vd-home"><div class="vd-head"><span class="vd-logo"><span class="vd-bee">♦</span>Beelot</span><span class="vd-online">● 128 online</span></div><div class="vd-hero"><h4>Your table<br>is ready.</h4><p>Free · no account needed</p><div class="vd-fan">A♥ K♠</div></div><div class="vd-panel"><span class="vd-label">Your usual table</span><strong>Classic Belote</strong><small>3 relaxed bots · first to 1,000</small><div class="vd-button">Deal now →</div><div class="vd-button secondary">Choose game</div></div><div class="vd-quick"><span>□<br>Daily</span><span>⇆<br>Pass &amp; play</span><span>♟<br>Tables</span></div><div class="vd-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div></div>
+      <div class="vd-phone vd-table"><div class="vd-head"><span>☰</span><span>Classic · Trick 3/8</span><span>?</span></div><div class="vd-score">Us 640 <small>first to 1,000</small> Them 520</div><div class="vd-stage"><div class="vd-seat n"><strong>Luc</strong><small>5 cards</small></div><div class="vd-seat w"><strong>Anna</strong><small>Your team</small></div><div class="vd-trick"><div><span class="vd-playing-card red">K♥</span><span class="vd-playing-card">7♠</span><br><span class="vd-playing-card">A♣</span></div></div><div class="vd-seat e"><strong>Manon</strong><small>4 cards</small></div><div class="vd-seat s"><strong>You</strong><small>100 ♥</small></div></div><div class="vd-status">Your turn · follow hearts</div><div class="vd-hand"><span class="vd-playing-card red legal">A♥</span><span class="vd-playing-card red legal">K♥</span><span class="vd-playing-card">9♠</span><span class="vd-playing-card">J♣</span><span class="vd-playing-card red">10♦</span></div></div>
+    </div>
+    <div class="vd-palette"><span class="vd-dot" style="--dot:#f5f0e6"></span><span class="vd-dot" style="--dot:#0e4f41"></span><span class="vd-dot" style="--dot:#f2b84b"></span><span class="vd-dot" style="--dot:#17231f"></span><span>Paper / club / honey / ink</span></div>
+    <div class="vd-meta"><div><h4>Strengths</h4><ul><li>Excellent daylight and low-vision readability</li><li>Warm, trustworthy acquisition pages</li><li>Distinct from the current dark-purple UI</li></ul></div><div><h4>Watch-outs</h4><ul><li>Less neon immersion at the table</li><li>Requires strict contrast rules across themes</li><li>Motion should be precise, not bouncy</li></ul></div></div>
+  </div>
+
+  <div class="card vd-option theme-hive">
+    <h3>B · Midnight Hive</h3>
+    <p class="vd-subtitle">Indigo glass, electric violet and luminous honey. An energetic, immersive game world with the bee as the hero.</p>
+    <div class="vd-pair">
+      <div class="vd-phone vd-home"><div class="vd-head"><span class="vd-logo"><span class="vd-bee">✦</span>Beelot</span><span class="vd-online">● 128 online</span></div><div class="vd-hero"><h4>Deal in.<br>Light up.</h4><p>Your next table is one tap away</p><div class="vd-fan">A♥ K♠</div></div><div class="vd-panel"><span class="vd-label">Your usual table</span><strong>Classic Belote</strong><small>3 relaxed bots · first to 1,000</small><div class="vd-button">Deal now →</div><div class="vd-button secondary">Choose game</div></div><div class="vd-quick"><span>□<br>Daily</span><span>⇆<br>Pass &amp; play</span><span>♟<br>Tables</span></div><div class="vd-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div></div>
+      <div class="vd-phone vd-table"><div class="vd-head"><span>☰</span><span>Classic · Trick 3/8</span><span>?</span></div><div class="vd-score">Us 640 <small>first to 1,000</small> Them 520</div><div class="vd-stage"><div class="vd-seat n"><strong>Luc</strong><small>5 cards</small></div><div class="vd-seat w"><strong>Anna</strong><small>Your team</small></div><div class="vd-trick"><div><span class="vd-playing-card red">K♥</span><span class="vd-playing-card">7♠</span><br><span class="vd-playing-card">A♣</span></div></div><div class="vd-seat e"><strong>Manon</strong><small>4 cards</small></div><div class="vd-seat s"><strong>You</strong><small>100 ♥</small></div></div><div class="vd-status">Your turn · follow hearts</div><div class="vd-hand"><span class="vd-playing-card red legal">A♥</span><span class="vd-playing-card red legal">K♥</span><span class="vd-playing-card">9♠</span><span class="vd-playing-card">J♣</span><span class="vd-playing-card red">10♦</span></div></div>
+    </div>
+    <div class="vd-palette"><span class="vd-dot" style="--dot:#0b0a14"></span><span class="vd-dot" style="--dot:#1d1a3a"></span><span class="vd-dot" style="--dot:#8b6cff"></span><span class="vd-dot" style="--dot:#ffc22e"></span><span>Night / glass / violet / honey</span></div>
+    <div class="vd-meta"><div><h4>Strengths</h4><ul><li>Strong game energy and celebrations</li><li>Builds on existing theme/music investment</li><li>Immersive full-screen table</li></ul></div><div><h4>Watch-outs</h4><ul><li>Closest to the current Honey Night look</li><li>Glass/glow can hurt readability</li><li>May feel like a generic mobile arcade</li></ul></div></div>
+  </div>
+
+  <div class="card vd-option theme-cafe">
+    <h3>C · The European Café</h3>
+    <p class="vd-subtitle">Cream paper, burgundy ink and forest green. An editorial, print-inspired identity celebrating Belote’s regional heritage.</p>
+    <div class="vd-pair">
+      <div class="vd-phone vd-home"><div class="vd-head"><span class="vd-logo"><span class="vd-bee">♣</span>Beelot</span><span class="vd-online">● 128 online</span></div><div class="vd-hero"><h4>Four seats.<br>One deck.</h4><p>Your table is ready.</p><div class="vd-fan">A♥ K♠</div></div><div class="vd-panel"><span class="vd-label">Your usual table</span><strong>Classic Belote</strong><small>3 relaxed bots · first to 1,000</small><div class="vd-button">Deal now →</div><div class="vd-button secondary">Choose game</div></div><div class="vd-quick"><span>□<br>Daily</span><span>⇆<br>Pass &amp; play</span><span>♟<br>Tables</span></div><div class="vd-nav"><span class="active">Play</span><span>Tables</span><span>Daily</span><span>Progress</span><span>Me</span></div></div>
+      <div class="vd-phone vd-table"><div class="vd-head"><span>☰</span><span>Classic · Trick 3/8</span><span>?</span></div><div class="vd-score">Us 640 <small>first to 1,000</small> Them 520</div><div class="vd-stage"><div class="vd-seat n"><strong>Luc</strong><small>5 cards</small></div><div class="vd-seat w"><strong>Anna</strong><small>Your team</small></div><div class="vd-trick"><div><span class="vd-playing-card red">K♥</span><span class="vd-playing-card">7♠</span><br><span class="vd-playing-card">A♣</span></div></div><div class="vd-seat e"><strong>Manon</strong><small>4 cards</small></div><div class="vd-seat s"><strong>You</strong><small>100 ♥</small></div></div><div class="vd-status">Your turn · follow hearts</div><div class="vd-hand"><span class="vd-playing-card red legal">A♥</span><span class="vd-playing-card red legal">K♥</span><span class="vd-playing-card">9♠</span><span class="vd-playing-card">J♣</span><span class="vd-playing-card red">10♦</span></div></div>
+    </div>
+    <div class="vd-palette"><span class="vd-dot" style="--dot:#f2e8d5"></span><span class="vd-dot" style="--dot:#7a2638"></span><span class="vd-dot" style="--dot:#244d3a"></span><span class="vd-dot" style="--dot:#302521"></span><span>Cream / burgundy / forest / ink</span></div>
+    <div class="vd-meta"><div><h4>Strengths</h4><ul><li>Memorable editorial identity</li><li>Natural home for regional game stories</li><li>Appeals to traditional card-club players</li></ul></div><div><h4>Watch-outs</h4><ul><li>Less playful for social/mobile moments</li><li>Serif multilingual font coverage needs care</li><li>Can feel formal rather than instant</li></ul></div></div>
+  </div>
+</div>
+
+</section>
+<section class="gallery-section" id="design-system">
+
+<style>
+  .ds-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:18px 0;padding:16px;border-radius:14px;background:#0f172a;color:#fff;font-weight:800}.ds-flow span{padding:9px 13px;border:1px solid #ffffff35;border-radius:9px}.ds-flow b{color:#f5b942}.ds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.ds-card{padding:16px;border:1px solid #cbd5e1;border-radius:14px;background:#fff;color:#0f172a}.ds-card h3{margin:0 0 5px}.ds-card p{color:#475569}.ds-sample{margin:14px 0;padding:16px;border-radius:var(--r);background:var(--bg);color:var(--ink);border:1px solid var(--line)}.ds-sample .ds-logo{font-family:var(--font);font-size:22px;font-weight:800}.ds-sample .ds-button{display:inline-block;margin-top:12px;padding:10px 14px;border-radius:calc(var(--r) * .6);background:var(--accent);color:var(--on-accent);font-weight:800}.ds-sample .ds-table{margin-top:12px;padding:14px;border-radius:calc(var(--r) * .7);background:var(--felt);color:#fff;text-align:center}.ds-club{--bg:#f5f0e6;--ink:#17231f;--line:#d8d0c2;--accent:#f2b84b;--on-accent:#17231f;--felt:#0e4f41;--r:18px;--font:"Trebuchet MS",sans-serif}.ds-hive{--bg:#0b0a14;--ink:#f6f3ff;--line:#8b6cff55;--accent:#ffc22e;--on-accent:#1b1203;--felt:#15122b;--r:24px;--font:"Trebuchet MS",sans-serif}.ds-hive .ds-sample{box-shadow:inset 0 0 24px #8b6cff25}.ds-cafe{--bg:#f2e8d5;--ink:#302521;--line:#d5c4a5;--accent:#7a2638;--on-accent:#fff8ea;--felt:#244d3a;--r:7px;--font:Georgia,serif}.ds-swatches{display:flex;gap:5px;margin:10px 0}.ds-swatches span{width:25px;height:25px;border:1px solid #64748b55;border-radius:50%;background:var(--c)}.ds-table-wrap{overflow-x:auto;margin-top:18px}.ds-table{width:100%;border-collapse:collapse;background:#fff;font-size:.9rem}.ds-table th,.ds-table td{padding:10px;border:1px solid #cbd5e1;text-align:left;vertical-align:top}.ds-table th{background:#e2e8f0}.ds-rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}.ds-rules section{padding:14px;border-left:4px solid #0f172a;background:#f1f5f9}.ds-rules h3{margin:0 0 7px;font-size:1rem}.ds-rules li{margin:5px 0}.ds-note{margin-top:16px;padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}
+</style>
+
+<h2>5b · One design system, three looks</h2>
+<p class="subtitle">Themes change expression—never navigation, game behavior, accessibility or component structure.</p>
+
+<div class="ds-flow"><span>Shared tokens</span><b>→</b><span>Shared components</span><b>→</b><span>Shared screen anatomy</span><b>→</b><span>Club / Hive / Café expression</span></div>
+
+<div class="ds-grid">
+  <div class="ds-card"><h3>Club · default</h3><p><strong>Modern Card Club.</strong> Warm paper, deep green felt, honey actions, crisp geometry and quiet precision.</p><div class="ds-sample ds-club"><div class="ds-logo">♦ Beelot</div><div>Your table is ready.</div><div class="ds-button">Deal now →</div><div class="ds-table">Classic · Us 640 — 520 Them</div></div><div class="ds-swatches"><span style="--c:#f5f0e6"></span><span style="--c:#0e4f41"></span><span style="--c:#f2b84b"></span><span style="--c:#17231f"></span></div><strong>Shape:</strong> 16–20px radii · <strong>Motion:</strong> 160–220ms ease-out, 4px lift<br><strong>Type:</strong> Bricolage display + Geist UI</div>
+  <div class="ds-card"><h3>Hive · dark</h3><p><strong>Midnight Hive.</strong> Indigo glass, violet energy, luminous honey and a more expressive game table.</p><div class="ds-sample ds-hive"><div class="ds-logo">✦ Beelot</div><div>Deal in. Light up.</div><div class="ds-button">Deal now →</div><div class="ds-table">Classic · Us 640 — 520 Them</div></div><div class="ds-swatches"><span style="--c:#0b0a14"></span><span style="--c:#1d1a3a"></span><span style="--c:#8b6cff"></span><span style="--c:#ffc22e"></span></div><strong>Shape:</strong> 20–26px radii · <strong>Motion:</strong> 240–360ms spring, glow and particles<br><strong>Type:</strong> Bricolage display + Geist UI</div>
+  <div class="ds-card"><h3>Café · editorial</h3><p><strong>The European Café.</strong> Cream paper, burgundy ink, forest felt and a printed card-club character.</p><div class="ds-sample ds-cafe"><div class="ds-logo">♣ Beelot</div><div>Four seats. One deck.</div><div class="ds-button">Deal now →</div><div class="ds-table">Classic · Us 640 — 520 Them</div></div><div class="ds-swatches"><span style="--c:#f2e8d5"></span><span style="--c:#7a2638"></span><span style="--c:#244d3a"></span><span style="--c:#302521"></span></div><strong>Shape:</strong> 6–10px radii · <strong>Motion:</strong> 120–180ms fade/slide, no bounce<br><strong>Type:</strong> Fraunces display (self-hosted, conditional) + Geist UI</div>
+</div>
+
+<div class="ds-table-wrap"><table class="ds-table"><thead><tr><th>Existing stored key</th><th>New expression</th><th>Family</th><th>Unlock behavior</th></tr></thead><tbody>
+  <tr><td><code>comic</code></td><td><strong>Club Honey</strong> — default for new and existing players on this key</td><td>Modern Card Club</td><td>Free; default key unchanged</td></tr>
+  <tr><td><code>classic-green</code></td><td><strong>Club Green</strong></td><td>Modern Card Club</td><td>Free</td></tr>
+  <tr><td><code>midnight</code></td><td><strong>Hive Neon</strong></td><td>Midnight Hive</td><td>Free</td></tr>
+  <tr><td><code>sunset</code></td><td><strong>Café Dusk</strong></td><td>European Café</td><td>Free</td></tr>
+  <tr><td><code>forest</code></td><td><strong>Café Grove</strong></td><td>European Café</td><td>Earned; key and unlock unchanged</td></tr>
+  <tr><td><code>ruby</code></td><td><strong>Hive Ruby</strong></td><td>Midnight Hive</td><td>Earned; key and unlock unchanged</td></tr>
+  <tr><td><code>gilded</code></td><td><strong>Hive Gold</strong></td><td>Midnight Hive</td><td>Earned; key and unlock unchanged</td></tr>
+</tbody></table></div>
+<p class="ds-note"><strong>No storage migration:</strong> the seven <code>beelot.theme</code> values, unlock rules and music associations remain valid. Only their visual tokens change. Settings shows three family headings with the same seven swatches; it does not add a second competing theme setting. <strong>Interim rollout:</strong> during Phases 1–5, <code>comic</code> uses Club Honey and the other six keys use a frozen <strong>Legacy Night</strong> compatibility expression in the new token system (current dark chrome plus each key’s existing felt/ring/card-back tokens). Phase 6 retires Legacy Night and enables the complete mapping. Theme display-name/dictionary changes land atomically with their visual mapping; no player’s key, unlock or music association is reset.</p>
+
+<div class="ds-rules">
+  <section><h3>Shared, never themed away</h3><ul><li>Approved IA, flows and component anatomy</li><li>44px targets, visible focus and keyboard operation</li><li>Legal-card lift + text/icon, never color alone</li><li>RTL, ten languages, large text and forced-colors support</li><li>Full / Reduced / Off effects and all game-state logic</li></ul></section>
+  <section><h3>Accessibility and motion</h3><ul><li>WCAG AA contrast for every family and felt</li><li>OS Reduce Motion deliberately forces Reduced over the stored choice; a live listener applies mid-session changes and restores Full / Reduced / Off when the OS request ends</li><li>Card ranks and body copy stay in highly legible UI fonts in every family</li><li>Café serif is for display headings only, with existing Noto fallbacks for non-Latin scripts</li></ul></section>
+  <section><h3>Performance and brand assets</h3><ul><li>Static CSS tokens; no runtime CSS-in-JS or third-party requests</li><li>Club and Hive use the existing self-hosted font subsets</li><li>Café’s Fraunces subset loads only when that family is selected; the 85kB initial budget remains a gate</li><li>Default Club artwork regenerates favicon, PWA/Android icons, OG image and marketing screenshots</li></ul></section>
+</div>
+
+</section>
+<section class="gallery-section" id="public">
+
+<style>
+  .pub-browser{overflow:hidden;margin-top:18px;border:3px solid #173f35;border-radius:18px;background:#f5f0e6;color:#17231f;box-shadow:0 14px 30px #173f3520}.pub-chrome{display:flex;gap:5px;padding:8px 12px;background:#173f35}.pub-chrome span{width:8px;height:8px;border-radius:50%;background:#f5f0e665}.pub-site-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:15px 24px;border-bottom:1px solid #d8d0c2;background:#fffdf8}.pub-logo{font-size:20px;font-weight:800}.pub-links{display:flex;flex-wrap:wrap;gap:14px;font-size:12px}.pub-cta{display:inline-block;padding:10px 15px;border-radius:10px;background:#f2b84b;color:#17231f;font-weight:800;text-decoration:none}.pub-hero{display:grid;grid-template-columns:1.05fr 1fr;gap:24px;align-items:center;padding:34px 28px}.pub-eyebrow{color:#0e5a4c;font-size:10px;font-weight:800;letter-spacing:.1em}.pub-hero h1{max-width:560px;margin:8px 0;font-size:clamp(28px,4vw,48px);line-height:1.02;letter-spacing:-.045em}.pub-hero p{max-width:560px;color:#64736c;line-height:1.5}.pub-hero-art{min-height:230px;padding:22px;border-radius:22px;background:#0e4f41;color:#fff;box-shadow:inset 0 0 50px #0002}.pub-mini-score{padding:8px;border:1px solid #ffffff2b;border-radius:9px;text-align:center}.pub-mini-table{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center;margin-top:22px;text-align:center}.pub-seat{padding:10px 5px;border:1px solid #ffffff2b;border-radius:10px;background:#ffffff0d;font-size:11px}.pub-card{display:inline-grid;place-items:center;width:38px;height:54px;margin:3px;border-radius:5px;background:#fffaf0;color:#17142e;font-size:20px;font-weight:800;box-shadow:0 4px 10px #0003}.pub-card.red{color:#c0182f}.pub-section{padding:24px 28px;border-top:1px solid #d8d0c2;background:#fffdf8}.pub-section h2{margin:0 0 12px;font-size:24px}.pub-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.pub-feature{padding:14px;border:1px solid #d8d0c2;border-radius:13px;background:#f5f0e6}.pub-feature strong{display:block;margin-bottom:5px}.pub-feature small{color:#64736c}.pub-host{padding:24px 28px;background:#0e4f41;color:#fff}.pub-host p{color:#c7ddd5}.pub-footer{display:flex;flex-wrap:wrap;gap:14px;padding:18px 28px;background:#17231f;color:#f5f0e6;font-size:11px}.pub-phone-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}.pub-phone-item>h3{margin:0 0 8px}.pub-phone-item>p{color:#64748b;font-size:.85rem}.pub-phone{max-width:280px;min-height:560px;margin:auto;padding:16px;border:3px solid #173f35;border-radius:28px;background:#f5f0e6;color:#17231f;box-shadow:0 12px 28px #173f3520;font-size:11px}.pub-phone h3{font-size:25px;line-height:1.05;letter-spacing:-.03em}.pub-phone .pub-panel{margin-top:12px;padding:13px;border:1px solid #d8d0c2;border-radius:14px;background:#fffdf8}.pub-phone .pub-button{display:block;margin-top:9px;padding:12px;border-radius:10px;background:#f2b84b;color:#17231f;text-align:center;font-weight:800}.pub-phone .pub-button.secondary{background:#e4ece7}.pub-phone input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:1px solid #94a3b8;border-radius:9px;background:#fff}.pub-code{font-size:25px;letter-spacing:.18em;font-weight:800}.pub-docs{display:grid;grid-template-columns:190px 1fr 150px;gap:20px;padding:22px;background:#fffdf8;color:#17231f;font-size:11px}.pub-docs h1{font-size:28px}.pub-docs h2{font-size:16px;margin-top:22px}.pub-docs nav{font-size:10px}.pub-docs nav strong{display:block;margin:12px 0 5px;color:#0e5a4c}.pub-docs nav a{display:block;padding:4px 0;color:#64736c;text-decoration:none}.pub-docs article{max-width:65ch;line-height:1.55}.pub-docs aside{border-left:1px solid #d8d0c2;padding-left:12px;color:#64736c}.pub-pre{overflow-x:auto;padding:12px;border-radius:9px;background:#17231f;color:#f5f0e6;font-family:monospace}.pub-search{padding:9px 12px;border:1px solid #d8d0c2;border-radius:9px;background:#f5f0e6;color:#64736c}.pub-coverage{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px}.pub-coverage section{padding:14px;border:1px solid #cbd5e1;border-radius:12px;background:#fff}.pub-coverage h3{margin:0 0 7px;font-size:1rem}.pub-coverage p,.pub-coverage li{color:#475569;font-size:.88rem}.pub-coverage li{margin:5px 0}.pub-note{margin-top:14px;padding:13px;border-left:4px solid #0e5a4c;background:#e4ece7;color:#17231f}@media(max-width:700px){.pub-hero{grid-template-columns:1fr}.pub-docs{grid-template-columns:1fr}.pub-docs nav,.pub-docs aside{display:none}}
+</style>
+
+<h2>6 · The complete public and operator site</h2>
+<p class="subtitle">Default Club expression shown. Hive and Café derive from the same approved tokens; structure and content remain shared.</p>
+
+<h3>GitHub Pages · player marketing + a distinct hosting path</h3>
+<div class="pub-browser"><div class="pub-chrome"><span></span><span></span><span></span></div><div class="pub-site-header"><div class="pub-logo">♦ Beelot</div><div class="pub-links"><span>Games</span><span>Learn</span><span>Why Beelot</span><span>Host &amp; Docs</span><span>EN⌄</span></div><a class="pub-cta">Play now</a></div>
+  <div class="pub-hero"><div><div class="pub-eyebrow">BELOTE · CONTRÉE · KLAVERJAS · JASS</div><h1>Four seats. One deck.<br>Your table is ready.</h1><p>Play in your browser or on Android. One tap deals three bots. No account. No tracking. Free and open source.</p><a class="pub-cta">Deal now →</a> <a class="pub-cta" style="background:#e4ece7">Explore all 11 games</a><p><small>Free · no account · 10 languages · AGPL-3.0</small></p></div><div class="pub-hero-art"><div class="pub-mini-score">Us 640 · first to 1,000 · Them 520</div><div class="pub-mini-table"><div class="pub-seat">Anna<br><small>Your team</small></div><div><span class="pub-card red">K♥</span><span class="pub-card">7♠</span><br><span class="pub-card">A♣</span></div><div class="pub-seat">Luc<br><small>5 cards</small></div></div></div></div>
+  <div class="pub-section"><h2>Choose your table</h2><div class="pub-cards"><div class="pub-feature"><strong>Classic Belote</strong><small>The familiar auction, ready in one tap.</small></div><div class="pub-feature"><strong>Contrée</strong><small>80–160, coinche and challenging bots.</small></div><div class="pub-feature"><strong>Klaverjas</strong><small>Amsterdam and Rotterdam rules.</small></div><div class="pub-feature"><strong>Swiss Jass</strong><small>Schieber, Coiffeur and Differenzler.</small></div><div class="pub-feature"><strong>All 11 games →</strong><small>Regional decks, rules and languages.</small></div></div></div>
+  <div class="pub-section"><h2>More than a card game</h2><div class="pub-cards"><div class="pub-feature"><strong>One-tap play</strong><small>Your usual setup, or Classic defaults on a first visit.</small></div><div class="pub-feature"><strong>Friends or bots</strong><small>Private codes, quick match, spectators and rematches.</small></div><div class="pub-feature"><strong>Learn from every hand</strong><small>Coached lessons, hints, round review and shared replays.</small></div><div class="pub-feature"><strong>Your data stays yours</strong><small>Guests welcome. Passkeys optional. Export or delete anytime.</small></div></div></div>
+  <div class="pub-host"><h2>Run your own table.</h2><p>One Rust binary and MariaDB. Signed packages, containers, backups and observability—without mixing operator instructions into the player journey.</p><a class="pub-cta">Installation guide →</a> <a class="pub-cta" style="background:#fff">View source</a></div><div class="pub-footer"><span>Docs</span><span>Privacy</span><span>Releases</span><span>Source</span><span>Android</span><span>Language</span><span>AGPL-3.0</span></div>
+</div>
+
+<div class="pub-phone-grid">
+  <div class="pub-phone-item"><h3>Server landing · localized and scriptless</h3><p>One search-oriented page per language and game family; no app runtime required to read it.</p><div class="pub-phone"><div class="pub-site-header" style="padding:8px 0;background:transparent"><strong>♦ Beelot</strong><span>EN⌄</span></div><div class="pub-eyebrow">FREE · NO ACCOUNT</div><h3>Play Belote online</h3><p>Three bots are ready. Or invite your friends with a code.</p><div class="pub-button">Deal now →</div><div class="pub-button secondary">Choose your game</div><div class="pub-panel"><strong>Instant play</strong><br><small>Classic defaults or your usual table.</small></div><div class="pub-panel"><strong>Friends &amp; bots</strong><br><small>Private tables, quick match and rematches.</small></div><div class="pub-panel"><strong>Learn &amp; review</strong><br><small>Lessons, hints and every costly card explained.</small></div><p><small>Classic · Contrée · Moroccan Belote<br>Privacy · Source · All languages</small></p></div></div>
+  <div class="pub-phone-item"><h3>Invite · preview and dedicated join</h3><p>A human gets a clear confirmation; a crawler gets a safe generic preview.</p><div class="pub-phone"><div class="pub-site-header" style="padding:8px 0;background:transparent"><strong>♦ Beelot</strong><span>?</span></div><div class="pub-eyebrow">PRIVATE TABLE</div><h3>You’re invited.</h3><p>Join your friends at a Beelot table. No account needed.</p><div class="pub-panel" style="text-align:center"><small>TABLE CODE</small><div class="pub-code">ABC123</div></div><label><strong>Your display name</strong><input value="CamilleFan"></label><div class="pub-button">Join table →</div><div class="pub-button secondary">Watch if the owner allows it</div><div class="pub-panel"><small>Only join tables from people you trust. Connection or invite errors appear here with Retry.</small></div></div></div>
+</div>
+
+<div class="pub-note"><strong>Landing behavior:</strong> new CTAs use a direct-deal route such as <code>/play/now?lang={code}</code>; existing <code>/play/bot?lang={code}</code> links remain setup aliases. Landing pages stay scriptless with canonical, reciprocal hreflang, Open Graph and absolute URLs. Invite pages remain <code>noindex</code> and never expose private table state to crawlers.</div>
+
+<h3 style="margin-top:24px">Documentation · 25 pages, five clear groups</h3>
+<div class="pub-browser"><div class="pub-site-header"><div class="pub-logo">♦ Beelot <span style="font-size:12px">Docs</span></div><div class="pub-links"><span>Host</span><span>Source</span><span>Releases</span></div><a class="pub-cta">Play now</a></div><div class="pub-docs"><nav><div class="pub-search">⌕ Search documentation</div><strong>Get started</strong><a>Overview</a><a>Install</a><a>Configuration</a><a>HTTPS</a><strong>Operate</strong><a>Back up &amp; restore</a><a>OpenTelemetry</a><a>OpenObserve</a><a>Release build</a><strong>Games &amp; rules</strong><a>All variant guides</a><a>Table music</a><a>Game debug file</a><strong>Build &amp; verify</strong><a>Develop &amp; verify</a><a>Layout tests</a><a>Android app</a><strong>Tools &amp; benchmarks</strong><a>Bot arena</a><a>Solver benchmark</a></nav><article><small>Docs / Operate / Backup</small><h1>Back up and restore</h1><p>Protect every table, account and setting with a tested MariaDB backup. Start with a dump, automate it with the packaged timer, then rehearse a restore.</p><h2>Create a backup</h2><p>Use the command for your installation. Keep the encryption key somewhere separate from the dump.</p><div class="pub-pre">beelot-backup --output /var/backups/beelot<br><br># Copy the commands from any guide →</div><h2>Restore and verify</h2><p>Stop the server, restore into a staging database, run the integrity checks, then switch the production configuration.</p><p>← Previous: OpenObserve&nbsp;&nbsp; · &nbsp;&nbsp;Next: Configuration →</p></article><aside><strong>On this page</strong><br><br>Create a backup<br><br>Automation<br><br>Encryption<br><br>Restore and verify<br><br>Troubleshooting</aside></div></div>
+
+<div class="pub-coverage">
+  <section><h3>Two origins, one content system</h3><p>GitHub Pages keeps its project/download role; the game server keeps localized acquisition landings. Structured content and design tokens replace duplicated Rust copy, inline language spans and 25 copied sidebars. <code>{{VERSION}}</code>, <code>{{PLAY_URL}}</code> and <code>data-play</code> deployment contracts remain intact.</p></section>
+  <section><h3>Localization with honest fallback</h3><p>Player marketing targets all ten app languages from one content model. Technical docs remain intentionally English. Privacy and invite text ship only in reviewed languages, with a visible fallback—never unreviewed machine-translated legal claims.</p></section>
+  <section><h3>SEO and link previews</h3><ul><li>Per-origin canonicals, hreflang, sitemaps and robots</li><li>Index public marketing/docs only</li><li>Noindex app, invite and private destinations</li><li>Localized Club OG images; safe generic invite cards</li><li>Regenerate screenshots from the new player UI</li></ul></section>
+  <section><h3>Docs reading and search</h3><p>Grouped sidebar, breadcrumbs, 65–75ch article measure, on-this-page TOC, previous/next links and copyable commands. Static self-hosted search; grouped navigation and all content still work without JavaScript. Mobile uses collapsible groups and scrollable code/tables.</p></section>
+  <section><h3>PWA, offline and Android</h3><p>Regenerate Club icons, splash/theme colors and screenshots. Precache the new shell plus Learn/Rules; never replace server landings with the app offline. Existing URLs, TWA verification, assetlinks and passkeys remain unchanged. Offline and 404 pages offer Play, Learn, Docs and Retry.</p></section>
+  <section><h3>Privacy and measurement</h3><p>No analytics vendor, fingerprint, consent banner, third-party asset or new tracking cookie. Current request/dealt-match metrics are not eligible-landing or first-card measures, so conversion is <strong>unavailable</strong> by default. Any future aggregate funnel counters and bounded named-source labels are operator-controlled, disabled by default and require separate privacy review; they never reconstruct user paths. GitHub Pages conversion is <strong>not measured</strong>, and the no-analytics promise changes only through that review.</p></section>
+</div>
+
+</section>
+<section class="gallery-section" id="operator">
+
+<style>
+  .op-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px;align-items:start}.op-browser{overflow:hidden;border:3px solid #173f35;border-radius:16px;background:#f5f0e6;color:#17231f;box-shadow:0 12px 28px #173f3520}.op-bar{display:flex;justify-content:space-between;padding:12px 16px;background:#173f35;color:#fff;font-weight:800}.op-body{padding:20px}.op-body h3{margin:0 0 5px;font-size:23px}.op-muted{color:#64736c}.op-login{max-width:360px;margin:20px auto;padding:22px;border:1px solid #d8d0c2;border-radius:16px;background:#fffdf8;text-align:center}.op-login label{display:block;margin:16px 0 6px;text-align:left;font-weight:700}.op-login input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #94a3b8;border-radius:9px}.op-button{display:block;width:100%;margin-top:12px;padding:11px;border:0;border-radius:9px;background:#f2b84b;color:#17231f;font-weight:800}.op-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}.op-card{padding:12px;border:1px solid #d8d0c2;border-radius:11px;background:#fffdf8}.op-card strong{display:block;font-size:20px}.op-card small{color:#64736c}.op-panel{margin-top:12px;padding:14px;border:1px solid #d8d0c2;border-radius:12px;background:#fffdf8}.op-panel h4{margin:0 0 8px}.op-panel ul{margin:0;padding-left:18px}.op-table{width:100%;border-collapse:collapse;font-size:11px}.op-table th,.op-table td{padding:7px;border-bottom:1px solid #d8d0c2;text-align:left;vertical-align:top}.op-table th{color:#64736c}.op-error{color:#9f0e24}.op-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:16px}.op-notes section{padding:14px;border-left:4px solid #0e5a4c;background:#e4ece7;color:#17231f}.op-notes h4{margin:0 0 6px}.op-notes li{margin:5px 0}
+</style>
+
+<h2>6b · Operator status addendum</h2>
+<p class="subtitle">An existing server-rendered surface, now included in full-site coverage. It remains scriptless, read-only and token-protected.</p>
+
+<div class="op-grid">
+  <div class="op-browser"><div class="op-bar"><span>♦ Beelot</span><span>Operator</span></div><div class="op-body"><div class="op-login"><h3>Operator status</h3><p class="op-muted">Sign in to view this server’s health. No figures are shown before authentication.</p><div><label for="op-token">Operator token</label><input id="op-token" type="password" autocomplete="off" required><div class="op-button">Sign in</div></div><p class="op-error" role="alert">The token is not right. Try again.</p></div></div></div>
+  <div class="op-browser"><div class="op-bar"><span>♦ Beelot · Operator status</span><span>Refresh ↻</span></div><div class="op-body"><h3>Server health</h3><p class="op-muted">Read-only · noindex · no-store · counts since startup</p><div class="op-cards"><div class="op-card"><small>Version</small><strong>1.4.0</strong></div><div class="op-card"><small>Running for</small><strong>18 h 42 m</strong></div><div class="op-card"><small>Database</small><strong>ok</strong></div><div class="op-card"><small>Connected players</small><strong>128</strong></div></div>
+    <div class="op-panel"><h4>Open tables</h4><ul><li>Local (pass and play): 14</li><li>Private: 31</li><li>Public: 8</li></ul></div>
+    <div class="op-panel"><h4>Reconnections since the server started</h4><ul><li>Seats that came back: 42, after 18.4 s on average</li><li>Seats a bot took over: 7; taken back by their player: 5</li><li>Matches abandoned after a disconnection: 2 of 194 begun (1.0%)</li></ul></div>
+    <div class="op-panel"><h4>Recent warnings and errors</h4><table class="op-table"><thead><tr><th>Time (UTC)</th><th>Level</th><th>Message</th></tr></thead><tbody><tr><td>18:42:11</td><td>WARN</td><td>Escaped operator-safe message</td></tr></tbody></table><p class="op-muted">Empty state: “No warnings or errors recorded since the server started.”</p></div>
+  </div>
+</div>
+
+<div class="op-notes">
+  <section><h4>Security invariants</h4><ul><li>Off with 404 unless <code>BEELOT_ADMIN_TOKEN</code> is configured</li><li>Bearer or existing 30-minute signed cookie; current rate limits unchanged</li><li><code>noindex</code>, <code>no-store</code>, no figures on the sign-in page</li><li>No names, tokens or addresses; every log message escaped</li></ul></section>
+  <section><h4>Rendering and layout</h4><ul><li>Server-rendered HTML with a self-hosted <code>/operator.css</code>; no JavaScript and no inline style</li><li>Refresh is an ordinary GET link; mobile stacks health cards and scrolls the error table</li><li>Database unavailable and empty-error states are explicit, not blank panels</li><li>Separate from the SPA route manifest and player navigation</li></ul></section>
+  <section><h4>Related player states now covered</h4><ul><li>Returning player: “A bot plays your seat until the next trick” plus handover/takeback toasts</li><li>Quick match: localized <code>leaver-wait</code> refusal with minutes remaining and Retry later</li><li>Private tables, solo play and watching remain unaffected by a public leaver wait</li></ul></section>
+</div>
+
+</section>
+</main>
+<footer class="gallery-footer">Design reference only. Production game code, generated <code>crates/beelot-server/static/</code>, APIs and saves are not changed by this gallery.</footer>
+</body>
+</html>
