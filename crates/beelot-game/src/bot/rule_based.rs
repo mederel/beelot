@@ -1698,19 +1698,21 @@ mod tests {
         );
     }
 
+    /// The cards of a trick in the order they were played, from its leader.
+    fn trick(leader: Seat, codes: &str) -> Vec<SeatCard> {
+        cards(codes)
+            .into_iter()
+            .enumerate()
+            .map(|(index, card)| SeatCard {
+                seat: (leader + index) % 4,
+                card,
+            })
+            .collect()
+    }
+
     /// The bot at seat 2 at the fifth trick of issue #702: its partner led the 9♣, an opponent put
     /// the K♣, the A♣ is unseen and the last opponent is still to play.
     fn follows_the_king_of_clubs() -> PlayView {
-        let trick = |leader: Seat, codes: &str| -> Vec<SeatCard> {
-            cards(codes)
-                .into_iter()
-                .enumerate()
-                .map(|(index, card)| SeatCard {
-                    seat: (leader + index) % 4,
-                    card,
-                })
-                .collect()
-        };
         let current_trick = trick(0, "9C KC");
         let hand = cards("10C 8C 7C 7S");
         PlayView {
@@ -1759,19 +1761,12 @@ mod tests {
         }
     }
 
-    /// The bot at seat 1, which did not bid, holds the J♠, the trump, and two clubs, after two
-    /// tricks, in the second of which seat 2 showed it holds no heart. `current_trick` is what is
-    /// on the table.
-    fn defends_with_a_trump(current_trick: &[(Seat, &str)]) -> PlayView {
-        let played: Vec<SeatCard> = current_trick
-            .iter()
-            .map(|&(seat, code)| SeatCard {
-                seat,
-                card: card(code),
-            })
-            .collect();
-        let on_table: Vec<Card> = played.iter().map(|played| played.card).collect();
-        let hand = cards("JS 8C 7C");
+    /// The bot at seat 1, which did not bid, holds the J♠, the trump, and five clubs at the third
+    /// trick. Seat 2 showed it holds no heart in the first, and `second` is the diamond trick that
+    /// gave the lead to its winner. `current_trick` is what is on the table.
+    fn defends_with_a_trump(second: &str, current_trick: Vec<SeatCard>) -> PlayView {
+        let on_table: Vec<Card> = current_trick.iter().map(|played| played.card).collect();
+        let hand = cards("JS KC QC JC 8C 7C");
         PlayView {
             seat: 1,
             legal_cards: crate::rules::legal_cards(&hand, &on_table, Trump::Spades),
@@ -1781,17 +1776,8 @@ mod tests {
             contract_value: 100,
             coinched: false,
             declaring_seat: 0,
-            tricks: ["AD 7D 8D 9D", "KH QH QD JH"]
-                .into_iter()
-                .map(|codes| {
-                    cards(codes)
-                        .into_iter()
-                        .enumerate()
-                        .map(|(seat, card)| SeatCard { seat, card })
-                        .collect()
-                })
-                .collect(),
-            current_trick: played,
+            tricks: vec![trick(0, "KH QH QD JH"), trick(0, second)],
+            current_trick,
             announcements: false,
             revealed_announcements: Vec::new(),
             players: 4,
@@ -1805,9 +1791,9 @@ mod tests {
     /// the rules and by the search.
     #[test]
     fn a_defender_does_not_play_a_trump_by_choice() {
-        let leading = defends_with_a_trump(&[]);
-        // Its partner at seat 3 is winning with the A♥, which the last opponent may still trump.
-        let over_partner = defends_with_a_trump(&[(3, "AH"), (0, "10H")]);
+        let leading = defends_with_a_trump("7D AD 8D 9D", Vec::new());
+        // Its partner at seat 3 leads the A♥, which the last opponent may still trump.
+        let over_partner = defends_with_a_trump("7D 8D 9D AD", trick(3, "AH 10H"));
         for view in [leading, over_partner] {
             let rules_card = RuleBasedStrategy::new().choose_card(&view);
             assert_ne!(rules_card.suit, Suit::Spades, "{rules_card}");
