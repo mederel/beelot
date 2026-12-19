@@ -594,7 +594,8 @@ impl BotStrategy for RuleBasedStrategy {
     }
 
     /// Plays to win tricks cheaply and to score them (US-053), and manages its trumps (US-054).
-    /// Keeps trumps out of the first trick when defending. When leading on the declaring team,
+    /// When defending, plays a trump only when the rules leave nothing else (issue #703). When
+    /// leading on the declaring team,
     /// leads its master trump while an opponent may still hold trumps. Otherwise, when leading,
     /// cashes a master card no opponent can beat, or else leads a low card, avoiding trumps and
     /// suits in which it holds the ten without the ace. When following, adds its highest-value
@@ -614,11 +615,11 @@ impl BotStrategy for RuleBasedStrategy {
         if view.variant == Variant::Differenzler {
             return super::differenzler::choose_card(view);
         }
-        let trump = view.trump;
         let memory = CardMemory::new(view);
         let mut candidates = view.legal_cards.clone();
-        if view.tricks.is_empty() && !view.declaring() {
-            candidates = preferring(&candidates, |card| !self.trump_tactics(*card, trump));
+        // The mistake of trumping its partner stays open to a defender after the first trick.
+        if view.tricks.is_empty() || self.mistake != Some(Mistake::TrumpedPartner) {
+            candidates = keeping_trumps_in_defence(view, &candidates);
         }
         if view.current_trick.is_empty() {
             self.lead(view, &memory, &candidates)
@@ -845,6 +846,17 @@ pub(crate) fn holds(
         offset += 2;
     }
     true
+}
+
+/// The cards a bot chooses from: a defender leaves the trumps of a suit contract aside unless it
+/// holds no other legal card, so it trumps only when the rules force it to (issue #703).
+pub(crate) fn keeping_trumps_in_defence(view: &PlayView, cards: &[Card]) -> Vec<Card> {
+    if view.declaring() {
+        return cards.to_vec();
+    }
+    preferring(cards, |card| {
+        !(view.trump.suit_contract() && view.trump.is_trump(card.suit))
+    })
 }
 
 /// Whether an opponent who has not shown a void in trumps may still hold one; never under no
@@ -1686,19 +1698,21 @@ mod tests {
         );
     }
 
+    /// The cards of a trick in the order they were played, from its leader.
+    fn trick(leader: Seat, codes: &str) -> Vec<SeatCard> {
+        cards(codes)
+            .into_iter()
+            .enumerate()
+            .map(|(index, card)| SeatCard {
+                seat: (leader + index) % 4,
+                card,
+            })
+            .collect()
+    }
+
     /// The bot at seat 2 at the fifth trick of issue #702: its partner led the 9♣, an opponent put
     /// the K♣, the A♣ is unseen and the last opponent is still to play.
     fn follows_the_king_of_clubs() -> PlayView {
-        let trick = |leader: Seat, codes: &str| -> Vec<SeatCard> {
-            cards(codes)
-                .into_iter()
-                .enumerate()
-                .map(|(index, card)| SeatCard {
-                    seat: (leader + index) % 4,
-                    card,
-                })
-                .collect()
-        };
         let current_trick = trick(0, "9C KC");
         let hand = cards("10C 8C 7C 7S");
         PlayView {
@@ -1744,6 +1758,50 @@ mod tests {
                 [card("7C"), card("8C")].contains(&chosen),
                 "{seed}: {chosen}"
             );
+        }
+    }
+
+    /// The bot at seat 1, which did not bid, holds the J♠, the trump, and five clubs at the third
+    /// trick. Seat 2 showed it holds no heart in the first, and `second` is the diamond trick that
+    /// gave the lead to its winner. `current_trick` is what is on the table.
+    fn defends_with_a_trump(second: &str, current_trick: Vec<SeatCard>) -> PlayView {
+        let on_table: Vec<Card> = current_trick.iter().map(|played| played.card).collect();
+        let hand = cards("JS KC QC JC 8C 7C");
+        PlayView {
+            seat: 1,
+            legal_cards: crate::rules::legal_cards(&hand, &on_table, Trump::Spades),
+            hand,
+            trump: Trump::Spades,
+            variant: Variant::Contree,
+            contract_value: 100,
+            coinched: false,
+            declaring_seat: 0,
+            tricks: vec![trick(0, "KH QH QD JH"), trick(0, second)],
+            current_trick,
+            announcements: false,
+            revealed_announcements: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
+            direction: Direction::Clockwise,
+            auction: Vec::new(),
+        }
+    }
+
+    /// Issue #703: a defender that may keep its trump keeps it, on lead and over its partner, by
+    /// the rules and by the search.
+    #[test]
+    fn a_defender_does_not_play_a_trump_by_choice() {
+        let leading = defends_with_a_trump("7D AD 8D 9D", Vec::new());
+        // Its partner at seat 3 leads the A♥, which the last opponent may still trump.
+        let over_partner = defends_with_a_trump("7D 8D 9D AD", trick(3, "AH 10H"));
+        for view in [leading, over_partner] {
+            let rules_card = RuleBasedStrategy::new().choose_card(&view);
+            assert_ne!(rules_card.suit, Suit::Spades, "{rules_card}");
+            for seed in 0..12_i64 {
+                let bot = SamplingStrategy::with_settings(seed * 7919 + 3, 50, None, 1);
+                let chosen = bot.choose_card(&view);
+                assert_ne!(chosen.suit, Suit::Spades, "{seed}: {chosen}");
+            }
         }
     }
 
