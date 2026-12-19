@@ -500,8 +500,15 @@ impl RuleBasedStrategy {
         if let Some(sure) = sure {
             return sure;
         }
-        if !partner_wins && let Some(cheapest) = first_min(winning.iter().copied(), by_value(trump))
-        {
+        // A ten of a plain suit that may still be beaten is not risked to take the lead (issue #702).
+        let cheapest = first_min(
+            winning
+                .iter()
+                .copied()
+                .filter(|card| !plain_ten(*card, trump)),
+            by_value(trump),
+        );
+        if !partner_wins && let Some(cheapest) = cheapest {
             return cheapest;
         }
         self.lowest(candidates, trump, memory)
@@ -594,7 +601,7 @@ impl BotStrategy for RuleBasedStrategy {
     /// card that it does not need later (neither a trump nor a master) to a trick its partner is
     /// sure to win. Otherwise it plays its cheapest card sure to win the trick; it only overtakes
     /// its partner with such a card. Against the opponents, it falls back on its cheapest winning
-    /// card, then on its lowest-value card. It keeps its jack and nine of trumps to regain the
+    /// card, though never on a plain-suit ten that may be beaten, then on its lowest-value card. It keeps its jack and nine of trumps to regain the
     /// lead rather than win a trick worth less than 15 points with them. These trump tactics apply
     /// to a suit contract: under all trumps every card is played like a plain card (US-064).
     fn choose_card(&self, view: &PlayView) -> Card {
@@ -814,6 +821,11 @@ pub fn support_raise(hand: &[Card], suit: Suit) -> i32 {
     0
 }
 
+/// Whether the card is a ten worth ten points outside trumps, the card a bot does not gamble.
+pub(crate) fn plain_ten(card: Card, trump: Trump) -> bool {
+    card.rank == Rank::Ten && !trump.is_trump(card.suit)
+}
+
 /// Whether the card, winning a trick led in the given suit, stays the winner: none of the
 /// opponents among the given number of seats still to play after the bot may hold a card that
 /// beats it.
@@ -913,6 +925,7 @@ mod tests {
     use super::*;
     use crate::bidding::{AuctionDecision, AuctionView, BiddingState};
     use crate::bot::BotStrategy;
+    use crate::bot::sampling::SamplingStrategy;
     use crate::bot::turns::take_auction_turn;
     use crate::card::Direction;
     use crate::card::{Card, Seat, Suit, Variant};
@@ -1671,6 +1684,67 @@ mod tests {
             strategy.choose_card(&follows_a_spade("AS 10S 7C")),
             card("AS")
         );
+    }
+
+    /// The bot at seat 2 at the fifth trick of issue #702: its partner led the 9♣, an opponent put
+    /// the K♣, the A♣ is unseen and the last opponent is still to play.
+    fn follows_the_king_of_clubs() -> PlayView {
+        let trick = |leader: Seat, codes: &str| -> Vec<SeatCard> {
+            cards(codes)
+                .into_iter()
+                .enumerate()
+                .map(|(index, card)| SeatCard {
+                    seat: (leader + index) % 4,
+                    card,
+                })
+                .collect()
+        };
+        let current_trick = trick(0, "9C KC");
+        let hand = cards("10C 8C 7C 7S");
+        PlayView {
+            seat: 2,
+            legal_cards: cards("10C 8C 7C"),
+            hand,
+            trump: Trump::Hearts,
+            variant: Variant::Contree,
+            contract_value: 120,
+            coinched: true,
+            declaring_seat: 0,
+            tricks: vec![
+                trick(0, "JH 7H 8H QH"),
+                trick(0, "9H 10H KH AH"),
+                trick(0, "AS KS 8S 9S"),
+                trick(0, "AD 7D 8D 9D"),
+            ],
+            current_trick,
+            announcements: false,
+            revealed_announcements: Vec::new(),
+            players: 4,
+            predictions: Vec::new(),
+            direction: Direction::Clockwise,
+            auction: Vec::new(),
+        }
+    }
+
+    /// Issue #702: a ten that the unseen ace can still take is not played over the king while a
+    /// card worth nothing can be, by the rules or by the search.
+    #[test]
+    fn a_bot_does_not_risk_its_ten_under_an_unseen_ace() {
+        let view = follows_the_king_of_clubs();
+
+        let rules_card = RuleBasedStrategy::new().choose_card(&view);
+        assert!(
+            [card("7C"), card("8C")].contains(&rules_card),
+            "{rules_card}"
+        );
+        for seed in 0..12_i64 {
+            let bot = SamplingStrategy::with_settings(seed * 7919 + 3, 50, None, 1);
+            let chosen = bot.choose_card(&view);
+            assert!(
+                [card("7C"), card("8C")].contains(&chosen),
+                "{seed}: {chosen}"
+            );
+        }
     }
 
     /// Rounding goes half up, also for negative values.
