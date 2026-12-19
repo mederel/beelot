@@ -101,7 +101,7 @@
 </header>
 
 <!-- Differenzler (US-222): a deal's result reaches up to the status line, which is still announced but not drawn. -->
-<div class="status-row" class:under-result={Boolean(game.round?.rows) && game.stage === "play"}>
+<div class="status-row" class:over-result={Boolean(game.round) && game.stage === "play"} class:under-result={Boolean(game.round?.rows) && game.stage === "play"}>
   <p class="status" class:flash={game.statusFlash} role="status">
     {#key game.status}<span in:fly={{ y: 6, duration: 200 }}><SuitText text={game.status} /></span>{/key}
   </p>
@@ -422,6 +422,10 @@
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
+    }
+    /* A round's result reaches up into the bar: the status line is still announced but not drawn over its title. */
+    .over-result .status {
+      opacity: 0;
     }
   }
 </style>
