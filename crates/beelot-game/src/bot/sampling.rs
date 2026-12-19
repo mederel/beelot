@@ -20,13 +20,14 @@ use super::bid_rollout;
 use super::load::{self, Decision, DecisionKind, Search};
 use super::memory::CardMemory;
 use super::prior::Prior;
-use super::rule_based::{RuleBasedStrategy, holds};
+use super::rule_based::{RuleBasedStrategy, holds, plain_ten};
 use super::solver::{DoubleDummySolver, Position};
 use super::style::Style;
 use crate::bidding::{AuctionDecision, AuctionView};
 use crate::board::{PlayView, SeatCard};
 use crate::card::{Card, Rank, Seat, Suit, Variant};
 use crate::rng::{RandomSource, SplitMix64};
+use crate::rules;
 use crate::scoring::{self, Declaration, Totals};
 
 pub const DEFAULT_BUDGET: Duration = Duration::from_millis(200);
@@ -308,13 +309,18 @@ impl BotStrategy for SamplingStrategy {
         if let Some(ace) = sure_ace_lead(view) {
             return ace;
         }
+        let legal: Vec<Card> = legal
+            .iter()
+            .copied()
+            .filter(|&card| !gambles_a_ten(view, card))
+            .collect();
         let started = Instant::now();
         let search = Search::begin();
         let samples = search.samples(self.samples, MIN_LOADED_SAMPLES);
         let deadline = self.budget.and_then(|budget| started.checked_add(budget));
         let pooled = SOLVERS.lock().unwrap_or_else(PoisonError::into_inner).pop();
         let mut solver = pooled.unwrap_or_default();
-        let (card, used) = self.search(view, legal, &mut solver, deadline, samples);
+        let (card, used) = self.search(view, &legal, &mut solver, deadline, samples);
         SOLVERS
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -343,6 +349,25 @@ fn sure_ace_lead(view: &PlayView) -> Option<Card> {
             && !view.trump.is_trump(card.suit)
             && holds(*card, card.suit, 3, view, &memory)
     })
+}
+
+/// Whether the card is a plain-suit ten that would take the lead from the opponents and may still
+/// be beaten. Sampling can favour it on the deals where it wins, but it hands ten points to the
+/// opponents when it does not, so the bot does not search it (issue #702).
+fn gambles_a_ten(view: &PlayView, card: Card) -> bool {
+    let trick: Vec<Card> = view
+        .current_trick
+        .iter()
+        .map(|played| played.card)
+        .collect();
+    if trick.is_empty() || !plain_ten(card, view.trump) {
+        return false;
+    }
+    let lead = trick[0].suit;
+    let winner = view.current_trick[rules::winning_index(&trick, view.trump)];
+    winner.seat % 2 != view.seat % 2
+        && rules::beats(card, winner.card, lead, view.trump)
+        && !holds(card, lead, 3 - trick.len(), view, &CardMemory::new(view))
 }
 
 /// Deals the unseen cards to the other three seats: each seat first receives the cards it revealed

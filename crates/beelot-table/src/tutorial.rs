@@ -393,9 +393,11 @@ static BIDDING_LESSONS: [BiddingLesson; 6] = [
     BiddingLesson {
         id: "take-the-card",
         variant: Variant::Classic,
-        dealer: 3,
-        seed: 0,
-        calls: &[AuctionDecision::Trump { suit: Suit::Clubs }],
+        dealer: 2,
+        seed: 1,
+        calls: &[AuctionDecision::Trump {
+            suit: Suit::Diamonds,
+        }],
         teaches: AuctionReason::Take,
         contract_made: true,
     },

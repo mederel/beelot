@@ -193,33 +193,33 @@
 0039 Seat(0) Pass Seat(2) ec1389be2e058646810f4c6b55e5fd9617944e7959a8e9f85fa99fac8648b71a
 0039 Seat(0) Pass Seat(3) d450913d13a96562d4e6a1391588f379c34854c7220009e8c6dd534765f85b37
 0039 Seat(0) Pass Spectator e2399d6f6c1b615a4f75f7bbd23b122f80e144a154d1b6d8dbb6627b5419a63c
-0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(0) ec08773195dc93e1e613a6393dd2e90aeda9ebcab357478f03d929f628573581
-0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(1) a284311fd21b3ccc1e0b3c689a32ac27f17e64aef5e3d85821468a53d0073ea4
-0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(2) c851e3a7e66379906682f60710a912b9b80d92017d7e1f1aa7fb8e3215fd38bd
-0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(3) 3a38660a40bd77bdb6ead78eb48a51b6a4609eb31e5af54490f74e719bffe7b8
-0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Spectator def1336dcf130ac210a1c7db7acd60f29171ba94ecade23abca7e1e96810c164
-0041 the sweep collects the trick Seat(0) 5d56f6de96953cd8756595f99af3265e142d9314b80f8762006262a50198909b
-0041 the sweep collects the trick Seat(1) a35639e16ca4f9a118e14a08090ba01dfd8b844d776bab6dc7b18599193939d7
-0041 the sweep collects the trick Seat(2) 5ce46f12deda258c0f46c3469dce709802f0656828697d933120c84b61e20f9c
-0041 the sweep collects the trick Seat(3) 07a3c2895f5b9df7d378ce89ea1b561fb463afa4e452037582129d60cbccb745
-0041 the sweep collects the trick Spectator c492429c406510f97976ff1dd54487396102b42016a06b1e6f1c5bda86c332c1
-0042 Seat(0) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(0) 437b5c7e810e370fe8109a126741f4307f4b0c23b380cd4c9276884f9c6f38bc
-0042 Seat(0) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(1) 557c215b604e586cdee3a3df6db152c67374ddd7ecf8e0e2695992c48d4c10c9
-0042 Seat(0) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(2) f82f12472380d0d7ffd43fabd49c6104d4af525773667241e323d2d7b789db88
-0042 Seat(0) Card { rank: "7", suit: Clubs, declare: Some(false) } Seat(3) 66e4958719cb28bb5ae10a84d3ebafa1a7dac0220e7fbf219d77027781e83503
-0042 Seat(0) Card { rank: "7", suit: Clubs, declare: Some(false) } Spectator cca7257c311a6cdeb70041879102b6a3c41fb79229a3ca97c5367b7187f5245e
-0043 disconnect 0 Seat(0) 2800c562f444a2126c2bf043e798786ee40f31d97c51500b6ea70955a94b01ce
-0043 disconnect 0 Seat(1) 6fc06e0ed185b6ac2a14a30d672706ff25381e0960f0bcff04c2fb12c1d62e9c
-0043 disconnect 0 Seat(2) 9d0819f09f1be9726d433636b16caa39b5a56775545f29ce4f74ac719ee97733
-0043 disconnect 0 Seat(3) c8f51f44c6631a651cbb4d535c4fee84b11f7d35d718bcd72f664c58d6306634
-0043 disconnect 0 Spectator 3390da7efec4c6a3e370a33a4fd79df061d21edb4eab79a321b2e6a8944f1399
-0044 a bot takes over Seat(0) 837af6b6b11e4b6974effca13b007ef9bb4d6ddbee1f2152e9cff558a47b6f10
-0044 a bot takes over Seat(1) e4550a06df422ccfd687ef77f9bedbecd5c99ed9a76e3b1ed52c3bda5aacbe64
-0044 a bot takes over Seat(2) 5bd76c39f2f87c73c04aefe4626157e5992d3748c5ee1ca269ce2194d71c70d5
-0044 a bot takes over Seat(3) 512ac56c07523d277aa7607d41073bd7504aa115c592623dda001ed72806d18f
-0044 a bot takes over Spectator 4d28aaf75908fefa8c1eabf7783bdea4b61293d68751f8e6461530d5c955621a
-0045 release an account nobody holds Seat(0) 837af6b6b11e4b6974effca13b007ef9bb4d6ddbee1f2152e9cff558a47b6f10
-0045 release an account nobody holds Seat(1) e4550a06df422ccfd687ef77f9bedbecd5c99ed9a76e3b1ed52c3bda5aacbe64
-0045 release an account nobody holds Seat(2) 5bd76c39f2f87c73c04aefe4626157e5992d3748c5ee1ca269ce2194d71c70d5
-0045 release an account nobody holds Seat(3) 512ac56c07523d277aa7607d41073bd7504aa115c592623dda001ed72806d18f
-0045 release an account nobody holds Spectator 4d28aaf75908fefa8c1eabf7783bdea4b61293d68751f8e6461530d5c955621a
+0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(0) 39b99f76c8ae23f72e68e41b10ee96f76291f4f3168138e0292951b5f37414c0
+0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(1) 33d34e2e4425133433743d706756f71e6495a09da255304af8995336ff683a9c
+0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(2) 1346942a25ad9dcc31cb00287a0d6924b30026d9aa002093558b7dd43b401511
+0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Seat(3) 590dce05531bbab37d53d3c262ec428edd12fed77fa0040b452a18ad72ade03f
+0040 Seat(0) Card { rank: "Q", suit: Hearts, declare: Some(true) } Spectator 61940346855c1316b7361e0bf20741efddfb04025f80fc5127ac09c710f500f3
+0041 the sweep collects the trick Seat(0) 2469fee2c9492d041c1ba15bba07b8de4f1bce850019c7c948e98e6cccce2cea
+0041 the sweep collects the trick Seat(1) af07a8bf17e89f3295b34be334e59ed3df5ea2ad89d19dc7d1fd49ca2efc316d
+0041 the sweep collects the trick Seat(2) 6154bb5af9dbe97f38d0c00b188f8b6a2b657eb64ab0c14f0d46e3d40549a12a
+0041 the sweep collects the trick Seat(3) a771d109438b51b871cd7bf8d21f62069d6b4fba32871cfddac8faecb3b43499
+0041 the sweep collects the trick Spectator b027e445dacbff9fa8bd86e1d5c02ae01f2cdc58fc7940fa414c3b66de48c788
+0042 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(0) 6f9fb8a1ebfc5143aa5d5171c4882dfd1015c64b29e171538a3cef297c29f0bd
+0042 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(1) 9902e093f4eef1975c08c6ba0ac0816b88ebcd23a063e8b954b3cd0e3a0d8779
+0042 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(2) 125afacfaa21fe3cb4ecda812bb408e270c5cc91917f2b1ff60dceb4d042c59d
+0042 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Seat(3) 93f7c4b67af8eb21c1a8e8cf73d20cffd8515fb16b84a31c44d6d6d8d5a8a13a
+0042 Seat(0) Card { rank: "Q", suit: Spades, declare: Some(false) } Spectator 31f3a55093e49014a2ab86d929d6d3dd2e6dc32ed46489b266eafb884a004824
+0043 disconnect 0 Seat(0) f2a79b91ad9e95f43410c03e8f5c3e56fca0319aff346074cd65f7234b291ff0
+0043 disconnect 0 Seat(1) 8af27732c7b2dbc0818d34b6d5718adc043e7a02a0d51ee6ea266d19aaebcca5
+0043 disconnect 0 Seat(2) a163bf65e5d23c77a2dac64eb280ebbe19c593528554f9e4c02b9d3522ffa68c
+0043 disconnect 0 Seat(3) f24223d9e15c74935d26faddcd5472a91f7d62032374688fc43229b30e5ea848
+0043 disconnect 0 Spectator 304d46c373e957363fd13a8ccf7dc0e8ffcb54a9d994810996e5dcf77949b971
+0044 a bot takes over Seat(0) 151eabe0844ecb307a88d46e4c16a23bb51f08189c137afd85c692c32d4a8400
+0044 a bot takes over Seat(1) 55c23af8e4904f694c019c6d8ff7de6cc1d3b737f7baa5b633b2b1b3ead97f95
+0044 a bot takes over Seat(2) 8f83aee37e6445fa3523fb8aac2ad535843e4ee79eee647facc207f2131027f5
+0044 a bot takes over Seat(3) 44c55abff4318001c4ad1835917e5c73b8d88ccc38b002ccb69267fdfd26a821
+0044 a bot takes over Spectator b461f13473cd7bdf3111fafa0b16233661c35645ffba4a0b2c5cecad30c3f966
+0045 release an account nobody holds Seat(0) 151eabe0844ecb307a88d46e4c16a23bb51f08189c137afd85c692c32d4a8400
+0045 release an account nobody holds Seat(1) 55c23af8e4904f694c019c6d8ff7de6cc1d3b737f7baa5b633b2b1b3ead97f95
+0045 release an account nobody holds Seat(2) 8f83aee37e6445fa3523fb8aac2ad535843e4ee79eee647facc207f2131027f5
+0045 release an account nobody holds Seat(3) 44c55abff4318001c4ad1835917e5c73b8d88ccc38b002ccb69267fdfd26a821
+0045 release an account nobody holds Spectator b461f13473cd7bdf3111fafa0b16233661c35645ffba4a0b2c5cecad30c3f966
