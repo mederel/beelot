@@ -6,7 +6,10 @@ import { flushSync } from "svelte";
 import { isKnownRoute, routeFor, type Route } from "$lib/models/routes";
 import { settings } from "./settings.svelte";
 
-export const router = $state({ path: typeof location !== "undefined" ? location.pathname : "/" });
+// The address shown: the path with its query and fragment.
+const address = (url: { pathname: string; search: string; hash: string }) => url.pathname + url.search + url.hash;
+
+export const router = $state({ path: typeof location !== "undefined" ? address(location) : "/" });
 
 export function route(): Route {
   return routeFor(router.path);
@@ -62,13 +65,13 @@ export function startRouter(): void {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
     if (!link || link.target === "_blank" || link.hasAttribute("download") || link.origin !== location.origin) return;
-    const destination = new URL(link.href).pathname;
+    const destination = address(new URL(link.href));
     if (!isKnownRoute(destination)) return;
     event.preventDefault();
     navigate(destination, { confirmLeave: link.dataset.confirmLeave !== undefined });
   });
   window.addEventListener("popstate", (event) => {
     for (const handler of popHandlers) if (handler(event.state)) return;
-    show(location.pathname);
+    show(address(location));
   });
 }

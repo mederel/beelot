@@ -8,6 +8,8 @@
 // the old copies away.
 const CACHE = "__CACHE__";
 const FILES = __FILES__;
+// Addresses the server redirects (US-268): asked from the network only, never kept and never answered with the kept app.
+const REDIRECTS = __REDIRECTS__;
 
 function cacheable(url, method, origin) {
   return method === "GET" && url.origin === origin && !url.pathname.startsWith("/api/") && !url.pathname.startsWith("/music/");
@@ -59,6 +61,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (!cacheable(url, request.method, self.location.origin)) return;
   if (request.mode === "navigate" && landingPage(url)) return;
+  if (request.mode === "navigate" && REDIRECTS.includes(url.pathname)) return event.respondWith(fetch(request));
   if (request.mode === "navigate") event.respondWith(networkFirst(request, "/"));
   else event.respondWith(networkFirst(request));
 });

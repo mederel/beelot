@@ -6,6 +6,13 @@ import { join, relative } from "node:path";
 import type { Plugin } from "vite";
 
 const TEMPLATE = new URL("./sw-template.js", import.meta.url);
+const MANIFEST = new URL("../src/lib/models/route-manifest.json", import.meta.url);
+
+// The addresses the server redirects (US-268), which the offline shell must not answer itself.
+function redirects(): string[] {
+  const { routes } = JSON.parse(readFileSync(MANIFEST, "utf8")) as { routes: { path: string; class: string }[] };
+  return routes.filter((route) => route.class === "redirect").map((route) => route.path);
+}
 
 function publicFiles(dir: string): string[] {
   const found: string[] = [];
@@ -47,6 +54,7 @@ export function serviceWorker(): Plugin {
         hash.update(name);
         hash.update(item.type === "chunk" ? item.code : typeof item.source === "string" ? item.source : Buffer.from(item.source));
       }
+      hash.update(JSON.stringify(redirects()));
       if (publicDir) {
         for (const path of publicFiles(publicDir)) {
           const name = relative(publicDir, path);
@@ -58,6 +66,7 @@ export function serviceWorker(): Plugin {
         }
       }
       const source = readFileSync(TEMPLATE, "utf8")
+        .replace("__REDIRECTS__", JSON.stringify(redirects()))
         .replace("__CACHE__", `beelot-shell-${hash.digest("hex").slice(0, 12)}`)
         .replace("__FILES__", JSON.stringify(shellFiles(names), null, 2));
       this.emitFile({ type: "asset", fileName: "sw.js", source });

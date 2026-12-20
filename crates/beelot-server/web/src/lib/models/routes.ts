@@ -1,61 +1,34 @@
 // The routes of the single page and the view each one opens (US-116), and the tab each view belongs to (US-117). `sheet`
-// names the sheet a route opens over its page (the setup sheet, US-118; the help sheet, US-123). The addresses are the
-// server's SPA_PATHS (app.rs) and must not change: links, bookmarks and the Android app open them.
-export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand";
+// names the sheet a route opens over its page (the setup sheet, US-118; the help sheet, US-123). The addresses are those of
+// route-manifest.json, which the server reads too (US-268), and must not change: links, bookmarks and the Android app open
+// them.
+import manifest from "./route-manifest.json";
+
+export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "not-found";
 export type Tab = "play" | "crew" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
 
-interface FixedRoute {
-  view: View;
+interface Entry {
+  path: string;
+  class: "spa" | "invite" | "redirect" | "server-only";
+  view?: View;
+  tab?: Tab | null;
   sheet?: "setup" | "help";
   mode?: SetupMode;
+  tablePhase?: "auction" | "online";
 }
 
-const fixedRoutes: Record<string, FixedRoute> = {
-  "/": { view: "home" },
-  "/index.html": { view: "home" },
-  "/play/bot": { view: "home", sheet: "setup", mode: "solo" },
-  "/play/local": { view: "home", sheet: "setup", mode: "pass" },
-  "/online/private": { view: "private" },
-  "/online/private/new": { view: "private", sheet: "setup", mode: "crew" },
-  "/online/public": { view: "public" },
-  "/tutorial": { view: "tutorial" },
-  "/rules": { view: "home", sheet: "help" },
-  "/settings": { view: "settings" },
-  "/stats": { view: "stats" },
-  "/leaderboard": { view: "leaderboard" },
-  "/privacy": { view: "privacy" }
-};
+// The entries the page shows itself; a redirect or a server's page is left to the browser.
+const shown = (manifest.routes as Entry[]).filter((entry) => entry.class === "spa" || entry.class === "invite");
+const fixedRoutes = new Map(shown.filter((entry) => !entry.path.includes("{")).map((entry) => [entry.path, entry]));
+// Paths that end in an id (a table, an invite code, a shared hand): what precedes it, and the entry.
+const idRoutes = shown.filter((entry) => entry.path.includes("{")).map((entry) => [entry.path.slice(0, entry.path.indexOf("{")), entry] as const);
 
 export const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "play", label: "Play", href: "/" },
   { id: "crew", label: "Crew", href: "/online/private" },
   { id: "progress", label: "Progress", href: "/stats" },
   { id: "me", label: "Me", href: "/settings" }
-];
-
-const tabOfView: Record<View, Tab | null> = {
-  home: "play",
-  tutorial: "play",
-  private: "crew",
-  public: "crew",
-  stats: "progress",
-  leaderboard: "progress",
-  settings: "me",
-  privacy: "me",
-  table: null,
-  hand: null
-};
-
-// Paths that end in an id: the prefix, the view, and the phase of that view (the auction is the card table with its sheet).
-const idRoutes: [string, View, "auction" | "online" | null][] = [
-  ["/play/bot/game/", "table", null],
-  ["/play/bot/bidding/", "table", "auction"],
-  ["/online/private/table/", "table", "online"],
-  ["/online/public/table/", "table", "online"],
-  ["/friends/add/", "private", null],
-  ["/join/", "private", null],
-  ["/hand/", "hand", null]
 ];
 
 export interface Route {
@@ -66,14 +39,25 @@ export interface Route {
   params: { id?: string; mode?: SetupMode };
 }
 
-export function routeFor(pathname: string): Route {
-  for (const [prefix, view, phase] of idRoutes) {
-    if (pathname.startsWith(prefix)) return { view, tab: tabOfView[view], sheet: null, phase, params: { id: pathname.slice(prefix.length) } };
+function match(path: string): { entry: Entry; id?: string } | null {
+  const pathname = path.split(/[?#]/, 1)[0];
+  const fixed = fixedRoutes.get(pathname);
+  if (fixed) return { entry: fixed };
+  for (const [prefix, entry] of idRoutes) {
+    const id = pathname.slice(prefix.length);
+    if (pathname.startsWith(prefix) && id && !id.includes("/")) return { entry, id };
   }
-  const { view, sheet = null, mode } = fixedRoutes[pathname] ?? { view: "home" as View };
-  return { view, tab: tabOfView[view], sheet, phase: null, params: mode ? { mode } : {} };
+  return null;
 }
 
-export function isKnownRoute(pathname: string): boolean {
-  return pathname in fixedRoutes || idRoutes.some(([prefix]) => pathname.startsWith(prefix));
+export function routeFor(path: string): Route {
+  const found = match(path);
+  // Not found keeps the navigation, on the Play tab, so that there is a way out.
+  if (!found) return { view: "not-found", tab: "play", sheet: null, phase: null, params: {} };
+  const { view = "not-found", tab = null, sheet = null, mode, tablePhase = null } = found.entry;
+  return { view, tab, sheet, phase: tablePhase, params: found.id ? { id: found.id } : mode ? { mode } : {} };
+}
+
+export function isKnownRoute(path: string): boolean {
+  return match(path) !== null;
 }

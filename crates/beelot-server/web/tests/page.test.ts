@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
+import manifest from "$lib/models/route-manifest.json";
 import { isKnownRoute, routeFor } from "$lib/models/routes";
 import { shellFiles } from "../build/service-worker";
 
@@ -38,18 +39,40 @@ test("the sources never write markup or a style attribute, which the policy woul
   }
 });
 
-test("the routes are the single-page paths the server answers with index.html", () => {
-  const app = read("../src/app.rs");
-  const paths = [...app.slice(app.indexOf("const SPA_PATHS")).matchAll(/"(\/[^"]*)"/g)].map((match) => match[1]).slice(0, 17);
-  assert.equal(paths.length, 17);
-  for (const path of paths) assert.ok(isKnownRoute(path.replace("{id}", "abc").replace("{code}", "abc").replace("{token}", "abc")), path);
+const concrete = (path: string) => path.replace(/\{[a-z]+\}/, "abc");
+
+test("the client knows every page of the route manifest, and no redirect", () => {
+  assert.equal(manifest.routes.length, 21);
+  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 21);
+  for (const entry of manifest.routes) {
+    const path = concrete(entry.path);
+    if (entry.class === "redirect") {
+      assert.ok(!isKnownRoute(path), path);
+      continue;
+    }
+    assert.ok(isKnownRoute(path), path);
+    assert.equal(routeFor(path).view, entry.view, path);
+    assert.equal(routeFor(path).tab, entry.tab, path);
+  }
   assert.equal(routeFor("/play/bot/bidding/abc").phase, "auction");
   assert.equal(routeFor("/online/public/table/abc").phase, "online");
-  assert.equal(routeFor("/nowhere").view, "home");
   // An invite link (US-212) opens the Crew page, which takes the code from the address; the server answers it itself.
-  assert.ok(isKnownRoute("/join/ABC234"));
   assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "crew", sheet: null, phase: null, params: { id: "ABC234" } });
+  assert.deepEqual(
+    manifest.routes.filter((entry) => entry.path.startsWith("/join/")).map((entry) => entry.class),
+    ["invite"]
+  );
   assert.match(read("../src/routes/invite.rs"), /"\/join\/\{code\}"/);
+});
+
+test("an unknown address is not found, and a query or a fragment changes no route", () => {
+  for (const path of ["/nowhere", "/online/private/table", "/online/private/table/", "/play/bot/game/a/b", "/settings/"]) {
+    assert.equal(routeFor(path).view, "not-found", path);
+    assert.ok(!isKnownRoute(path), path);
+  }
+  assert.deepEqual(routeFor("/join/ABC234?lang=fr#top").params, { id: "ABC234" });
+  assert.equal(routeFor("/settings?x=1").view, "settings");
+  assert.ok(isKnownRoute("/rules#scoring"));
 });
 
 test("the preview image has the size the invite link announces", () => {

@@ -22,6 +22,8 @@
   applySettings();
 
   const current = $derived(route());
+  // An unknown address shows the home page until the app has a page of its own for it (US-268).
+  const view = $derived(current.view === "not-found" ? "home" : current.view);
   let crewMessage = $state("");
 
   const titles: Record<string, string> = {
@@ -36,11 +38,10 @@
 
   // The root says which view is shown, so that the stylesheet can cap the text size at a table (US-236).
   $effect(() => {
-    document.documentElement.dataset.view = current.view;
+    document.documentElement.dataset.view = view;
   });
 
   $effect(() => {
-    const view = current.view;
     document.title = view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
   });
 
@@ -92,7 +93,7 @@
     <Nav current={current.tab} />
   {/if}
   <main id="main" tabindex="-1">
-    {#if current.view === "home"}
+    {#if view === "home"}
       <Home />
     {:else if current.view === "private"}
       {#await import("./pages/Crew.svelte") then { default: Crew }}

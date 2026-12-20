@@ -3,10 +3,12 @@ mod common;
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
 use beelot_server::app::router;
+use beelot_server::route_manifest;
 use common::{body_bytes, body_json, test_state};
 use tower::ServiceExt;
 
-const SPA_PATHS: [&str; 17] = [
+const SPA_PATHS: [&str; 18] = [
+    "/",
     "/play/bot",
     "/play/local",
     "/play/bot/bidding/123",
@@ -391,4 +393,101 @@ fn the_gradient_text_has_no_text_stroke() {
         .expect("the gradient text rule exists");
     assert!(rule.contains("background-clip:text"), "{rule}");
     assert!(!rule.contains("text-stroke"), "{rule}");
+}
+
+/// A request as a browser sends it for a page it navigates to.
+async fn navigate(method: &str, path: &str) -> axum::response::Response {
+    let request = Request::builder()
+        .method(method)
+        .uri(path)
+        .header("accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+    router(test_state())
+        .oneshot(request.body(Body::empty()).unwrap())
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn games_redirects_to_the_solo_setup_without_being_remembered() {
+    for method in ["GET", "HEAD"] {
+        let response = navigate(method, "/games").await;
+        assert_eq!(response.status(), StatusCode::FOUND, "{method}");
+        assert_eq!(response.headers()["location"], "/play/bot", "{method}");
+        assert_eq!(response.headers()["cache-control"], "no-store", "{method}");
+    }
+}
+
+#[tokio::test]
+async fn an_unknown_page_is_the_app_with_a_404() {
+    let index = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/static/index.html")).unwrap();
+    for path in ["/nowhere", "/play/bot/extra/1/2", "/online/private/table"] {
+        let response = navigate("GET", path).await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+        let kind = response.headers()["content-type"].to_str().unwrap();
+        assert!(kind.starts_with("text/html"), "{path}: {kind}");
+        assert_eq!(body_bytes(response).await, index, "{path}");
+        let head = navigate("HEAD", path).await;
+        assert_eq!(head.status(), StatusCode::NOT_FOUND, "{path}");
+        assert!(body_bytes(head).await.is_empty(), "{path}");
+    }
+}
+
+#[tokio::test]
+async fn a_missing_api_or_file_is_never_the_app() {
+    for path in [
+        "/api",
+        "/api/nothing",
+        "/assets/nothing",
+        "/fonts/nothing",
+        "/.well-known/nothing",
+        "/nothing.js",
+        "/nothing.PNG",
+        "/music/nothing.ogg",
+    ] {
+        let response = navigate("GET", path).await;
+        assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+        assert_eq!(body_json(response).await["error"], "not-found", "{path}");
+    }
+    // Not a navigation: no Accept header of a page.
+    let response = get("/nowhere").await;
+    assert_eq!(body_json(response).await["error"], "not-found");
+}
+
+#[test]
+fn the_manifest_names_every_page_the_server_answers() {
+    let expected: Vec<String> = SPA_PATHS
+        .iter()
+        .map(|path| {
+            path.replace("/bidding/123", "/bidding/{id}")
+                .replace("/game/123", "/game/{id}")
+                .replace("/table/abc", "/table/{id}")
+                .replace("/add/abc", "/add/{code}")
+                .replace("/hand/abc", "/hand/{token}")
+        })
+        .collect();
+    let mut found = route_manifest::spa_paths();
+    found.sort_unstable();
+    let mut wanted: Vec<&str> = expected.iter().map(String::as_str).collect();
+    wanted.sort_unstable();
+    // Neither the client's own /index.html, nor the invite, the redirect or a server-rendered page.
+    assert_eq!(found, wanted);
+    let preloaded: Vec<&str> = found
+        .iter()
+        .copied()
+        .filter(|path| route_manifest::is_table_preload(path))
+        .collect();
+    assert_eq!(
+        preloaded,
+        [
+            "/online/private/table/{id}",
+            "/online/public/table/{id}",
+            "/play/bot/bidding/{id}",
+            "/play/bot/game/{id}",
+        ]
+    );
+    assert_eq!(
+        route_manifest::redirect_for("/games").map(|redirect| redirect.target),
+        Some("/play/bot")
+    );
+    assert!(route_manifest::redirect_for("/play/bot").is_none());
 }

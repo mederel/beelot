@@ -18,6 +18,7 @@ pub mod mistakes;
 pub mod preload;
 pub mod privacy;
 pub mod rating;
+pub mod route_manifest;
 pub mod routes;
 pub mod season;
 pub mod tables;
