@@ -60,3 +60,11 @@ test("System follows the system while the page is open", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveCSS("background-color", DAY);
 });
+
+test("a table is dark on first paint under a light system, without the app's script", async ({ page }) => {
+  await serveApi(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.route("**/assets/app.js", (route) => route.abort());
+  await page.goto("/play/bot/game/01234567-89ab-cdef-0123-456789abcdef");
+  await expect(page.locator("html")).toHaveCSS("background-color", NIGHT);
+});

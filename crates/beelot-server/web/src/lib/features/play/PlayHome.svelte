@@ -7,6 +7,7 @@
   import { createDealController, type DealState } from "$lib/features/play/deal-controller";
   import { usualGame } from "$lib/features/play/home-model";
   import { canRemember, local } from "$lib/storage";
+  import { seatCountOf } from "$lib/models/seat-count";
   import { readRecent } from "$lib/models/setup-memory";
   import { catalogOf } from "$lib/models/variant-catalog";
   import { fly, scale } from "$lib/ui/motion";
@@ -101,7 +102,8 @@
   const controller = createDealController({ createTable: api.createTable, storage: local, navigate, setPrivateSession, onchange: (state) => (dealing = state) });
   function dealNow() {
     // Pass and play needs two names before the server takes it: partners, to be renamed in the setup.
-    const names = usual.mode === "pass" ? { seats: [t("First player"), "", t("Second player"), ""] } : { playerName: defaultPlayerName() };
+    const seats = seatCountOf(usual.setup.variant, usual.setup.players) === 2 ? [t("First player"), t("Second player"), "", ""] : [t("First player"), "", t("Second player"), ""];
+    const names = usual.mode === "pass" ? { seats } : { playerName: defaultPlayerName() };
     void controller.deal(usual.setup, usual.mode, names);
   }
   const resumable = $derived(Boolean(resume) || online.length > 0);

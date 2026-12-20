@@ -112,3 +112,7 @@ test("no address is redirected now that the library has its page", async () => {
   const { fire } = run(["/"]);
   assert.equal(JSON.stringify((await fire("/games", "navigate")).init), '{"cache":"no-cache"}');
 });
+
+test("the early colour script is kept with the shell, so that a table is dark offline too", () => {
+  assert.match(worker, /"\/scheme\.js"/);
+});

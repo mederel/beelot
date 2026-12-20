@@ -95,6 +95,17 @@ test("a pass-and-play deal names two players, so that the server takes it", asyn
   assert.deepEqual(dealt()[0].body.seats, ["First player", null, "Second player", null]);
 });
 
+test("a two-seat game in pass and play still names two players", async () => {
+  const { recordSuccess } = await import("$lib/models/setup-memory");
+  const { local } = await import("$lib/storage");
+  const { defaultSetupFor } = await import("$lib/models/variant-catalog");
+  recordSuccess(local, "pass", defaultSetupFor("KLABERJASS"));
+  const { target } = await show();
+  (primaries(target)[0] as HTMLButtonElement).click();
+  await vi.waitFor(() => assert.equal(dealt().length, 1));
+  assert.equal(dealt()[0].body.seats.filter(Boolean).length, 2, JSON.stringify(dealt()[0].body.seats));
+});
+
 test("a failed deal keeps the screen and offers Retry, which sends again", async () => {
   let fail = true;
   answer = (url) => (url !== "/api/tables" ? json({}, 404) : fail ? json({}, 500) : json({ tableId: "t2", playerToken: "tok" }, 201));

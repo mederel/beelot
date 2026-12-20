@@ -4,6 +4,7 @@ import { test } from "vitest";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { effectiveScheme, readColorScheme, writeColorScheme } from "$lib/models/color-scheme";
+import manifest from "$lib/models/route-manifest.json";
 import { KEYS } from "$lib/storage";
 
 function memory(initial: Record<string, string> = {}) {
@@ -79,5 +80,19 @@ test("Club Honey's text reads at 4.5:1 by day and by night", () => {
         const value = contrast(t[text], t[background]);
         assert.ok(value >= 4.5, `${marker}: ${text} on ${background} is ${value.toFixed(2)}`);
       }
+  }
+});
+
+// A table is dark in both schemes, so the early script marks it before the first paint, from the address alone.
+test("the early script marks the table addresses of the route manifest, and no other", () => {
+  const view = (pathname: string) => {
+    const dataset: Record<string, string> = {};
+    runInNewContext(readFileSync("public/scheme.js", "utf8"), { document: { documentElement: { dataset } }, localStorage: { getItem: () => null }, location: { pathname } });
+    return dataset.view;
+  };
+  const routes = manifest.routes as { path: string; class: string; preload?: boolean }[];
+  for (const route of routes.filter((entry) => entry.class === "spa")) {
+    const concrete = route.path.replace("{slug}", "bela").replace(/\{[a-z]+\}/, "abc");
+    assert.equal(view(concrete), route.preload ? "table" : undefined, concrete);
   }
 });
