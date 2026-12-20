@@ -1157,7 +1157,11 @@ export const ar: Dictionary = {
   "Bulgaria": "بلغاريا",
   "Netherlands": "هولندا",
   "Armenia": "أرمينيا",
-  "Switzerland": "سويسرا"
+  "Switzerland": "سويسرا",
+  "You are at a private table": "أنت على طاولة خاصة",
+  "Finding a game gives up your seat there.": "البحث عن لعبة يتخلى عن مقعدك هناك.",
+  "Keep current table": "البقاء على الطاولة",
+  "Leave and find a game": "المغادرة والبحث عن لعبة"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

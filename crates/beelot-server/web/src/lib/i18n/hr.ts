@@ -146,7 +146,11 @@ export const hr: Dictionary = {
   "Netherlands": "Nizozemska",
   "Armenia": "Armenija",
   "Cyprus": "Cipar",
-  "Switzerland": "Švicarska"
+  "Switzerland": "Švicarska",
+  "You are at a private table": "Za privatnim ste stolom",
+  "Finding a game gives up your seat there.": "Traženjem igre odustajete od svog mjesta.",
+  "Keep current table": "Zadrži trenutačni stol",
+  "Leave and find a game": "Izađi i pronađi igru"
 };
 
 export const hrMessages: MessageTable = {

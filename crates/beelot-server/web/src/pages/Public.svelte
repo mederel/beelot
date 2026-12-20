@@ -11,6 +11,7 @@
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
+  import Sheet from "$lib/ui/Sheet.svelte";
 
   let name = $state(defaultPlayerName());
   let variant = $state<"CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR" | "DIFFERENZLER">("CLASSIC");
@@ -29,8 +30,17 @@
     if (account.name && (name === "" || name === t("Player"))) name = account.name;
   });
 
-  async function submit(event: SubmitEvent) {
+  // A seat at a private table is only given up when the player says so (US-268).
+  let asking = $state(false);
+  function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (busy) return;
+    if (getPrivateSession()) asking = true;
+    else void find();
+  }
+
+  async function find() {
+    asking = false;
     if (busy) return;
     busy = true;
     message = "";
@@ -79,7 +89,20 @@
   </form>
 </div>
 
+<Sheet bind:open={asking} variant="dialog" labelledby="seat-title" describedby="seat-message">
+  <div class="seat-question">
+    <h2 id="seat-title">{t("You are at a private table")}</h2>
+    <p id="seat-message">{t("Finding a game gives up your seat there.")}</p>
+    <Button block onclick={() => (asking = false)}>{t("Keep current table")}</Button>
+    <Button block variant="danger" onclick={find}>{t("Leave and find a game")}</Button>
+  </div>
+</Sheet>
+
 <style>
+  .seat-question {
+    display: grid;
+    gap: 0.75rem;
+  }
   .public {
     display: grid;
     gap: 1.25rem;

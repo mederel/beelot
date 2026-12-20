@@ -1170,7 +1170,11 @@ export const nl: Dictionary = {
   "Bulgaria": "Bulgarije",
   "Netherlands": "Nederland",
   "Armenia": "Armenië",
-  "Switzerland": "Zwitserland"
+  "Switzerland": "Zwitserland",
+  "You are at a private table": "Je zit aan een privétafel",
+  "Finding a game gives up your seat there.": "Een spel zoeken geeft je plaats daar op.",
+  "Keep current table": "Huidige tafel houden",
+  "Leave and find a game": "Verlaten en spel zoeken"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -1168,7 +1168,11 @@ export const bg: Dictionary = {
   "Bulgaria": "България",
   "Netherlands": "Нидерландия",
   "Armenia": "Армения",
-  "Switzerland": "Швейцария"
+  "Switzerland": "Швейцария",
+  "You are at a private table": "Вие сте на частна маса",
+  "Finding a game gives up your seat there.": "Търсенето на игра освобождава мястото ви там.",
+  "Keep current table": "Запази масата",
+  "Leave and find a game": "Напусни и намери игра"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

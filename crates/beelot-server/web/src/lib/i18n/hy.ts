@@ -1130,7 +1130,11 @@ export const hy: Dictionary = {
   "Bulgaria": "Բուլղարիա",
   "Netherlands": "Նիդեռլանդներ",
   "Armenia": "Հայաստան",
-  "Switzerland": "Շվեյցարիա"
+  "Switzerland": "Շվեյցարիա",
+  "You are at a private table": "Դուք մասնավոր սեղանի մոտ եք",
+  "Finding a game gives up your seat there.": "Խաղ փնտրելով՝ դուք զիջում եք ձեր տեղն այնտեղ։",
+  "Keep current table": "Պահել ընթացիկ սեղանը",
+  "Leave and find a game": "Լքել և գտնել խաղ"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

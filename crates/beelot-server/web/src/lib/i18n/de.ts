@@ -1139,7 +1139,11 @@ export const de: Dictionary = {
   "Bulgaria": "Bulgarien",
   "Netherlands": "Niederlande",
   "Armenia": "Armenien",
-  "Switzerland": "Schweiz"
+  "Switzerland": "Schweiz",
+  "You are at a private table": "Du sitzt an einem privaten Tisch",
+  "Finding a game gives up your seat there.": "Wenn du eine Partie suchst, gibst du deinen Platz dort auf.",
+  "Keep current table": "Tisch behalten",
+  "Leave and find a game": "Verlassen und Partie suchen"
 };
 
 export const deMessages: MessageTable = {

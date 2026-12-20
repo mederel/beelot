@@ -1179,7 +1179,11 @@ export const fr: Dictionary = {
   "Bulgaria": "Bulgarie",
   "Netherlands": "Pays-Bas",
   "Armenia": "Arménie",
-  "Switzerland": "Suisse"
+  "Switzerland": "Suisse",
+  "You are at a private table": "Vous êtes à une table privée",
+  "Finding a game gives up your seat there.": "Chercher une partie vous fera quitter votre place.",
+  "Keep current table": "Garder ma table",
+  "Leave and find a game": "Quitter et chercher une partie"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
