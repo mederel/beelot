@@ -137,7 +137,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    border: 1.5px solid rgb(164 139 255 / 0.5);
+    border: 1.5px solid rgb(var(--violet-soft-rgb) / 0.5);
     opacity: 0;
   }
   :global([data-effects="full"]) .radar span {

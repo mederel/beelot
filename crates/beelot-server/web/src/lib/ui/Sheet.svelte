@@ -206,7 +206,7 @@
     justify-content: center;
   }
   dialog::backdrop {
-    background: rgb(4 3 10 / 0.6);
+    background: rgb(var(--scrim-rgb) / 0.6);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
   }
@@ -220,11 +220,11 @@
     padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
     border-radius: 1.75rem 1.75rem 0 0;
     background:
-      radial-gradient(120% 60% at 50% 0%, rgb(139 108 255 / 0.18), transparent 70%),
-      linear-gradient(180deg, #1c1838, #120f26);
-    border: 1px solid rgb(255 255 255 / 0.1);
+      radial-gradient(120% 60% at 50% 0%, rgb(var(--violet-rgb) / 0.18), transparent 70%),
+      linear-gradient(180deg, var(--surface-sheet-top), var(--surface-sheet-bottom));
+    border: 1px solid rgb(var(--tint) / 0.1);
     border-bottom: 0;
-    box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(var(--tint) / 0.08);
     scrollbar-width: thin;
   }
   .grabber {
@@ -239,7 +239,7 @@
     width: 2.75rem;
     height: 0.3rem;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.25);
+    background: rgb(var(--tint) / 0.25);
   }
   .close {
     position: absolute;
@@ -252,12 +252,12 @@
     height: 2.75rem;
     border-radius: 50%;
     color: var(--color-muted);
-    background: rgb(255 255 255 / 0.07);
+    background: rgb(var(--tint) / 0.07);
     transition: background 0.2s, color 0.2s;
   }
   .close:hover {
     color: var(--color-ink);
-    background: rgb(255 255 255 / 0.14);
+    background: rgb(var(--tint) / 0.14);
   }
   @media (min-width: 720px) {
     dialog[open] {
@@ -268,7 +268,7 @@
       max-height: min(88dvh, 100%);
       padding: 1.75rem 1.75rem 1.75rem;
       border-radius: 1.75rem;
-      border-bottom: 1px solid rgb(255 255 255 / 0.1);
+      border-bottom: 1px solid rgb(var(--tint) / 0.1);
     }
     .wide .panel {
       width: min(52rem, calc(100% - 2rem));
@@ -283,7 +283,7 @@
   .dialog .panel {
     width: min(26rem, calc(100% - 2rem));
     border-radius: 1.75rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.1);
+    border-bottom: 1px solid rgb(var(--tint) / 0.1);
     padding: 1.75rem 1.5rem 1.5rem;
   }
   .cover[open] {
@@ -300,7 +300,7 @@
     display: grid;
     place-items: center;
     background:
-      radial-gradient(60% 40% at 50% 30%, rgb(255 194 46 / 0.18), transparent 70%),
+      radial-gradient(60% 40% at 50% 30%, rgb(var(--honey-rgb) / 0.18), transparent 70%),
       var(--color-night-950);
   }
 </style>

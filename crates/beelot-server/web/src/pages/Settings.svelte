@@ -308,12 +308,12 @@
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .avatar.guest {
     color: var(--color-muted);
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.08);
   }
   .hint {
     display: block;
@@ -351,8 +351,8 @@
     gap: 0.3rem;
     padding: 0.6rem 0.4rem;
     border-radius: 1rem;
-    border: 1.5px solid rgb(255 255 255 / 0.08);
-    background: rgb(255 255 255 / 0.03);
+    border: 1.5px solid rgb(var(--tint) / 0.08);
+    background: rgb(var(--tint) / 0.03);
     cursor: pointer;
     text-align: center;
     transition: border-color 0.2s, transform 0.4s var(--ease-spring);
@@ -362,7 +362,7 @@
   }
   .theme.checked {
     border-color: var(--color-honey-400);
-    background: rgb(255 194 46 / 0.1);
+    background: rgb(var(--honey-rgb) / 0.1);
   }
   .theme.locked {
     cursor: not-allowed;
@@ -399,7 +399,7 @@
     border-radius: 50%;
     font-family: var(--font-display);
     font-weight: 800;
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .danger {

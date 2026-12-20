@@ -153,7 +153,7 @@
     padding: 0.6rem 1rem;
     border-radius: 99px;
     background: var(--color-honey-400);
-    color: #1b1203;
+    color: var(--color-on-honey);
     font-weight: 700;
     translate: 0 -200%;
     transition: translate 0.2s;

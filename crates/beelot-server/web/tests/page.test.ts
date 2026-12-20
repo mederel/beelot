@@ -122,7 +122,7 @@ const contrast = (a: string, b: string) => {
 };
 
 test("text keeps a contrast of at least 4.5:1 on the night colours and on honey", () => {
-  const css = read("src/app.css");
+  const css = read("src/lib/design-system/tokens.css");
   const token = (name: string) => css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))![1];
   for (const background of ["night-900", "night-800", "night-700"]) {
     for (const text of ["ink", "muted", "faint", "honey-300", "honey-400", "mint-400", "coral-400", "violet-300", "violet-400"]) {

@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import { createRawSnippet, flushSync, mount, unmount } from "svelte";
 import { afterEach, beforeEach, test, vi } from "vitest";
 import Button from "$lib/ui/Button.svelte";
+import Card from "$lib/ui/Card.svelte";
+import Field from "$lib/ui/Field.svelte";
+import Skeleton from "$lib/ui/Skeleton.svelte";
+import Toast from "$lib/ui/Toast.svelte";
 import Switch from "$lib/ui/Switch.svelte";
 
 const play = vi.fn();
@@ -227,4 +231,34 @@ test("a sheet that cannot be dismissed has no close button", () => {
   app = mount(Sheet, { target, props: { open: true, label: "Cover", dismissible: false, closeButton: false, children: text("Hold the device") } });
   flushSync();
   assert.equal(target.querySelectorAll("dialog button").length, 0);
+});
+
+// US-268: the primitives the new Play screens are made of.
+test("a card is a region with its label when it has one", () => {
+  app = mount(Card, { target, props: { label: "Usual game", children: text("Klaverjas") } });
+  const card = target.querySelector("section")!;
+  assert.equal(card.getAttribute("aria-label"), "Usual game");
+  assert.equal(card.textContent?.trim(), "Klaverjas");
+});
+
+test("a field names its control and says its hint, then its error", () => {
+  app = mount(Field, { target, props: { label: "Name", for: "n", hint: "Shown to others", error: "Required", children: text("") } });
+  assert.equal(target.querySelector("label")!.getAttribute("for"), "n");
+  assert.equal(target.querySelector("#n-hint")!.textContent, "Shown to others");
+  assert.equal(target.querySelector('#n-error[role="alert"]')!.textContent, "Required");
+});
+
+test("a toast is polite unless it is told to interrupt", () => {
+  app = mount(Toast, { target, props: { message: "Saved" } });
+  assert.equal(target.querySelector('[role="status"]')!.textContent?.trim(), "Saved");
+  unmount(app);
+  app = mount(Toast, { target, props: { message: "Lost", tone: "error", live: "assertive" } });
+  assert.ok(target.querySelector('[role="alert"].error'), "no assertive error toast");
+});
+
+test("a skeleton says it is loading and takes a width without a style attribute in its source", () => {
+  app = mount(Skeleton, { target, props: { label: "Loading", width: "8rem" } });
+  const skeleton = target.querySelector<HTMLElement>('[role="status"]')!;
+  assert.equal(skeleton.textContent?.trim(), "Loading");
+  assert.equal(skeleton.style.width, "8rem");
 });

@@ -364,8 +364,8 @@
     font-size: 0.82rem;
     font-weight: 600;
     color: var(--color-muted);
-    background: rgb(255 255 255 / 0.05);
-    border: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.05);
+    border: 1px solid rgb(var(--tint) / 0.08);
   }
   .badges :global(svg) {
     color: var(--color-honey-400);
@@ -409,7 +409,7 @@
     width: 18rem;
     height: 18rem;
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 194 46 / 0.35), rgb(139 108 255 / 0.15) 45%, transparent 70%);
+    background: radial-gradient(circle, rgb(var(--honey-rgb) / 0.35), rgb(var(--violet-rgb) / 0.15) 45%, transparent 70%);
     filter: blur(10px);
   }
   .fan {
@@ -468,22 +468,22 @@
     border-radius: 1.25rem;
     text-decoration: none;
     color: var(--color-ink);
-    background: linear-gradient(120deg, rgb(255 194 46 / 0.16), rgb(255 255 255 / 0.04));
-    border: 1px solid rgb(255 194 46 / 0.28);
+    background: linear-gradient(120deg, rgb(var(--honey-rgb) / 0.16), rgb(var(--tint) / 0.04));
+    border: 1px solid rgb(var(--honey-rgb) / 0.28);
     transition: transform 0.45s var(--ease-spring), background 0.2s;
   }
   .status-row .status-card {
     padding-inline-end: 3.5rem;
   }
   .status-card:hover {
-    background: linear-gradient(120deg, rgb(255 194 46 / 0.24), rgb(255 255 255 / 0.06));
+    background: linear-gradient(120deg, rgb(var(--honey-rgb) / 0.24), rgb(var(--tint) / 0.06));
   }
   .status-card:active {
     transform: scale(0.98);
   }
   .status-card.daily {
-    background: linear-gradient(120deg, rgb(139 108 255 / 0.22), rgb(255 255 255 / 0.04));
-    border-color: rgb(164 139 255 / 0.32);
+    background: linear-gradient(120deg, rgb(var(--violet-rgb) / 0.22), rgb(var(--tint) / 0.04));
+    border-color: rgb(var(--violet-soft-rgb) / 0.32);
   }
   .status-card.done {
     opacity: 0.7;
@@ -496,7 +496,7 @@
     width: 2.6rem;
     height: 2.6rem;
     border-radius: 0.9rem;
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .daily .icon {
@@ -524,7 +524,7 @@
     height: 2.5rem;
     border-radius: 50%;
     color: var(--color-muted);
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(var(--tint) / 0.06);
   }
   .goal {
     display: inline-flex;
@@ -537,8 +537,8 @@
     font-weight: 650;
     font-size: 0.92rem;
     color: var(--color-honey-200);
-    background: rgb(255 159 28 / 0.12);
-    border: 1px solid rgb(255 159 28 / 0.3);
+    background: rgb(var(--amber-rgb) / 0.12);
+    border: 1px solid rgb(var(--amber-rgb) / 0.3);
     text-decoration: none;
   }
   .tutorial {
@@ -599,8 +599,8 @@
     border-radius: 1.4rem;
     text-decoration: none;
     color: var(--color-ink);
-    background: linear-gradient(160deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
-    border: 1px solid rgb(255 255 255 / 0.09);
+    background: linear-gradient(160deg, rgb(var(--tint) / 0.08), rgb(var(--tint) / 0.02));
+    border: 1px solid rgb(var(--tint) / 0.09);
     overflow: hidden;
     transition: transform 0.5s var(--ease-spring), border-color 0.2s, background 0.2s;
   }
@@ -617,7 +617,7 @@
     transition: opacity 0.3s;
   }
   .mode:hover {
-    border-color: rgb(255 255 255 / 0.18);
+    border-color: rgb(var(--tint) / 0.18);
     transform: translateY(-3px);
   }
   .mode:hover::before {
@@ -643,7 +643,7 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 0.9rem;
-    color: var(--ink-on, #1b1203);
+    color: var(--ink-on, var(--color-on-honey));
     background: var(--tone);
   }
   .arrow {

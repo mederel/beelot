@@ -109,18 +109,18 @@
     padding-inline: 1rem;
   }
   .primary {
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(180deg, var(--color-honey-300), var(--color-honey-500) 55%, var(--color-honey-600));
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 1px 0 rgb(var(--tint) / 0.6),
       inset 0 -2px 0 rgb(176 92 0 / 0.35),
-      0 10px 28px -10px rgb(255 159 28 / 0.75);
+      0 10px 28px -10px rgb(var(--amber-rgb) / 0.75);
   }
   .primary:hover:not(:disabled) {
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 1px 0 rgb(var(--tint) / 0.6),
       inset 0 -2px 0 rgb(176 92 0 / 0.35),
-      0 14px 34px -10px rgb(255 159 28 / 0.95);
+      0 14px 34px -10px rgb(var(--amber-rgb) / 0.95);
   }
   /* A slow sheen across the primary button. */
   .primary::after {
@@ -128,7 +128,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
-    background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%) no-repeat;
+    background: linear-gradient(110deg, transparent 35%, rgb(var(--tint) / 0.45) 50%, transparent 65%) no-repeat;
     background-size: 250% 100%;
     background-position: 150% 0;
     pointer-events: none;
@@ -142,19 +142,19 @@
   }
   .secondary {
     color: var(--color-ink);
-    background: rgb(255 255 255 / 0.08);
-    border: 1px solid rgb(255 255 255 / 0.14);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.08);
+    border: 1px solid rgb(var(--tint) / 0.14);
+    box-shadow: inset 0 1px 0 rgb(var(--tint) / 0.08);
   }
   .secondary:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.13);
+    background: rgb(var(--tint) / 0.13);
   }
   .ghost {
     color: var(--color-honey-300);
     background: transparent;
   }
   .ghost:hover:not(:disabled) {
-    background: rgb(255 194 46 / 0.1);
+    background: rgb(var(--honey-rgb) / 0.1);
   }
   .danger {
     color: #fff;
@@ -171,12 +171,12 @@
     height: 1.2rem;
     border-radius: 50%;
     border: 2.5px solid rgb(27 18 3 / 0.25);
-    border-top-color: #1b1203;
+    border-top-color: var(--color-on-honey);
     animation: spin 0.7s linear infinite;
   }
   .secondary.busy::before,
   .ghost.busy::before {
-    border-color: rgb(255 255 255 / 0.2);
+    border-color: rgb(var(--tint) / 0.2);
     border-top-color: #fff;
   }
 </style>

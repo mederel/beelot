@@ -285,8 +285,8 @@
     align-content: start;
     padding: 0.9rem;
     border-radius: 1.1rem;
-    background: rgb(255 255 255 / 0.05);
-    border: 1.5px solid rgb(255 255 255 / 0.1);
+    background: rgb(var(--tint) / 0.05);
+    border: 1.5px solid rgb(var(--tint) / 0.1);
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s, transform 0.4s var(--ease-spring);
   }
@@ -296,9 +296,9 @@
   }
   .variant.checked,
   .bot.checked {
-    background: rgb(255 194 46 / 0.12);
+    background: rgb(var(--honey-rgb) / 0.12);
     border-color: var(--color-honey-400);
-    box-shadow: 0 10px 30px -18px rgb(255 159 28 / 0.9);
+    box-shadow: 0 10px 30px -18px rgb(var(--amber-rgb) / 0.9);
   }
   .variant strong,
   .bot strong {
@@ -362,8 +362,8 @@
   }
   .more {
     border-radius: 1.1rem;
-    background: rgb(255 255 255 / 0.04);
-    border: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.04);
+    border: 1px solid rgb(var(--tint) / 0.08);
   }
   .more summary {
     padding: 0.9rem 1rem;
