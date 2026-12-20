@@ -36,7 +36,8 @@ const CHECKS = [
   "arch",
   "gentoo",
   "android",
-  "bots"
+  "bots",
+  "compatibility"
 ];
 // The jobs whose failure stops a pull request's run. Not the browser shards: their results are only of use complete, and the
 // merged report needs every shard to have run.
@@ -101,6 +102,8 @@ test("each job runs when the change needs it", () => {
   for (const name of ["build", "lighthouse", "package", "stack"]) assert.match(when(name), /rust == 'true' \|\| .*web == 'true' \|\| .*pkg == 'true'$/);
   assert.equal(when("gentoo"), "needs.changes.outputs.gentoo == 'true'");
   assert.equal(when("android"), "needs.changes.outputs.android == 'true'");
+  // The rollback pair is packed for one pull request only (US-268).
+  assert.equal(when("compatibility"), "github.head_ref == 'feat/phase0-compatibility'");
   assert.match(job("changes"), /\.github\/scripts\/ci-changes\.sh "\$EVENT" < changed\.txt/);
 });
 
