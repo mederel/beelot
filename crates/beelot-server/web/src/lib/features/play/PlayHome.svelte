@@ -197,8 +197,6 @@
     {#if playersNow !== null}<span class="dot" aria-hidden="true"></span>{localized({ code: "players-online", params: { count: playersNow } })}{/if}
   </p>
 
-  <p class="message" role="alert">{message}</p>
-
   <div class="status-cards">
     {#if resume}
       <a class="status-card resume primary-action" href={resume.path} in:fly={{ y: 16, duration: 320 }}>
@@ -381,7 +379,7 @@
     display: grid;
     gap: 0.6rem;
   }
-  .status-cards:empty {
+  .status-cards:not(:has(*)) {
     display: none;
   }
   @media (min-width: 900px) {
@@ -702,5 +700,35 @@
     gap: 1rem;
     color: var(--color-faint);
     font-size: 0.85rem;
+  }
+  /* A short screen keeps the deal in sight (US-268): a lower table, and beside the summary on a phone on its side. */
+  @media (max-height: 600px) {
+    .home {
+      gap: 0.6rem;
+    }
+    .table-art {
+      height: 8.5rem;
+    }
+    .west,
+    .east {
+      top: 2.5rem;
+    }
+    .north {
+      top: 0.25rem;
+    }
+    .fan {
+      --cw: 2.8rem;
+      bottom: 1.3rem;
+    }
+  }
+  @media (max-height: 500px) and (min-width: 600px) {
+    .usual {
+      grid-template-columns: 1fr 1fr;
+      max-width: 48rem;
+      align-items: center;
+    }
+    .table-art {
+      grid-row: span 3;
+    }
   }
 </style>

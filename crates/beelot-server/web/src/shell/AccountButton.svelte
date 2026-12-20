@@ -38,7 +38,7 @@
     border-radius: 99px;
     text-decoration: none;
     color: var(--color-ink);
-    background: linear-gradient(180deg, rgb(32 28 62 / 0.78), rgb(16 14 32 / 0.86));
+    background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.78), rgb(var(--surface-nav-bottom) / 0.86));
     border: 1px solid rgb(var(--tint) / 0.12);
     box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.8);
     backdrop-filter: blur(16px) saturate(160%);

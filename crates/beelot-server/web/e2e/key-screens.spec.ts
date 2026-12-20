@@ -754,7 +754,9 @@ test.describe("the home hero's fan of cards", () => {
               expect(box.x, "the card's left edge").toBeGreaterThanOrEqual(Math.max(0, art.x) - 1);
               expect(box.x + box.width, "the card's right edge").toBeLessThanOrEqual(Math.min(size.width, art.x + art.width) + 1);
               expect(box.y, "the card's top edge").toBeGreaterThanOrEqual(art.y - 1);
-              expect(box.y + box.height, "the card's bottom edge").toBeLessThanOrEqual((await page.getByTestId("usual").boundingBox())!.y);
+              // The summary is under the table, or beside it on a phone on its side: the fan reaches neither.
+              const text = (await page.getByTestId("usual").boundingBox())!;
+              expect(box.y + box.height <= text.y || box.x + box.width <= text.x || box.x >= text.x + text.width, "the card is clear of the summary").toBeTruthy();
             }
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy();
           });
