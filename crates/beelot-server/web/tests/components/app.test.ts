@@ -48,8 +48,12 @@ async function show(path: string, language: "en" | "fr" | "nl" | "bg" | "hy" | "
   document.body.append(target);
   app = mount(App, { target });
   flushSync();
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  flushSync();
+  // A page loads as its own chunk: wait for it to show, as a slow machine takes longer than a fixed pause.
+  for (let waited = 0; waited < 3000; waited += 20) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    flushSync();
+    if (target.textContent!.trim().length > 20) break;
+  }
   return target;
 }
 
@@ -83,11 +87,8 @@ test("the home page offers the ways to play, and a link to each goes to a route"
   const target = await show("/", "en");
   const hrefs = [...target.querySelectorAll("a[href]")].map((link) => link.getAttribute("href"));
   for (const expected of ["/play/local", "/online/private", "/online/public", "/tutorial", "/rules", "/privacy"]) assert.ok(hrefs.includes(expected), `a link to ${expected}`);
-  const play = [...target.querySelectorAll("button")].find((button) => button.textContent?.includes("Play now"));
-  assert.ok(play, "a Play now button");
-  play!.click();
-  const { router } = await import("$lib/stores/router.svelte");
-  assert.equal(router.path, "/play/bot");
+  const play = [...target.querySelectorAll("button")].find((button) => button.textContent?.includes("Deal now"));
+  assert.ok(play, "a Deal now button");
   const { isKnownRoute } = await import("$lib/models/routes");
   for (const href of hrefs.filter((href) => href!.startsWith("/") && !href!.startsWith("//"))) {
     if (/^\/(api|music|\.well-known)/.test(href!)) continue;
@@ -102,11 +103,11 @@ test("the navigation marks the page the player is on", async () => {
   assert.ok([...current].every((element) => element.getAttribute("href") === "/settings"));
 });
 
-test("the setup sheet is a dialog that opens over the home page", async () => {
+test("an older setup address is the setup page, with no navigation", async () => {
   const target = await show("/play/bot", "en");
-  const dialog = target.querySelector("dialog");
-  assert.ok(dialog, "a dialog");
-  assert.ok(dialog!.querySelector("form, [role=radiogroup]"), "the form of the setup");
+  await vi.waitFor(() => assert.ok(target.querySelector("form [role=radiogroup]"), "the form of the setup"));
+  assert.ok(!target.querySelector("nav.nav"), "the navigation is still there");
+  assert.ok(!target.querySelector("dialog[open]"));
 });
 
 // US-193: the statistics and the leaderboard go through the API wrapper, so a refusal is told apart from an error and a
@@ -170,10 +171,44 @@ test("the leaderboard offers its seasons and asks for the one chosen", async () 
   assert.ok(asked[0] && !asked[0].includes("season="), "the first request is the all-time ranking");
 });
 
-// US-268: until the branded 404 (Task 8), an unknown address shows the home page and its navigation, not a blank one.
-test("an unknown address shows the home page", async () => {
-  const page = await show("/nowhere", "en");
-  assert.ok(page.querySelector(".hero"), "no home page");
-  assert.ok(page.querySelector("nav"), "no navigation");
-  assert.equal(document.title, "Beelot — Play Belote");
+// US-268: five destinations, with their pages until each has its own.
+test("the navigation has five items, and the leaderboard is Daily for now", async () => {
+  const target = await show("/leaderboard", "en");
+  const items = [...target.querySelectorAll("nav .tab")].map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
+  assert.deepEqual(items, [
+    ["Play", "/"],
+    ["Tables", "/online/private"],
+    ["Daily", "/leaderboard"],
+    ["Progress", "/stats"],
+    ["Me", "/settings"]
+  ]);
+  assert.equal(target.querySelector('nav .tab[aria-current="page"]')!.textContent?.trim(), "Daily");
+});
+
+test("Home has no floating account button, and another page keeps it", async () => {
+  await show("/", "en");
+  const { account } = await import("$lib/stores/account.svelte");
+  await vi.waitFor(() => assert.ok(account.loaded));
+  assert.ok(!document.querySelector("a.account"), "an account button on Home");
+  const { navigate } = await import("$lib/stores/router.svelte");
+  navigate("/stats");
+  await vi.waitFor(() => assert.ok(document.querySelector("a.account"), "no account button on the statistics"));
+});
+
+test("an unknown address says so and offers Play, Learn, Docs and Retry", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) =>
+      String(url) === "/api/version"
+        ? new Response(JSON.stringify({ version: "1", repositoryUrl: "https://example.org/beelot/" }), { headers: { "Content-Type": "application/json" } })
+        : guest(String(url))
+    )
+  );
+  const target = await show("/nowhere", "en");
+  await vi.waitFor(() => assert.ok(target.querySelector('a[href="https://example.org/beelot/tree/main/pages/docs"]'), "no Docs link"));
+  assert.match(target.querySelector("h1")!.textContent ?? "", /Page not found/);
+  assert.ok(target.querySelector('main a[href="/"]'));
+  assert.ok(target.querySelector('main a[href="/tutorial"]'));
+  assert.ok([...target.querySelectorAll("main button")].some((button) => button.textContent?.includes("Retry")));
+  assert.equal(document.title, "Page not found — Beelot");
 });

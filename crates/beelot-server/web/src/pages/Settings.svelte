@@ -12,7 +12,7 @@
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setAvatar, setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setAvatar, setBotComments, setCardFaces, setColorScheme, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
@@ -179,6 +179,8 @@
   <section class="card glass">
     <h2>{t("Look and feel")}</h2>
     <Segmented name="language" label={t("Language")} value={language()} onchange={(value) => setLanguage(value as Language)} options={LANGUAGES.map((lang) => ({ value: lang, label: languageNames[lang] }))} />
+    <Segmented name="scheme" label={t("Appearance")} value={settings.scheme} onchange={setColorScheme} options={[{ value: "system", label: t("System") }, { value: "light", label: t("Day") }, { value: "dark", label: t("Night") }]} />
+    {#if settings.theme !== "comic"}<small class="hint">{t("The Day version of this theme arrives later.")}</small>{/if}
     <div class="themes">
       <span class="label" id="theme-label">{t("Table theme")}</span>
       <small class="hint">{t("Choose the colours of the table and the card back.")}</small>
@@ -277,7 +279,7 @@
     padding: 0.8rem 1rem;
     border-radius: 1rem;
     background: rgb(79 240 189 / 0.12);
-    color: var(--color-mint-400);
+    color: var(--text-mint);
     font-weight: 600;
   }
   .card {
@@ -308,12 +310,12 @@
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .avatar.guest {
     color: var(--color-muted);
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.08);
   }
   .hint {
     display: block;
@@ -351,8 +353,8 @@
     gap: 0.3rem;
     padding: 0.6rem 0.4rem;
     border-radius: 1rem;
-    border: 1.5px solid rgb(255 255 255 / 0.08);
-    background: rgb(255 255 255 / 0.03);
+    border: 1.5px solid rgb(var(--tint) / 0.08);
+    background: rgb(var(--tint) / 0.03);
     cursor: pointer;
     text-align: center;
     transition: border-color 0.2s, transform 0.4s var(--ease-spring);
@@ -362,7 +364,7 @@
   }
   .theme.checked {
     border-color: var(--color-honey-400);
-    background: rgb(255 194 46 / 0.1);
+    background: rgb(var(--honey-rgb) / 0.1);
   }
   .theme.locked {
     cursor: not-allowed;
@@ -399,7 +401,7 @@
     border-radius: 50%;
     font-family: var(--font-display);
     font-weight: 800;
-    color: #1b1203;
+    color: var(--color-on-honey);
     background: linear-gradient(140deg, var(--color-honey-300), var(--color-honey-600));
   }
   .danger {

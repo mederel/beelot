@@ -122,8 +122,8 @@ interface Screen {
 }
 
 const SCREENS: Screen[] = [
-  { name: "the home page", path: "/", ready: (p) => p.getByRole("button", { name: /play now/i }), scrolls: true },
-  { name: "the setup sheet", path: "/play/bot", ready: (p) => p.locator("label.variant").first(), scrolls: true },
+  { name: "the home page", path: "/", ready: (p) => p.getByRole("button", { name: /deal now/i }), scrolls: true },
+  { name: "the setup sheet", path: "/play/bot", ready: (p) => p.getByTestId("chosen"), scrolls: true },
   { name: "the crew tab", path: "/online/private", ready: (p) => p.getByText("Camille"), account: signedIn, routes: { "/api/friends": friends }, scrolls: true },
   { name: "settings", path: "/settings", ready: (p) => p.getByText(/signed in as/i).first(), account: signedIn, scrolls: true },
   {

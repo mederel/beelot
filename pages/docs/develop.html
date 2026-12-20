@@ -117,6 +117,10 @@ device; a guest's stays in the browser (<code>beelot.card-faces</code>, <code>be
 <code>crates/beelot-table/src/seats.rs</code>, which a test keeps equal to the page's. The layout checks of <code>e2e/key-screens.spec.ts</code> open a trick with each
 face set and an avatar at every human seat.</p>
 <p>The tests of the repository's scripts, packages and site are plain Node: <code>node --test crates/beelot-server/frontend-tests/*.cjs</code>.</p>
+<h2 id="first-game-measures">Measuring the first game</h2>
+<p>No counter says how many visitors reach a first card. Request counts and <code>beelot.matches.started</code> (matches
+dealt) are not eligible landing views or first cards, so that conversion is unavailable; task-based usability sessions are
+used instead. No product counter is added for it.</p>
 <h2 id="ci">CI</h2>
 <p><code>.github/workflows/ci.yml</code> checks every pull request and every push to <code>main</code>. A first job,
 <code>changes</code>, reads which files changed (<code>.github/scripts/ci-changes.sh</code>) and the others run only when

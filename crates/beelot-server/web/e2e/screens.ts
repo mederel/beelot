@@ -24,7 +24,7 @@ export const SHOW: Record<(typeof SCREENS)[number] | (typeof EXTRA_SCREENS)[numb
   async setup(page) {
     await serveApi(page);
     await page.goto("/play/bot", { waitUntil: "networkidle" });
-    await expect(page.locator("label.variant").first()).toBeVisible();
+    await expect(page.locator('[data-testid="chosen"]')).toBeVisible();
   },
   async auction(page) {
     await openTable(page, fixture("classic_auction_round_2"), `/play/bot/bidding/${TABLE_ID}`);

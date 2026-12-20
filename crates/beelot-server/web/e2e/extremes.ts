@@ -103,7 +103,7 @@ function measureText(args: { maxLines: number; maxHeadingLines: number; exempt: 
   const TOLERANCE = 1;
   // An open dialog is an overlay: the page below it is dimmed and inert, so only what is in the dialog is judged.
   const dialogs = Array.from(document.querySelectorAll('[role="dialog"], [aria-modal="true"], dialog[open]'));
-  const labels = Array.from(document.querySelectorAll('button, a[href], [role="button"], [role="tab"], h1, h2, h3, h4, label.variant, summary, legend'));
+  const labels = Array.from(document.querySelectorAll('button, a[href], [role="button"], [role="tab"], h1, h2, h3, h4, .tile strong, summary, legend'));
   for (const el of labels) {
     const style = getComputedStyle(el);
     if (style.display === "none" || style.visibility !== "visible") continue;

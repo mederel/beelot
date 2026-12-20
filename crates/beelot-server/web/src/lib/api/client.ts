@@ -13,11 +13,14 @@ export class ApiError extends Error {
   status?: number;
   network = false;
   body: any;
-  constructor(message: string, { status, network = false, body = {} }: { status?: number; network?: boolean; body?: any } = {}) {
+  /** The seconds a `429` asks to wait. */
+  retryAfter?: number;
+  constructor(message: string, { status, network = false, body = {}, retryAfter }: { status?: number; network?: boolean; body?: any; retryAfter?: number } = {}) {
     super(message);
     this.status = status;
     this.network = network;
     this.body = body;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -58,7 +61,8 @@ async function once<T>(url: string, options: RequestInit): Promise<T> {
   if (!response.ok) {
     const message = body.code ? localized(body, body.message) : t("Something went wrong. Please try again.");
     // A gateway or a restarting server answering for the game is a connection problem too.
-    throw new ApiError(message, { status: response.status, network: [502, 503, 504].includes(response.status), body });
+    const retryAfter = Number(response.headers.get("Retry-After")) || undefined;
+    throw new ApiError(message, { status: response.status, network: [502, 503, 504].includes(response.status), body, retryAfter });
   }
   return body as T;
 }
@@ -115,10 +119,10 @@ export function tableToken(tableId: string): string | null {
   );
 }
 
-function saveTableSession({ tableId, playerToken }: Access): void {
+function saveTableSession({ tableId, playerToken }: Access): boolean {
   const tokens = tableTokens();
   tokens[tableId] = playerToken;
-  writeJson(session, TABLE_TOKENS_KEY, tokens);
+  return writeJson(session, TABLE_TOKENS_KEY, tokens);
 }
 
 export function forgetTableSession(tableId: string): void {
@@ -131,9 +135,9 @@ export function getPrivateSession(): Access | null {
   return readJson(session, PRIVATE_SESSION_KEY, null, isRecord) as Access | null;
 }
 
-export function setPrivateSession(access: Access | null): void {
-  if (access) writeJson(session, PRIVATE_SESSION_KEY, { tableId: access.tableId, playerToken: access.playerToken });
-  else session.removeItem(PRIVATE_SESSION_KEY);
+export function setPrivateSession(access: Access | null): boolean {
+  if (access) return writeJson(session, PRIVATE_SESSION_KEY, { tableId: access.tableId, playerToken: access.playerToken });
+  return session.removeItem(PRIVATE_SESSION_KEY) === true;
 }
 
 export function tableRequest(method: string, value?: unknown, tableId?: string): RequestInit {
@@ -157,10 +161,10 @@ export function rememberSnapshot(snapshot: Snapshot): Snapshot {
   return snapshot;
 }
 
-async function access(url: string, body?: unknown): Promise<Access> {
+// `stored` says whether the seat's token was kept: without it the table cannot be reached again.
+async function access(url: string, body?: unknown): Promise<Access & { stored: boolean }> {
   const granted = await apiJson<Access>(url, tableRequest("POST", body));
-  saveTableSession(granted);
-  return granted;
+  return { ...granted, stored: saveTableSession(granted) };
 }
 
 export const api = {

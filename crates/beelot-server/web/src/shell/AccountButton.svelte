@@ -38,8 +38,8 @@
     border-radius: 99px;
     text-decoration: none;
     color: var(--color-ink);
-    background: linear-gradient(180deg, rgb(32 28 62 / 0.78), rgb(16 14 32 / 0.86));
-    border: 1px solid rgb(255 255 255 / 0.12);
+    background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.78), rgb(var(--surface-nav-bottom) / 0.86));
+    border: 1px solid rgb(var(--tint) / 0.12);
     box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.8);
     backdrop-filter: blur(16px) saturate(160%);
     -webkit-backdrop-filter: blur(16px) saturate(160%);
@@ -50,13 +50,13 @@
   }
   .round {
     width: 2.75rem;
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
   }
   .pill {
     padding: 0 0.9rem 0 0.7rem;
-    color: var(--color-honey-200);
-    border-color: rgb(255 194 46 / 0.55);
-    background: linear-gradient(180deg, rgb(255 194 46 / 0.22), rgb(255 159 28 / 0.1));
+    color: var(--text-honey-pale);
+    border-color: rgb(var(--honey-rgb) / 0.55);
+    background: linear-gradient(180deg, rgb(var(--honey-rgb) / 0.22), rgb(var(--amber-rgb) / 0.1));
     font-size: 0.85rem;
     font-weight: 700;
   }

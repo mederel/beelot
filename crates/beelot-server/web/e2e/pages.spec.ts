@@ -55,8 +55,8 @@ test("the invitation code boxes keep a deleted character deleted", async ({ page
 
 test("a friend joins by typing the code on the home page", async ({ page, browser }, testInfo) => {
   await page.goto("/online/private/new", { waitUntil: "networkidle" });
-  await page.locator('dialog input[name="playerName"]').fill("Ana");
-  await page.locator('dialog button[type="submit"]').click();
+  await page.locator('form input[name="playerName"]').fill("Ana");
+  await page.locator('form button[type="submit"]').click();
   await expect(page.locator("section.lobby")).toBeVisible();
   const code = (await page.locator("section.lobby .code").textContent()) ?? "";
 

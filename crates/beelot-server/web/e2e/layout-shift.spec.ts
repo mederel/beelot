@@ -65,8 +65,7 @@ test.describe("layout shift", () => {
     test.setTimeout(120_000);
     await watchShifts(page);
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /play now/i }).click();
-    await page.getByRole("button", { name: /deal the cards/i }).click();
+    await page.getByRole("button", { name: /deal now/i }).click();
 
     // Get to the first card to play: take the contract when it can be taken, pass otherwise.
     const card = page.locator("button.hand-card.legal").first();

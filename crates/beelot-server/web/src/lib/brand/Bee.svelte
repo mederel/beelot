@@ -40,7 +40,7 @@
     width: var(--size);
     height: var(--size);
     overflow: visible;
-    filter: drop-shadow(0 6px 14px rgb(255 159 28 / 0.35));
+    filter: drop-shadow(0 6px 14px rgb(var(--amber-rgb) / 0.35));
   }
   .wing {
     transform-box: fill-box;

@@ -39,17 +39,13 @@ test("the sources never write markup or a style attribute, which the policy woul
   }
 });
 
-const concrete = (path: string) => path.replace(/\{[a-z]+\}/, "abc");
+const concrete = (path: string) => path.replace("{slug}", "bela").replace(/\{[a-z]+\}/, "abc");
 
 test("the client knows every page of the route manifest, and no redirect", () => {
-  assert.equal(manifest.routes.length, 21);
-  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 21);
+  assert.equal(manifest.routes.length, 22);
+  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 22);
   for (const entry of manifest.routes) {
     const path = concrete(entry.path);
-    if (entry.class === "redirect") {
-      assert.ok(!isKnownRoute(path), path);
-      continue;
-    }
     assert.ok(isKnownRoute(path), path);
     assert.equal(routeFor(path).view, entry.view, path);
     assert.equal(routeFor(path).tab, entry.tab, path);
@@ -57,7 +53,7 @@ test("the client knows every page of the route manifest, and no redirect", () =>
   assert.equal(routeFor("/play/bot/bidding/abc").phase, "auction");
   assert.equal(routeFor("/online/public/table/abc").phase, "online");
   // An invite link (US-212) opens the Crew page, which takes the code from the address; the server answers it itself.
-  assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "crew", sheet: null, phase: null, params: { id: "ABC234" } });
+  assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "tables", sheet: null, phase: null, params: { id: "ABC234" } });
   assert.deepEqual(
     manifest.routes.filter((entry) => entry.path.startsWith("/join/")).map((entry) => entry.class),
     ["invite"]
@@ -122,7 +118,7 @@ const contrast = (a: string, b: string) => {
 };
 
 test("text keeps a contrast of at least 4.5:1 on the night colours and on honey", () => {
-  const css = read("src/app.css");
+  const css = read("src/lib/design-system/tokens.css");
   const token = (name: string) => css.match(new RegExp(`--color-${name}: (#[0-9a-f]{6});`))![1];
   for (const background of ["night-900", "night-800", "night-700"]) {
     for (const text of ["ink", "muted", "faint", "honey-300", "honey-400", "mint-400", "coral-400", "violet-300", "violet-400"]) {

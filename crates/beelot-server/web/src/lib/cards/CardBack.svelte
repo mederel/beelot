@@ -25,7 +25,7 @@
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='24.25' viewBox='0 0 28 48.5'%3E%3Cpath d='M14 0l14 8.1v16.2L14 32.3 0 24.3V8.1zM14 32.3v16.2' fill='none' stroke='%23fff' stroke-opacity='.16' stroke-width='1.6'/%3E%3C/svg%3E") center / calc(var(--cw, 4.5rem) * 0.22) auto,
       radial-gradient(90% 70% at 50% 40%, var(--back-a), var(--back-b));
     box-shadow:
-      inset 0 0 0 calc(var(--cw, 4.5rem) * 0.035) rgb(255 255 255 / 0.92),
+      inset 0 0 0 calc(var(--cw, 4.5rem) * 0.035) rgb(var(--tint) / 0.92),
       inset 0 0 0 calc(var(--cw, 4.5rem) * 0.035 + 1.5px) var(--back-line),
       var(--shadow-card);
   }
@@ -45,7 +45,7 @@
     stroke-width: 2;
   }
   .wing {
-    fill: rgb(255 255 255 / 0.85);
+    fill: rgb(var(--tint) / 0.85);
   }
   .body {
     fill: #ffc22e;

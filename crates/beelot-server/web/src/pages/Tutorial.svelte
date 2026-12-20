@@ -106,14 +106,14 @@
   .group {
     font-size: 1rem;
     font-weight: 700;
-    color: var(--color-honey-400);
+    color: var(--text-honey);
   }
   .course h2 {
     font-size: 1.3rem;
     font-weight: 750;
   }
   .intro {
-    color: rgb(246 243 255 / 0.85);
+    color: rgb(var(--tint) / 0.85);
   }
   .lessons {
     display: grid;
@@ -137,7 +137,7 @@
     width: 1.9rem;
     height: 1.9rem;
     border-radius: 50%;
-    background: rgb(255 255 255 / 0.1);
+    background: rgb(var(--tint) / 0.1);
     font-weight: 700;
     font-size: 0.85rem;
   }
@@ -155,7 +155,7 @@
     font-size: 0.8rem;
   }
   .failure {
-    color: var(--color-honey-400);
+    color: var(--text-honey);
     font-weight: 600;
   }
   .tutorial {

@@ -49,7 +49,7 @@
     position: absolute;
     inset: 0.375rem 0;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.14);
+    background: rgb(var(--tint) / 0.14);
     box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.4);
     transition: background 0.25s;
   }

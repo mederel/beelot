@@ -227,7 +227,7 @@
     font-size: 0.92rem;
   }
   .create {
-    background: linear-gradient(150deg, rgb(255 194 46 / 0.16), rgb(255 255 255 / 0.03));
+    background: linear-gradient(150deg, rgb(var(--honey-rgb) / 0.16), rgb(var(--tint) / 0.03));
   }
   .badge {
     display: grid;
@@ -259,7 +259,7 @@
     align-items: center;
     padding: 0.8rem 1rem;
     border-radius: 1rem;
-    background: rgb(255 255 255 / 0.05);
+    background: rgb(var(--tint) / 0.05);
     color: var(--color-ink);
     text-decoration: none;
     font-weight: 600;
@@ -285,7 +285,7 @@
     gap: 0.5rem;
     padding: 0.55rem 0.4rem 0.55rem 0.9rem;
     border-radius: 1rem;
-    background: rgb(255 255 255 / 0.04);
+    background: rgb(var(--tint) / 0.04);
   }
   .who {
     display: inline-flex;

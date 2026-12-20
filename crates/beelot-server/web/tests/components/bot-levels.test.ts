@@ -35,15 +35,15 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function mountPage(path: "Home" | "SetupSheet", props: Record<string, unknown> = {}) {
+async function mountPage(path: "Home" | "TableSetup", props: Record<string, unknown> = {}) {
   const i18n = await import("$lib/i18n/i18n.svelte");
   await i18n.loadLanguage("en");
   await i18n.setLanguage("en");
   const { flushSync, mount } = await import("svelte");
-  const { default: Page } = await import(`../../src/pages/${path}.svelte`);
+  const { default: Page } = path === "Home" ? await import("../../src/pages/Home.svelte") : await import("../../src/lib/features/play/TableSetup.svelte");
   const target = document.createElement("div");
   document.body.append(target);
-  app = mount(Page, { target, props });
+  app = mount(Page, { target, props: props as never });
   flushSync();
 }
 
@@ -59,16 +59,10 @@ test("every level text is translated in French and Dutch", () => {
   for (const level of BOT_LEVELS) for (const dictionary of [fr, nl] as Record<string, string>[]) assert.ok(dictionary[level.title] && dictionary[level.text], level.text);
 });
 
-test("the home page describes each level in one line", async () => {
-  await mountPage("Home");
-  const lines = [...document.querySelectorAll('[data-testid="bot-levels"] > div')].map((row) => row.textContent?.replace(/\s+/g, " ").trim());
-  assert.deepEqual(lines, ["RelaxedPlay by the rules of thumb", "ChallengingThink ahead before every card"]);
-});
-
 test("the setup shows a description for each level", async () => {
   const { navigate } = await import("$lib/stores/router.svelte");
   navigate("/play/bot");
-  await mountPage("SetupSheet");
+  await mountPage("TableSetup");
   const choices = [...document.querySelectorAll(".bot-choices label.bot")];
   assert.equal(choices.length, 2);
   for (const [i, choice] of choices.entries()) {

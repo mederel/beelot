@@ -282,3 +282,17 @@ test("a refused debug file is an error with a sentence, not a file", async () =>
   vi.stubGlobal("fetch", async () => new Response("{}", { status: 401 }));
   await assert.rejects(api.debugFile("t1"), (error: ApiError) => error.status === 401 && /could not be downloaded/.test(error.message));
 });
+
+// US-268: the direct deal needs to know how long to wait, and whether the seat was kept.
+test("a refusal carries Retry-After, and a granted seat says whether it was kept", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => new Response("{}", { status: 429, headers: { "Retry-After": "7" } }))
+  );
+  await assert.rejects(api.createTable({ kind: "LOCAL" }), (error: ApiError) => error.retryAfter === 7);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => reply({ tableId: "t2", playerToken: "tok" }, 201))
+  );
+  assert.equal((await api.createTable({ kind: "LOCAL" })).stored, true);
+});

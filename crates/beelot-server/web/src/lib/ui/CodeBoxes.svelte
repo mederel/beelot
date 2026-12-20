@@ -86,18 +86,18 @@
     font-weight: 800;
     text-transform: uppercase;
     color: var(--color-ink);
-    background: rgb(7 6 15 / 0.55);
-    border: 1.5px solid rgb(255 255 255 / 0.12);
+    background: rgb(var(--field-rgb) / 0.55);
+    border: 1.5px solid rgb(var(--tint) / 0.12);
     transition: border-color 0.2s, box-shadow 0.2s, transform 0.35s var(--ease-spring);
   }
   .box:focus {
     /* Transparent, not none: forced colours drop the shadow and draw this outline instead. */
     outline: 2px solid transparent;
     border-color: var(--color-honey-400);
-    box-shadow: 0 0 0 4px rgb(255 194 46 / 0.18);
+    box-shadow: 0 0 0 4px rgb(var(--honey-rgb) / 0.18);
   }
   .box.filled {
-    border-color: rgb(255 194 46 / 0.5);
+    border-color: rgb(var(--honey-rgb) / 0.5);
     transform: scale(1.04);
   }
 </style>

@@ -96,10 +96,10 @@
     margin-bottom: 0.35rem;
     font-size: 1.05rem;
     font-weight: 700;
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
   }
   p {
-    color: rgb(246 243 255 / 0.85);
+    color: rgb(var(--tint) / 0.85);
     line-height: 1.55;
     font-size: 0.95rem;
   }
@@ -112,8 +112,8 @@
   .order {
     padding: 1rem;
     border-radius: 1.2rem;
-    background: rgb(255 194 46 / 0.08);
-    border: 1px solid rgb(255 194 46 / 0.2);
+    background: rgb(var(--honey-rgb) / 0.08);
+    border: 1px solid rgb(var(--honey-rgb) / 0.2);
   }
   .strip {
     --cw: 2.6rem;

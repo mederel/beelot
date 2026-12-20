@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterEach, test, vi } from "vitest";
 import { SETUP_MODES } from "$lib/models/setup-form";
-import { KEYS, LOCAL_KEYS, SESSION_KEYS, local, readJson, session, setupKey, writeJson } from "$lib/storage";
+import { KEYS, LOCAL_KEYS, SESSION_KEYS, local, readJson, removeKey, session, setupKey, writeJson } from "$lib/storage";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,6 +39,12 @@ test("every key is a unique beelot.* name, and the names players already have ar
       "beelot.avatar",
       "beelot.bot-comments",
       "beelot.bot-game",
+      "beelot.color-scheme",
+      "beelot.favorite-games",
+      "beelot.recent-games",
+      "beelot.setup-memory-crew",
+      "beelot.setup-memory-pass",
+      "beelot.setup-memory-solo",
       "beelot.effects",
       "beelot.feedback",
       "beelot.goals",
@@ -111,8 +117,10 @@ test("a missing window.localStorage (no storage at all) behaves as an empty one"
   vi.stubGlobal("localStorage", undefined);
   assert.equal(local.getItem(KEYS.theme), null);
   assert.doesNotThrow(() => local.setItem(KEYS.theme, "x"));
-  // US-268: today a missing area still answers as if the value was kept.
-  assert.equal(local.setItem(KEYS.theme, "x"), true);
+  // US-268: nothing was kept, and it says so.
+  assert.equal(local.setItem(KEYS.theme, "x"), false);
+  assert.equal(local.removeItem(KEYS.theme), false);
+  assert.equal(removeKey(local, KEYS.theme), false);
 });
 
 test("readJson gives the fallback for a missing, corrupt or refused value, writeJson round-trips", () => {

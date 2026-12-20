@@ -15,10 +15,11 @@ test("without a stored choice the table is Full, or Reduced when the system asks
   assert.equal(resolveEffectsLevel(undefined, undefined, true), "reduced");
 });
 
-test("a stored choice of the player wins over the system's request", () => {
-  assert.equal(resolveEffectsLevel("full", null, true), "full");
-  assert.equal(resolveEffectsLevel("off", null, true), "off");
-  assert.equal(resolveEffectsLevel("reduced", null, false), "reduced");
+// US-268: the system's request now wins while it lasts; the stored choice is kept and applies again when it ends.
+test("a system that asks for less motion forces Reduced over any stored choice", () => {
+  for (const stored of ["full", "off", "reduced", null]) assert.equal(resolveEffectsLevel(stored, null, true), "reduced", String(stored));
+  assert.equal(resolveEffectsLevel("full", null, false), "full");
+  assert.equal(resolveEffectsLevel("off", null, false), "off");
 });
 
 test("an invalid stored value is treated as unset", () => {

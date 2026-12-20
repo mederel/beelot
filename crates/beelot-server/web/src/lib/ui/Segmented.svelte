@@ -64,8 +64,8 @@
     min-height: 2.75rem;
     padding: 0.45rem 1rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.06);
-    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(var(--tint) / 0.06);
+    border: 1px solid rgb(var(--tint) / 0.1);
     color: var(--color-ink);
     font-weight: 600;
     font-size: 0.95rem;
@@ -79,7 +79,7 @@
   }
   /* Not the chosen pill: the tint would replace its honey gradient and leave dark text on the dark page (#677). */
   .pill:hover:not(.disabled, .checked) {
-    background: rgb(255 255 255 / 0.11);
+    background: rgb(var(--tint) / 0.11);
   }
   .pill:active:not(.disabled) {
     transform: scale(0.95);
@@ -88,7 +88,7 @@
     color: #1b1203;
     background: linear-gradient(180deg, var(--color-honey-300), var(--color-honey-500));
     border-color: transparent;
-    box-shadow: 0 6px 18px -8px rgb(255 159 28 / 0.8);
+    box-shadow: 0 6px 18px -8px rgb(var(--amber-rgb) / 0.8);
   }
   .pill.disabled {
     opacity: 0.4;

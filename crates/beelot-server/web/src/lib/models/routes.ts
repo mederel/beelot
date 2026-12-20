@@ -4,8 +4,8 @@
 // them.
 import manifest from "./route-manifest.json" with { type: "json" };
 
-export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "not-found";
-export type Tab = "play" | "crew" | "progress" | "me";
+export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
 
 interface Entry {
@@ -16,6 +16,8 @@ interface Entry {
   sheet?: "setup" | "help";
   mode?: SetupMode;
   tablePhase?: "auction" | "online";
+  /** The values a `{slug}` may take. */
+  slugs?: string[];
 }
 
 // The entries the page shows itself; a redirect or a server's page is left to the browser.
@@ -26,7 +28,9 @@ const idRoutes = shown.filter((entry) => entry.path.includes("{")).map((entry) =
 
 export const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "play", label: "Play", href: "/" },
-  { id: "crew", label: "Crew", href: "/online/private" },
+  // Until Tables and Daily have pages of their own, the pages that hold them today (US-268).
+  { id: "tables", label: "Tables", href: "/online/private" },
+  { id: "daily", label: "Daily", href: "/leaderboard" },
   { id: "progress", label: "Progress", href: "/stats" },
   { id: "me", label: "Me", href: "/settings" }
 ];
@@ -36,7 +40,7 @@ export interface Route {
   tab: Tab | null;
   sheet: "setup" | "help" | null;
   phase: "auction" | "online" | null;
-  params: { id?: string; mode?: SetupMode };
+  params: { id?: string; mode?: SetupMode; variant?: string };
 }
 
 function match(path: string): { entry: Entry; id?: string } | null {
@@ -45,7 +49,7 @@ function match(path: string): { entry: Entry; id?: string } | null {
   if (fixed) return { entry: fixed };
   for (const [prefix, entry] of idRoutes) {
     const id = pathname.slice(prefix.length);
-    if (pathname.startsWith(prefix) && id && !id.includes("/")) return { entry, id };
+    if (pathname.startsWith(prefix) && id && !id.includes("/") && (entry.slugs?.includes(id) ?? true)) return { entry, id };
   }
   return null;
 }
@@ -55,6 +59,10 @@ export function routeFor(path: string): Route {
   // Not found keeps the navigation, on the Play tab, so that there is a way out.
   if (!found) return { view: "not-found", tab: "play", sheet: null, phase: null, params: {} };
   const { view = "not-found", tab = null, sheet = null, mode, tablePhase = null } = found.entry;
+  if (view === "table-setup") {
+    const asked = new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("mode");
+    return { view, tab, sheet, phase: tablePhase, params: { variant: found.id, mode: asked === "pass" || asked === "crew" ? asked : "solo" } };
+  }
   return { view, tab, sheet, phase: tablePhase, params: found.id ? { id: found.id } : mode ? { mode } : {} };
 }
 

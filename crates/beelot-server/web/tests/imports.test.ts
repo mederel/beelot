@@ -84,3 +84,39 @@ test("the pure leaves import nothing, and the scan sees the imports it is meant 
   const game = [...graph.keys()].find((file) => name(file) === "table/game.svelte.ts") as string;
   assert.ok((graph.get(game) ?? []).map(name).includes("lib/api/client.ts"));
 });
+
+// US-268: the design system knows no feature, and the models stay usable without a component or a page.
+test("the design system imports no Play feature, and no model imports Svelte or touches the DOM", () => {
+  for (const file of ["Card", "Field", "Toast", "Skeleton"]) assert.ok(graph.has(join(SRC, `lib/ui/${file}.svelte`)), file);
+  for (const [file, targets] of graph) {
+    if (/^lib\/(design-system|ui)\//.test(name(file))) assert.ok(!targets.some((target) => name(target).startsWith("lib/features/")), name(file));
+    if (!/^lib\/models\//.test(name(file))) continue;
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /from\s+["']svelte(\/[^"']*)?["']/, name(file));
+    assert.ok(!targets.some((target) => name(target).endsWith(".svelte")), name(file));
+    // download.ts predates the rule: saving a file takes a temporary link in the page.
+    if (name(file) !== "lib/models/download.ts") assert.doesNotMatch(source, /(?<![.\w])(document|window)\./, name(file));
+  }
+});
+
+// Every colour of the components listed comes from a token, so that a scheme can change it (US-268).
+test("the shell, the shared controls and the pages of the first game write no night colour of their own", () => {
+  const files = [
+    "app.css",
+    "shell/Nav.svelte",
+    "lib/ui/Sheet.svelte",
+    "lib/ui/Button.svelte",
+    "pages/Home.svelte",
+    "lib/features/play/TableSetup.svelte",
+    "lib/features/play/PlayHome.svelte",
+    "lib/features/play/GameLibrary.svelte",
+    "pages/Public.svelte",
+    "pages/Settings.svelte",
+    "App.svelte"
+  ];
+  for (const file of files) {
+    const style = file.endsWith(".css") ? readFileSync(join(SRC, file), "utf8") : (readFileSync(join(SRC, file), "utf8").match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? "");
+    const rules = style.replace(/url\("data:[^"]*"\)/g, "");
+    assert.doesNotMatch(rules, /rgb\((255 255 255|255 194 46|255 159 28|139 108 255|164 139 255|4 3 10|32 28 62|16 14 32|11 10 20)\b|#1b1203|#1c1838|#120f26/, file);
+  }
+});
