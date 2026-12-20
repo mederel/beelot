@@ -126,6 +126,11 @@ other.</p>
 <p>By hand, with Docker, <code>jq</code> and the tools of a release build:</p>
 <pre tabindex="0"><code>artifact_dir=$(.github/scripts/pack-compatibility.sh phase0)
 .github/scripts/test-compatibility-artifact.sh "$artifact_dir" phase0</code></pre>
+<h3 id="rollback-ui">Rolling back the new Play screens</h3>
+<p>The release of the new Play screens adds no migration and no setting. To roll it back, stop the server, restore the
+binary and <code>static/</code> from the Phase 0 archive together, and start it again. Tables and saved games stay valid,
+the old screens ignore the new browser keys and read the setup the new ones kept for them, and <code>/games</code> redirects
+to <code>/play/bot</code> again.</p>
 <h2 id="real-devices">Real devices before a release</h2>
 <p>Emulation does not show real touch, the device's fonts, the browser's own bars or a slow GPU. Before a release, a person
 follows the <a href="https://github.com/mederel/beelot/blob/main/docs/real-devices.md">real-device checklist</a> on five
