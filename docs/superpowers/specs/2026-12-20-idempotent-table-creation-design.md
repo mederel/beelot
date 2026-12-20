@@ -1,6 +1,6 @@
 # Design: idempotent table creation for direct deal (deferred)
 
-**Status:** deferred. Extracted unchanged on 2026-12-20 from §5, §8 and §9 of the [first-game slice](2026-12-19-first-game-funnel-design.md), after the owner accepted the [design review](2026-12-20-remake-design-review.md) proposal to take it out of US-268 (issue #707). It needs its own user story before planning resumes; its tasks are kept in the [deferred plan](../plans/2026-12-20-idempotent-table-creation.md).
+**Status:** deferred. Extracted unchanged on 2026-12-20 from §5, §8 and §9 of the [first-game slice](2026-12-19-first-game-funnel-design.md), after the owner accepted the [design review](2026-12-20-remake-design-review.md) proposal to take it out of US-268 (issue #707). Its user story is US-269 (#710), which starts only with evidence; its tasks are kept in the [deferred plan](../plans/2026-12-20-idempotent-table-creation.md).
 
 ## 1. Why it is deferred, and when to resume it
 

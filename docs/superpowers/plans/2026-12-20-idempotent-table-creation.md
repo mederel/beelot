@@ -2,7 +2,7 @@
 
 **Status:** deferred, not ready to implement. Extracted unchanged on 2026-12-20 from the [first-game plan](2026-12-19-first-game-funnel.md) of 2026-12-19 (its Tasks 6–13 and 15), after the owner accepted moving idempotent creation out of US-268. Spec: [`2026-12-20-idempotent-table-creation-design.md`](../specs/2026-12-20-idempotent-table-creation-design.md).
 
-**Before resuming:** open a user story for it, then renumber and re-check this plan against the code of that time. The task numbers and cross-references below are those of the original plan: there, Tasks 1–5 and 14–23 are now Tasks 1–5 and 6–15 of the revised first-game plan; "Task 13's artifact" is the post-`0021` compatibility artifact; and the Phase 0 packaging script of Task 3 gains its `post0021` mode here, as described in the original Task 3 reproduced at the end. The first-game UI now creates tables through the header-less `api.createTable`; this work adds the capability-gated idempotent path beside it.
+**Story:** US-269 (#710). **Before resuming:** record its evidence on that issue, then renumber and re-check this plan against the code of that time. The task numbers and cross-references below are those of the original plan: there, Tasks 1–5 and 14–23 are now Tasks 1–5 and 6–15 of the revised first-game plan; "Task 13's artifact" is the post-`0021` compatibility artifact; and the Phase 0 packaging script of Task 3 gains its `post0021` mode here, as described in the original Task 3 reproduced at the end. The first-game UI now creates tables through the header-less `api.createTable`; this work adds the capability-gated idempotent path beside it.
 
 ### Task 6: Add the intent schema, repository and cryptographic vectors
 

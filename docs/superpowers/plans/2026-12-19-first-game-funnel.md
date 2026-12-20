@@ -12,7 +12,7 @@
 
 **Story:** US-268 — Remake the foundation and first-game funnel, issue #707 (`user-story`). The final UI PR also delivers US-255 (#583) for the default theme key and says `Closes #583` beside `Closes #707`.
 
-**Revision (2026-12-20):** amended with the accepted proposals of the design review (`docs/superpowers/specs/2026-12-20-remake-design-review.md`). The original Tasks 6–13 and the idempotent half of Task 15 (intent records, migration `0021`, writer receipts, revocation, the capability flag and the post-`0021` artifact) moved unchanged to `docs/superpowers/plans/2026-12-20-idempotent-table-creation.md`, deferred to their own story. The remaining tasks are renumbered: original Tasks 14 and 16–23 are now Tasks 6 and 8–15, and Task 7 is a new, simpler deal controller.
+**Revision (2026-12-20):** amended with the accepted proposals of the design review (`docs/superpowers/specs/2026-12-20-remake-design-review.md`). The original Tasks 6–13 and the idempotent half of Task 15 (intent records, migration `0021`, writer receipts, revocation, the capability flag and the post-`0021` artifact) moved unchanged to `docs/superpowers/plans/2026-12-20-idempotent-table-creation.md`, deferred to US-269 (#710). The remaining tasks are renumbered: original Tasks 14 and 16–23 are now Tasks 6 and 8–15, and Task 7 is a new, simpler deal controller.
 
 ## Global Constraints
 

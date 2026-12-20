@@ -282,7 +282,7 @@ Characterization tests cover the current controller before it is split. Local se
 
 Phase 1 creates tables through the existing header-less `POST /api/tables`, unchanged. The client allows one request in flight per tap, keeps the existing 12s timeout and shows an inline Retry on the felt that creates a new table; it never resubmits automatically. A lost response can leave an unused table that idles out, as today.
 
-Idempotent creation (an `Idempotency-Key` header, migration `0021`, persistent intents, revocation markers and a post-migration rollback artifact) is **deferred** to its own story. Its complete design is kept in the [deferred specification](2026-12-20-idempotent-table-creation-design.md), to be resumed only if operational evidence or a later feature such as `/play/now` needs refresh recovery.
+Idempotent creation (an `Idempotency-Key` header, migration `0021`, persistent intents, revocation markers and a post-migration rollback artifact) is **deferred** to US-269 (#710). Its complete design is kept in the [deferred specification](2026-12-20-idempotent-table-creation-design.md), to be resumed only if operational evidence or a later feature such as `/play/now` needs refresh recovery.
 
 ### Error handling
 

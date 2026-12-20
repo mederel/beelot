@@ -31,7 +31,7 @@ This slice includes the minimal Phase 0 foundations it consumes and all of Phase
 ### Out of scope for this slice
 
 - Changes to game rules, bots, snapshots, SSE, scoring, account features, existing table-action semantics or resume-record write sites.
-- **Idempotent table creation** (the `Idempotency-Key` header, migration `0021`, intent records, the capability flag and the post-`0021` rollback artifact). It moved unchanged to the [deferred specification](2026-12-20-idempotent-table-creation-design.md) and needs its own story. This slice creates tables through the existing header-less `POST /api/tables`.
+- **Idempotent table creation** (the `Idempotency-Key` header, migration `0021`, intent records, the capability flag and the post-`0021` rollback artifact). It moved unchanged to the [deferred specification](2026-12-20-idempotent-table-creation-design.md), story US-269 (#710). This slice creates tables through the existing header-less `POST /api/tables`.
 - The external `/play/now` public landing route. Phase 7 adds it, with its own compatibility alias, using this slice’s proven controller.
 - The full Tables, Daily, Progress, Me and Learn redesigns, the unified table renderer (including single-tap play with an optional confirmation, the auction sheet that never covers the hand, the tagged legal card and the stamped round result: program §5.3), Hive/Café rollout and their Day/Night schemes, public marketing and docs generation.
 - Clubs/tournaments UI, new analytics, accounts or backend synchronization of local preferences.
@@ -252,7 +252,7 @@ This slice adds no server protocol. Deal now, Choose game and every legacy alias
 | Response lost after the server created the table | Retry creates a new table; the unused one idles out under the existing rules |
 | Deliberate new game | A new table |
 
-The [deferred specification](2026-12-20-idempotent-table-creation-design.md) keeps the complete idempotency contract (capability negotiation, exact-body fingerprints, leases, tombstones, revocation and the post-`0021` rollback) for a future story.
+The [deferred specification](2026-12-20-idempotent-table-creation-design.md) keeps the complete idempotency contract (capability negotiation, exact-body fingerprints, leases, tombstones, revocation and the post-`0021` rollback) for US-269 (#710).
 
 ## 6. Interaction, accessibility and localization
 
