@@ -1,7 +1,9 @@
 # Review: the complete experience remake (issue #707, pull request #708)
 
-**Status:** design review of the merged program specification, first-game slice, mockup gallery and plan. It
-recommends changes; none of them is approved until the owner accepts it.
+**Status:** design review of the merged program specification, first-game slice, mockup gallery and plan. Every
+proposal was accepted on issue #707 on 2026-12-20 and applied to the program and slice specifications and the plan; the
+idempotent-creation design and tasks moved to a [deferred specification](2026-12-20-idempotent-table-creation-design.md)
+and [plan](../plans/2026-12-20-idempotent-table-creation.md).
 
 **Artifacts:** [visual polish mockups](2026-12-20-remake-visual-polish-mockups.html) · reviewed:
 [program](2026-12-19-complete-experience-remake-design.md), [first-game slice](2026-12-19-first-game-funnel-design.md),
