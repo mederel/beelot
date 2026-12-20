@@ -202,6 +202,19 @@ test("creating or joining a table keeps the player's token for the tab", async (
   assert.equal(init.body, JSON.stringify({ code: "ABC123", playerName: "Zoé" }));
 });
 
+// US-268: creation carries no header of its own; the direct deal reuses it unchanged.
+test("creating a table posts the setup with no header beyond the content type", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => reply({ tableId: "t1", playerToken: "tok" }, 201))
+  );
+  await api.createTable({ kind: "LOCAL" });
+  const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+  assert.equal(url, "/api/tables");
+  assert.equal(init.method, "POST");
+  assert.deepEqual(init.headers, { "Content-Type": "application/json" });
+});
+
 test("an action's answer is remembered as the newest snapshot", async () => {
   sessionStorage.setItem("beelot.table-tokens", JSON.stringify({ t: "tok" }));
   vi.stubGlobal(
