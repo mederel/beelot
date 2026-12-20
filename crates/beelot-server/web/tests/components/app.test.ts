@@ -48,8 +48,12 @@ async function show(path: string, language: "en" | "fr" | "nl" | "bg" | "hy" | "
   document.body.append(target);
   app = mount(App, { target });
   flushSync();
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  flushSync();
+  // A page loads as its own chunk: wait for it to show, as a slow machine takes longer than a fixed pause.
+  for (let waited = 0; waited < 3000; waited += 20) {
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    flushSync();
+    if (target.textContent!.trim().length > 20) break;
+  }
   return target;
 }
 
