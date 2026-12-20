@@ -1,6 +1,6 @@
 // Deals a game (US-268): one creation in flight per tap, through the request the server already knows. Nothing is stored
 // about the request and nothing is sent again unless the player asks.
-import { ApiError, type api } from "$lib/api/client";
+import type { ApiError, api } from "$lib/api/client";
 import type { Access } from "$lib/api/types";
 import type { SetupMode } from "$lib/models/routes";
 import { createRequest, type Setup } from "$lib/models/setup-form";

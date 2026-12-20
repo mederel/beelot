@@ -1106,7 +1106,15 @@ export const de: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Erhalte eine Browser-Benachrichtigung, wenn du an der Reihe bist oder ein Freund dich einlädt, während dieser Tab im Hintergrund ist.",
   "Your table is waiting: it is your turn to play.": "Dein Tisch wartet auf dich: Du bist an der Reihe.",
-  "{0} invited you to a table": "{0} hat dich an einen Tisch eingeladen."
+  "{0} invited you to a table": "{0} hat dich an einen Tisch eingeladen.",
+  "Tables": "Tische",
+  "Daily": "Täglich",
+  "Page not found": "Seite nicht gefunden",
+  "This page does not exist or has moved.": "Diese Seite gibt es nicht oder sie wurde verschoben.",
+  "Learn": "Lernen",
+  "Docs": "Dokumentation",
+  "Retry": "Erneut versuchen",
+  "This part of the page could not be loaded.": "Dieser Teil der Seite konnte nicht geladen werden."
 };
 
 export const deMessages: MessageTable = {

@@ -5,7 +5,7 @@
 import manifest from "./route-manifest.json" with { type: "json" };
 
 export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "not-found";
-export type Tab = "play" | "crew" | "progress" | "me";
+export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
 
 interface Entry {
@@ -26,7 +26,9 @@ const idRoutes = shown.filter((entry) => entry.path.includes("{")).map((entry) =
 
 export const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "play", label: "Play", href: "/" },
-  { id: "crew", label: "Crew", href: "/online/private" },
+  // Until Tables and Daily have pages of their own, the pages that hold them today (US-268).
+  { id: "tables", label: "Tables", href: "/online/private" },
+  { id: "daily", label: "Daily", href: "/leaderboard" },
   { id: "progress", label: "Progress", href: "/stats" },
   { id: "me", label: "Me", href: "/settings" }
 ];

@@ -7,7 +7,12 @@ import { defaultSetupFor } from "$lib/models/variant-catalog";
 
 function memory() {
   const data = new Map<string, string>();
-  return { data, getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => (data.set(key, value), true), removeItem: (key: string) => (data.delete(key), true) };
+  return {
+    data,
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => (data.set(key, value), true),
+    removeItem: (key: string) => (data.delete(key), true)
+  };
 }
 
 const granted = { tableId: "t1", playerToken: "tok", stored: true };

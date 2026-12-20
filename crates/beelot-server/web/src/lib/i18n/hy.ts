@@ -1095,7 +1095,15 @@ export const hy: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Ստացիր դիտարկչի ծանուցում, երբ քո հերթն է կամ ընկերը հրավիրում է քեզ, մինչ այս ներդիրը ֆոնում է։",
   "Your table is waiting: it is your turn to play.": "Սեղանդ սպասում է․ քո խաղալու հերթն է։",
-  "{0} invited you to a table": "{0}-ը քեզ հրավիրեց սեղանի"
+  "{0} invited you to a table": "{0}-ը քեզ հրավիրեց սեղանի",
+  "Tables": "Սեղաններ",
+  "Daily": "Օրվա",
+  "Page not found": "Էջը չի գտնվել",
+  "This page does not exist or has moved.": "Այս էջը գոյություն չունի կամ տեղափոխվել է։",
+  "Learn": "Սովորել",
+  "Docs": "Փաստաթղթեր",
+  "Retry": "Կրկին փորձել",
+  "This part of the page could not be loaded.": "Էջի այս մասը չհաջողվեց բեռնել։"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

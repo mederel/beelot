@@ -1124,7 +1124,15 @@ export const ar: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "تلقَّ إشعارًا من المتصفح عندما يحين دورك أو دعاك صديق، أثناء وجود هذه التبويبة في الخلفية.",
   "Your table is waiting: it is your turn to play.": "طاولتك في انتظارك: حان دورك للعب.",
-  "{0} invited you to a table": "دعاك {0} إلى طاولة."
+  "{0} invited you to a table": "دعاك {0} إلى طاولة.",
+  "Tables": "الطاولات",
+  "Daily": "اليومي",
+  "Page not found": "الصفحة غير موجودة",
+  "This page does not exist or has moved.": "هذه الصفحة غير موجودة أو نُقلت.",
+  "Learn": "تعلّم",
+  "Docs": "الوثائق",
+  "Retry": "أعد المحاولة",
+  "This part of the page could not be loaded.": "تعذّر تحميل هذا الجزء من الصفحة."
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

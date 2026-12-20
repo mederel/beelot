@@ -1133,7 +1133,15 @@ export const bg: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Получавайте известие от браузъра, когато сте на ход или приятел ви покани, докато този раздел е на заден план.",
   "Your table is waiting: it is your turn to play.": "Вашата маса ви очаква: сега вие сте на ход.",
-  "{0} invited you to a table": "{0} ви покани на маса."
+  "{0} invited you to a table": "{0} ви покани на маса.",
+  "Tables": "Маси",
+  "Daily": "Дневна",
+  "Page not found": "Страницата не е намерена",
+  "This page does not exist or has moved.": "Тази страница не съществува или е преместена.",
+  "Learn": "Научете",
+  "Docs": "Документация",
+  "Retry": "Опитайте отново",
+  "This part of the page could not be loaded.": "Тази част от страницата не можа да се зареди."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

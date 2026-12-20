@@ -57,7 +57,7 @@ test("the client knows every page of the route manifest, and no redirect", () =>
   assert.equal(routeFor("/play/bot/bidding/abc").phase, "auction");
   assert.equal(routeFor("/online/public/table/abc").phase, "online");
   // An invite link (US-212) opens the Crew page, which takes the code from the address; the server answers it itself.
-  assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "crew", sheet: null, phase: null, params: { id: "ABC234" } });
+  assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "tables", sheet: null, phase: null, params: { id: "ABC234" } });
   assert.deepEqual(
     manifest.routes.filter((entry) => entry.path.startsWith("/join/")).map((entry) => entry.class),
     ["invite"]

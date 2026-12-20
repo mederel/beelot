@@ -14,6 +14,8 @@
   import Banners from "./shell/Banners.svelte";
   import Nav from "./shell/Nav.svelte";
   import Home from "./pages/Home.svelte";
+  import ErrorBoundary from "$lib/features/play/ErrorBoundary.svelte";
+  import NotFound from "$lib/features/play/NotFound.svelte";
   import SetupSheet from "./pages/SetupSheet.svelte";
   import HelpSheet from "./pages/HelpSheet.svelte";
 
@@ -21,12 +23,21 @@
   // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
   applySettings();
 
+  const loadCrew = () => import("./pages/Crew.svelte");
+  const loadHandReplay = () => import("./pages/HandReplay.svelte");
+  const loadPublic = () => import("./pages/Public.svelte");
+  const loadTutorial = () => import("./pages/Tutorial.svelte");
+  const loadStats = () => import("./pages/Stats.svelte");
+  const loadLeaderboard = () => import("./pages/Leaderboard.svelte");
+  const loadSettings = () => import("./pages/Settings.svelte");
+  const loadPrivacy = () => import("./pages/Privacy.svelte");
+  const loadTableView = () => import("./table/TableView.svelte");
+
   const current = $derived(route());
-  // An unknown address shows the home page until the app has a page of its own for it (US-268).
-  const view = $derived(current.view === "not-found" ? "home" : current.view);
   let crewMessage = $state("");
 
   const titles: Record<string, string> = {
+    "not-found": "Page not found",
     private: "Bring the crew.",
     public: "Find a game.",
     tutorial: "Tutorial",
@@ -38,10 +49,11 @@
 
   // The root says which view is shown, so that the stylesheet can cap the text size at a table (US-236).
   $effect(() => {
-    document.documentElement.dataset.view = view;
+    document.documentElement.dataset.view = current.view;
   });
 
   $effect(() => {
+    const view = current.view;
     document.title = view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
   });
 
@@ -90,52 +102,56 @@
 
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
 <Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} />
-<AccountButton />
+{#if current.view !== "home"}
+  <AccountButton />
+{/if}
 
 <div class="shell" class:at-table={current.view === "table"}>
   {#if current.tab}
     <Nav current={current.tab} />
   {/if}
   <main id="main" tabindex="-1">
-    {#if view === "home"}
+    {#if current.view === "home"}
       <Home />
+    {:else if current.view === "not-found"}
+      <NotFound />
     {:else if current.view === "private"}
-      {#await import("./pages/Crew.svelte") then { default: Crew }}
-        <Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />
-      {/await}
+      <ErrorBoundary load={loadCrew}>
+        {#snippet children(Crew)}<Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "hand"}
-      {#await import("./pages/HandReplay.svelte") then { default: HandReplay }}
-        <HandReplay token={current.params.id ?? ""} />
-      {/await}
+      <ErrorBoundary load={loadHandReplay}>
+        {#snippet children(HandReplay)}<HandReplay token={current.params.id ?? ""} />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "public"}
-      {#await import("./pages/Public.svelte") then { default: Public }}
-        <Public />
-      {/await}
+      <ErrorBoundary load={loadPublic}>
+        {#snippet children(Public)}<Public />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "tutorial"}
-      {#await import("./pages/Tutorial.svelte") then { default: Tutorial }}
-        <Tutorial />
-      {/await}
+      <ErrorBoundary load={loadTutorial}>
+        {#snippet children(Tutorial)}<Tutorial />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "stats"}
-      {#await import("./pages/Stats.svelte") then { default: Stats }}
-        <Stats />
-      {/await}
+      <ErrorBoundary load={loadStats}>
+        {#snippet children(Stats)}<Stats />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "leaderboard"}
-      {#await import("./pages/Leaderboard.svelte") then { default: Leaderboard }}
-        <Leaderboard />
-      {/await}
+      <ErrorBoundary load={loadLeaderboard}>
+        {#snippet children(Leaderboard)}<Leaderboard />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "settings"}
-      {#await import("./pages/Settings.svelte") then { default: Settings }}
-        <Settings />
-      {/await}
+      <ErrorBoundary load={loadSettings}>
+        {#snippet children(Settings)}<Settings />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "privacy"}
-      {#await import("./pages/Privacy.svelte") then { default: Privacy }}
-        <Privacy />
-      {/await}
+      <ErrorBoundary load={loadPrivacy}>
+        {#snippet children(Privacy)}<Privacy />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "table" && current.params.id}
       {#key current.params.id}
-        {#await import("./table/TableView.svelte") then { default: TableView }}
-          <TableView id={current.params.id} phase={current.phase} />
-        {/await}
+        <ErrorBoundary load={loadTableView}>
+          {#snippet children(TableView)}<TableView id={current.params.id!} phase={current.phase} />{/snippet}
+        </ErrorBoundary>
       {/key}
     {/if}
   </main>

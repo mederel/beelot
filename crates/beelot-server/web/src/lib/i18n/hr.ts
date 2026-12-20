@@ -109,7 +109,15 @@ export const hr: Dictionary = {
   "Night": "Noć",
   "Day": "Dan",
   "The Day version of this theme arrives later.": "Dnevna inačica ove teme stiže kasnije.",
-  "Dealing": "Dijele se karte"
+  "Dealing": "Dijele se karte",
+  "Tables": "Stolovi",
+  "Daily": "Dnevno",
+  "Page not found": "Stranica nije pronađena",
+  "This page does not exist or has moved.": "Ova stranica ne postoji ili je premještena.",
+  "Learn": "Nauči",
+  "Docs": "Dokumentacija",
+  "Retry": "Pokušaj ponovno",
+  "This part of the page could not be loaded.": "Ovaj dio stranice nije se mogao učitati."
 };
 
 export const hrMessages: MessageTable = {

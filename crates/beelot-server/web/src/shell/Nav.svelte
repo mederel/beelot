@@ -1,13 +1,13 @@
 <script lang="ts">
-  // The four tabs (US-117): a floating glass dock at the bottom of a phone, a rail on the left from 1024 px. A highlight
+  // The five tabs (US-117): a floating glass dock at the bottom of a phone, a rail on the left from 1024 px. A highlight
   // slides to the tab of the page; there is none at a table.
-  import { CircleUserRound, Spade, Trophy, Users } from "@lucide/svelte";
+  import { CalendarDays, CircleUserRound, Spade, Trophy, Users } from "@lucide/svelte";
   import { t } from "$lib/i18n/i18n.svelte";
   import { tabs, type Tab } from "$lib/models/routes";
   import Logo from "$lib/brand/Logo.svelte";
 
   let { current }: { current: Tab | null } = $props();
-  const icons = { play: Spade, crew: Users, progress: Trophy, me: CircleUserRound };
+  const icons = { play: Spade, tables: Users, daily: CalendarDays, progress: Trophy, me: CircleUserRound };
   const index = $derived(Math.max(0, tabs.findIndex((tab) => tab.id === current)));
 </script>
 
@@ -40,7 +40,7 @@
   .tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0.4rem;
     border-radius: 1.6rem;
     background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.78), rgb(var(--surface-nav-bottom) / 0.86));
@@ -54,7 +54,7 @@
     top: 0.4rem;
     bottom: 0.4rem;
     inset-inline-start: 0.4rem;
-    width: calc((100% - 0.8rem) / 4);
+    width: calc((100% - 0.8rem) / 5);
     border-radius: 1.2rem;
     background: linear-gradient(180deg, rgb(var(--honey-rgb) / 0.22), rgb(var(--amber-rgb) / 0.1));
     box-shadow: inset 0 0 0 1px rgb(var(--honey-rgb) / 0.35);
@@ -84,6 +84,16 @@
   }
   .tab[aria-current="page"] {
     color: var(--text-honey-soft);
+  }
+  /* The current tab is told by more than its colour: a line under its name. */
+  .tab[aria-current="page"] span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .tab span {
+    max-width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   @media (min-width: 1024px) {
     .nav {

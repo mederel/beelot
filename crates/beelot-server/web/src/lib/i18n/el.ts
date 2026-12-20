@@ -1111,7 +1111,15 @@ export const el: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Λάβετε μια ειδοποίηση από τον browser όταν είναι η σειρά σας ή ένας φίλος σάς προσκαλεί, όσο η καρτέλα είναι στο παρασκήνιο.",
   "Your table is waiting: it is your turn to play.": "Το τραπέζι σας περιμένει: είναι η σειρά σας να παίξετε.",
-  "{0} invited you to a table": "Ο {0} σάς προσκάλεσε σε ένα τραπέζι."
+  "{0} invited you to a table": "Ο {0} σάς προσκάλεσε σε ένα τραπέζι.",
+  "Tables": "Τραπέζια",
+  "Daily": "Ημερήσιο",
+  "Page not found": "Η σελίδα δεν βρέθηκε",
+  "This page does not exist or has moved.": "Αυτή η σελίδα δεν υπάρχει ή μετακινήθηκε.",
+  "Learn": "Μάθετε",
+  "Docs": "Τεκμηρίωση",
+  "Retry": "Δοκιμάστε ξανά",
+  "This part of the page could not be loaded.": "Δεν ήταν δυνατή η φόρτωση αυτού του τμήματος της σελίδας."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

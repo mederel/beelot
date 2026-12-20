@@ -1137,7 +1137,15 @@ export const nl: Dictionary = {
   "Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.":
     "Krijg een melding van de browser wanneer jij aan de beurt bent of een vriend je uitnodigt, zolang dit tabblad op de achtergrond staat.",
   "Your table is waiting: it is your turn to play.": "Je tafel wacht op je: het is jouw beurt om te spelen.",
-  "{0} invited you to a table": "{0} heeft je eingeladen voor een tafel."
+  "{0} invited you to a table": "{0} heeft je eingeladen voor een tafel.",
+  "Tables": "Tafels",
+  "Daily": "Dagelijks",
+  "Page not found": "Pagina niet gevonden",
+  "This page does not exist or has moved.": "Deze pagina bestaat niet of is verplaatst.",
+  "Learn": "Leren",
+  "Docs": "Documentatie",
+  "Retry": "Opnieuw proberen",
+  "This part of the page could not be loaded.": "Dit deel van de pagina kon niet worden geladen."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
