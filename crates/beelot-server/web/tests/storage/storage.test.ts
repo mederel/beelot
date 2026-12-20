@@ -111,6 +111,8 @@ test("a missing window.localStorage (no storage at all) behaves as an empty one"
   vi.stubGlobal("localStorage", undefined);
   assert.equal(local.getItem(KEYS.theme), null);
   assert.doesNotThrow(() => local.setItem(KEYS.theme, "x"));
+  // US-268: today a missing area still answers as if the value was kept.
+  assert.equal(local.setItem(KEYS.theme, "x"), true);
 });
 
 test("readJson gives the fallback for a missing, corrupt or refused value, writeJson round-trips", () => {

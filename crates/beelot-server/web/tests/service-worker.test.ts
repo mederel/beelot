@@ -71,7 +71,7 @@ function run(kept: string[]) {
     listeners.fetch({ request: { url: `https://beelot.test${path}`, method: "GET", mode }, respondWith: (promise: Promise<any>) => (answer = promise) });
     return answer ? await answer : "left to the browser";
   };
-  return { fire, network };
+  return { fire, network, cache };
 }
 
 test("every file, built or copied, is asked from the server every time", async () => {
@@ -104,4 +104,18 @@ test("a landing page (US-227) is left to the browser and never replaces the kept
   assert.deepEqual(network, []);
   const app = await fire("/rules", "navigate");
   assert.equal(app.from, "network", "the app's own pages still go through the worker");
+});
+
+test("a redirected address is asked from the network only, so the kept app never stands in for it", async () => {
+  const { fire, network, cache } = run(["/"]);
+  const answer = await fire("/games", "navigate");
+  assert.equal(answer.from, "network");
+  assert.equal(answer.init, undefined, "the request goes as the browser made it");
+  assert.deepEqual(
+    network.map((asked) => asked.path),
+    ["/games"]
+  );
+  assert.deepEqual([...cache.keys()], ["/"]);
+  assert.equal(cache.get("/")?.from, "cache");
+  assert.doesNotMatch(worker.slice(worker.indexOf("const FILES"), worker.indexOf("const REDIRECTS")), /"\/games"/);
 });

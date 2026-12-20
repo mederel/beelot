@@ -107,3 +107,29 @@ for (const pasted of ["ABC-234", " abc 234 "]) {
     assert.equal(boxes.map((box) => box.value).join(""), "ABC234");
   });
 }
+
+// US-268: today the setup is saved on submit, before the server has answered; a saved setup is an attempt, not a success.
+test("the setup sheet saves the choices before it asks for the table", async () => {
+  const i18n = await import("$lib/i18n/i18n.svelte");
+  await i18n.loadLanguage("en");
+  await i18n.setLanguage("en");
+  let savedAtRequest: string | null | undefined;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string) => {
+      if (url === "/api/tables") savedAtRequest = localStorage.getItem("beelot.setup.solo");
+      return new Response("{}", { status: 500 });
+    })
+  );
+  const { router } = await import("$lib/stores/router.svelte");
+  router.path = "/play/bot";
+  const { flushSync, mount } = await import("svelte");
+  const { default: Sheet } = await import("../../src/pages/SetupSheet.svelte");
+  app = mount(Sheet, { target: document.body, props: {} });
+  flushSync();
+  const form = document.querySelector("form");
+  assert.ok(form, "the sheet has its form");
+  form.dispatchEvent(new SubmitEvent("submit", { cancelable: true }));
+  await vi.waitFor(() => assert.ok(savedAtRequest !== undefined, "the table was asked for"));
+  assert.ok(savedAtRequest, "nothing was saved when the request left");
+});

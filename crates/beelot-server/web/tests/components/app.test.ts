@@ -169,3 +169,11 @@ test("the leaderboard offers its seasons and asks for the one chosen", async () 
   await vi.waitFor(() => assert.match(target.textContent!, /A season is a calendar quarter/));
   assert.ok(asked[0] && !asked[0].includes("season="), "the first request is the all-time ranking");
 });
+
+// US-268: until the branded 404 (Task 8), an unknown address shows the home page and its navigation, not a blank one.
+test("an unknown address shows the home page", async () => {
+  const page = await show("/nowhere", "en");
+  assert.ok(page.querySelector(".hero"), "no home page");
+  assert.ok(page.querySelector("nav"), "no navigation");
+  assert.equal(document.title, "Beelot — Play Belote");
+});

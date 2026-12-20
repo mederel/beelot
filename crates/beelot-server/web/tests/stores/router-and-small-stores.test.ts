@@ -150,3 +150,27 @@ test("the connection follows the browser going offline and online, and the troub
   showConnectionTrouble(false);
   assert.equal(connection.trouble, false);
 });
+
+test("the query and the fragment stay in the address, by navigation, link and Back", () => {
+  startRouter();
+  navigate("/settings?from=a#b");
+  assert.equal(router.path, "/settings?from=a#b");
+  assert.equal(location.search + location.hash, "?from=a#b");
+  const link = document.createElement("a");
+  link.href = "/stats?tab=2#top";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  assert.equal(router.path, "/stats?tab=2#top");
+  history.replaceState({}, "", "/privacy?x=1#y");
+  window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+  assert.equal(router.path, "/privacy?x=1#y");
+});
+
+test("Back to an unknown address shows not-found, and a link to a redirect is left to the server", () => {
+  startRouter();
+  history.replaceState({}, "", "/nowhere");
+  window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+  assert.equal(route().view, "not-found");
+  assert.equal(navigate("/games"), false);
+});

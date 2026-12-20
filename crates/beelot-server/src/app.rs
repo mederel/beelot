@@ -1,11 +1,12 @@
 //! The application state and the router.
 
+use std::path::Path;
 use std::sync::Arc;
 
 use axum::Router;
-use axum::body::Body;
+use axum::body::{Body, Bytes};
 use axum::extract::Request;
-use axum::http::{HeaderName, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, Uri, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use sqlx::MySqlPool;
@@ -26,6 +27,7 @@ use crate::etags;
 use crate::limits::{self, RateLimits};
 use crate::logs::ErrorLog;
 use crate::privacy::events::SecurityEvents;
+use crate::route_manifest::{self, NotFound};
 use crate::routes;
 use crate::tables::TableRegistry;
 use crate::tables::TableSetup;
@@ -178,27 +180,6 @@ fn hand_over_one(sink: &Arc<dyn MatchSink>, pool: &MySqlPool, outcome: crate::ta
     }
 }
 
-/// The paths of the single-page frontend, answered with `index.html`.
-const SPA_PATHS: [&str; 17] = [
-    "/play/bot",
-    "/play/local",
-    "/play/bot/bidding/{id}",
-    "/play/bot/game/{id}",
-    "/online/private",
-    "/online/private/new",
-    "/online/private/table/{id}",
-    "/online/public",
-    "/online/public/table/{id}",
-    "/tutorial",
-    "/rules",
-    "/settings",
-    "/stats",
-    "/leaderboard",
-    "/friends/add/{code}",
-    "/privacy",
-    "/hand/{token}",
-];
-
 /// What the pages may load: only this origin's own files. No inline script or style, no plugin, no base override,
 /// and nobody may frame the pages (sign-in, passkey and account deletion screens must not be clickjacked).
 const CONTENT_SECURITY_POLICY: &str = "default-src 'self'; script-src 'self'; style-src 'self'; \
@@ -227,10 +208,9 @@ pub fn router(state: AppState) -> Router {
     // The table's addresses also tell the browser to fetch the table's script now, not once the first script has run.
     let table_link = crate::preload::table_link(static_dir)
         .map(|link| SetResponseHeaderLayer::appending(header::LINK, link));
-    for path in SPA_PATHS {
-        let is_table =
-            path.contains("/bidding/") || path.contains("/game/") || path.contains("/table/");
-        router = match (&table_link, is_table) {
+    let spa_paths = route_manifest::spa_paths();
+    for &path in &spa_paths {
+        router = match (&table_link, route_manifest::is_table_preload(path)) {
             (Some(link), true) => router.route_service(
                 path,
                 ServiceBuilder::new()
@@ -240,9 +220,19 @@ pub fn router(state: AppState) -> Router {
             _ => router.route_service(path, index.clone()),
         };
     }
-    let files = compression
-        .layer(ServeDir::new(static_dir).not_found_service(axum::routing::any(not_found)));
-    let etags = etags::compute(static_dir, &SPA_PATHS);
+    for redirect in route_manifest::redirects() {
+        let headers = [
+            (header::LOCATION, redirect.target),
+            (header::CACHE_CONTROL, redirect.cache),
+        ];
+        router = router.route(
+            redirect.path,
+            axum::routing::get(move || async move { (StatusCode::FOUND, headers) }),
+        );
+    }
+    let files =
+        compression.layer(ServeDir::new(static_dir).not_found_service(missing_files(static_dir)));
+    let etags = etags::compute(static_dir, &spa_paths);
     let max_header_bytes = state.config.limits.max_header_bytes;
     let max_request_bytes = state.config.limits.max_request_bytes;
     let rate_limits = state.rate_limits.clone();
@@ -317,6 +307,31 @@ pub fn router(state: AppState) -> Router {
 
 async fn not_found() -> AppError {
     AppError::NotFound
+}
+
+/// What answers a path with no route and no file (US-268): a page the browser navigates to gets the app, which shows that
+/// the page does not exist; anything else (a script, an image) gets the API's error. ServeDir sets the status to 404.
+fn missing_files(static_dir: &Path) -> axum::routing::MethodRouter {
+    let index = std::fs::read(static_dir.join("index.html"))
+        .ok()
+        .map(Bytes::from);
+    axum::routing::any(
+        move |method: Method, uri: Uri, headers: HeaderMap| async move {
+            let accept = headers
+                .get_all(header::ACCEPT)
+                .iter()
+                .filter_map(|value| value.to_str().ok());
+            match (
+                route_manifest::classify_not_found(&method, uri.path(), accept),
+                index,
+            ) {
+                (NotFound::Document, Some(index)) => {
+                    ([(header::CONTENT_TYPE, "text/html; charset=utf-8")], index).into_response()
+                }
+                _ => AppError::NotFound.into_response(),
+            }
+        },
+    )
 }
 
 /// One span per request with its method, its path and its request id. The query string is left out: it may carry

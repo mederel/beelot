@@ -7,6 +7,7 @@ use axum::http::StatusCode;
 use beelot_server::app::{AppState, router};
 use common::{call, get_request, json_request, test_state};
 use serde_json::{Value, json};
+use tower::ServiceExt;
 
 struct Player {
     table: String,
@@ -1312,4 +1313,17 @@ async fn no_mistakes_before_the_round_is_over_or_at_other_tables() {
     let (host, _) = private(&app, "Ana", "CLASSIC").await;
     let (status, _) = mistakes(&app, &host).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+// US-268: the direct deal uses this request as it is, without any header of its own.
+#[tokio::test]
+async fn a_header_less_creation_answers_201_with_the_access_and_no_cache() {
+    let (app, _) = app();
+    let request = json_request("POST", "/api/tables", None, json!({"kind": "LOCAL"}));
+    let response = app.oneshot(request).await.unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+    assert_eq!(response.headers()["cache-control"], "no-cache");
+    let body = common::body_json(response).await;
+    assert!(body["tableId"].is_string(), "{body}");
+    assert!(body["playerToken"].is_string(), "{body}");
 }

@@ -115,6 +115,17 @@ server with it once per architecture, and tests and packages that binary; once e
 <code>.github/workflows/release.yml</code>, which publishes the packages the checks made. Runs on <code>main</code> go one at a
 time, so two of them never take the same version; when several merges land at once, a waiting run can give way to a newer
 one, whose release then holds both.</p>
+<h2 id="compatibility-artifact">The compatibility artifact</h2>
+<p>The release that classifies the routes (US-268, Phase 0) is the rollback target of the new Play screens that follow
+it. On the pull request of branch <code>feat/phase0-compatibility</code>, the <code>compatibility</code> job builds the
+server and its frontend, checks them together and uploads <code>beelot-compat-phase0-&lt;version&gt;.tar.gz</code> with
+<code>compatibility.json</code> (commit, last database migration, hash of the frontend). <strong>Download it before it
+expires, seven days after the run</strong>, and keep it with that deployment's rollback materials until the deployment
+is retired. A rollback restores the server and <code>static/</code> from that one archive, never one without the
+other.</p>
+<p>By hand, with Docker, <code>jq</code> and the tools of a release build:</p>
+<pre tabindex="0"><code>artifact_dir=$(.github/scripts/pack-compatibility.sh phase0)
+.github/scripts/test-compatibility-artifact.sh "$artifact_dir" phase0</code></pre>
 <h2 id="real-devices">Real devices before a release</h2>
 <p>Emulation does not show real touch, the device's fonts, the browser's own bars or a slow GPU. Before a release, a person
 follows the <a href="https://github.com/mederel/beelot/blob/main/docs/real-devices.md">real-device checklist</a> on five
