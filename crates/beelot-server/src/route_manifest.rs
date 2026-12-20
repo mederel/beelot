@@ -43,6 +43,9 @@ struct RouteEntry {
     preload: bool,
     target: Option<String>,
     cache: Option<String>,
+    /// The values a `{slug}` may take: each is a route of its own for the server.
+    #[serde(default)]
+    slugs: Vec<String>,
 }
 
 fn yes() -> bool {
@@ -56,13 +59,28 @@ pub struct Redirect {
     pub cache: &'static str,
 }
 
+/// The paths of the routes with a `{slug}`, one for each value.
+static SLUG_PATHS: LazyLock<Vec<String>> = LazyLock::new(|| {
+    MANIFEST
+        .routes
+        .iter()
+        .flat_map(|route| {
+            route
+                .slugs
+                .iter()
+                .map(|slug| route.path.replace("{slug}", slug))
+        })
+        .collect()
+});
+
 /// The paths answered with `index.html`.
 pub fn spa_paths() -> Vec<&'static str> {
     MANIFEST
         .routes
         .iter()
-        .filter(|route| route.class == ServingClass::Spa && route.server)
+        .filter(|route| route.class == ServingClass::Spa && route.server && route.slugs.is_empty())
         .map(|route| route.path.as_str())
+        .chain(SLUG_PATHS.iter().map(String::as_str))
         .collect()
 }
 

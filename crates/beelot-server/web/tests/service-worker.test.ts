@@ -13,7 +13,8 @@ const built = readdirSync(join(staticDir, "assets")).map((name) => `/assets/${na
 
 test("the build's files keep fixed names, with no hash in them", () => {
   assert.ok(built.length >= 8);
-  for (const path of built) assert.doesNotMatch(path, /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/, path);
+  // A hash mixes digits or capitals into its eight characters; a name such as game-feedback does not.
+  for (const path of built) assert.doesNotMatch(path, /-(?=[a-z_-]{0,7}[A-Z0-9])[A-Za-z0-9_-]{8}\.[a-z0-9]+$/, path);
   assert.ok(built.includes("/assets/app.js"));
   assert.deepEqual(
     readdirSync(staticDir).filter((name) => /\.(js|css)$/.test(name)),
@@ -106,16 +107,8 @@ test("a landing page (US-227) is left to the browser and never replaces the kept
   assert.equal(app.from, "network", "the app's own pages still go through the worker");
 });
 
-test("a redirected address is asked from the network only, so the kept app never stands in for it", async () => {
-  const { fire, network, cache } = run(["/"]);
-  const answer = await fire("/games", "navigate");
-  assert.equal(answer.from, "network");
-  assert.equal(answer.init, undefined, "the request goes as the browser made it");
-  assert.deepEqual(
-    network.map((asked) => asked.path),
-    ["/games"]
-  );
-  assert.deepEqual([...cache.keys()], ["/"]);
-  assert.equal(cache.get("/")?.from, "cache");
-  assert.doesNotMatch(worker.slice(worker.indexOf("const FILES"), worker.indexOf("const REDIRECTS")), /"\/games"/);
+test("no address is redirected now that the library has its page", async () => {
+  assert.match(worker, /const REDIRECTS = \[\];/);
+  const { fire } = run(["/"]);
+  assert.equal(JSON.stringify((await fire("/games", "navigate")).init), '{"cache":"no-cache"}');
 });

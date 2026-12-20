@@ -13,7 +13,14 @@
     { "path": "/stats", "class": "spa", "view": "stats", "tab": "progress" },
     { "path": "/leaderboard", "class": "spa", "view": "leaderboard", "tab": "daily" },
     { "path": "/privacy", "class": "spa", "view": "privacy", "tab": "me" },
-    { "path": "/games", "class": "redirect", "target": "/play/bot", "phase": 0, "cache": "no-store" },
+    { "path": "/games", "class": "spa", "view": "game-library", "tab": "play" },
+    {
+      "path": "/games/{slug}",
+      "class": "spa",
+      "view": "table-setup",
+      "tab": "play",
+      "slugs": ["classic", "contree", "bela", "bulgarian", "klaberjass", "klaverjas", "bazar-blot", "pilotta", "schieber", "coiffeur", "differenzler"]
+    },
     { "path": "/play/bot/game/{id}", "class": "spa", "view": "table", "tab": null, "preload": true },
     { "path": "/play/bot/bidding/{id}", "class": "spa", "view": "table", "tab": null, "preload": true, "tablePhase": "auction" },
     { "path": "/online/private/table/{id}", "class": "spa", "view": "table", "tab": null, "preload": true, "tablePhase": "online" },

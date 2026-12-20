@@ -1113,7 +1113,32 @@ export const it: Dictionary = {
   "Learn": "Impara",
   "Docs": "Documentazione",
   "Retry": "Riprova",
-  "This part of the page could not be loaded.": "Impossibile caricare questa parte della pagina."
+  "This part of the page could not be loaded.": "Impossibile caricare questa parte della pagina.",
+  "Deal now": "Distribuisci ora",
+  "Choose game": "Scegli il gioco",
+  "Change": "Cambia",
+  "Recent games": "Giochi recenti",
+  "Picked for your language": "Scelto per la tua lingua",
+  "This match cannot be reached right now.": "Questa partita non è raggiungibile al momento.",
+  "This browser cannot keep your seat.": "Questo browser non può conservare il tuo posto.",
+  "This browser cannot remember your choices.": "Questo browser non può ricordare le tue scelte.",
+  "Search games": "Cerca giochi",
+  "Show": "Mostra",
+  "All {0}": "Tutti i {0}",
+  "Recent": "Recenti",
+  "Favorites": "Preferiti",
+  "Any": "Qualsiasi",
+  "Continue": "Continua",
+  "No game matches your search.": "Nessun gioco corrisponde alla ricerca.",
+  "{0} cards": "{0} carte",
+  "Add {0} to favorites": "Aggiungi {0} ai preferiti",
+  "Remove {0} from favorites": "Rimuovi {0} dai preferiti",
+  "France": "Francia",
+  "Croatia": "Croazia",
+  "Bulgaria": "Bulgaria",
+  "Netherlands": "Paesi Bassi",
+  "Armenia": "Armenia",
+  "Switzerland": "Svizzera"
 };
 
 export const itMessages: MessageTable = {

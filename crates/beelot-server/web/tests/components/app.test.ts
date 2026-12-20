@@ -83,11 +83,8 @@ test("the home page offers the ways to play, and a link to each goes to a route"
   const target = await show("/", "en");
   const hrefs = [...target.querySelectorAll("a[href]")].map((link) => link.getAttribute("href"));
   for (const expected of ["/play/local", "/online/private", "/online/public", "/tutorial", "/rules", "/privacy"]) assert.ok(hrefs.includes(expected), `a link to ${expected}`);
-  const play = [...target.querySelectorAll("button")].find((button) => button.textContent?.includes("Play now"));
-  assert.ok(play, "a Play now button");
-  play!.click();
-  const { router } = await import("$lib/stores/router.svelte");
-  assert.equal(router.path, "/play/bot");
+  const play = [...target.querySelectorAll("button")].find((button) => button.textContent?.includes("Deal now"));
+  assert.ok(play, "a Deal now button");
   const { isKnownRoute } = await import("$lib/models/routes");
   for (const href of hrefs.filter((href) => href!.startsWith("/") && !href!.startsWith("//"))) {
     if (/^\/(api|music|\.well-known)/.test(href!)) continue;
@@ -102,11 +99,11 @@ test("the navigation marks the page the player is on", async () => {
   assert.ok([...current].every((element) => element.getAttribute("href") === "/settings"));
 });
 
-test("the setup sheet is a dialog that opens over the home page", async () => {
+test("an older setup address is the setup page, with no navigation", async () => {
   const target = await show("/play/bot", "en");
-  const dialog = target.querySelector("dialog");
-  assert.ok(dialog, "a dialog");
-  assert.ok(dialog!.querySelector("form, [role=radiogroup]"), "the form of the setup");
+  await vi.waitFor(() => assert.ok(target.querySelector("form [role=radiogroup]"), "the form of the setup"));
+  assert.ok(!target.querySelector("nav.nav"), "the navigation is still there");
+  assert.ok(!target.querySelector("dialog[open]"));
 });
 
 // US-193: the statistics and the leaderboard go through the API wrapper, so a refusal is told apart from an error and a

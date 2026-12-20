@@ -7,7 +7,19 @@ use beelot_server::route_manifest;
 use common::{body_bytes, body_json, test_state};
 use tower::ServiceExt;
 
-const SPA_PATHS: [&str; 18] = [
+const SPA_PATHS: [&str; 30] = [
+    "/games",
+    "/games/classic",
+    "/games/contree",
+    "/games/bela",
+    "/games/bulgarian",
+    "/games/klaberjass",
+    "/games/klaverjas",
+    "/games/bazar-blot",
+    "/games/pilotta",
+    "/games/schieber",
+    "/games/coiffeur",
+    "/games/differenzler",
     "/",
     "/play/bot",
     "/play/local",
@@ -408,19 +420,14 @@ async fn navigate(method: &str, path: &str) -> axum::response::Response {
 }
 
 #[tokio::test]
-async fn games_redirects_to_the_solo_setup_without_being_remembered() {
-    for method in ["GET", "HEAD"] {
-        let response = navigate(method, "/games").await;
-        assert_eq!(response.status(), StatusCode::FOUND, "{method}");
-        assert_eq!(response.headers()["location"], "/play/bot", "{method}");
-        assert_eq!(response.headers()["cache-control"], "no-store", "{method}");
-    }
-}
-
-#[tokio::test]
 async fn an_unknown_page_is_the_app_with_a_404() {
     let index = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/static/index.html")).unwrap();
-    for path in ["/nowhere", "/play/bot/extra/1/2", "/online/private/table"] {
+    for path in [
+        "/nowhere",
+        "/games/poker",
+        "/play/bot/extra/1/2",
+        "/online/private/table",
+    ] {
         let response = navigate("GET", path).await;
         assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
         let kind = response.headers()["content-type"].to_str().unwrap();
@@ -485,9 +492,6 @@ fn the_manifest_names_every_page_the_server_answers() {
             "/play/bot/game/{id}",
         ]
     );
-    assert_eq!(
-        route_manifest::redirect_for("/games").map(|redirect| redirect.target),
-        Some("/play/bot")
-    );
-    assert!(route_manifest::redirect_for("/play/bot").is_none());
+    // The compatibility redirect of /games gave way to the library.
+    assert!(route_manifest::redirect_for("/games").is_none());
 }

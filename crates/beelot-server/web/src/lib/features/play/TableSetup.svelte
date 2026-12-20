@@ -1,69 +1,60 @@
 <script lang="ts">
-  // The setup sheet (US-118): one sheet for solo, pass-and-play and crew tables, opened by its routes over its tab's page.
-  // It is filled with that mode's remembered choices (US-102) and the start button creates the game. Closing it puts the
-  // address back on the page under it; nothing is sent until the player starts.
+  // Step two of a new game (US-268): the chosen variant in any mode, with only what applies to it. It also answers the three
+  // older setup addresses. Nothing is remembered before the table exists.
+  import { onMount, tick } from "svelte";
   import { ArrowRight, CircleHelp } from "@lucide/svelte";
+  import { api, setPrivateSession } from "$lib/api/client";
+  import Avatar from "$lib/avatars/Avatar.svelte";
+  import { createDealController, type DealState } from "$lib/features/play/deal-controller";
+  import { takeFocus } from "$lib/features/play/focus-handoff";
+  import { formatNumber, t } from "$lib/i18n/i18n.svelte";
+  import { BOT_LEVELS } from "$lib/models/bot-levels";
+  import type { SetupMode } from "$lib/models/routes";
+  import { seatCountOf } from "$lib/models/seat-count";
+  import { CLASSIC_RULES, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, setupBlocks, setupPath, submitLabel, targetsOf, type Setup } from "$lib/models/setup-form";
+  import { loadSetupForVariant } from "$lib/models/setup-memory";
+  import { catalogOf, VARIANT_CATALOG } from "$lib/models/variant-catalog";
+  import { account, defaultPlayerName } from "$lib/stores/account.svelte";
+  import { navigate, route, router } from "$lib/stores/router.svelte";
+  import { openHelp } from "$lib/stores/sheets.svelte";
   import { local } from "$lib/storage";
   import { slide } from "$lib/ui/motion";
-  import { api, setPrivateSession } from "$lib/api/client";
-  import { t } from "$lib/i18n/i18n.svelte";
-  import { BOT_LEVELS } from "$lib/models/bot-levels";
-  import { seatCountOf } from "$lib/models/seat-count";
-  import type { SetupMode } from "$lib/models/routes";
-  import { CLASSIC_RULES, createRequest, defaultTarget, isMoroccanRules, loadSetup, MOROCCAN_RULES, saveSetup, setupBlocks, setupHome, setupPath, submitLabel, targetsOf, type Setup } from "$lib/models/setup-form";
-  import { account, defaultPlayerName } from "$lib/stores/account.svelte";
-  import { navigate, route } from "$lib/stores/router.svelte";
-  import { openHelp } from "$lib/stores/sheets.svelte";
-  import { formatNumber } from "$lib/i18n/i18n.svelte";
-  import Avatar from "$lib/avatars/Avatar.svelte";
   import Button from "$lib/ui/Button.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
-  import Sheet from "$lib/ui/Sheet.svelte";
 
-  let open = $state(false);
-  let mode = $state<SetupMode>("solo");
-  let setup = $state<Setup>(loadSetup(local, "solo"));
+  const opened = route();
+  const firstMode: SetupMode = opened.params.mode ?? "solo";
+  const slug = VARIANT_CATALOG.find((entry) => entry.slug === opened.params.variant);
+
+  let mode = $state<SetupMode>(firstMode);
+  let setup = $state<Setup>(loadSetupForVariant(local, firstMode, slug?.variant ?? loadSetup(local, firstMode).variant));
   let seats = $state(["", "", "", ""]);
-  let owner = $state("");
-  let message = $state("");
-  let busy = $state(false);
+  let owner = $state(defaultPlayerName());
+  let heading = $state<HTMLElement | null>(null);
+  let rules = $state<HTMLElement | null>(null);
 
+  const entry = $derived(catalogOf(setup.variant));
   const blocks = $derived(setupBlocks(mode, setup.variant));
+  const targets = $derived(targetsOf(setup.variant, setup.multipliers));
 
-  // A route with the setup sheet opens it with that mode's remembered choices; already open, only the mode changes.
-  $effect(() => {
-    const current = route();
-    if (current.sheet !== "setup") return;
-    const wanted = current.params.mode ?? "solo";
-    if (open) {
-      mode = wanted;
-      return;
-    }
-    mode = wanted;
-    setup = loadSetup(local, wanted);
-    owner = defaultPlayerName();
-    message = "";
-    open = true;
-  });
+  let dealing = $state<DealState>({ status: "idle", message: "", canRetry: false, notRemembered: false });
+  const controller = createDealController({ createTable: api.createTable, storage: local, navigate, setPrivateSession, onchange: (state) => (dealing = state) });
 
   // The account's name fills an untouched name field once it is known (US-072).
   $effect(() => {
     if (account.name && (owner === "" || owner === t("Player"))) owner = account.name;
   });
 
-  function changeMode(next: SetupMode) {
-    history.replaceState({}, "", setupPath(next));
-    mode = next;
-    message = "";
-  }
+  // Only a step the player took moves the focus here.
+  onMount(() => {
+    if (takeFocus()) void tick().then(() => heading?.focus());
+    return () => controller.dispose();
+  });
 
-  function changeVariant(next: Setup["variant"]) {
-    // A target still at the previous variant's default follows the new variant's default (US-130), as does one the new
-    // variant does not offer (Bazar Blot's are in tens, US-216).
-    if (setup.target === defaultTarget(setup.variant, setup.multipliers) || !targetsOf(next, setup.multipliers).includes(setup.target)) {
-      setup.target = defaultTarget(next, setup.multipliers);
-    }
-    setup.variant = next;
+  function changeMode(next: SetupMode) {
+    const path = opened.view === "table-setup" ? `/games/${entry.slug}?mode=${next}` : setupPath(next);
+    history.replaceState(history.state, "", path);
+    router.path = path;
   }
 
   // Schieber's targets follow the multipliers (US-220): a target at the default, or one no longer offered, follows them.
@@ -74,35 +65,9 @@
     setup.multipliers = on;
   }
 
-  function closed(reason: string) {
-    if (reason === "closed" || reason === "back") navigate(setupHome(mode), { replace: true });
-  }
-
-  function whatIsThis() {
-    open = false;
-    openHelp({ onClose: () => (open = true) });
-  }
-
-  async function submit(event: SubmitEvent) {
+  function submit(event: SubmitEvent) {
     event.preventDefault();
-    message = "";
-    busy = true;
-    const values = { ...setup, seats: [...seats], playerName: owner };
-    try {
-      const { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules } = setup;
-      saveSetup(local, mode, mode === "crew" ? { variant } : { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules });
-      const access = await api.createTable(createRequest(mode, values));
-      if (mode === "crew") {
-        setPrivateSession(access);
-        navigate(`/online/private/table/${access.tableId}`);
-      } else {
-        navigate(`/play/bot/bidding/${access.tableId}`);
-      }
-    } catch (error) {
-      message = (error as Error).message;
-    } finally {
-      busy = false;
-    }
+    void controller.deal($state.snapshot(setup), mode, { seats: [...seats], playerName: owner });
   }
 
   const seatLabels = $derived(
@@ -129,37 +94,48 @@
     { value: "MOROCCAN", label: t("Moroccan") }
   ]);
   const classicRulesChoice = $derived(isMoroccanRules(setup.classicRules) ? "MOROCCAN" : "CLASSIC");
+  const onOffText = (on: boolean) => (on ? t("On") : t("Off"));
+  // What the collapsed rules hold, so that nothing is hidden.
+  const summary = $derived(
+    [
+      blocks.announcements && `${t("Announcements")}: ${onOffText(setup.announcements)}`,
+      blocks.allTrumps && `${t("Tout-atout and sans-atout")}: ${onOffText(setup.allTrumps)}`,
+      blocks.klaverjasRules && klaverjasRuleChoices.find((choice) => choice.value === setup.klaverjasRules)?.label,
+      blocks.schieberRules && `${t("Multipliers")}: ${onOffText(setup.multipliers)}`,
+      blocks.pilottaRules && pilottaRuleChoices.find((choice) => choice.value === setup.pilottaRules)?.label,
+      blocks.classicRules && classicRuleChoices.find((choice) => choice.value === classicRulesChoice)?.label
+    ]
+      .filter(Boolean)
+      .join(" · ")
+  );
+  const modeNames = { solo: "Solo", pass: "Pass and play", crew: "Crew" } as const;
 </script>
 
-<Sheet bind:open labelledby="setup-title" onclose={closed}>
-  <form class="setup" onsubmit={submit}>
-    <header>
-      <p class="eyebrow">{t("New game")}</p>
-      <h2 id="setup-title">{t("Set up your table")}</h2>
-    </header>
+<form class="page setup" onsubmit={submit}>
+  <header>
+    <p class="eyebrow">{t("New game")}</p>
+    <h1 class="page-title" tabindex="-1" bind:this={heading}>{t("Set up your table")}</h1>
+  </header>
 
-    <Segmented
-      name="setup-mode"
-      label={t("Mode")}
-      bind:value={mode}
-      onchange={changeMode}
-      options={[
-        { value: "solo", label: t("Solo") },
-        { value: "pass", label: t("Pass and play") },
-        { value: "crew", label: t("Crew") }
-      ]}
-    />
-
-    <div class="variants" role="radiogroup" aria-label={t("Game variant")}>
-      {#each [{ value: "CLASSIC", title: "Classic Belote", text: "Simple bid on the turned-up card" }, { value: "CONTREE", title: "Contrée", text: "Auction from 80 to 160, with coinche" }, { value: "BELA", title: "Bela", text: "Name the trump or say dalje, as in Croatia" }, { value: "BULGARIAN", title: "Bulgarian Belot", text: "Ranked games, from clubs to all trumps" }, { value: "KLABERJASS", title: "Klaberjass", text: "Two players, one opponent" }, { value: "KLAVERJAS", title: "Klaverjas", text: "Dutch rules, Amsterdams or Rotterdams, with roem and nat" }, { value: "BAZAR_BLOT", title: "Bazar Blot", text: "Armenian rules: bid tens of points, contra and kaput" }, { value: "PILOTTA", title: "Pilotta", text: "Cypriot rules: bid tens of points, double and the Pilotta" }, { value: "SCHIEBER", title: "Schieber", text: "Swiss Jass: choose the trump or push it to your partner" }, { value: "COIFFEUR", title: "Coiffeur", text: "Swiss Jass: play every contract once and fill your slate" }, { value: "DIFFERENZLER", title: "Differenzler", text: "Swiss Jass for yourself: announce your points and hit them" }] as variant (variant.value)}
-        <label class="variant" class:checked={setup.variant === variant.value}>
-          <input type="radio" name="setup-variant" value={variant.value} checked={setup.variant === variant.value} onchange={() => changeVariant(variant.value as Setup["variant"])} />
-          <strong>{t(variant.title)}</strong>
-          <small>{t(variant.text)}</small>
-        </label>
-      {/each}
+  <div class="chosen glass" data-testid="chosen">
+    <div>
+      <strong>{t(entry.name)}</strong>
+      <small>{t(modeNames[mode])}</small>
     </div>
-    <button class="what" type="button" onclick={whatIsThis}><CircleHelp size={16} aria-hidden="true" />{t("Open the rules and card order")}</button>
+    <a class="link" href="/games">{t("Change")}</a>
+  </div>
+
+  <Segmented
+    name="setup-mode"
+    label={t("Mode")}
+    bind:value={mode}
+    onchange={changeMode}
+    options={[
+      { value: "solo", label: t("Solo") },
+      { value: "pass", label: t("Pass and play") },
+      { value: "crew", label: t("Crew") }
+    ]}
+  />
 
     {#if blocks.players}
       <div transition:slide={{ duration: 220 }}>
@@ -204,17 +180,18 @@
       </div>
     {/if}
 
-    {#if blocks.rules}
-      <details class="more" transition:slide={{ duration: 220 }}>
-        <summary>{t("More rules")}</summary>
+    {#if blocks.target}
+      <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targets.map((value) => ({ value, label: formatNumber(value) }))} />
+    {:else if blocks.rules && setup.variant === "DIFFERENZLER"}
+      <p class="no-target">{t("A match is 12 deals: the lowest total of penalty points wins.")}</p>
+    {:else if blocks.rules && setup.variant === "COIFFEUR"}
+      <p class="no-target">{t("A match is twenty deals: each team plays every contract of its slate once.")}</p>
+    {/if}
+
+    {#if summary}
+      <details class="more">
+        <summary>{t("More rules")} <small>{summary}</small></summary>
         <div class="more-body">
-          {#if blocks.target}
-            <Segmented name="setup-target" label={t("Match target")} size="sm" bind:value={setup.target} options={targetsOf(setup.variant, setup.multipliers).map((value) => ({ value, label: formatNumber(value) }))} />
-          {:else if setup.variant === "DIFFERENZLER"}
-            <p class="no-target">{t("A match is 12 deals: the lowest total of penalty points wins.")}</p>
-          {:else}
-            <p class="no-target">{t("A match is twenty deals: each team plays every contract of its slate once.")}</p>
-          {/if}
           {#if blocks.announcements}
           <div>
             <Segmented name="setup-announcements" label={t("Announcements")} size="sm" value={setup.announcements ? "on" : "off"} onchange={(value) => (setup.announcements = value === "on")} options={onOff} />
@@ -252,12 +229,63 @@
       </details>
     {/if}
 
-    <p class="message" role="alert">{message}</p>
-    <Button type="submit" size="lg" block {busy}>{t(submitLabel(mode))} <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" /></Button>
-  </form>
-</Sheet>
+    <button class="what" type="button" bind:this={rules} onclick={() => openHelp({ onClose: () => rules?.focus() })}><CircleHelp size={16} aria-hidden="true" />{t("Open the rules and card order")}</button>
+
+  <div class="footer">
+    {#if dealing.status === "failed" || dealing.status === "invalid"}
+      <div class="failure">
+        <p class="message" role="alert">{dealing.message || t("This browser cannot keep your seat.")}</p>
+        {#if dealing.status === "failed"}
+          <Button size="sm" variant="secondary" data-testid="retry-deal" disabled={!dealing.canRetry} onclick={() => controller.retry()}>{t("Retry")}</Button>
+        {:else}
+          <Button size="sm" variant="secondary" href="/games">{t("Choose game")}</Button>
+        {/if}
+      </div>
+    {/if}
+    <Button type="submit" size="lg" block busy={dealing.status === "dealing"} busyLabel={t("Dealing")}>{t(submitLabel(mode))} <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" /></Button>
+  </div>
+</form>
 
 <style>
+  .chosen {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-xl);
+  }
+  .chosen div {
+    display: grid;
+  }
+  .chosen .link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  summary small {
+    display: block;
+    color: var(--color-muted);
+    font-weight: 500;
+  }
+ /* The one action stays within reach of the thumb. */
+  .footer {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+    background: var(--color-night-900);
+  }
+  .failure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
   .no-target {
     font-size: 0.85rem;
     color: var(--color-muted);
@@ -266,18 +294,12 @@
     display: grid;
     gap: 1.1rem;
   }
-  header h2 {
-    font-size: 1.75rem;
-    font-weight: 750;
-  }
-  .variants,
   .bot-choices {
     display: grid;
     /* two columns, one when the text is large and a column would be narrower than its longest word (US-204) */
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
     gap: 0.6rem;
   }
-  .variant,
   .bot {
     position: relative;
     display: grid;
@@ -290,35 +312,29 @@
     cursor: pointer;
     transition: border-color 0.2s, background 0.2s, transform 0.4s var(--ease-spring);
   }
-  .variant:active,
   .bot:active {
     transform: scale(0.97);
   }
-  .variant.checked,
   .bot.checked {
     background: rgb(var(--honey-rgb) / 0.12);
     border-color: var(--color-honey-400);
     box-shadow: 0 10px 30px -18px rgb(var(--amber-rgb) / 0.9);
   }
-  .variant strong,
   .bot strong {
     font-family: var(--font-display);
     font-size: 1.05rem;
   }
-  .variant small,
   .bot small {
     color: var(--color-muted);
     font-size: 0.8rem;
     line-height: 1.3;
   }
-  .variant input,
   .bot input {
     position: absolute;
     inset: 0;
     opacity: 0;
     cursor: pointer;
   }
-  .variant:has(input:focus-visible),
   .bot:has(input:focus-visible) {
     outline: 3px solid var(--color-honey-400);
     outline-offset: 2px;
@@ -380,5 +396,20 @@
     margin-top: 0.45rem;
     color: var(--color-faint);
     font-size: 0.8rem;
+  }
+  /* A narrow screen holds the faces of a level on two lines rather than scroll sideways (US-204). */
+  /* A grid item is otherwise as wide as its longest word, and pushes the page sideways. */
+  .setup > :global(*),
+  .bot {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .bot .faces {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .setup {
+    max-width: 36rem;
+    padding-block-end: 0;
   }
 </style>

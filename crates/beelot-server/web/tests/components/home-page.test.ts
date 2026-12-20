@@ -50,27 +50,16 @@ test("the page has no bar of its own and no section anchors", async () => {
   for (const id of ["play", "learn", "private"]) assert.ok(!document.getElementById(id), id);
 });
 
-test("the rules are reached from the game modes", async () => {
+test("the rules and the tutorial stay one tap away", async () => {
   await mountHome();
-  assert.ok(document.querySelector('a.mode[href="/rules"]'));
+  assert.ok(document.querySelector('a[href="/rules"]'));
+  assert.ok(document.querySelector('a[href="/tutorial"]'));
 });
 
-test("the hero asks for one action: no mode to choose above Play now", async () => {
+test("the table on top shows a hand of five cards and asks for nothing", async () => {
   await mountHome();
-  assert.ok(!document.querySelector('.hero [role="radiogroup"]'), "the hero still offers a choice of mode");
-});
-
-test("the hero shows the fan of five cards, floating at full effects only", async () => {
-  const { settings } = await import("$lib/stores/settings.svelte");
-  settings.effects = "full";
-  await mountHome();
-  assert.equal(document.querySelectorAll(".hero-art .fan .fan-card [data-card]").length, 5);
-  assert.ok(document.querySelector(".hero-art .fan.float"), "the fan floats at full effects");
-  assert.ok(!document.querySelector("[data-hero-table]"), "the drawn table is still there");
-  const { flushSync } = await import("svelte");
-  settings.effects = "reduced";
-  flushSync();
-  assert.ok(!document.querySelector(".hero-art .fan.float"), "the fan is still at reduced effects");
+  assert.equal(document.querySelectorAll(".table-art .fan .fan-card [data-card]").length, 5);
+  assert.ok(!document.querySelector('.usual [role="radiogroup"]'), "a choice stands before the deal");
 });
 
 test("a code typed on the home page opens its invite", async () => {
@@ -107,29 +96,3 @@ for (const pasted of ["ABC-234", " abc 234 "]) {
     assert.equal(boxes.map((box) => box.value).join(""), "ABC234");
   });
 }
-
-// US-268: today the setup is saved on submit, before the server has answered; a saved setup is an attempt, not a success.
-test("the setup sheet saves the choices before it asks for the table", async () => {
-  const i18n = await import("$lib/i18n/i18n.svelte");
-  await i18n.loadLanguage("en");
-  await i18n.setLanguage("en");
-  let savedAtRequest: string | null | undefined;
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (url: string) => {
-      if (url === "/api/tables") savedAtRequest = localStorage.getItem("beelot.setup.solo");
-      return new Response("{}", { status: 500 });
-    })
-  );
-  const { router } = await import("$lib/stores/router.svelte");
-  router.path = "/play/bot";
-  const { flushSync, mount } = await import("svelte");
-  const { default: Sheet } = await import("../../src/pages/SetupSheet.svelte");
-  app = mount(Sheet, { target: document.body, props: {} });
-  flushSync();
-  const form = document.querySelector("form");
-  assert.ok(form, "the sheet has its form");
-  form.dispatchEvent(new SubmitEvent("submit", { cancelable: true }));
-  await vi.waitFor(() => assert.ok(savedAtRequest !== undefined, "the table was asked for"));
-  assert.ok(savedAtRequest, "nothing was saved when the request left");
-});

@@ -1132,7 +1132,32 @@ export const ar: Dictionary = {
   "Learn": "تعلّم",
   "Docs": "الوثائق",
   "Retry": "أعد المحاولة",
-  "This part of the page could not be loaded.": "تعذّر تحميل هذا الجزء من الصفحة."
+  "This part of the page could not be loaded.": "تعذّر تحميل هذا الجزء من الصفحة.",
+  "Deal now": "وزّع الآن",
+  "Choose game": "اختر اللعبة",
+  "Change": "تغيير",
+  "Recent games": "الألعاب الأخيرة",
+  "Picked for your language": "اختيرت حسب لغتك",
+  "This match cannot be reached right now.": "تعذّر الوصول إلى هذه المباراة الآن.",
+  "This browser cannot keep your seat.": "لا يستطيع هذا المتصفح الاحتفاظ بمقعدك.",
+  "This browser cannot remember your choices.": "لا يستطيع هذا المتصفح تذكّر اختياراتك.",
+  "Search games": "ابحث عن لعبة",
+  "Show": "عرض",
+  "All {0}": "الكل ({0})",
+  "Recent": "الأخيرة",
+  "Favorites": "المفضلة",
+  "Any": "أي عدد",
+  "Continue": "متابعة",
+  "No game matches your search.": "لا توجد لعبة تطابق بحثك.",
+  "{0} cards": "{0} ورقة",
+  "Add {0} to favorites": "أضف {0} إلى المفضلة",
+  "Remove {0} from favorites": "أزل {0} من المفضلة",
+  "France": "فرنسا",
+  "Croatia": "كرواتيا",
+  "Bulgaria": "بلغاريا",
+  "Netherlands": "هولندا",
+  "Armenia": "أرمينيا",
+  "Switzerland": "سويسرا"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

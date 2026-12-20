@@ -12,8 +12,7 @@ test("the hand stays on screen while the auction panel is open", async ({ page }
   let checked = 0;
   for (let deal = 1; deal <= 8 && checked === 0; deal++) {
     await page.goto("/", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /play now/i }).click();
-    await page.locator("label.variant", { hasText: "Contrée" }).click();
+    await page.goto("/games/contree", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /deal the cards/i }).click();
     checked = await measureAuction(page);
   }

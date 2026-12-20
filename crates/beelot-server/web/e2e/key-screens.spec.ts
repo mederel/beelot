@@ -189,8 +189,7 @@ test.describe("the table", () => {
 
   test("the Differenzler setup, the players to choose and no target", async ({ page }) => {
     await serveApi(page);
-    await page.goto("/play/bot", { waitUntil: "networkidle" });
-    await page.locator("label.variant", { hasText: "Differenzler" }).click();
+    await page.goto("/games/differenzler", { waitUntil: "networkidle" });
     await page.getByRole("radio", { name: "3 players" }).click();
     await expect(page.locator('input[name="setup-target"]')).toHaveCount(0);
     await expectLayout(page, "the Differenzler setup");
@@ -605,30 +604,22 @@ test.describe("the pages", () => {
 });
 
 test.describe("the sheets", () => {
-  test("the setup sheet, with each variant and the bots' strength", async ({ page }) => {
+  test("the game library, and the setup of each variant with the bots' strength", async ({ page }) => {
     await serveApi(page);
-    await page.goto("/play/bot", { waitUntil: "networkidle" });
-    await expectLayout(page, "the setup sheet, Classic", { exemptions: EXEMPTIONS });
-    await page.locator("label.variant", { hasText: "Contrée" }).click();
-    await expectLayout(page, "the setup sheet, Contrée", { exemptions: EXEMPTIONS });
-    await page.locator("label.variant", { hasText: "Bela" }).click();
-    await expectLayout(page, "the setup sheet, Bela", { exemptions: EXEMPTIONS });
-    await page.locator("label.variant", { hasText: "Klaverjas" }).click();
-    await expectLayout(page, "the setup sheet, Klaverjas", { exemptions: EXEMPTIONS });
-    // Its rule sets, Amsterdams or Rotterdams, among the more rules (US-214).
+    await page.goto("/games", { waitUntil: "networkidle" });
+    await expectLayout(page, "the game library", { exemptions: EXEMPTIONS });
+    for (const slug of ["classic", "contree", "bela", "klaverjas", "bazar-blot", "pilotta", "schieber"]) {
+      await page.goto(`/games/${slug}`, { waitUntil: "networkidle" });
+      await expectLayout(page, `the setup, ${slug}`, { exemptions: EXEMPTIONS });
+    }
+    // The collapsed rules: Klaverjas's rule sets (US-214), then Schieber's multipliers (US-220).
+    await page.locator("details.more summary").click();
+    await page.locator("label.pill", { has: page.locator('input[name="setup-multipliers"][value="off"]') }).click();
+    await expectLayout(page, "the setup, Schieber without multipliers", { exemptions: EXEMPTIONS });
+    await page.goto("/games/klaverjas", { waitUntil: "networkidle" });
     await page.locator("details.more summary").click();
     await page.locator("label.pill", { hasText: "Rotterdams" }).click();
-    await expectLayout(page, "the setup sheet, Klaverjas rules", { exemptions: EXEMPTIONS });
-    await page.locator("label.variant", { hasText: "Bazar Blot" }).click();
-    await expectLayout(page, "the setup sheet, Bazar Blot", { exemptions: EXEMPTIONS });
-    // Pilotta (US-217): its seven targets and its rules, Cyprus or Vida.
-    await page.locator("label.variant", { hasText: "Pilotta" }).click();
-    await expectLayout(page, "the setup sheet, Pilotta", { exemptions: EXEMPTIONS });
-    // Schieber (US-220): its multipliers and the targets that follow them.
-    await page.locator("label.variant", { hasText: "Schieber" }).click();
-    await expectLayout(page, "the setup sheet, Schieber", { exemptions: EXEMPTIONS });
-    await page.locator("label.pill", { has: page.locator('input[name="setup-multipliers"][value="off"]') }).click();
-    await expectLayout(page, "the setup sheet, Schieber without multipliers", { exemptions: EXEMPTIONS });
+    await expectLayout(page, "the setup, Klaverjas rules", { exemptions: EXEMPTIONS });
   });
 
   test("the setup sheet of a private table and of pass and play", async ({ page }) => {
@@ -755,15 +746,15 @@ test.describe("the home hero's fan of cards", () => {
             await page.setViewportSize({ width: size.width, height: size.height });
             await serveApi(page);
             await page.goto("/", { waitUntil: "networkidle" });
-            const cards = page.locator(".hero-art .fan-card");
+            const cards = page.locator(".table-art .fan-card");
             await expect(cards).toHaveCount(5);
-            const art = (await page.locator(".hero-art").boundingBox())!;
+            const art = (await page.locator(".table-art").boundingBox())!;
             for (const card of await cards.all()) {
               const box = (await card.locator("[data-card]").boundingBox())!;
               expect(box.x, "the card's left edge").toBeGreaterThanOrEqual(Math.max(0, art.x) - 1);
               expect(box.x + box.width, "the card's right edge").toBeLessThanOrEqual(Math.min(size.width, art.x + art.width) + 1);
               expect(box.y, "the card's top edge").toBeGreaterThanOrEqual(art.y - 1);
-              expect(box.y + box.height, "the card's bottom edge").toBeLessThanOrEqual((await page.locator(".eyebrow").boundingBox())!.y);
+              expect(box.y + box.height, "the card's bottom edge").toBeLessThanOrEqual((await page.getByTestId("usual").boundingBox())!.y);
             }
             expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy();
           });

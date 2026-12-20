@@ -167,10 +167,10 @@ test("the query and the fragment stay in the address, by navigation, link and Ba
   assert.equal(router.path, "/privacy?x=1#y");
 });
 
-test("Back to an unknown address shows not-found, and a link to a redirect is left to the server", () => {
+test("Back to an unknown address shows not-found, and navigate refuses it", () => {
   startRouter();
   history.replaceState({}, "", "/nowhere");
   window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
   assert.equal(route().view, "not-found");
-  assert.equal(navigate("/games"), false);
+  assert.equal(navigate("/nowhere"), false);
 });

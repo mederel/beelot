@@ -1145,7 +1145,32 @@ export const nl: Dictionary = {
   "Learn": "Leren",
   "Docs": "Documentatie",
   "Retry": "Opnieuw proberen",
-  "This part of the page could not be loaded.": "Dit deel van de pagina kon niet worden geladen."
+  "This part of the page could not be loaded.": "Dit deel van de pagina kon niet worden geladen.",
+  "Deal now": "Nu delen",
+  "Choose game": "Spel kiezen",
+  "Change": "Wijzigen",
+  "Recent games": "Recente spellen",
+  "Picked for your language": "Gekozen voor je taal",
+  "This match cannot be reached right now.": "Dit spel is nu niet bereikbaar.",
+  "This browser cannot keep your seat.": "Deze browser kan je plaats niet bewaren.",
+  "This browser cannot remember your choices.": "Deze browser kan je keuzes niet onthouden.",
+  "Search games": "Spellen zoeken",
+  "Show": "Tonen",
+  "All {0}": "Alle {0}",
+  "Recent": "Recent",
+  "Favorites": "Favorieten",
+  "Any": "Alle",
+  "Continue": "Doorgaan",
+  "No game matches your search.": "Geen spel past bij je zoekopdracht.",
+  "{0} cards": "{0} kaarten",
+  "Add {0} to favorites": "{0} aan favorieten toevoegen",
+  "Remove {0} from favorites": "{0} uit favorieten verwijderen",
+  "France": "Frankrijk",
+  "Croatia": "Kroatië",
+  "Bulgaria": "Bulgarije",
+  "Netherlands": "Nederland",
+  "Armenia": "Armenië",
+  "Switzerland": "Zwitserland"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -16,7 +16,6 @@
   import Home from "./pages/Home.svelte";
   import ErrorBoundary from "$lib/features/play/ErrorBoundary.svelte";
   import NotFound from "$lib/features/play/NotFound.svelte";
-  import SetupSheet from "./pages/SetupSheet.svelte";
   import HelpSheet from "./pages/HelpSheet.svelte";
 
   // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
@@ -31,13 +30,19 @@
   const loadLeaderboard = () => import("./pages/Leaderboard.svelte");
   const loadSettings = () => import("./pages/Settings.svelte");
   const loadPrivacy = () => import("./pages/Privacy.svelte");
+  const loadGameLibrary = () => import("$lib/features/play/GameLibrary.svelte");
+  const loadTableSetup = () => import("$lib/features/play/TableSetup.svelte");
   const loadTableView = () => import("./table/TableView.svelte");
 
   const current = $derived(route());
+  // Setting up a game is a task of its own: no navigation, nothing floating (US-268).
+  const settingUp = $derived(current.view === "table-setup" || current.sheet === "setup");
   let crewMessage = $state("");
 
   const titles: Record<string, string> = {
     "not-found": "Page not found",
+    "game-library": "Choose game",
+    "table-setup": "Set up your table",
     private: "Bring the crew.",
     public: "Find a game.",
     tutorial: "Tutorial",
@@ -53,7 +58,7 @@
   });
 
   $effect(() => {
-    const view = current.view;
+    const view = settingUp ? "table-setup" : current.view;
     document.title = view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
   });
 
@@ -102,19 +107,29 @@
 
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
 <Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} />
-{#if current.view !== "home"}
+{#if current.view !== "home" && !settingUp}
   <AccountButton />
 {/if}
 
-<div class="shell" class:at-table={current.view === "table"}>
-  {#if current.tab}
+<div class="shell" class:at-table={current.view === "table"} class:bare={settingUp}>
+  {#if current.tab && !settingUp}
     <Nav current={current.tab} />
   {/if}
   <main id="main" tabindex="-1">
-    {#if current.view === "home"}
+    {#if settingUp}
+      {#key current.params.variant}
+        <ErrorBoundary load={loadTableSetup}>
+          {#snippet children(TableSetup)}<TableSetup />{/snippet}
+        </ErrorBoundary>
+      {/key}
+    {:else if current.view === "home"}
       <Home />
     {:else if current.view === "not-found"}
       <NotFound />
+    {:else if current.view === "game-library"}
+      <ErrorBoundary load={loadGameLibrary}>
+        {#snippet children(GameLibrary)}<GameLibrary />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "private"}
       <ErrorBoundary load={loadCrew}>
         {#snippet children(Crew)}<Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />{/snippet}
@@ -157,7 +172,6 @@
   </main>
 </div>
 
-<SetupSheet />
 <HelpSheet />
 
 <span class="visually-hidden" role="status" aria-live="polite">{live.score}</span>
@@ -191,7 +205,7 @@
     outline: none;
   }
   @media (min-width: 1024px) {
-    .shell:not(.at-table) main {
+    .shell:not(.at-table):not(.bare) main {
       padding-inline-start: 15rem;
     }
   }

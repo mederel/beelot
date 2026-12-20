@@ -7,25 +7,127 @@ import { DEFAULT_SETUP, defaultTarget, MOROCCAN_RULES, type Setup } from "./setu
 export interface VariantEntry {
   variant: Variant;
   slug: string;
+  /** The name, a one-line summary and where it is played: keys of the dictionaries. */
+  name: string;
+  summary: string;
+  region: string;
+  cards: number;
   players: number[];
   /** Search words that no language translates. */
   tags: string[];
 }
 
-const entry = (variant: Variant, slug: string, tags: string, players: number[] = [4]): VariantEntry => ({ variant, slug, players, tags: tags.split(" ") });
-
 export const VARIANT_CATALOG: VariantEntry[] = [
-  entry("CLASSIC", "classic", "belote classic france"),
-  entry("CONTREE", "contree", "belote contrée coinche france"),
-  entry("BELA", "bela", "bela croatia bosnia serbia zvanje"),
-  entry("BULGARIAN", "bulgarian", "belote bulgaria bulgarian"),
-  entry("KLABERJASS", "klaberjass", "klaberjass two-player france", [2]),
-  entry("KLAVERJAS", "klaverjas", "klaverjas netherlands amsterdam rotterdam jass"),
-  entry("BAZAR_BLOT", "bazar-blot", "bazar-blot armenia belote"),
-  entry("PILOTTA", "pilotta", "pilotta cyprus greece vida jass"),
-  entry("SCHIEBER", "schieber", "schieber switzerland swiss jass"),
-  entry("COIFFEUR", "coiffeur", "coiffeur switzerland swiss jass"),
-  entry("DIFFERENZLER", "differenzler", "differenzler switzerland swiss jass", [3, 4])
+  {
+    variant: "CLASSIC",
+    slug: "classic",
+    name: "Classic Belote",
+    summary: "Simple bid on the turned-up card",
+    region: "France",
+    cards: 32,
+    players: [4],
+    tags: "belote classic france".split(" ")
+  },
+  {
+    variant: "CONTREE",
+    slug: "contree",
+    name: "Contrée",
+    summary: "Auction from 80 to 160, with coinche",
+    region: "France",
+    cards: 32,
+    players: [4],
+    tags: "belote contrée coinche france".split(" ")
+  },
+  {
+    variant: "BELA",
+    slug: "bela",
+    name: "Bela",
+    summary: "Name the trump or say dalje, as in Croatia",
+    region: "Croatia",
+    cards: 32,
+    players: [4],
+    tags: "bela croatia bosnia serbia zvanje".split(" ")
+  },
+  {
+    variant: "BULGARIAN",
+    slug: "bulgarian",
+    name: "Bulgarian Belot",
+    summary: "Ranked games, from clubs to all trumps",
+    region: "Bulgaria",
+    cards: 32,
+    players: [4],
+    tags: "belote bulgaria bulgarian".split(" ")
+  },
+  {
+    variant: "KLABERJASS",
+    slug: "klaberjass",
+    name: "Klaberjass",
+    summary: "Two players, one opponent",
+    region: "France",
+    cards: 32,
+    players: [2],
+    tags: "klaberjass two-player france".split(" ")
+  },
+  {
+    variant: "KLAVERJAS",
+    slug: "klaverjas",
+    name: "Klaverjas",
+    summary: "Dutch rules, Amsterdams or Rotterdams, with roem and nat",
+    region: "Netherlands",
+    cards: 32,
+    players: [4],
+    tags: "klaverjas netherlands amsterdam rotterdam jass".split(" ")
+  },
+  {
+    variant: "BAZAR_BLOT",
+    slug: "bazar-blot",
+    name: "Bazar Blot",
+    summary: "Armenian rules: bid tens of points, contra and kaput",
+    region: "Armenia",
+    cards: 32,
+    players: [4],
+    tags: "bazar-blot armenia belote".split(" ")
+  },
+  {
+    variant: "PILOTTA",
+    slug: "pilotta",
+    name: "Pilotta",
+    summary: "Cypriot rules: bid tens of points, double and the Pilotta",
+    region: "Cyprus",
+    cards: 32,
+    players: [4],
+    tags: "pilotta cyprus greece vida jass".split(" ")
+  },
+  {
+    variant: "SCHIEBER",
+    slug: "schieber",
+    name: "Schieber",
+    summary: "Swiss Jass: choose the trump or push it to your partner",
+    region: "Switzerland",
+    cards: 36,
+    players: [4],
+    tags: "schieber switzerland swiss jass".split(" ")
+  },
+  {
+    variant: "COIFFEUR",
+    slug: "coiffeur",
+    name: "Coiffeur",
+    summary: "Swiss Jass: play every contract once and fill your slate",
+    region: "Switzerland",
+    cards: 36,
+    players: [4],
+    tags: "coiffeur switzerland swiss jass".split(" ")
+  },
+  {
+    variant: "DIFFERENZLER",
+    slug: "differenzler",
+    name: "Differenzler",
+    summary: "Swiss Jass for yourself: announce your points and hit them",
+    region: "Switzerland",
+    cards: 36,
+    players: [3, 4],
+    tags: "differenzler switzerland swiss jass".split(" ")
+  }
 ];
 
 export const catalogOf = (variant: Variant): VariantEntry => VARIANT_CATALOG.find((item) => item.variant === variant) as VariantEntry;

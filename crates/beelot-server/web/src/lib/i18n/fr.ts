@@ -1154,7 +1154,32 @@ export const fr: Dictionary = {
   "Learn": "Apprendre",
   "Docs": "Documentation",
   "Retry": "Réessayer",
-  "This part of the page could not be loaded.": "Cette partie de la page n’a pas pu être chargée."
+  "This part of the page could not be loaded.": "Cette partie de la page n’a pas pu être chargée.",
+  "Deal now": "Distribuer",
+  "Choose game": "Choisir un jeu",
+  "Change": "Changer",
+  "Recent games": "Jeux récents",
+  "Picked for your language": "Choisi pour votre langue",
+  "This match cannot be reached right now.": "Cette partie est inaccessible pour le moment.",
+  "This browser cannot keep your seat.": "Ce navigateur ne peut pas garder votre place.",
+  "This browser cannot remember your choices.": "Ce navigateur ne peut pas retenir vos choix.",
+  "Search games": "Rechercher un jeu",
+  "Show": "Afficher",
+  "All {0}": "Les {0}",
+  "Recent": "Récents",
+  "Favorites": "Favoris",
+  "Any": "Tous",
+  "Continue": "Continuer",
+  "No game matches your search.": "Aucun jeu ne correspond à votre recherche.",
+  "{0} cards": "{0} cartes",
+  "Add {0} to favorites": "Ajouter {0} aux favoris",
+  "Remove {0} from favorites": "Retirer {0} des favoris",
+  "France": "France",
+  "Croatia": "Croatie",
+  "Bulgaria": "Bulgarie",
+  "Netherlands": "Pays-Bas",
+  "Armenia": "Arménie",
+  "Switzerland": "Suisse"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

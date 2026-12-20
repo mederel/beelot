@@ -18,8 +18,7 @@ test("the turned-up card is laid in the centre after the first deal, not before"
     new MutationObserver(note).observe(document, { childList: true, subtree: true });
   });
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /play now/i }).click();
-  await page.getByRole("button", { name: /deal the cards/i }).click();
+  await page.getByRole("button", { name: /deal now/i }).click();
 
   const upturned = page.locator(".centre .upturned-card");
   // The first packets are still being dealt: the card is not on the table yet.

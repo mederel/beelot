@@ -146,3 +146,15 @@ export function removeKey(store: Store, key: string): boolean {
     return false;
   }
 }
+
+/** Whether a choice can be kept: a key is written back as it was, or written and removed. */
+export function canRemember(store: Store): boolean {
+  try {
+    const held = store.getItem(KEYS.recentGames);
+    if (store.setItem(KEYS.recentGames, held ?? "[]") !== true) return false;
+    if (held === null) store.removeItem(KEYS.recentGames);
+    return true;
+  } catch {
+    return false;
+  }
+}

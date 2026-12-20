@@ -1119,7 +1119,32 @@ export const el: Dictionary = {
   "Learn": "Μάθετε",
   "Docs": "Τεκμηρίωση",
   "Retry": "Δοκιμάστε ξανά",
-  "This part of the page could not be loaded.": "Δεν ήταν δυνατή η φόρτωση αυτού του τμήματος της σελίδας."
+  "This part of the page could not be loaded.": "Δεν ήταν δυνατή η φόρτωση αυτού του τμήματος της σελίδας.",
+  "Deal now": "Μοίρασμα τώρα",
+  "Choose game": "Επιλογή παιχνιδιού",
+  "Change": "Αλλαγή",
+  "Recent games": "Πρόσφατα παιχνίδια",
+  "Picked for your language": "Επιλέχθηκε για τη γλώσσα σας",
+  "This match cannot be reached right now.": "Αυτή η παρτίδα δεν είναι προσβάσιμη αυτή τη στιγμή.",
+  "This browser cannot keep your seat.": "Αυτός ο browser δεν μπορεί να κρατήσει τη θέση σας.",
+  "This browser cannot remember your choices.": "Αυτός ο browser δεν μπορεί να θυμάται τις επιλογές σας.",
+  "Search games": "Αναζήτηση παιχνιδιών",
+  "Show": "Εμφάνιση",
+  "All {0}": "Και τα {0}",
+  "Recent": "Πρόσφατα",
+  "Favorites": "Αγαπημένα",
+  "Any": "Όλα",
+  "Continue": "Συνέχεια",
+  "No game matches your search.": "Κανένα παιχνίδι δεν ταιριάζει με την αναζήτηση.",
+  "{0} cards": "{0} φύλλα",
+  "Add {0} to favorites": "Προσθήκη του {0} στα αγαπημένα",
+  "Remove {0} from favorites": "Αφαίρεση του {0} από τα αγαπημένα",
+  "France": "Γαλλία",
+  "Croatia": "Κροατία",
+  "Bulgaria": "Βουλγαρία",
+  "Netherlands": "Ολλανδία",
+  "Armenia": "Αρμενία",
+  "Switzerland": "Ελβετία"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

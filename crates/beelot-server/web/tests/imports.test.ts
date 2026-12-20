@@ -107,7 +107,9 @@ test("the shell, the shared controls and the pages of the first game write no ni
     "lib/ui/Sheet.svelte",
     "lib/ui/Button.svelte",
     "pages/Home.svelte",
-    "pages/SetupSheet.svelte",
+    "lib/features/play/TableSetup.svelte",
+    "lib/features/play/PlayHome.svelte",
+    "lib/features/play/GameLibrary.svelte",
     "pages/Public.svelte",
     "pages/Settings.svelte",
     "App.svelte"

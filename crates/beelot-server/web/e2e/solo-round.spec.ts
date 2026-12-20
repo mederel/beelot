@@ -4,8 +4,7 @@ import { expect, test } from "./fixtures";
 test("a solo round plays to its result and the review shows its analysis", async ({ page }) => {
   test.setTimeout(240_000);
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /play now/i }).click();
-  await page.getByRole("button", { name: /deal the cards/i }).click();
+  await page.getByRole("button", { name: /deal now/i }).click();
 
   // The cards of a hand overlap, each over the one before it: a player taps the strip of a card that shows.
   // Take the contract when it can be taken, pass otherwise, and play the first card that follows the rules.

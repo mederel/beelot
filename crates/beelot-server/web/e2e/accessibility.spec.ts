@@ -53,11 +53,15 @@ test.describe("axe, WCAG 2.2 level AA", () => {
     });
   }
 
-  test("the setup sheet opened from the home screen", async ({ page }) => {
+  test("the library and the setup opened from the home screen", async ({ page }) => {
     await SHOW.home(page);
-    await page.getByRole("button", { name: /play now/i }).click();
-    await expect(page.getByRole("dialog")).toBeVisible();
-    expect(await violationsOf(page), `the setup sheet at ${size(page)}`).toEqual([]);
+    await page.getByRole("link", { name: "Choose game" }).click();
+    await expect(page.getByRole("searchbox")).toBeVisible();
+    expect(await violationsOf(page), `the library at ${size(page)}`).toEqual([]);
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.locator('[data-testid="chosen"]')).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Set up your table" })).toBeFocused();
+    expect(await violationsOf(page), `the setup at ${size(page)}`).toEqual([]);
   });
 
   test("the round review", async ({ page }) => {
@@ -242,7 +246,7 @@ test.describe("keyboard", () => {
 
   test("an open sheet traps the focus and gives it back when it closes", async ({ page }) => {
     await SHOW.home(page);
-    const opener = page.getByRole("button", { name: /play now/i });
+    const opener = page.getByRole("link", { name: "Rules reference" });
     await opener.focus();
     await opener.press("Enter");
     const dialog = page.getByRole("dialog");
@@ -376,9 +380,9 @@ test.describe("prefers-reduced-motion: reduce", () => {
     });
   }
 
-  test("nothing moves when the setup sheet and the round review open and close", async ({ page }) => {
+  test("nothing moves when the rules sheet and the round review open and close", async ({ page }) => {
     await SHOW.home(page);
-    await page.getByRole("button", { name: /play now/i }).click();
+    await page.getByRole("link", { name: "Rules reference" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
