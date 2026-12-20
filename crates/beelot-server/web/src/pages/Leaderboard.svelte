@@ -120,9 +120,9 @@
   .mine {
     padding: 0.7rem 1rem;
     border-radius: 1rem;
-    color: var(--color-honey-200);
-    background: rgb(255 159 28 / 0.1);
-    border: 1px solid rgb(255 159 28 / 0.25);
+    color: var(--text-honey-pale);
+    background: rgb(var(--amber-rgb) / 0.1);
+    border: 1px solid rgb(var(--amber-rgb) / 0.25);
     font-weight: 600;
   }
   .ranks {
@@ -140,11 +140,11 @@
     border-radius: 1rem;
   }
   .ranks li + li {
-    border-top: 1px solid rgb(255 255 255 / 0.05);
+    border-top: 1px solid rgb(var(--tint) / 0.05);
   }
   .ranks li.mine {
-    background: rgb(255 194 46 / 0.12);
-    box-shadow: inset 0 0 0 1px rgb(255 194 46 / 0.4);
+    background: rgb(var(--honey-rgb) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--honey-rgb) / 0.4);
   }
   .rank {
     grid-row: span 2;
@@ -154,7 +154,7 @@
     height: 2.25rem;
     border-radius: 0.75rem;
     font-weight: 750;
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(var(--tint) / 0.06);
   }
   .podium .rank {
     color: #1b1203;

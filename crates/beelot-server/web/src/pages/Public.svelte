@@ -131,7 +131,7 @@
     place-items: center;
     width: 4.5rem;
     height: 4.5rem;
-    color: var(--color-violet-300);
+    color: var(--text-violet-soft);
   }
   .radar span {
     position: absolute;

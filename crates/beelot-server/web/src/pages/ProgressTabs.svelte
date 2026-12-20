@@ -16,8 +16,8 @@
     gap: 0.25rem;
     padding: 0.3rem;
     border-radius: 99px;
-    background: rgb(255 255 255 / 0.06);
-    border: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(var(--tint) / 0.06);
+    border: 1px solid rgb(var(--tint) / 0.08);
   }
   /* The account button is fixed at the top right of every page: on a narrow screen the tabs start below it. */
   @media (max-width: 30rem) {

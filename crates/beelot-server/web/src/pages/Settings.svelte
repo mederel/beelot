@@ -12,7 +12,7 @@
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setAvatar, setBotComments, setCardFaces, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setAvatar, setBotComments, setCardFaces, setColorScheme, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
@@ -179,6 +179,8 @@
   <section class="card glass">
     <h2>{t("Look and feel")}</h2>
     <Segmented name="language" label={t("Language")} value={language()} onchange={(value) => setLanguage(value as Language)} options={LANGUAGES.map((lang) => ({ value: lang, label: languageNames[lang] }))} />
+    <Segmented name="scheme" label={t("Appearance")} value={settings.scheme} onchange={setColorScheme} options={[{ value: "system", label: t("System") }, { value: "light", label: t("Day") }, { value: "dark", label: t("Night") }]} />
+    {#if settings.theme !== "comic"}<small class="hint">{t("The Day version of this theme arrives later.")}</small>{/if}
     <div class="themes">
       <span class="label" id="theme-label">{t("Table theme")}</span>
       <small class="hint">{t("Choose the colours of the table and the card back.")}</small>
@@ -277,7 +279,7 @@
     padding: 0.8rem 1rem;
     border-radius: 1rem;
     background: rgb(79 240 189 / 0.12);
-    color: var(--color-mint-400);
+    color: var(--text-mint);
     font-weight: 600;
   }
   .card {

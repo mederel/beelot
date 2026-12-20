@@ -86,14 +86,14 @@
     background: rgb(0 0 0 / 0.15);
   }
   .invite .pill {
-    background: rgb(255 255 255 / 0.1);
+    background: rgb(var(--tint) / 0.1);
   }
   .pill.strong {
     color: #1b1203;
     background: var(--color-honey-400);
   }
   .warn .pill.strong {
-    color: var(--color-honey-200);
+    color: var(--text-honey-pale);
     background: #2b1600;
   }
   .banner :global(.spin) {

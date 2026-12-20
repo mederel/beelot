@@ -60,7 +60,7 @@
   h2 {
     font-size: 1.15rem;
     margin-bottom: 0.4rem;
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
   }
   p + p {
     margin-top: 0.5rem;

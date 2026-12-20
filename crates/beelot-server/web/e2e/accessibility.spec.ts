@@ -398,10 +398,13 @@ test.describe("prefers-reduced-motion: reduce", () => {
     expect((await motionOf(page)).join()).toContain("animate(transform");
   });
 
-  test("a choice of the player still wins over the system", async ({ page, context }) => {
+  // US-268: the system's request wins while it lasts.
+  test("the system's request forces Reduced over a choice of Full, and its end gives Full back", async ({ page, context }) => {
     await context.addInitScript(() => localStorage.setItem("beelot.effects", "full"));
     await SHOW.home(page);
-    expect(await page.evaluate(() => document.documentElement.dataset.effects)).toBe("full");
+    await expect(page.locator("html")).toHaveAttribute("data-effects", "reduced");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(page.locator("html")).toHaveAttribute("data-effects", "full");
   });
 });
 

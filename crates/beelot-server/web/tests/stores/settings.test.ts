@@ -21,7 +21,7 @@ beforeEach(() => {
   delete document.documentElement.dataset.theme;
 });
 
-test("nothing stored gives the defaults: full effects, normal pace, the Hive theme, everything on", async () => {
+test("nothing stored gives the defaults: full effects, normal pace, the Club Honey theme, everything on", async () => {
   const { settings } = await load();
   assert.equal(settings.effects, "full");
   assert.equal(settings.pace, "normal");
@@ -98,7 +98,7 @@ test("each setter updates the store, the storage and the root element", async ()
   assert.equal(localStorage.getItem("beelot.vibration"), "false");
 });
 
-test("choosing a locked theme falls back to Hive; unlocking makes it available and keeps a stored choice", async () => {
+test("choosing a locked theme falls back to Club Honey; unlocking makes it available and keeps a stored choice", async () => {
   const s = await load();
   s.setTheme("gilded");
   assert.equal(s.settings.theme, "comic");
@@ -167,4 +167,50 @@ test("the avatar and the card faces are chosen, kept on the device and read back
   const unknown = await load({ "beelot.avatar": "dragon", "beelot.card-faces": "tarot" });
   assert.equal(unknown.settings.avatar, null);
   assert.equal(unknown.settings.cardFaces, "french");
+});
+
+/** A matchMedia whose answer to "reduce" the test changes. */
+function motionSystem(reduces: boolean) {
+  const listeners = new Set<() => void>();
+  const query = {
+    matches: reduces,
+    addEventListener: (_: string, listener: () => void) => listeners.add(listener),
+    removeEventListener: (_: string, listener: () => void) => listeners.delete(listener)
+  };
+  vi.stubGlobal("matchMedia", () => query);
+  return {
+    listeners,
+    ask(next: boolean) {
+      query.matches = next;
+      for (const listener of listeners) listener();
+    }
+  };
+}
+
+test("the system's request forces Reduced live, and its end gives the stored choice back", async () => {
+  const system = motionSystem(false);
+  const s = await load({ "beelot.effects": "full" });
+  const stop = s.startMotionPreference();
+  system.ask(true);
+  assert.equal(s.settings.effects, "reduced");
+  assert.equal(document.documentElement.dataset.effects, "reduced");
+  s.setEffects("off");
+  assert.equal(s.settings.effects, "reduced");
+  assert.equal(localStorage.getItem("beelot.effects"), "off");
+  system.ask(false);
+  assert.equal(s.settings.effects, "off");
+  stop();
+  assert.equal(system.listeners.size, 0);
+});
+
+test("Day or Night is written and marked on the root; System marks nothing", async () => {
+  const s = await load({ "beelot.color-scheme": "dark" });
+  s.applySettings();
+  assert.equal(document.documentElement.dataset.scheme, "dark");
+  s.setColorScheme("light");
+  assert.equal(localStorage.getItem("beelot.color-scheme"), "light");
+  assert.equal(document.documentElement.dataset.scheme, "light");
+  s.setColorScheme("system");
+  assert.equal(document.documentElement.dataset.scheme, undefined);
+  assert.equal(s.settings.scheme, "system");
 });

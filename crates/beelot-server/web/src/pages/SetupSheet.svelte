@@ -337,7 +337,7 @@
     justify-self: start;
     min-height: 2.75rem;
     margin-top: -0.75rem;
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
     font-size: 0.85rem;
     font-weight: 600;
   }

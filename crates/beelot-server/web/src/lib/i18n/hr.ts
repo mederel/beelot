@@ -102,7 +102,14 @@ export const hr: Dictionary = {
 
   // Settings
   "Language": "Jezik",
-  "Sound": "Zvuk"
+  "Sound": "Zvuk",
+  "Club Honey": "Medeni klub",
+  "Appearance": "Izgled",
+  "System": "Sustav",
+  "Night": "Noć",
+  "Day": "Dan",
+  "The Day version of this theme arrives later.": "Dnevna inačica ove teme stiže kasnije.",
+  "Dealing": "Dijele se karte"
 };
 
 export const hrMessages: MessageTable = {

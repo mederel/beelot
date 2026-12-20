@@ -3,6 +3,7 @@
 // `data-pace` and `data-theme`, which the stylesheet and the components read.
 import { sfx } from "$lib/audio/sfx";
 import { KEYS, local } from "$lib/storage";
+import { readColorScheme, writeColorScheme, type ColorScheme } from "$lib/models/color-scheme";
 import { MUSIC_KEY, MUSIC_VOLUME_KEY, musicEnabled, musicVolumeLevel, type MusicVolume } from "$lib/audio/music";
 import { setVibration, vibrationEnabled } from "$lib/fx/haptics";
 import {
@@ -24,6 +25,8 @@ const read = (key: string): string | null => local.getItem(key);
 const write = (key: string, value: string): void => void local.setItem(key, value);
 
 const unlocked = readUnlockedThemes(local);
+// The player's own choice of effects, which the system's request overrides only while it lasts.
+let chosenEffects = read(KEYS.effects);
 
 /** The system asks for less motion (the page may be loaded where matchMedia does not exist: a test, a worker). */
 function systemReducesMotion(): boolean {
@@ -31,7 +34,8 @@ function systemReducesMotion(): boolean {
 }
 
 export const settings = $state({
-  effects: resolveEffectsLevel(read(KEYS.effects), read(KEYS.reducedMotion), systemReducesMotion()) as EffectsLevel,
+  effects: resolveEffectsLevel(chosenEffects, read(KEYS.reducedMotion), systemReducesMotion()) as EffectsLevel,
+  scheme: readColorScheme(local),
   pace: resolvePace(read(KEYS.pace)) as Pace,
   textSize: resolveTextSize(read(KEYS.textSize)) as TextSize,
   cardFaces: resolveFaceSet(read(KEYS.cardFaces)) as FaceSet,
@@ -54,10 +58,33 @@ export function applySettings(): void {
   root.dataset.pace = settings.pace;
   root.dataset.theme = settings.theme;
   root.dataset.textSize = settings.textSize;
+  // With System, the stylesheet's media query alone decides.
+  if (settings.scheme === "system") delete root.dataset.scheme;
+  else root.dataset.scheme = settings.scheme;
+}
+
+export function setColorScheme(scheme: ColorScheme): void {
+  settings.scheme = scheme;
+  writeColorScheme(local, scheme);
+  applySettings();
+}
+
+/** Follows the system's request for less motion while the page is open; returns the way to stop. */
+export function startMotionPreference(): () => void {
+  if (typeof matchMedia !== "function") return () => {};
+  const query = matchMedia("(prefers-reduced-motion: reduce)");
+  const update = () => {
+    settings.effects = resolveEffectsLevel(chosenEffects, read(KEYS.reducedMotion), query.matches);
+    applySettings();
+  };
+  query.addEventListener("change", update);
+  update();
+  return () => query.removeEventListener("change", update);
 }
 
 export function setEffects(level: EffectsLevel): void {
-  settings.effects = level;
+  chosenEffects = level;
+  settings.effects = resolveEffectsLevel(level, null, systemReducesMotion());
   write(KEYS.effects, level);
   try {
     local.removeItem(KEYS.reducedMotion);

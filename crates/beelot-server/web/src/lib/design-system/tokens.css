@@ -86,6 +86,132 @@
   --surface-nav-bottom: 16 14 32;
   --surface-rail-bottom: 11 10 20;
   --color-on-honey: #1b1203;
+  --gleam: 255 255 255;
+  /* The wordmark and the gradient heading, honey on night. */
+  --mark-a: #fff6d9;
+  --mark-b: var(--color-honey-400);
+  --mark-c: var(--color-honey-600);
+  --field-rgb: 7 6 15;
+  --focus-ring: #ffd04d;
+  /* The colours of coloured text, apart from those of coloured shapes: by day only the text darkens. */
+  --text-honey-pale: #fff0c2;
+  --text-honey-soft: #ffe08a;
+  --text-honey: #ffd04d;
+  --text-violet-soft: #c7b8ff;
+  --text-violet: #a48bff;
+  --text-mint: #4ff0bd;
+  --text-coral: #ff8098;
+}
+
+/* ---------------------------------------------------------------- Club Honey, the default theme (comic), by night and by day
+   (US-268, US-255). The other themes keep the night above until they get both. */
+/* club night */
+:root:is(:not([data-theme]), [data-theme="comic"]) {
+  color-scheme: dark;
+  --color-night-950: #090f0d;
+  --color-night-900: #0d1512;
+  --color-night-850: #111a17;
+  --color-night-800: #15201c;
+  --color-night-700: #1d2b26;
+  --color-night-600: #283a33;
+  --color-night-500: #3a5248;
+  --color-ink: #eef3ef;
+  --color-muted: #a8b8b1;
+  --color-faint: #93a69e;
+  --violet-rgb: 19 160 138;
+  --surface-sheet-top: #1d2b26;
+  --surface-sheet-bottom: #111a17;
+  --surface-nav-top: 29 43 38;
+  --surface-nav-bottom: 17 26 23;
+  --surface-rail-bottom: 13 21 18;
+  --field-rgb: 9 15 13;
+  --stock-top: #22312c;
+  --stock-bottom: #1b2824;
+  --stock-edge: #0a100e;
+  --focus-ring: #ffffff;
+  --text-honey-pale: #fff0c2;
+  --text-honey-soft: #ffe08a;
+  --text-honey: #ffd04d;
+  --text-violet-soft: #c7b8ff;
+  --text-violet: #b3a0ff;
+  --text-mint: #4ff0bd;
+  --text-coral: #ff94a8;
+}
+
+/* Day, when the system asks for it and no Night is forced, or when Day is forced. Never at a table: its felt stays dark, and
+   so does what is written on it. */
+@media (prefers-color-scheme: light) {
+  :root:is(:not([data-theme]), [data-theme="comic"]):not([data-scheme]):not([data-view="table"]) {
+    color-scheme: light;
+    --color-night-950: #ece5d8;
+    --color-night-900: #f5f0e6;
+    --color-night-850: #f7f1e5;
+    --color-night-800: #fffaf0;
+    --color-night-700: #ece4d4;
+    --color-night-600: #e3d6bd;
+    --color-night-500: #cdbd9c;
+    --color-ink: #17231f;
+    --color-muted: #42524b;
+    --color-faint: #4f5d57;
+    --tint: 23 35 31;
+    --violet-rgb: 19 160 138;
+    --surface-sheet-top: #fffaf0;
+    --surface-sheet-bottom: #f5f0e6;
+    --surface-nav-top: 255 250 240;
+    --surface-nav-bottom: 247 241 229;
+    --surface-rail-bottom: 236 229 216;
+    --field-rgb: 255 255 255;
+    --focus-ring: #17231f;
+    --mark-a: #7a4e00;
+    --mark-b: #8a5300;
+    --mark-c: #a85d00;
+    --stock-top: #fffaf0;
+    --stock-bottom: #f7f1e5;
+    --stock-edge: #d6c6a4;
+    --text-honey-pale: #5c3a00;
+    --text-honey-soft: #5c3a00;
+    --text-honey: #6b4400;
+    --text-violet-soft: #3d2a9e;
+    --text-violet: #4a2fbf;
+    --text-mint: #07573f;
+    --text-coral: #9a0f27;
+  }
+}
+/* club day */
+:root:is(:not([data-theme]), [data-theme="comic"])[data-scheme="light"]:not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #ece5d8;
+  --color-night-900: #f5f0e6;
+  --color-night-850: #f7f1e5;
+  --color-night-800: #fffaf0;
+  --color-night-700: #ece4d4;
+  --color-night-600: #e3d6bd;
+  --color-night-500: #cdbd9c;
+  --color-ink: #17231f;
+  --color-muted: #42524b;
+  --color-faint: #4f5d57;
+  --tint: 23 35 31;
+  --violet-rgb: 19 160 138;
+  --surface-sheet-top: #fffaf0;
+  --surface-sheet-bottom: #f5f0e6;
+  --surface-nav-top: 255 250 240;
+  --surface-nav-bottom: 247 241 229;
+  --surface-rail-bottom: 236 229 216;
+  --field-rgb: 255 255 255;
+  --focus-ring: #17231f;
+  --mark-a: #7a4e00;
+  --mark-b: #8a5300;
+  --mark-c: #a85d00;
+  --stock-top: #fffaf0;
+  --stock-bottom: #f7f1e5;
+  --stock-edge: #d6c6a4;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #3d2a9e;
+  --text-violet: #4a2fbf;
+  --text-mint: #07573f;
+  --text-coral: #9a0f27;
 }
 
 /* ---------------------------------------------------------------- table themes: the surface, its ring, the card back.
@@ -168,4 +294,26 @@
   --back-b: #000;
   --back-line: rgb(212 175 55 / 0.75);
   --table-accent: #e8c96a;
+}
+
+/* Club Honey's own felt, darker by night. */
+:root:not([data-theme]), [data-theme="comic"] {
+  --felt-a: #0b352c;
+  --felt-b: #061a15;
+  --ring: #f2b84b;
+  --ring-soft: rgb(242 184 75 / 0.18);
+  --back-a: #12604f;
+  --back-b: #0a382e;
+  --back-line: rgb(255 208 77 / 0.55);
+  --table-accent: #f2b84b;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-scheme]):is(:not([data-theme]), [data-theme="comic"]) {
+    --felt-a: #0e4f41;
+    --felt-b: #072a22;
+  }
+}
+:root[data-scheme="light"]:is(:not([data-theme]), [data-theme="comic"]) {
+  --felt-a: #0e4f41;
+  --felt-b: #072a22;
 }

@@ -1,0 +1,15 @@
+/* The action materials (US-268): what a control is made of says how much it matters. Honey brass for the one main action,
+   card stock for the others, cloth on the felt, clay for leaving. Button.svelte draws them from these values. */
+:root {
+  --primary-top: #ffe08f;
+  --primary-mid: #f8bd45;
+  --primary-bottom: #e9981b;
+  --primary-edge: #b46f0a;
+  --stock-top: rgb(255 255 255 / 0.1);
+  --stock-bottom: rgb(255 255 255 / 0.07);
+  --stock-edge: rgb(0 0 0 / 0.45);
+  --felt-button: rgb(0 0 0 / 0.28);
+  --felt-line: rgb(255 255 255 / 0.26);
+  --clay: #c0432f;
+  --clay-edge: #83291c;
+}

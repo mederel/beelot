@@ -261,7 +261,7 @@
     align-items: center;
     min-height: 2.75rem;
     gap: 0.4rem;
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
     font-weight: 600;
   }
   .card {
@@ -310,12 +310,12 @@
     stroke-linecap: round;
   }
   .track {
-    stroke: rgb(255 255 255 / 0.08);
+    stroke: rgb(var(--tint) / 0.08);
   }
   .value {
     stroke: var(--color-honey-500);
     stroke-dasharray: var(--rate) 100;
-    filter: drop-shadow(0 0 8px rgb(255 159 28 / 0.6));
+    filter: drop-shadow(0 0 8px rgb(var(--amber-rgb) / 0.6));
   }
   .ring span {
     display: grid;
@@ -342,7 +342,7 @@
     border-radius: 1rem;
   }
   .tile :global(svg) {
-    color: var(--color-honey-400);
+    color: var(--text-honey);
   }
   .tile strong {
     font-family: var(--font-display);
@@ -370,7 +370,7 @@
     gap: 0.2rem;
     padding: 0.9rem;
     border-radius: 1rem;
-    background: rgb(255 255 255 / 0.04);
+    background: rgb(var(--tint) / 0.04);
   }
   .rating strong {
     font-family: var(--font-display);
@@ -419,7 +419,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 0.6rem 0;
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    border-bottom: 1px solid rgb(var(--tint) / 0.06);
   }
   dt {
     color: var(--color-muted);
@@ -433,11 +433,11 @@
     border-radius: 99px;
     font-weight: 650;
     font-size: 0.8rem;
-    color: var(--color-coral-400);
+    color: var(--text-coral);
     background: rgb(255 92 122 / 0.12);
   }
   .result.won {
-    color: var(--color-mint-400);
+    color: var(--text-mint);
     background: rgb(79 240 189 / 0.12);
   }
 </style>

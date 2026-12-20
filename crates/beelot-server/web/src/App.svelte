@@ -8,7 +8,7 @@
   import { dismissInvite, type Invite } from "$lib/stores/friends.svelte";
   import { live } from "$lib/stores/live.svelte";
   import { navigate, route, router, startRouter } from "$lib/stores/router.svelte";
-  import { applySettings, settings } from "$lib/stores/settings.svelte";
+  import { applySettings, settings, startMotionPreference } from "$lib/stores/settings.svelte";
   import { tableController } from "./table/session.svelte";
   import AccountButton from "./shell/AccountButton.svelte";
   import Banners from "./shell/Banners.svelte";
@@ -73,6 +73,7 @@
 
   onMount(() => {
     startRouter();
+    const stopMotion = startMotionPreference();
     loadAccount();
     const onVisibility = () => (visible = document.visibilityState !== "hidden");
     document.addEventListener("visibilitychange", onVisibility);
@@ -80,7 +81,10 @@
     document.addEventListener("pointerdown", gesture, { passive: true });
     document.addEventListener("keydown", gesture, { passive: true });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
-    return () => document.removeEventListener("visibilitychange", onVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      stopMotion();
+    };
   });
 </script>
 

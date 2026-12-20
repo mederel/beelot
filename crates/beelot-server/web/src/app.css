@@ -3,6 +3,7 @@
    tokens are in lib/design-system/tokens.css. */
 @import "tailwindcss";
 @import "./lib/design-system/tokens.css";
+@import "./lib/design-system/materials.css";
 
 /* ---------------------------------------------------------------- fonts (SIL OFL, served by the site: the CSP allows
    no other origin) */
@@ -96,9 +97,11 @@
 
 /* ---------------------------------------------------------------- base */
 @layer base {
+  :where(html) {
+    color-scheme: dark;
+  }
   html {
     background: var(--color-night-900);
-    color-scheme: dark;
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
@@ -162,7 +165,7 @@
     background: rgb(var(--honey-rgb) / 0.35);
   }
   :focus-visible {
-    outline: 3px solid var(--color-honey-400);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
     border-radius: 10px;
   }
@@ -215,10 +218,10 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--color-honey-400);
+    color: var(--text-honey);
   }
   .text-gradient {
-    background: linear-gradient(100deg, var(--color-honey-300), var(--color-honey-600) 55%, var(--color-coral-400));
+    background: linear-gradient(100deg, var(--mark-b), var(--mark-c) 55%, var(--text-coral));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -245,7 +248,7 @@
     min-height: 3rem;
     padding: 0.75rem 1rem;
     border-radius: 0.9rem;
-    background: rgb(7 6 15 / 0.55);
+    background: rgb(var(--field-rgb) / 0.55);
     border: 1px solid rgb(var(--tint) / 0.12);
     color: var(--color-ink);
     font: inherit;
@@ -267,7 +270,7 @@
     color: var(--color-muted);
   }
   .link {
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
     text-decoration: underline;
     text-decoration-color: rgb(255 208 77 / 0.4);
     text-underline-offset: 3px;
@@ -298,7 +301,7 @@
   .message {
     min-height: 1.25rem;
     font-size: 0.9rem;
-    color: var(--color-coral-400);
+    color: var(--text-coral);
   }
   .message:empty {
     min-height: 0;
@@ -417,6 +420,38 @@
     --color-faint: #c4bfe3;
     --color-violet-400: #cdbfff;
     --color-violet-500: #bfb0ff;
+  }
+  /* Club Honey's quiet texts, by night and by day. */
+  :root:is(:not([data-theme]), [data-theme="comic"]) {
+    --color-muted: #d3e0da;
+    --color-faint: #c2d2cb;
+    --text-violet: #d6ccff;
+    --text-mint: #8cf7d4;
+    --text-coral: #ffc0cc;
+  }
+  :root:is(:not([data-theme]), [data-theme="comic"])[data-scheme="light"]:not([data-view="table"]) {
+    --color-muted: #22302b;
+    --color-faint: #2a3833;
+    --text-honey-pale: #3f2800;
+    --text-honey-soft: #3f2800;
+    --text-honey: #4a2f00;
+    --text-violet-soft: #2a1b7a;
+    --text-violet: #321f8c;
+    --text-mint: #043d2c;
+    --text-coral: #6e0819;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:is(:not([data-theme]), [data-theme="comic"]):not([data-scheme]):not([data-view="table"]) {
+      --color-muted: #22302b;
+      --color-faint: #2a3833;
+      --text-honey-pale: #3f2800;
+      --text-honey-soft: #3f2800;
+      --text-honey: #4a2f00;
+      --text-violet-soft: #2a1b7a;
+      --text-violet: #321f8c;
+      --text-mint: #043d2c;
+      --text-coral: #6e0819;
+    }
   }
   .glass {
     border-color: rgb(var(--tint) / 0.4);

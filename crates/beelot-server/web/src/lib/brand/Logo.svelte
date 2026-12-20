@@ -33,7 +33,7 @@
     font-size: clamp(2.4rem, 9vw, 3.4rem);
   }
   .word {
-    background: linear-gradient(180deg, #fff6d9 0%, var(--color-honey-400) 55%, var(--color-honey-600) 100%);
+    background: linear-gradient(180deg, var(--mark-a) 0%, var(--mark-b) 55%, var(--mark-c) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;

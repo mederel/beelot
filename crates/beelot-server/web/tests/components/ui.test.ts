@@ -262,3 +262,29 @@ test("a skeleton says it is loading and takes a width without a style attribute 
   assert.equal(skeleton.textContent?.trim(), "Loading");
   assert.equal(skeleton.style.width, "8rem");
 });
+
+// US-268: one material per action role.
+test("each role has its material, and ghost is the link", () => {
+  for (const [variant, material] of [
+    ["primary", "primary"],
+    ["secondary", "secondary"],
+    ["felt", "felt"],
+    ["link", "link"],
+    ["ghost", "link"],
+    ["danger", "danger"]
+  ] as const) {
+    app = mount(Button, { target, props: { variant, children: text("x") } });
+    assert.ok(target.querySelector("button")!.classList.contains(material), variant);
+    unmount(app);
+    app = null;
+  }
+});
+
+test("a busy button deals three cards, keeps its name and says what it is doing", () => {
+  app = mount(Button, { target, props: { busy: true, busyLabel: "Dealing", children: text("Deal now") } });
+  const button = target.querySelector("button")!;
+  assert.equal(button.getAttribute("aria-busy"), "true");
+  assert.equal(button.querySelectorAll(".deal i").length, 3);
+  assert.match(button.textContent ?? "", /Deal now/);
+  assert.equal(target.querySelector('[role="status"]')!.textContent, "Dealing");
+});

@@ -63,9 +63,9 @@
     gap: 0.75rem;
     padding: 0.9rem 1rem;
     border-radius: 1rem;
-    color: var(--color-honey-200);
-    background: rgb(255 159 28 / 0.1);
-    border: 1px solid rgb(255 159 28 / 0.3);
+    color: var(--text-honey-pale);
+    background: rgb(var(--amber-rgb) / 0.1);
+    border: 1px solid rgb(var(--amber-rgb) / 0.3);
   }
   .warning p {
     margin-bottom: 0.6rem;

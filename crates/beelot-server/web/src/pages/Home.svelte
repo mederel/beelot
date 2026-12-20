@@ -368,7 +368,7 @@
     border: 1px solid rgb(var(--tint) / 0.08);
   }
   .badges :global(svg) {
-    color: var(--color-honey-400);
+    color: var(--text-honey);
   }
   .levels {
     display: grid;
@@ -380,7 +380,7 @@
   .levels dt {
     display: inline;
     font-weight: 700;
-    color: var(--color-honey-400);
+    color: var(--text-honey);
   }
   .levels dt::after {
     content: ": ";
@@ -536,7 +536,7 @@
     border-radius: 99px;
     font-weight: 650;
     font-size: 0.92rem;
-    color: var(--color-honey-200);
+    color: var(--text-honey-pale);
     background: rgb(var(--amber-rgb) / 0.12);
     border: 1px solid rgb(var(--amber-rgb) / 0.3);
     text-decoration: none;

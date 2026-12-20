@@ -83,7 +83,7 @@
     transform: scale(0.92);
   }
   .tab[aria-current="page"] {
-    color: var(--color-honey-300);
+    color: var(--text-honey-soft);
   }
   @media (min-width: 1024px) {
     .nav {

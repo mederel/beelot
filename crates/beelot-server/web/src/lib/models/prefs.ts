@@ -42,11 +42,12 @@ export function resolveTextSize(stored: string | null | undefined): TextSize {
 export const EFFECT_LEVELS = ["full", "reduced", "off"] as const;
 export type EffectsLevel = (typeof EFFECT_LEVELS)[number];
 
-// The level from what the player chose. A stored choice always wins, then the older "reduce motion" setting of this browser;
-// with neither, a system that asks for less motion (prefers-reduced-motion: reduce) gets Reduced: fades, no travel (US-207).
+// The level in effect. A system that asks for less motion (prefers-reduced-motion: reduce) forces Reduced while it asks
+// (US-268): fades, no travel. Otherwise the stored choice, then the older "reduce motion" setting of this browser (US-207).
 export function resolveEffectsLevel(stored: string | null | undefined, legacyReducedMotion: string | null | undefined, systemReduces = false): EffectsLevel {
+  if (systemReduces) return "reduced";
   if ((EFFECT_LEVELS as readonly string[]).includes(stored ?? "")) return stored as EffectsLevel;
-  return legacyReducedMotion === "true" || systemReduces ? "reduced" : "full";
+  return legacyReducedMotion === "true" ? "reduced" : "full";
 }
 
 // The themes always available; the others unlock by goals the player already has. None is bought and none changes play.
@@ -61,7 +62,7 @@ export const UNLOCKED_KEY = KEYS.unlockedThemes;
 
 // The names the redesign gives the themes (US-198); the keys stay, so stored choices, unlocks and music still match.
 export const THEME_NAMES: Record<string, string> = {
-  comic: "Hive",
+  comic: "Club Honey",
   "classic-green": "Club",
   midnight: "Neon",
   sunset: "Dusk",

@@ -12,6 +12,6 @@
     padding: 0.75rem 1rem;
   }
   .error {
-    color: var(--color-coral-400);
+    color: var(--text-coral);
   }
 </style>

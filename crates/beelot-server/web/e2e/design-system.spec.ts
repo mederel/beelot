@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 import { serveApi } from "./mock";
 
 const THEMES = {
-  comic: ["#221c4f", "#ffc22e", "#2c2266"],
+  comic: ["#0b352c", "#f2b84b", "#12604f"],
   "classic-green": ["#13704f", "#e3b45c", "#8a1c2c"],
   midnight: ["#0c1a33", "#22e5ff", "#3b0a5c"],
   sunset: ["#7b2e63", "#ff9a6b", "#ff7a59"],
@@ -16,6 +16,7 @@ const THEMES = {
 for (const [theme, tokens] of Object.entries(THEMES)) {
   test(`the ${theme} theme keeps its felt, ring and card back`, async ({ page }) => {
     await serveApi(page);
+    await page.emulateMedia({ colorScheme: "dark" });
     await page.addInitScript((theme) => {
       localStorage.setItem("beelot.theme", theme);
       localStorage.setItem("beelot.unlocked-themes", '["forest","ruby","gilded"]');
@@ -27,7 +28,35 @@ for (const [theme, tokens] of Object.entries(THEMES)) {
       return ["--felt-a", "--ring", "--back-a"].map((name) => style.getPropertyValue(name).trim());
     });
     expect(computed).toEqual(tokens);
-    await expect(page.locator("html")).toHaveCSS("background-color", "rgb(11, 10, 20)");
-    await expect(page.locator("body")).toHaveCSS("color", "rgb(246, 243, 255)");
+    // Night, as asked below: Club Honey's own, and for the others the night they had before the two schemes.
+    await expect(page.locator("html")).toHaveCSS("background-color", theme === "comic" ? "rgb(13, 21, 18)" : "rgb(11, 10, 20)");
   });
 }
+
+const DAY = "rgb(245, 240, 230)";
+const NIGHT = "rgb(13, 21, 18)";
+for (const [stored, system, colour] of [
+  ["system", "light", DAY],
+  ["system", "dark", NIGHT],
+  ["light", "dark", DAY],
+  ["dark", "light", NIGHT]
+] as const) {
+  test(`${stored} on a ${system} system is painted right without the app's script`, async ({ page }) => {
+    await serveApi(page);
+    await page.emulateMedia({ colorScheme: system });
+    await page.addInitScript((scheme) => localStorage.setItem("beelot.color-scheme", scheme), stored);
+    // The first paint: the app's own script never arrives.
+    await page.route("**/assets/app.js", (route) => route.abort());
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveCSS("background-color", colour);
+  });
+}
+
+test("System follows the system while the page is open", async ({ page }) => {
+  await serveApi(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveCSS("background-color", NIGHT);
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveCSS("background-color", DAY);
+});
