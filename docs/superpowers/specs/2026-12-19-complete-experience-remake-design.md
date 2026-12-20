@@ -2,7 +2,7 @@
 
 **Status:** design decisions approved on 2026-12-19; program specification for review. No production implementation has started.
 
-**Artifacts:** [complete wireframe and mockup gallery](2026-12-19-complete-experience-remake-mockups.html) · [first implementation slice: foundation and first-game funnel](2026-12-19-first-game-funnel-design.md)
+**Artifacts:** [complete wireframe and mockup gallery](2026-12-19-complete-experience-remake-mockups.html) · [first implementation slice: foundation and first-game funnel](2026-12-19-first-game-funnel-design.md) · [design review and visual polish (2026-12-20)](2026-12-20-remake-design-review.md)
 
 ## 1. Mandate
 
