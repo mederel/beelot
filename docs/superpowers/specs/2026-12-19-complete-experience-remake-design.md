@@ -1,8 +1,8 @@
 # Design: Beelot’s complete experience remake
 
-**Status:** design decisions approved on 2026-12-19; program specification for review. No production implementation has started.
+**Status:** design decisions approved on 2026-12-19; amended on 2026-12-20 with the accepted proposals of the [design review](2026-12-20-remake-design-review.md) (issue #707). No production implementation has started.
 
-**Artifacts:** [complete wireframe and mockup gallery](2026-12-19-complete-experience-remake-mockups.html) · [first implementation slice: foundation and first-game funnel](2026-12-19-first-game-funnel-design.md)
+**Artifacts:** [complete wireframe and mockup gallery](2026-12-19-complete-experience-remake-mockups.html) · [visual polish gallery](2026-12-20-remake-visual-polish-mockups.html) · [first implementation slice: foundation and first-game funnel](2026-12-19-first-game-funnel-design.md) · [design review and visual polish (2026-12-20)](2026-12-20-remake-design-review.md)
 
 ## 1. Mandate
 
@@ -17,7 +17,7 @@ The following decisions are fixed:
 | North star | More visitors successfully deal and play their first hand, without sign-up. |
 | Delivery | Player app first, then localized acquisition pages and operator/docs surfaces. No big-bang cutover. |
 | Frontend | Retain Svelte 5, TypeScript, Vite and Tailwind as build tools; replace the product, component, routing and style architecture. |
-| Visual system | One shared component system with three expressions: Modern Card Club (default), Midnight Hive and European Café. |
+| Visual system | One shared component system with three expressions: Modern Card Club (default), Midnight Hive and European Café, each in Day and Night. Actions use one material per role. |
 | Coverage | Every current player, public and operator surface. Clubs/tournaments web UI remains explicitly deferred by US-232; their APIs stay untouched and no unrelated features are added. |
 
 ### Non-goals
@@ -71,7 +71,7 @@ Operator (separate server-rendered surface)
 └── /admin/status                Token sign-in · Health · Tables · Reconnections · Recent errors
 ```
 
-Goals and streaks move from the transient Home line to **Daily**; longer-term goals and theme-unlock progress are visible in **Progress** and **Me → Appearance**. Privacy, reporting and version move to **Me → About/Privacy** and the match overflow menu. The floating account button disappears; account remains optional in Me and as a dismissible match-end offer.
+Daily is the fifth tab for now; task-based usability compares it with a Daily card on Home before the Daily slice settles the fifth slot. Goals and streaks move from the transient Home line to **Daily**; longer-term goals and theme-unlock progress are visible in **Progress** and **Me → Appearance**. Privacy, reporting and version move to **Me → About/Privacy** and the match overflow menu. The floating account button disappears; account remains optional in Me and as a dismissible match-end offer.
 
 ### Route contract
 
@@ -101,9 +101,10 @@ Unknown document navigations produce a localized, branded 404 with Play, Learn, 
 First visit                         Returning visitor
 ┌────────────────────────┐          ┌────────────────────────┐
 │ Beelot       ● online  │          │ Beelot       ● online  │
-│ Your table is ready.   │          │ [Resume Contrée 640–520]│
-│ [ Classic Belote ]     │          │ [ Your usual setup ]   │
-│ [   DEAL NOW   ]       │          │ [   DEAL NOW   ]       │
+│ Your table is ready.   │          │ [RESUME Contrée 640–520]│
+│ (felt: bots + hand)    │          │ [ New game · usual ]   │
+│ Klaverjas · for Dutch  │          │                        │
+│ [   DEAL NOW   ]       │          │                        │
 │   Choose game          │          │   Choose game          │
 │ Daily · Pass · Tables  │          │ Daily · Pass · Tables  │
 │ Optional Learn card    │          │ Recent games · Learn   │
@@ -111,12 +112,13 @@ First visit                         Returning visitor
 └────────────────────────┘          └────────────────────────┘
 ```
 
-- **Deal now** immediately creates the last successful setup. The first success-only Recent `{variant, mode}` pair supplies the cross-mode choice and that mode’s per-variant memory supplies options; with no Recent history, a legacy install uses the normalized solo fallback rather than inventing a Pass/Crew success. A first visit uses the authoritative `DEFAULT_SETUP` and `defaultTarget` from `setup-form.ts`: Classic Belote, Relaxed bots, announcements on, all-trumps on and Classic’s real default target; no hard-coded target is applied to every variant.
+- **Deal now** immediately creates the last successful setup. The first success-only Recent `{variant, mode}` pair supplies the cross-mode choice and that mode’s per-variant memory supplies options; with no Recent history, a legacy install uses the normalized solo fallback rather than inventing a Pass/Crew success. A first visit deals the game of the interface language, the one its landing page promises (Classic Belote for English and French, Schieber for German and Italian, Klaverjas, Bela, Bulgarian Belot, Bazar Blot, Pilotta, and Classic with Moroccan rules for Arabic), using that variant’s own defaults: Relaxed bots, announcements on, all-trumps on and its real default target. The summary names the game and offers Change; no hard-coded target is applied to every variant. The mapping is in the first-slice document.
 - **Choose game** opens two steps: searchable library → table setup. All eleven variants remain available, with Recent, Favorites and player-count filters. Step two contains mode, seats/names, bots and variant-valid options; advanced rules are collapsed.
 - Recent stores at most five successfully created variant/mode pairs; Favorites stores explicit variant toggles. Their additive local-only `beelot.recent-games` and `beelot.favorite-games` keys are documented in the privacy policy, never synchronized to an account and never sent to telemetry.
 - Setup memory is per variant **and** mode. Additive `beelot.setup-memory-solo|pass|crew` values hold the last successful setup and per-variant map; legacy `beelot.setup.solo|pass|crew` and `beelot.bot-game` remain readable and receive a rollback-compatible last-setup write. Old-UI writes cannot erase the additive map. The exact schema and legacy crew fallback are specified in the first-slice document.
-- Resume cards remain visible without preventing a new game. Quick match or a new private table explicitly asks before replacing an active seat.
-- Dealing, failure and Retry appear on the table. Tutorial and sign-in are optional. The complete interaction and storage contract is in the [first-game slice](2026-12-19-first-game-funnel-design.md).
+- The first screen shows the waiting table (bots in their seats, the hand peeking from the felt) rather than a card describing it. There is one primary action per screen: Deal now, or Resume when a game can be resumed, in which case a new game steps down to secondary.
+- Resume cards remain visible without preventing a new game and show score bars toward the target. Quick match or a new private table explicitly asks before replacing an active seat.
+- Dealing, failure and Retry appear on the table: the pressed Deal now becomes the deck and deals to the seats while the request runs, so no spinner or page switch comes between the tap and the table. Tutorial and sign-in are optional. The complete interaction and storage contract is in the [first-game slice](2026-12-19-first-game-funnel-design.md).
 
 ### 5.2 Tables
 
@@ -135,13 +137,13 @@ Lobby → Auction → Play → Round result → Review or next deal → Match en
 ```
 
 - No tab bar or floating account button appears at a table. Scores, variant/trick status, seats, central trick and hand share one responsive stage.
-- Auction is a sheet over the visible table/hand. It supports take/suit/bid/coinche, contra/recontra, kaput, schieben, Coiffeur slate and Differenzler prediction; every disabled action explains itself.
-- Tap once lifts a card and tap again plays it. Enter/Space and swipe remain available. Legal cards rise and carry a non-color signal; illegal cards explain the rule.
+- Auction is a sheet over the visible table that never covers the player’s hand. The current high bid is highlighted in the history; a disabled bid is struck through with its reason. It supports take/suit/bid/coinche, contra/recontra, kaput, schieben, Coiffeur slate and Differenzler prediction; every disabled action explains itself.
+- A single tap plays a legal card, as today; an optional “Confirm before playing” setting makes the first tap lift it and the second play it. Enter/Space and swipe remain available. Legal cards rise, glow and carry a “play” tag, the others dim, and the status line states the rule in words; illegal cards explain the rule.
 - Hint, declarations, reactions, bot expressions/comments, Undo’s existing window, spectators and the Coiffeur/Differenzler scoreboards retain their behavior.
 - A returning player sees “A bot plays your seat until the next trick” and the existing handover/takeback toasts. Reconnect preserves the table and shows missed moves.
 - Pass-and-play covers the next player’s cards until explicit confirmation. Leave explains bot takeover/seat consequences and exits to Play, not Setup.
-- Round Result prioritizes outcome and Next deal; Details and Review are secondary. Review provides every hand, trick stepping, per-card reasons, costly-card summary and Share hand.
-- Match End prioritizes Rematch. Back to Play is secondary; View table, New game, Download debug file, Feedback and Report move into overflow. The account offer is optional and dismissible.
+- Round Result prioritizes outcome and Next deal: a made contract is stamped like a seal, the points count up and the score bars move toward the target, with the breakdown visible. Review is the only secondary action; Results moves to the menu. Review provides every hand, trick stepping, per-card reasons, costly-card summary and Share hand.
+- Match End prioritizes Rematch; confetti is reserved for a match win and follows the effects setting. Back to Play is secondary; View table, New game, Download debug file, Feedback and Report move into overflow. The account offer is optional and dismissible.
 - Portrait, landscape, desktop, spectator, large-text, RTL and long-name layouts are required cases, not exceptions.
 
 ### 5.4 Daily
@@ -175,10 +177,25 @@ Primitive tokens → semantic tokens → shared primitives/composites → screen
 
 Themes never change navigation, component structure, game behavior or accessibility. Static CSS custom properties implement the tokens; no runtime CSS-in-JS or inline `style="…"` is introduced.
 
+### Action materials
+
+Every family fills the same four roles with its own materials, so importance reads from the material and not only from color:
+
+- **Primary:** one per screen, with a lit gradient, a specular top line, an edge that the press closes and an optional suit icon chip. Club and Hive use honey brass (Hive’s glows); Café uses burgundy lacquer with no sheen.
+- **Secondary:** card stock (paper by day, raised slate by night) with a printed edge.
+- **On the felt:** translucent cloth, cut into the table.
+- **Links:** underlined text with a 44px target.
+
+The busy state of a primary action deals three cards where its label was. The [visual polish gallery](2026-12-20-remake-visual-polish-mockups.html) is the reference for materials, states and tokens.
+
+### Day and Night
+
+Light or dark is a second setting, independent of the theme key: **System** (default, `prefers-color-scheme`), **Day** or **Night**, stored in one additive local key, `beelot.color-scheme`. Every family and every theme key has both schemes, with its own felt tokens (the Night felt is darker and less saturated) and paper-white card faces. With System, CSS alone decides, so nothing flashes. A forced choice is applied before first paint by a small same-origin `/scheme.js`, with no inline script. This delivers US-255 (#583): Phase 1 ships Club Honey in both schemes, and Phase 6 the other families.
+
 | Family | Expression | Shape and motion | Typography |
 | --- | --- | --- | --- |
 | **Club — default** | Warm paper `#f5f0e6`, club green `#0e4f41`, honey `#f2b84b`, ink `#17231f` | 16–20px radii; 160–220ms ease-out; 4px lift | Bricolage display + Geist UI |
-| **Hive — dark** | Indigo night/glass, violet `#8b6cff`, luminous honey `#ffc22e` | 20–26px radii; 240–360ms spring, glow and particles | Bricolage display + Geist UI |
+| **Hive — violet** | Indigo night/glass (Night) or lavender glass (Day), violet `#8b6cff`, luminous honey `#ffc22e` | 20–26px radii; 240–360ms spring, glow and particles | Bricolage display + Geist UI |
 | **Café — editorial** | Cream `#f2e8d5`, burgundy `#7a2638`, forest `#244d3a` | 6–10px radii; 120–180ms fade/slide; no bounce | Fraunces display + Geist UI |
 
 Fraunces is self-hosted under SIL OFL 1.1 with Latin/Latin-ext subsets and loads only when Café is selected. It is used for display headings only; card ranks/body copy stay in legible UI fonts, with existing Noto fallbacks for unsupported scripts. Its upstream license and subsets were verified on 2026-12-19; the font and license must be committed together when implemented.
@@ -195,11 +212,11 @@ Fraunces is self-hosted under SIL OFL 1.1 with Latin/Latin-ext subsets and loads
 | `ruby` | Hive Ruby | Hive | Earned; unchanged |
 | `gilded` | Hive Gold | Hive | Earned; unchanged |
 
-There is no storage migration and no second theme setting. `beelot.theme`, unlock rules and music associations keep their keys and meaning. Settings groups the same seven swatches under three family headings. During Phases 1–5, `comic` maps to **Club Honey** and the other six keys to a frozen **Legacy Night** compatibility expression: current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. This is not a fourth target family or a permanent old stylesheet; Phase 6 retires it. Phase 1 atomically updates `THEME_NAMES.comic` and all required dictionaries to the reviewed Club Honey label, and later renames land with their Phase 6 mappings. No key, unlock, music association or player selection is reset.
+There is no storage migration and no second theme key; the Day/Night setting is an independent additive key. `beelot.theme`, unlock rules and music associations keep their keys and meaning. Settings groups the same seven swatches under three family headings. During Phases 1–5, `comic` maps to **Club Honey** in Day and Night, following the scheme setting, so players on the default key who use a dark OS stay dark, and the other six keys to a frozen **Legacy Night** compatibility expression: current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. This is not a fourth target family or a permanent old stylesheet; Phase 6 retires it. Phase 1 atomically updates `THEME_NAMES.comic` and all required dictionaries to the reviewed Club Honey label, and later renames land with their Phase 6 mappings. No key, unlock, music association or player selection is reset.
 
 ### Shared accessibility and performance rules
 
-- WCAG AA contrast for every family/felt pair; 44px targets, visible focus, keyboard operation and forced-colors support.
+- WCAG AA contrast for every family/felt pair in both schemes and for every action material; 44px targets, visible focus, keyboard operation and forced-colors support.
 - Legal/selected states never rely on color alone. Ten languages, RTL, large text and long variant names are test matrices.
 - OS Reduce Motion forces Reduced; otherwise the existing Full/Reduced/Off setting applies. This deliberately changes the current stored-choice-wins behavior when the OS requests reduction: accessibility needs take precedence, and the stored choice still applies when that OS request is absent. A live `matchMedia` listener applies OS changes mid-session and restores the stored choice when the request ends. All animation continues through the shared motion wrapper.
 - Club/Hive reuse existing self-hosted font subsets. Café’s font is conditional. The current 85 kB initial, 143 kB table and 26 kB style gzip budgets remain gates.
@@ -261,38 +278,31 @@ UI intent → feature controller → existing API/SSE → snapshot → pure view
 
 Characterization tests cover the current controller before it is split. Local selection/sheet/dialog state is distinct from server state; shareable state belongs in the route manifest.
 
-### Safe direct deal
+### Direct deal
 
-`POST /api/tables` keeps its existing body/response schema and gains an optional `Idempotency-Key` header. The exact algorithms, constants, recovery matrix and fault tests are binding in [first-slice §5](2026-12-19-first-game-funnel-design.md#5-direct-deal-idempotency-contract):
+Phase 1 creates tables through the existing header-less `POST /api/tables`, unchanged. The client allows one request in flight per tap, keeps the existing 12s timeout and shows an inline Retry on the felt that creates a new table; it never resubmits automatically. A lost response can leave an unused table that idles out, as today.
 
-- `BEELOT_IDEMPOTENT_TABLE_CREATION` controls the additive `/api/version` capability and defaults to false. Capability responses and client reads are `no-store`, excluded from service-worker caches and refreshed immediately before every idempotent POST. Definitive missing/false capability or unavailable Web Crypto selects legacy Setup with no header/retry; transient/non-2xx reads send no POST and preserve the intent for explicit revalidated Retry. A disabled compatibility server rejects a supplied header without creating a table.
-- The client persists the secret and exact request-body text in additive session-only storage and sends them through `api.createTableRaw`. The server preserves current body-size middleware, Content-Type and JSON error mappings, validates the 43-character key and fingerprints the exact bytes. Raw secrets, bodies and player tokens are never logged or sent to telemetry.
-- The intent stores key/request hashes, prepared table/invite references, `actor_code`, nullable `account_id`, status, lease, durability/revocation markers and timestamps—never plaintext key/body/token. The recovery window is 24h, creation lease 30s, server write timeout 10s inside the client’s existing 12s timeout, and tombstone/stale-`creating` retention 48h.
-- A new registry-wide `TableRegistry::creation` mutex covers header-less and idempotent private creation plus restore insertion. Invite codes use insert-if-absent under that lock and a non-null unique intent index; complete codes never change. The design retains the current one-process-per-database deployment assumption.
-- Origin and derived token are written together in one atomic `Change`/database transaction. `Writer::try_change` returns a real database result receipt and new `Writer::flush_shard(table)` supplies the per-shard barrier; queue refusal, write/receipt/flush failure or timeout leaves the intent `creating`. A crash after commit/before `complete` is verified and marked without rewriting. Missing/mismatched token rows get `410`, never partial-token repair.
-- Replay uses the live registry or additive get-by-id restore-on-demand only inside the table’s existing idle/retention lifetime. Missing/expired tables become tombstones with `410`; a legitimate seat move is accepted when the derived hash belongs to any current actor at that table.
-- Every deliberate server revocation writes `access_revoked` directly before access removal, with validate → marker → apply/compensation ordering for Leave and an awaited `Task::run` async exit rather than database work in synchronous `Drop`. Client-only Forget adds no API call. Account erasure marks intents by `account_id` or `table_id`/account link before unlinking, including null-table `creating` rows. Intent-bearing removal and purge use confirmed reliable transactions; failures remain visible/retryable and cannot restore access.
-- Automatic retry is accepted for 24h only while the table lives and access remains valid; otherwise `410` requires an explicit new game. Every POST attempt consumes existing rate budgets, idempotent responses alone are `no-store`, and header-less clients retain current behavior. Rollback uses the post-`0021` capability-disabled server+static compatibility build in §9, not a migration-incompatible older binary.
+Idempotent creation (an `Idempotency-Key` header, migration `0021`, persistent intents, revocation markers and a post-migration rollback artifact) is **deferred** to US-269 (#710). Its complete design is kept in the [deferred specification](2026-12-20-idempotent-table-creation-design.md), to be resumed only if operational evidence or a later feature such as `/play/now` needs refresh recovery.
 
 ### Error handling
 
-Each hub and the table have an error boundary. Typed network, validation, rate-limit, conflict, expired-invite and connection errors render inline with Retry where safe. Inputs, setup choices and server state survive. Active-seat replacement, leaver waits and idempotency conflicts are explicit; no error produces a blank screen or silent data loss.
+Each hub and the table have an error boundary. Typed network, validation, rate-limit, conflict, expired-invite and connection errors render inline with Retry where safe. Inputs, setup choices and server state survive. Active-seat replacement and leaver waits are explicit; no error produces a blank screen or silent data loss.
 
 ## 9. Delivery phases
 
 | Phase | Deliverable | Exit evidence |
 | --- | --- | --- |
 | 0 · Foundation | Classified route manifest, legacy-route compatibility release, coverage matrix, tokens/primitives, characterization tests and baseline | Existing suites pass; baseline recorded; rollback target contains legacy aliases |
-| 1 · First game | Home, direct deal, library and two-step setup | First-visit/returning/legacy-storage tests plus capability-cache, migrated-rollback, atomic-write, revocation and table-lifetime recovery tests |
+| 1 · First game | Home, direct deal, library, two-step setup, action materials and Club Day/Night (US-255) | First-visit (per language)/returning/legacy-storage tests, single in-flight creation and Retry, scheme and no-flash tests, rollback to the Phase 0 artifact |
 | 2 · Table core | Unified lobby, auction and play | Unchanged contracts; every variant/device |
 | 3 · Match loop | Results, review, match end, replay, handoff and reconnect | Complete match/recovery journeys |
 | 4 · Social and learning | Tables, Daily and Learn | Invite, quick-match, leaver-wait, Daily and offline journeys |
 | 5 · Progress and Me | Stats, rankings, account, settings and privacy | Storage, unlock, guest, export/delete tests |
-| 6 · Three looks/assets | Club, Hive, Café; PWA/Android/OG | Seven keys, ten languages, RTL and contrast matrix |
+| 6 · Three looks/assets | Club, Hive, Café, each in Day and Night; PWA/Android/OG | Seven keys × two schemes, ten languages, RTL and contrast matrix |
 | 7 · Public acquisition | Both marketing surfaces, landings, invites, `/play/now` and SEO | Deployment, metadata, link/privacy checks and public-route refresh/no-duplicate tests |
 | 8 · Docs/operators | Generated docs navigation/search and admin status | All 25 pages, no-JS reading, admin security tests |
 
-Every slice includes its translations, tests, screenshots and documentation. The compatibility release with legacy aliases remains immediately deployable; a route-less older artifact is not a valid rollback target for newly shared links. The additive backend release applies migration `0021`, documents `BEELOT_IDEMPOTENT_TABLE_CREATION` in `pages/docs/configuration.html` and ships it as `false` with the legacy static UI; from that point, this **post-`0021` server+static build is the mandatory rollback target**, and a pre-`0021` binary is not migration-compatible. Rollback redeploys that build with capability disabled and its intent-aging job retained. Fresh `no-store` capability reads stop cached clients from automatic POSTs (definitive refusal opens Setup; transient reads preserve intent for explicit revalidated Retry), and any header that arrives is rejected without creation. Active tables/saves remain valid; intent rows are inert but continue aging under the 24h/48h rules. Phases 1–5 retain Club Honey for `comic` and Legacy Night for the other six keys. A slice does not ship if its coverage checklist regresses. Later slices receive their own implementation plans; this program document is not a substitute for them.
+Every slice includes its translations, tests, screenshots and documentation. The compatibility release with legacy aliases remains immediately deployable; a route-less older artifact is not a valid rollback target for newly shared links. Phase 1 adds no migration, so the Phase 0 server+static artifact is its rollback target. If the deferred idempotent creation is adopted later, its story brings its own post-migration rollback rule. Phases 1–5 retain Club Honey (Day and Night) for `comic` and Legacy Night for the other six keys. A slice does not ship if its coverage checklist regresses. Later slices receive their own implementation plans; this program document is not a substitute for them.
 
 ## 10. Measurement and privacy
 
@@ -303,7 +313,7 @@ Every slice includes its translations, tests, screenshots and documentation. The
 - **Secondary loops and guardrails:** invite accepted, resume used, Daily started and rematch started; setup abandonment, time to first card, errors/reconnects, bundle size, Lighthouse and accessibility. Use existing operational data only for its actual meaning and task-based usability for journeys; mark an unavailable source unavailable rather than adding tracking.
 - **Success:** evaluate improvement only after a privacy-approved baseline exists, with no guardrail regression. Reports include absolute counts, rates and uncertainty; no unsupported numeric target is invented.
 
-Any product counter is aggregate, operator-controlled and disabled by default. It uses no client identifier, fingerprint, new cookie, card content or third party and never reconstructs an individual’s cross-session journey. Raw direct-deal secrets, exact bodies and player tokens are excluded. The current “no analytics” promise and its ten-language landing copy remain unless a separate privacy review explicitly approves and documents a change. Existing operator-gated OpenTelemetry/browser traces are a separate existing capability, retain their current controls and do not silently become product analytics.
+Any product counter is aggregate, operator-controlled and disabled by default. It uses no client identifier, fingerprint, new cookie, card content or third party and never reconstructs an individual’s cross-session journey. Player tokens are excluded. The current “no analytics” promise and its ten-language landing copy remain unless a separate privacy review explicitly approves and documents a change. Existing operator-gated OpenTelemetry/browser traces are a separate existing capability, retain their current controls and do not silently become product analytics.
 
 ## 11. Verification
 
@@ -321,11 +331,11 @@ Additional acceptance matrices:
 
 | Area | Required proof |
 | --- | --- |
-| Routes/storage | Every old alias, classified server/SPA route, HTML/API/asset 404, legacy setup/crew/`beelot.bot-game` reads, old-UI write rollback, theme key/unlock/music mapping and documented additive setup-memory/Recent/Favorites/local-intent keys |
-| First game | First visit to first card, Recent-driven cross-mode setup, exact-body/Content-Type/size refresh/retry, uncached capability skew and Web-Crypto fallback, concurrent/restart/restore-on-demand recovery, atomic origin+token receipt/per-shard flush failure, invite-code locking, async-exit/Leave-compensation and direct revocation/account-erasure blocking, seat moves, restore capacity/code collisions, reliable removal/purge failure, 24h/48h/30s/10s fake-clock boundaries, post-`0021` rollback startup, no duplicates/plaintext tokens, blocked/expired storage handling and active-seat protection |
+| Routes/storage | Every old alias, classified server/SPA route, HTML/API/asset 404, legacy setup/crew/`beelot.bot-game` reads, old-UI write rollback, theme key/unlock/music mapping and documented additive setup-memory/Recent/Favorites/color-scheme keys |
+| First game | First visit to first card in each of the ten languages with its language-picked game, Recent-driven cross-mode setup, one request in flight per tap, Retry on the felt with choices kept, refresh without resubmission, blocked storage handling, one primary action per screen and active-seat protection |
 | Table | Every variant/auction, unchanged snapshots, hints/undo/declarations, handoff privacy, takeback, reconnect/missed moves and leaver wait |
 | Devices/localization | Existing 20 device/engine projects, 320px through desktop, landscape, ten languages, Arabic RTL, large text and long names/numbers |
-| Visual system | All seven keys across the three target families plus interim Legacy Night, atomic name/dictionary changes, contrast/focus/forced colors, live reduced motion and conditional Café font |
+| Visual system | All seven keys across the three target families in Day and Night plus interim Legacy Night, System/Day/Night with no flash and live OS changes, action materials and their states, atomic name/dictionary changes, contrast/focus/forced colors, live reduced motion and conditional Café font |
 | Public/operator | Both deployment pipelines, all 25 docs, metadata/hreflang/sitemaps, invite injection, admin authentication/no-store/escaping |
 | Privacy/performance | CSP, no third-party requests, no undocumented cookie/key, existing gzip budgets, Lighthouse and service-worker/offline routes |
 | Visual regression | Deliberately re-approved Playwright baselines per slice; regenerated marketing screenshots and OG assets |
@@ -334,12 +344,12 @@ Additional acceptance matrices:
 
 | Risk | Control |
 | --- | --- |
-| Program scope causes a big-bang rewrite | Nine vertical slices, per-slice coverage checklists, plans and a compatibility release with legacy aliases |
-| Direct deal duplicates a table, resurrects revoked access or exposes a token | Uncached capability negotiation, persistent atomic intent lease, exact-body fingerprint, deterministic token derivation, atomic origin+token write with result receipt/per-shard barrier, registry-wide invite locking, direct revocation/account-erasure markers, restore-on-demand lifetime checks and 24h/48h fault tests; no plaintext token at rest |
+| Program scope causes a big-bang rewrite | Nine vertical slices, per-slice coverage checklists, plans, a compatibility release with legacy aliases, and protocol work deferred until evidence needs it |
+| Direct deal double-submits or leaves an unused table after a lost response | One request in flight per tap and explicit Retry only; an unused table idles out as today. Idempotent creation is designed and deferred, to be resumed on evidence |
 | Setup/schema change strands players | Legacy setup and `beelot.bot-game` reads remain valid; additive setup-memory keys survive old-UI writes, and legacy last-setup writes remain rollback-readable |
-| Rollback strands a new link, fails on a newer migration or retries against an old server | Each canonical route gets a legacy redirect/alias before exposure. After `0021`, rollback uses the post-migration capability-disabled server+static build with aging retained; `no-store` capability revalidation and header rejection fail closed |
+| Rollback strands a new link | Each canonical route gets a legacy redirect/alias before exposure; Phase 1 adds no migration, so the Phase 0 artifact remains its rollback target |
 | Table refactor changes rules or reconnects | Frozen API/SSE/snapshots and characterization tests before controller separation |
-| Three looks reduce contrast or performance | Token-pair tests, conditional font loading, budgets and device matrices |
+| Three looks or two schemes reduce contrast or performance | Token-pair tests per scheme, conditional font loading, budgets and device matrices |
 | Two public pipelines drift | Shared structured content plus parity/deployment tests |
 | Unreviewed translations create legal/product harm | Reviewed-language fallback and native review workflow |
 | New measurement violates trust or misreports conversion | Current metric limits are stated and unavailable baselines stay unavailable; any new counter/source label is disabled by default, aggregate/bounded and separately privacy-approved, with no identifiers/third parties |
