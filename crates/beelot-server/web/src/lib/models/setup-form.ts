@@ -1,14 +1,14 @@
 // The setup sheet's logic (US-118): what each mode asks, what the device remembers per mode (US-102) and the request that
 // starts the game.
-import type { ClassicRules, KlaverjasRules, PilottaRules } from "$lib/api/types";
-import { KEYS, readJson, setupKey, writeJson, type Store } from "$lib/storage";
+import type { ClassicRules, KlaverjasRules, PilottaRules, Variant } from "$lib/api/types";
+import { KEYS, readJson, setupKey, setupMemoryKey, writeJson, type Store } from "$lib/storage";
 import { seatCountOf } from "./seat-count";
 import type { SetupMode } from "./routes";
 
 export const SETUP_MODES: SetupMode[] = ["solo", "pass", "crew"];
 
 export interface Setup {
-  variant: "CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR" | "DIFFERENZLER";
+  variant: Variant;
   difficulty: "RELAXED" | "CHALLENGING";
   announcements: boolean;
   allTrumps: boolean;
@@ -58,7 +58,7 @@ export const DEFAULT_SETUP: Setup = {
 };
 export const KLAVERJAS_RULES: KlaverjasRules[] = ["AMSTERDAMS", "ROTTERDAMS"];
 export const PILOTTA_RULES: PilottaRules[] = ["PILOTTA", "VIDA"];
-export const VARIANTS = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT", "PILOTTA", "SCHIEBER", "COIFFEUR", "DIFFERENZLER"];
+export const VARIANTS: Variant[] = ["CLASSIC", "CONTREE", "BELA", "BULGARIAN", "KLABERJASS", "KLAVERJAS", "BAZAR_BLOT", "PILOTTA", "SCHIEBER", "COIFFEUR", "DIFFERENZLER"];
 export const TARGETS = [500, 1000, 1500, 2000];
 // Bazar Blot is scored in tens ("sai"), so its targets are smaller (US-216).
 export const BAZAR_BLOT_TARGETS = [101, 151, 201, 301];
@@ -111,25 +111,41 @@ function readSaved(storage: Store, key: string): any {
   return readJson(storage, key, null, (saved): saved is object => Boolean(saved) && typeof saved === "object");
 }
 
-// The choices last made in this mode. A crew table only remembers its variant. Anything incomplete or invalid, or storage
-// that is blocked, gives the defaults.
-export function loadSetup(storage: Store, mode: SetupMode): Setup {
-  if (!SETUP_MODES.includes(mode)) return DEFAULT_SETUP;
-  const saved = readSaved(storage, setupKey(mode)) ?? (mode === "solo" ? readSaved(storage, LEGACY_SOLO_KEY) : null);
-  if (!saved) return DEFAULT_SETUP;
-  if (mode === "crew") return VARIANTS.includes(saved.variant) ? { ...DEFAULT_SETUP, variant: saved.variant } : DEFAULT_SETUP;
-  if (!isValidSetup(saved)) return DEFAULT_SETUP;
+/** A stored setup made complete, or null when it is not a valid one. */
+export function normalizeSetup(saved: unknown): Setup | null {
+  if (!isValidSetup(saved)) return null;
+  const stored: any = saved;
   const { variant, difficulty, announcements, allTrumps, target } = saved;
   // A setup saved before the Klaverjas rule sets (US-214) plays the Amsterdam rules.
-  const klaverjasRules = KLAVERJAS_RULES.includes(saved.klaverjasRules) ? saved.klaverjasRules : DEFAULT_SETUP.klaverjasRules;
+  const klaverjasRules = KLAVERJAS_RULES.includes(stored.klaverjasRules) ? stored.klaverjasRules : DEFAULT_SETUP.klaverjasRules;
   // And one saved before the Pilotta rule sets (US-217), the Cypriot rules.
-  const pilottaRules = PILOTTA_RULES.includes(saved.pilottaRules) ? saved.pilottaRules : DEFAULT_SETUP.pilottaRules;
+  const pilottaRules = PILOTTA_RULES.includes(stored.pilottaRules) ? stored.pilottaRules : DEFAULT_SETUP.pilottaRules;
   // And one saved before Schieber (US-220), with the multipliers.
-  const multipliers = saved.multipliers !== false;
-  const players = saved.players === 3 ? 3 : 4;
+  const multipliers = stored.multipliers !== false;
+  const players = stored.players === 3 ? 3 : 4;
   // A setup saved before the Classic rule options (US-225) plays the classic rules.
-  const classicRules = isClassicRules(saved.classicRules) ? saved.classicRules : DEFAULT_SETUP.classicRules;
+  const classicRules = isClassicRules(stored.classicRules) ? stored.classicRules : DEFAULT_SETUP.classicRules;
   return { variant, difficulty, announcements, allTrumps, target, klaverjasRules, pilottaRules, multipliers, players, classicRules };
+}
+
+/** What the earlier keys of a mode hold. A crew table only remembered its variant. */
+export function legacySetup(storage: Store, mode: SetupMode): Setup | null {
+  const saved = readSaved(storage, setupKey(mode)) ?? (mode === "solo" ? readSaved(storage, LEGACY_SOLO_KEY) : null);
+  if (!saved) return null;
+  if (mode === "crew") return VARIANTS.includes(saved.variant) ? { ...DEFAULT_SETUP, variant: saved.variant } : null;
+  return normalizeSetup(saved);
+}
+
+/** The additive memory of a mode, as stored: its entries are checked by whoever reads them. */
+export function storedMemory(storage: Store, mode: SetupMode): { lastSuccessful?: unknown; byVariant?: Record<string, unknown> } {
+  return readSaved(storage, setupMemoryKey(mode)) ?? {};
+}
+
+// The choices of the last game created in this mode, else those last saved. Anything incomplete or invalid, or storage that
+// is blocked, gives the defaults.
+export function loadSetup(storage: Store, mode: SetupMode): Setup {
+  if (!SETUP_MODES.includes(mode)) return DEFAULT_SETUP;
+  return normalizeSetup(storedMemory(storage, mode).lastSuccessful) ?? legacySetup(storage, mode) ?? DEFAULT_SETUP;
 }
 
 // Storage may be blocked: the next setup then starts from the defaults.

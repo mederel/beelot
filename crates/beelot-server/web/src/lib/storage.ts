@@ -40,11 +40,21 @@ export const KEYS = {
   resume: "beelot.resume",
   resumeOnline: "beelot.resume-online",
   // The solo setup of an earlier version, read when the new key is empty.
-  legacySoloSetup: "beelot.bot-game"
+  legacySoloSetup: "beelot.bot-game",
+  // The setups of the games created with success, per mode and variant (US-268).
+  setupMemorySolo: "beelot.setup-memory-solo",
+  setupMemoryPass: "beelot.setup-memory-pass",
+  setupMemoryCrew: "beelot.setup-memory-crew",
+  // The latest games created, newest first, and the variants the player starred (US-268).
+  recentGames: "beelot.recent-games",
+  favoriteGames: "beelot.favorite-games",
+  // Day, night or what the system asks for (US-255); /scheme.js reads it before the page is painted.
+  colorScheme: "beelot.color-scheme"
 } as const;
 
 // The setup sheet's last choices, one key per mode.
 export const setupKey = (mode: string): string => `beelot.setup.${mode}`;
+export const setupMemoryKey = (mode: "solo" | "pass" | "crew"): string => ({ solo: KEYS.setupMemorySolo, pass: KEYS.setupMemoryPass, crew: KEYS.setupMemoryCrew })[mode];
 
 // For this tab only.
 export const SESSION_KEYS = {
@@ -58,8 +68,9 @@ export const LOCAL_KEYS: string[] = Object.values(KEYS);
 // What the helpers of the models need from a storage: the browser's, or a stand-in in a test.
 export interface Store {
   getItem(key: string): string | null;
+  /** The app's stores answer true when the value was kept, or removed; only that counts as done (see writeJson). */
   setItem(key: string, value: string): unknown;
-  removeItem(key: string): void;
+  removeItem(key: string): unknown;
 }
 
 function area(name: "localStorage" | "sessionStorage"): Storage | null {
@@ -83,8 +94,9 @@ function browser(name: "localStorage" | "sessionStorage"): Store {
     },
     setItem(key, value) {
       try {
-        area(name)?.setItem(key, value);
-        return true;
+        const storage = area(name);
+        storage?.setItem(key, value);
+        return Boolean(storage);
       } catch {
         /* disabled or full: the value lasts for this page only */
         return false;
@@ -92,9 +104,12 @@ function browser(name: "localStorage" | "sessionStorage"): Store {
     },
     removeItem(key) {
       try {
-        area(name)?.removeItem(key);
+        const storage = area(name);
+        storage?.removeItem(key);
+        return Boolean(storage);
       } catch {
         /* disabled: nothing to remove */
+        return false;
       }
     }
   };
@@ -118,7 +133,15 @@ export function readJson<T, F = T>(store: Store, key: string, fallback: F, valid
 // Says whether the value was kept: false when the storage is disabled or full.
 export function writeJson(store: Store, key: string, value: unknown): boolean {
   try {
-    return store.setItem(key, JSON.stringify(value)) !== false;
+    return store.setItem(key, JSON.stringify(value)) === true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeKey(store: Store, key: string): boolean {
+  try {
+    return store.removeItem(key) === true;
   } catch {
     return false;
   }
