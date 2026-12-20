@@ -902,7 +902,8 @@ jobs:
   # checked together. Only for the pull request of that release; it goes once the pair is deployed.
   compatibility:
     if: github.head_ref == 'feat/phase0-compatibility'
-    runs-on: ubuntu-latest
+    # The image of the release build (the build job), so that the binary runs on the same hosts.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       actions: write
@@ -936,6 +937,8 @@ jobs:
           artifact_dir=$(.github/scripts/pack-compatibility.sh phase0)
           .github/scripts/test-compatibility-artifact.sh "$artifact_dir" phase0
           echo "dir=$artifact_dir" >> "$GITHUB_OUTPUT"
+      - name: Check the glibc the binary needs
+        run: .github/scripts/check-glibc.sh target/release/beelot-server 2.41
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: compatibility-phase0
