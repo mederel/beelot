@@ -2,7 +2,7 @@
 // names the sheet a route opens over its page (the setup sheet, US-118; the help sheet, US-123). The addresses are those of
 // route-manifest.json, which the server reads too (US-268), and must not change: links, bookmarks and the Android app open
 // them.
-import manifest from "./route-manifest.json";
+import manifest from "./route-manifest.json" with { type: "json" };
 
 export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "not-found";
 export type Tab = "play" | "crew" | "progress" | "me";
