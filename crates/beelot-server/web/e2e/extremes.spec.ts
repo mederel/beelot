@@ -7,7 +7,7 @@ import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectSc
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout, findLayoutViolations, describe } from "./layout";
-import { TABLE } from "./table-layout";
+import { expectLobbySeatsVisible, TABLE } from "./table-layout";
 import { serveApi, TABLE_ID } from "./mock";
 import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, MAX_NAME_LENGTH, worstCase } from "./extremes";
 
@@ -251,6 +251,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/online/private/table/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.lobby")).toBeVisible();
       await expectFits(page, `the lobby in ${language}`, TABLE);
+      await expectLobbySeatsVisible(page, `the lobby in ${language}`);
     });
 
     test("the crew tab with long friends and a long name", async ({ page }) => {

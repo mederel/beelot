@@ -95,3 +95,35 @@ test("a QR library that does not load is said, not left blank", async () => {
   button(target, "QR code").click();
   await vi.waitFor(() => assert.ok(target.textContent?.includes("The QR code could not be drawn. Copy the link instead."), "no failure text"));
 });
+
+test("the seats of the lobby are on the felt, the viewer's own marked, and the panel lists none", async () => {
+  const target = await lobby();
+  const slots = [...target.querySelectorAll(".felt .lobby-slot")];
+  assert.equal(slots.length, 4, "one seat slot per seat of the table");
+  assert.ok(!target.querySelector("section.lobby .seats"), "the panel lists the seats");
+  assert.equal(target.querySelectorAll(".felt .seat.you").length, 1, "the viewer's own seat is marked");
+  assert.deepEqual(slots.map((slot) => slot.querySelector(".seat")?.getAttribute("data-position")).sort(), ["0", "1", "2", "3"]);
+});
+
+test("a free seat on the felt says Sit here and sends its position", async () => {
+  const target = await lobby();
+  const sit = [...target.querySelectorAll<HTMLButtonElement>(".felt button.sit")];
+  assert.equal(sit.length, 2, "one button for each of the two free seats");
+  sit[0].click();
+  const { api } = await import("$lib/api/client");
+  await vi.waitFor(() =>
+    assert.ok(
+      (api.act as ReturnType<typeof vi.fn>).mock.calls.some((call) => JSON.stringify(call).includes('"seat"')),
+      "no seat action sent"
+    )
+  );
+});
+
+test("someone who is not seated sees the seats and no Sit here", async () => {
+  const watcher = structuredClone(snapshot);
+  for (const seat of watcher.table.seats) seat.you = false;
+  table.mockImplementationOnce(async () => structuredClone(watcher));
+  const target = await lobby();
+  assert.equal(target.querySelectorAll(".felt .lobby-slot").length, 4);
+  assert.equal(target.querySelectorAll(".felt button.sit").length, 0);
+});

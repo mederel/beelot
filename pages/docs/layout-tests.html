@@ -207,6 +207,14 @@ network, set <code>BEELOT_URL=http://host.docker.internal:8080</code>. CI never 
 at each one before committing it. <a href="develop.html#screenshots">Develop and verify</a> says when a diff is to be
 approved and when the page is to be fixed.</p>
 
+<h2 id="table-stage">The table's stage</h2>
+<p>A table has no tab bar and no floating account button: nothing lies over its header (<code>tests/components/app.test.ts</code>
+pins it, and the layout checks of a table have no exemption for the account button any more). The online lobby is the table
+itself: its seats are on the felt, two by two, and its sheet (invitation code, rules, ready and start) is under the felt, or beside it
+on a phone on its side, and scrolls inside. <code>expectLobbySeatsVisible</code> in <code>e2e/table-layout.ts</code> checks, after the
+four layout checks, that every seat is inside the screen, that none lies under the sheet and that no two overlap; the key screens
+call it for the owner's, the guest's and the Arabic lobby, and the long-code case of <code>e2e/extremes.spec.ts</code> in every language.</p>
+
 <h2 id="landscape">The landscape table</h2>
 <p>A phone on its side gets a table layout of its own: one bar for the scores and the status, the felt down to the bottom
 margin and the hand fanned over its lower edge. It is the same markup under other CSS, switched on by one media condition,

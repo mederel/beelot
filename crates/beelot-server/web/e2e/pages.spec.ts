@@ -73,7 +73,7 @@ test("a friend joins by typing the code on the home page", async ({ page, browse
     await expect(friend).toHaveURL(/\/online\/private$/);
     await friend.locator('input[name="playerName"]').fill("Benoit");
     await friend.getByRole("button", { name: "Join table" }).click();
-    for (const lobby of [friend, page]) await expect(lobby.locator("section.lobby .seat:not(.empty)")).toHaveCount(2);
+    for (const lobby of [friend, page]) await expect(lobby.locator(".felt .seat:not(.empty)")).toHaveCount(2);
   } finally {
     await context.close();
   }

@@ -1,10 +1,10 @@
 <script lang="ts">
-  // The online lobby (US-121): the invitation code to copy or share, the seats (sit in an empty one), the owner's friends to
+  // The online lobby (US-121): the invitation code to copy or share, the owner's friends to
   // invite (US-070), the table's rules for the owner (timer, announcements, spectators, tout-atout, target), the summary,
   // and ready, start, start with bots, or leave a public table while it looks for players.
-  import { Check, Copy, Link2, QrCode as QrIcon, Share2, UserPlus, Bot, Wifi, WifiOff } from "@lucide/svelte";
+  import { Check, Copy, Link2, QrCode as QrIcon, Share2, UserPlus, Bot } from "@lucide/svelte";
   import { fly } from "$lib/ui/motion";
-  import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
+  import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { friends, inviteFriend } from "$lib/stores/friends.svelte";
   import { inviteLinkUrl } from "$lib/models/small";
   import { CLASSIC_RULES, isMoroccanRules, MOROCCAN_RULES, targetsOf } from "$lib/models/setup-form";
@@ -13,7 +13,6 @@
   import Segmented from "$lib/ui/Segmented.svelte";
   import QrCode from "$lib/ui/QrCode.svelte";
   import Sheet from "$lib/ui/Sheet.svelte";
-  import Avatar from "$lib/avatars/Avatar.svelte";
   import type { TableGame } from "./game.svelte";
   import type { ClassicRules, KlaverjasRules, PilottaRules } from "$lib/api/types";
 
@@ -107,31 +106,6 @@
     </div>
   </Sheet>
 
-  <div class="seats" aria-label={t("Seats")}>
-    {#each model.seats as seat (seat.position)}
-      {@const side = seat.team === null ? (seat.you ? 0 : 1) : seat.position % 2}
-      <div class="seat" class:empty={seat.empty} class:you={seat.you} data-team={side}>
-        <small class="team">{seat.team === null ? t("Player {0}", seat.position + 1) : t(seat.team)}</small>
-        {#if seat.empty}
-          <span class="placeholder" aria-hidden="true">?</span>
-          <strong>{t("Empty seat")}</strong>
-          {#if seat.canSit}
-            <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
-          {/if}
-        {:else}
-          <Avatar name={seat.name} avatar={seat.avatar ?? (seat.you ? settings.avatar : null)} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
-          <strong>{seat.you ? t("{0} (you)", playerName(seat.name)) : playerName(seat.name)}</strong>
-          <span class="state" class:ready={seat.ready || seat.type === "BOT"}>
-            {#if seat.type === "BOT"}<Bot size={12} aria-hidden="true" />{t("Ready")}{:else}
-              {#if seat.connection === "connected"}<Wifi size={12} aria-hidden="true" />{:else}<WifiOff size={12} aria-hidden="true" />{/if}
-              {t(seat.ready ? "Ready" : "Waiting")} · {t(seat.connection === "bot" ? "Bot takeover" : seat.connection === "disconnected" ? "Disconnected" : "Connected")}
-            {/if}
-          </span>
-        {/if}
-      </div>
-    {/each}
-  </div>
-
   {#if model.publicWaiting}<p class="wait" role="status">{lobby.countdown}</p>{/if}
 
   {#if onlineFriends.length}
@@ -203,13 +177,8 @@
 
 <style>
   .lobby {
-    position: absolute;
+    position: relative;
     z-index: 20;
-    inset-inline-start: max(0.5rem, env(safe-area-inset-left));
-    inset-inline-end: max(0.5rem, env(safe-area-inset-right));
-    bottom: max(0.5rem, env(safe-area-inset-bottom));
-    max-height: calc(100% - 7rem);
-    overflow-y: auto;
     display: grid;
     gap: 0.9rem;
     padding: 1.1rem;
@@ -218,11 +187,9 @@
   }
   @media (min-width: 720px) {
     .lobby {
-      left: 50%;
-      right: auto;
-      translate: -50% 0;
-      width: min(36rem, calc(100% - 2rem));
-      bottom: 1.5rem;
+      justify-self: center;
+      width: min(36rem, 100%);
+      margin-bottom: 1rem;
     }
   }
   h2 {
@@ -268,75 +235,6 @@
   }
   .qr h2 {
     padding-inline: 2.5rem;
-  }
-  .seats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-  }
-  .seat {
-    display: grid;
-    justify-items: center;
-    gap: 0.25rem;
-    padding: 0.7rem 0.5rem;
-    border-radius: 1.1rem;
-    text-align: center;
-    background: rgb(255 255 255 / 0.05);
-    border: 1px solid rgb(255 255 255 / 0.08);
-    --team: var(--color-violet-400);
-  }
-  .seat[data-team="0"] {
-    --team: var(--color-honey-400);
-  }
-  .seat.you {
-    border-color: var(--team);
-    background: color-mix(in srgb, var(--team) 10%, transparent);
-  }
-  .seat.empty {
-    border-style: dashed;
-  }
-  .team {
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--team);
-  }
-  .seat strong {
-    font-size: 0.88rem;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .placeholder {
-    display: grid;
-    place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    border-radius: 50%;
-    color: var(--color-faint);
-    border: 1.5px dashed rgb(255 255 255 / 0.2);
-  }
-  .state {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-size: 0.7rem;
-    color: var(--color-faint);
-  }
-  .state.ready {
-    color: var(--color-mint-400);
-  }
-  .sit {
-    margin-top: 0.15rem;
-    min-height: 2.75rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 99px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #1b1203;
-    background: var(--color-honey-400);
   }
   .wait {
     color: var(--color-honey-300);

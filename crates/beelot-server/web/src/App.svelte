@@ -107,7 +107,7 @@
 
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
 <Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} />
-{#if current.view !== "home" && !settingUp}
+{#if current.view !== "home" && current.view !== "table" && !settingUp}
   <AccountButton />
 {/if}
 

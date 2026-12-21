@@ -22,6 +22,7 @@
   import Hand from "./Hand.svelte";
   import AuctionPanel from "./AuctionPanel.svelte";
   import LobbyPanel from "./LobbyPanel.svelte";
+  import LobbySeat from "./LobbySeat.svelte";
   import RoundResult from "./RoundResult.svelte";
   import MatchEnd from "./MatchEnd.svelte";
   import RoundReview from "./RoundReview.svelte";
@@ -76,12 +77,19 @@
 
   <div class="felt" bind:this={felt} aria-label={t(game.seatCount === 2 ? "Two-player card table" : game.seatCount === 3 ? "Three-player card table" : "Four-player card table")}>
     <div class="ring" aria-hidden="true"></div>
-    {#each placements as placement (placement)}
-      {@const seat = seatAt(placement)}
-      {#if seat && seat.name}
-        <div class="seat-slot {placement}"><Seat {game} {seat} {placement} /></div>
-      {/if}
-    {/each}
+    {#if game.stage === "lobby" && game.lobby}
+      <!-- The lobby is the table: its seats are on the felt, two by two, and the felt takes the height they need. -->
+      {#each game.lobby.model.seats as seat (seat.position)}
+        <div class="lobby-slot"><LobbySeat {game} {seat} /></div>
+      {/each}
+    {:else}
+      {#each placements as placement (placement)}
+        {@const seat = seatAt(placement)}
+        {#if seat && seat.name}
+          <div class="seat-slot {placement}"><Seat {game} {seat} {placement} /></div>
+        {/if}
+      {/each}
+    {/if}
 
     <div class="centre" bind:this={game.anchors.centre}>
       {#if game.stage === "play"}
@@ -99,9 +107,6 @@
         <div class="upturned-card" aria-hidden="true">
           <PlayingCard card={game.snapshot.differenzler.trumpCard} />
         </div>
-      {/if}
-      {#if game.stage === "lobby"}
-        <div class="lobby-art" aria-hidden="true"><Bee size="4rem" /></div>
       {/if}
     </div>
 
@@ -134,7 +139,7 @@
     <Reactions {game} />
   </div>
 
-  <div class="bottom">
+  <div class="stage-bottom">
     {#if game.tutorial}
       <CoachPanel {game} />
     {/if}
@@ -166,12 +171,13 @@
       {@const me = game.seats[game.viewer]}
       {#if me}<div class="me"><Seat {game} seat={me} placement="bottom" /></div>{/if}
     {/if}
+    {#if game.stage === "lobby" && game.lobby}
+      <!-- Under the felt, not over it: the seats stay in view while the code, the rules and Start are read. -->
+      <LobbyPanel {game} />
+    {/if}
     <Hand {game} />
   </div>
 
-  {#if game.stage === "lobby" && game.lobby}
-    <LobbyPanel {game} />
-  {/if}
   {#if game.round && game.stage === "play"}
     <RoundResult {game} />
   {/if}
@@ -333,6 +339,30 @@
     height: calc(var(--trick-cw) * 1.4 * 2.1);
     z-index: 4;
   }
+  /* The lobby (US-270) has no trick and no hand: the felt is the seats, two by two, and takes the height they need; the sheet under it
+     takes the rest of the screen and scrolls inside. */
+  .table-screen[data-stage="lobby"] {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .table-screen[data-stage="lobby"] .felt {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    align-content: center;
+    gap: 0.6rem 0.5rem;
+    padding: 0.9rem 0.5rem;
+    width: min(100%, 36rem);
+    margin-inline: auto;
+    border-radius: 2.25rem;
+  }
+  .table-screen[data-stage="lobby"] .centre,
+  .table-screen[data-stage="lobby"] .stage-bottom :global(.hand) {
+    display: none;
+  }
+  .table-screen[data-stage="lobby"] .stage-bottom {
+    min-height: 0;
+    overflow-y: auto;
+  }
   .upturned-card {
     position: absolute;
     left: 50%;
@@ -361,13 +391,6 @@
     .trick-count {
       display: block;
     }
-  }
-  .lobby-art {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    opacity: 0.6;
   }
   .bot-line {
     position: absolute;
@@ -470,7 +493,7 @@
     border-color: rgb(255 194 46 / 0.5);
     color: var(--color-honey-200);
   }
-  .bottom {
+  .stage-bottom {
     position: relative;
     display: grid;
     gap: 0.3rem;
@@ -583,7 +606,7 @@
       /* The height of the fan that lies over the felt: what the trick must leave free at the bottom of it. */
       --fan-room: calc(var(--hand-cw) * 1.4 + 0.9rem);
     }
-    .bottom {
+    .stage-bottom {
       position: absolute;
       inset-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
       bottom: 0;
@@ -591,15 +614,39 @@
       pointer-events: none;
     }
     /* The row of chips is a full-width box: only its chips take the touch, so the reactions button under its right end stays reachable. */
-    .bottom > :global(*) {
+    .stage-bottom > :global(*) {
       pointer-events: auto;
     }
-    .bottom :global(.chips-slot),
-    .bottom :global(.chips) {
+    .stage-bottom :global(.chips-slot),
+    .stage-bottom :global(.chips) {
       pointer-events: none;
     }
-    .bottom :global(.chips > *) {
+    .stage-bottom :global(.chips > *) {
       pointer-events: auto;
+    }
+    /* The lobby (US-270) has no hand: its sheet takes a column of its own beside the felt, so that the four seats stay in view. */
+    .table-screen[data-stage="lobby"] {
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(24rem, 46vw));
+      column-gap: 0.5rem;
+    }
+    .table-screen[data-stage="lobby"] > :global(.top) {
+      grid-column: 1 / -1;
+    }
+    .table-screen[data-stage="lobby"] .stage-bottom {
+      position: relative;
+      inset: auto;
+      grid-column: 2;
+      grid-row: 2;
+      align-self: stretch;
+      min-height: 0;
+      overflow-y: auto;
+      margin-block: 0.4rem;
+      pointer-events: auto;
+    }
+    .table-screen[data-stage="lobby"] .felt {
+      grid-column: 1;
+      grid-row: 2;
     }
     /* The trick is centred between the top seat (3.4rem) and the fan, which is laid over the lower edge of the felt. */
     .centre {
