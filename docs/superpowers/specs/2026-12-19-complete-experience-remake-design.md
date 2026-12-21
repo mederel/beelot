@@ -77,13 +77,13 @@ Daily is the fifth tab for now; task-based usability compares it with a Daily ca
 
 One classified, language-neutral manifest at `web/src/lib/models/route-manifest.json` is consumed by the Rust server, TypeScript router and contract tests. Entries distinguish generic SPA pages, the existing invite-handler + SPA flow, server compatibility redirects, and server-only landing/admin/asset routes; redirect and server-only entries never enter the generic SPA path set or shadow their handlers. Router registration, ETag computation and table-preload classification all consume explicit manifest metadata rather than path-substring checks. Existing addresses remain valid aliases; shared table, invite, friend and hand URLs keep their exact shapes.
 
-Manifest tests classify client-only entries such as `/index.html` separately from Rust paths and keep `/join/{code}` solely on the existing invite-handler + client flow. Redirect-class entries are network-only in the service worker and never precached. The Phase 7 compatibility artifact specifically carries `/play/now → /play/bot` so rollback cannot strand a shared direct-deal link.
+Manifest tests classify client-only entries such as `/index.html` separately from Rust paths and keep `/join/{code}` solely on the existing invite-handler + client flow. Redirect-class entries are network-only in the service worker and never precached. The Phase 23.7 compatibility artifact specifically carries `/play/now → /play/bot` so rollback cannot strand a shared direct-deal link.
 
 | Destination | Canonical address | Existing addresses that keep working |
 | --- | --- | --- |
 | Play | `/` | `/index.html` |
 | Game library/setup | `/games` | `/play/bot`, `/play/local`, `/online/private/new` with mode preset |
-| Direct deal | `/play/now` | Additive public route in Phase 7; Phase 1 proves the controller from Home, and old landing CTAs remain setup aliases until migrated |
+| Direct deal | `/play/now` | Additive public route in Phase 23.7; Phase 23.1 proves the controller from Home, and old landing CTAs remain setup aliases until migrated |
 | Tables | `/tables` | `/online/private`, `/online/public` open the corresponding panel |
 | Daily | `/daily` | Existing Home and leaderboard cards deep-link here |
 | Progress | `/stats` = Overview (default), `/stats?panel=matches` = Matches, `/leaderboard` = Rankings | The three segments are links between these addresses; existing addresses render the corresponding panel directly |
@@ -91,7 +91,7 @@ Manifest tests classify client-only entries such as `/index.html` separately fro
 | Learn / Rules | `/tutorial`, `/rules` | Existing addresses open full destinations, not a generic redirect chain |
 | Table / Join / Friend / Hand | Existing parameterized paths | Byte-identical |
 
-Unknown document navigations produce a localized, branded 404 with Play, Learn, Docs and Retry actions; `app.rs` serves the SPA shell with HTTP 404 for HTML navigations while API and missing-asset paths keep their existing 404 behavior. In-SPA unknown paths no longer silently select Home. New routes are additive to the classified manifest and Android’s existing URL handling. Before each new canonical route is exposed, a compatibility release ships its legacy redirect/alias and becomes the rollback target—for example, Phase 0 ships `/games → /play/bot` before Phase 1 replaces it with the new library.
+Unknown document navigations produce a localized, branded 404 with Play, Learn, Docs and Retry actions; `app.rs` serves the SPA shell with HTTP 404 for HTML navigations while API and missing-asset paths keep their existing 404 behavior. In-SPA unknown paths no longer silently select Home. New routes are additive to the classified manifest and Android’s existing URL handling. Before each new canonical route is exposed, a compatibility release ships its legacy redirect/alias and becomes the rollback target—for example, Phase 23.0 ships `/games → /play/bot` before Phase 23.1 replaces it with the new library.
 
 ## 5. Player experience
 
@@ -190,7 +190,7 @@ The busy state of a primary action deals three cards where its label was. The [v
 
 ### Day and Night
 
-Light or dark is a second setting, independent of the theme key: **System** (default, `prefers-color-scheme`), **Day** or **Night**, stored in one additive local key, `beelot.color-scheme`. Every family and every theme key has both schemes, with its own felt tokens (the Night felt is darker and less saturated) and paper-white card faces. With System, CSS alone decides, so nothing flashes. A forced choice is applied before first paint by a small same-origin `/scheme.js`, with no inline script. This delivers US-255 (#583): Phase 1 ships Club Honey in both schemes, and Phase 6 the other families.
+Light or dark is a second setting, independent of the theme key: **System** (default, `prefers-color-scheme`), **Day** or **Night**, stored in one additive local key, `beelot.color-scheme`. Every family and every theme key has both schemes, with its own felt tokens (the Night felt is darker and less saturated) and paper-white card faces. With System, CSS alone decides, so nothing flashes. A forced choice is applied before first paint by a small same-origin `/scheme.js`, with no inline script. This delivers US-255 (#583): Phase 23.1 ships Club Honey in both schemes, and Phase 23.6 the other families.
 
 | Family | Expression | Shape and motion | Typography |
 | --- | --- | --- | --- |
@@ -212,7 +212,7 @@ Fraunces is self-hosted under SIL OFL 1.1 with Latin/Latin-ext subsets and loads
 | `ruby` | Hive Ruby | Hive | Earned; unchanged |
 | `gilded` | Hive Gold | Hive | Earned; unchanged |
 
-There is no storage migration and no second theme key; the Day/Night setting is an independent additive key. `beelot.theme`, unlock rules and music associations keep their keys and meaning. Settings groups the same seven swatches under three family headings. During Phases 1–5, `comic` maps to **Club Honey** in Day and Night, following the scheme setting, so players on the default key who use a dark OS stay dark, and the other six keys to a frozen **Legacy Night** compatibility expression: current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. This is not a fourth target family or a permanent old stylesheet; Phase 6 retires it. Phase 1 atomically updates `THEME_NAMES.comic` and all required dictionaries to the reviewed Club Honey label, and later renames land with their Phase 6 mappings. No key, unlock, music association or player selection is reset.
+There is no storage migration and no second theme key; the Day/Night setting is an independent additive key. `beelot.theme`, unlock rules and music associations keep their keys and meaning. Settings groups the same seven swatches under three family headings. During Phases 23.1–23.5, `comic` maps to **Club Honey** in Day and Night, following the scheme setting, so players on the default key who use a dark OS stay dark, and the other six keys to a frozen **Legacy Night** compatibility expression: current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. This is not a fourth target family or a permanent old stylesheet; Phase 23.6 retires it. Phase 23.1 atomically updates `THEME_NAMES.comic` and all required dictionaries to the reviewed Club Honey label, and later renames land with their Phase 23.6 mappings. No key, unlock, music association or player selection is reset.
 
 ### Shared accessibility and performance rules
 
@@ -280,7 +280,7 @@ Characterization tests cover the current controller before it is split. Local se
 
 ### Direct deal
 
-Phase 1 creates tables through the existing header-less `POST /api/tables`, unchanged. The client allows one request in flight per tap, keeps the existing 12s timeout and shows an inline Retry on the felt that creates a new table; it never resubmits automatically. A lost response can leave an unused table that idles out, as today.
+Phase 23.1 creates tables through the existing header-less `POST /api/tables`, unchanged. The client allows one request in flight per tap, keeps the existing 12s timeout and shows an inline Retry on the felt that creates a new table; it never resubmits automatically. A lost response can leave an unused table that idles out, as today.
 
 Idempotent creation (an `Idempotency-Key` header, migration `0021`, persistent intents, revocation markers and a post-migration rollback artifact) is **deferred** to US-269 (#710). Its complete design is kept in the [deferred specification](2026-12-20-idempotent-table-creation-design.md), to be resumed only if operational evidence or a later feature such as `/play/now` needs refresh recovery.
 
@@ -290,25 +290,27 @@ Each hub and the table have an error boundary. Typed network, validation, rate-l
 
 ## 9. Delivery phases
 
-| Phase | Deliverable | Exit evidence |
-| --- | --- | --- |
-| 0 · Foundation | Classified route manifest, legacy-route compatibility release, coverage matrix, tokens/primitives, characterization tests and baseline | Existing suites pass; baseline recorded; rollback target contains legacy aliases |
-| 1 · First game | Home, direct deal, library, two-step setup, action materials and Club Day/Night (US-255) | First-visit (per language)/returning/legacy-storage tests, single in-flight creation and Retry, scheme and no-flash tests, rollback to the Phase 0 artifact |
-| 2 · Table core | Unified lobby, auction and play | Unchanged contracts; every variant/device |
-| 3 · Match loop | Results, review, match end, replay, handoff and reconnect | Complete match/recovery journeys |
-| 4 · Social and learning | Tables, Daily and Learn | Invite, quick-match, leaver-wait, Daily and offline journeys |
-| 5 · Progress and Me | Stats, rankings, account, settings and privacy | Storage, unlock, guest, export/delete tests |
-| 6 · Three looks/assets | Club, Hive, Café, each in Day and Night; PWA/Android/OG | Seven keys × two schemes, ten languages, RTL and contrast matrix |
-| 7 · Public acquisition | Both marketing surfaces, landings, invites, `/play/now` and SEO | Deployment, metadata, link/privacy checks and public-route refresh/no-duplicate tests |
-| 8 · Docs/operators | Generated docs navigation/search and admin status | All 25 pages, no-JS reading, admin security tests |
+The phases continue the numbering of the product backlog and its `phase:N` labels, whose last phase before this program was 22: the foundation and the first game are Phase 23 (23.0 and 23.1, both delivered by US-268, #707), and the later phases are 23.2 to 23.8, the sub-phase being the remake phase number; a story is numbered 23.x.y within its sub-phase (the Stories column). Their stories are US-270 to US-286 (#715 to #731).
 
-Every slice includes its translations, tests, screenshots and documentation. The compatibility release with legacy aliases remains immediately deployable; a route-less older artifact is not a valid rollback target for newly shared links. Phase 1 adds no migration, so the Phase 0 server+static artifact is its rollback target. If the deferred idempotent creation is adopted later, its story brings its own post-migration rollback rule. Phases 1–5 retain Club Honey (Day and Night) for `comic` and Legacy Night for the other six keys. A slice does not ship if its coverage checklist regresses. Later slices receive their own implementation plans; this program document is not a substitute for them.
+| Phase | Deliverable | Exit evidence | Stories |
+| --- | --- | --- | --- |
+| 23.0 · Foundation | Classified route manifest, legacy-route compatibility release, coverage matrix, tokens/primitives, characterization tests and baseline | Existing suites pass; baseline recorded; rollback target contains legacy aliases | US-268 (#707) |
+| 23.1 · First game | Home, direct deal, library, two-step setup, action materials and Club Day/Night (US-255) | First-visit (per language)/returning/legacy-storage tests, single in-flight creation and Retry, scheme and no-flash tests, rollback to the Phase 23.0 artifact | US-268 (#707), US-269 (#710) |
+| 23.2 · Table core | Unified lobby, auction and play | Unchanged contracts; every variant/device | 23.2.1 US-270 (#715) |
+| 23.3 · Match loop | Results, review, match end, replay, handoff and reconnect | Complete match/recovery journeys | 23.3.1 US-271 (#716), 23.3.2 US-272 (#717) |
+| 23.4 · Social and learning | Tables, Daily and Learn | Invite, quick-match, leaver-wait, Daily and offline journeys | 23.4.1 US-273 (#718), 23.4.2 US-274 (#719), 23.4.3 US-275 (#720) |
+| 23.5 · Progress and Me | Stats, rankings, account, settings and privacy | Storage, unlock, guest, export/delete tests | 23.5.1 US-276 (#721), 23.5.2 US-277 (#722) |
+| 23.6 · Three looks/assets | Club, Hive, Café, each in Day and Night; PWA/Android/OG | Seven keys × two schemes, ten languages, RTL and contrast matrix | 23.6.1 US-278 (#723), 23.6.2 US-279 (#724), 23.6.3 US-280 (#725), 23.6.4 US-281 (#726) |
+| 23.7 · Public acquisition | Both marketing surfaces, landings, invites, `/play/now` and SEO | Deployment, metadata, link/privacy checks and public-route refresh/no-duplicate tests | 23.7.1 US-282 (#727), 23.7.2 US-283 (#728), 23.7.3 US-286 (#731) |
+| 23.8 · Docs/operators | Generated docs navigation/search and admin status | All 25 pages, no-JS reading, admin security tests | 23.8.1 US-284 (#729), 23.8.2 US-285 (#730) |
+
+Every slice includes its translations, tests, screenshots and documentation. The compatibility release with legacy aliases remains immediately deployable; a route-less older artifact is not a valid rollback target for newly shared links. Phase 23.1 adds no migration, so the Phase 23.0 server+static artifact is its rollback target. If the deferred idempotent creation is adopted later, its story brings its own post-migration rollback rule. Phases 23.1–23.5 retain Club Honey (Day and Night) for `comic` and Legacy Night for the other six keys. A slice does not ship if its coverage checklist regresses. Later slices receive their own implementation plans; this program document is not a substitute for them.
 
 ## 10. Measurement and privacy
 
 - **Product north star:** more eligible public-landing visits end in a first card, without sign-up. The intended ratio is first-card starts divided by eligible **server-rendered landing** views for the same bounded, named source. An eligible view would be a successful HTML `GET /{code}` with an HTML Accept header, excluding identified crawlers and prefetch requests.
 - **Current sources and their limits:** existing `http.server.request.duration` counts can be read by matched route/method/status, including successful `POST /api/tables` creations and a future `/play/now` route. `beelot.matches.started` counts matches **dealt**, not first cards. Current metrics have no eligible-landing denominator and no first-card numerator, and request counts alone cannot exclude every crawler/prefetch. Do not relabel them as those measures; until approved counters exist, report north-star conversion as **unavailable**.
-- **Privacy-approved future measurement:** eligible-landing and first-card counters, and any source label they require, ship disabled by default and only after a separate documented privacy review. Sources use a fixed allowlist such as `landing-en` or `pages`, never arbitrary query cardinality. With approval, `/play/now?source=…` can carry that non-personal label as memory-only table metadata until the first card or table removal; the metadata is never saved, exported or joined to a visitor identifier. Logs may contain only the bounded allowlisted label, never arbitrary query values or identifiers. Aggregate landing/deal/creation/first-card counters per named source produce aggregate ratios, not reconstructed user paths. Unknown values collapse to a bounded `other` label. The Phase 7 plan must name `app.rs::request_span` as the only tracing change site: it currently drops the entire query string for token safety, so any source field requires a structural allowlist parser for `/play/now`, never raw query logging.
+- **Privacy-approved future measurement:** eligible-landing and first-card counters, and any source label they require, ship disabled by default and only after a separate documented privacy review. Sources use a fixed allowlist such as `landing-en` or `pages`, never arbitrary query cardinality. With approval, `/play/now?source=…` can carry that non-personal label as memory-only table metadata until the first card or table removal; the metadata is never saved, exported or joined to a visitor identifier. Logs may contain only the bounded allowlisted label, never arbitrary query values or identifiers. Aggregate landing/deal/creation/first-card counters per named source produce aggregate ratios, not reconstructed user paths. Unknown values collapse to a bounded `other` label. The Phase 23.7 plan must name `app.rs::request_span` as the only tracing change site: it currently drops the entire query string for token safety, so any source field requires a structural allowlist parser for `/play/now`, never raw query logging.
 - **GitHub Pages:** its static host supplies no privacy-approved view denominator. Even if approved deal/first-card counts are reported separately, mark its conversion **not measured** rather than adding a vendor, pixel or fingerprint.
 - **Secondary loops and guardrails:** invite accepted, resume used, Daily started and rematch started; setup abandonment, time to first card, errors/reconnects, bundle size, Lighthouse and accessibility. Use existing operational data only for its actual meaning and task-based usability for journeys; mark an unavailable source unavailable rather than adding tracking.
 - **Success:** evaluate improvement only after a privacy-approved baseline exists, with no guardrail regression. Reports include absolute counts, rates and uncertainty; no unsupported numeric target is invented.
@@ -347,7 +349,7 @@ Additional acceptance matrices:
 | Program scope causes a big-bang rewrite | Nine vertical slices, per-slice coverage checklists, plans, a compatibility release with legacy aliases, and protocol work deferred until evidence needs it |
 | Direct deal double-submits or leaves an unused table after a lost response | One request in flight per tap and explicit Retry only; an unused table idles out as today. Idempotent creation is designed and deferred, to be resumed on evidence |
 | Setup/schema change strands players | Legacy setup and `beelot.bot-game` reads remain valid; additive setup-memory keys survive old-UI writes, and legacy last-setup writes remain rollback-readable |
-| Rollback strands a new link | Each canonical route gets a legacy redirect/alias before exposure; Phase 1 adds no migration, so the Phase 0 artifact remains its rollback target |
+| Rollback strands a new link | Each canonical route gets a legacy redirect/alias before exposure; Phase 23.1 adds no migration, so the Phase 23.0 artifact remains its rollback target |
 | Table refactor changes rules or reconnects | Frozen API/SSE/snapshots and characterization tests before controller separation |
 | Three looks or two schemes reduce contrast or performance | Token-pair tests per scheme, conditional font loading, budgets and device matrices |
 | Two public pipelines drift | Shared structured content plus parity/deployment tests |

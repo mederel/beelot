@@ -65,7 +65,7 @@ artifact. All of this protects one case: the response to `POST /api/tables` is l
   (`web/src/table/Hand.svelte`). Lift-then-confirm doubles the taps of every round for experienced players, the stated
   first audience. Keep a single tap as the default; offer "Confirm before playing" as a setting for players who misclick.
 - **The default theme turns light.** `comic` is today's dark Honey Night, labelled "Hive". The slice maps it to light
-  Club Honey in Phase 1, while the six other keys stay dark as Legacy Night. So every player who never opened Settings
+  Club Honey in Phase 23.1, while the six other keys stay dark as Legacy Night. So every player who never opened Settings
   (most players) gets a bright paper app overnight, and the label "Hive" moves to `midnight`. The scheme setting in §5
   solves this: Club follows the system's light or dark setting.
 - **First-visit game.** The spec deals Classic Belote to every first visitor. The server landings already promise each
@@ -119,8 +119,8 @@ independent setting next to the look:
   same-origin `/scheme.js` loaded synchronously in `<head>`; the CSP allows it without `unsafe-inline`.
 - **Felt.** Each family defines its felt tokens per scheme: the Night felt is darker and less saturated, and card faces
   keep their paper white. The contrast matrix becomes 7 keys × 2 schemes.
-- **Phasing.** Club Day and Club Night ship in Phase 1, which closes US-255 for the default key and removes the
-  light-overnight problem in §3. Phase 6 gives Hive and Café both schemes.
+- **Phasing.** Club Day and Club Night ship in Phase 23.1, which closes US-255 for the default key and removes the
+  light-overnight problem in §3. Phase 23.6 gives Hive and Café both schemes.
 
 The pull request that delivers it should say `Closes #583` and add the scheme to the layout checks.
 

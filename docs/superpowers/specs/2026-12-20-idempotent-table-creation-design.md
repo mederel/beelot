@@ -6,7 +6,7 @@
 
 The protocol below lets an automatic retry or a page refresh recover the exact table and token after a lost `POST /api/tables` response, with no duplicate. The first-game funnel does not need it: a lost response leaves at worst an unused bot table or lobby that idles out, which is today's exposure too. US-268 ships direct deal with one in-flight request per tap, the existing 12-second timeout and an explicit Retry that creates a new table.
 
-Resume this work only with evidence: operational data showing lost creations, orphan tables or duplicate private lobbies causing real harm, or a later feature (such as Phase 7's public `/play/now`) whose review requires refresh recovery. The story must then re-check every reference below against the code of that time: §-references inside the extracted text point at this document, and "the slice" means the first-game slice as amended.
+Resume this work only with evidence: operational data showing lost creations, orphan tables or duplicate private lobbies causing real harm, or a later feature (such as Phase 23.7's public `/play/now`) whose review requires refresh recovery. The story must then re-check every reference below against the code of that time: §-references inside the extracted text point at this document, and "the slice" means the first-game slice as amended.
 
 ## 2. Direct-deal idempotency contract
 
@@ -165,8 +165,8 @@ At 24 hours the client clears/expires the local intent and never automatically s
 
 ## 4. Release and rollback (extracted from the slice's §9)
 
-1. **Phase 0 compatibility release:** ship the classified manifest work and `/games → /play/bot` with the current legacy UI. This pre-`0021` artifact is a rollback target only until the additive migration is applied.
+1. **Phase 23.0 compatibility release:** ship the classified manifest work and `/games → /play/bot` with the current legacy UI. This pre-`0021` artifact is a rollback target only until the additive migration is applied.
 2. **Additive backend compatibility release:** land migration `0021`, the reliable writer/intent store, restore/removal/retention jobs and `/api/version` fields with `BEELOT_IDEMPOTENT_TABLE_CREATION=false`, while continuing to ship the legacy static UI. Document the new configuration variable in `pages/docs/configuration.html`. This **post-`0021` server+static artifact becomes the mandatory rollback target** once the migration runs; its startup against an already-migrated database is a release gate. Header-less behavior is unchanged and a supplied idempotency header is rejected without creating a table.
 3. **UI slice:** enable the capability and release the new static UI only after every acceptance test and reviewed translation is ready. Retain the step-2 compatibility artifact immediately deployable.
 4. **Rollback:** redeploy the step-2 server and static artifact together with the capability disabled; never return to a pre-`0021` binary after migration. Fresh `no-store` capability reads make cached new clients fail closed to legacy Setup on a definitive refusal or preserved-intent explicit Retry on a transient read, and any header that nevertheless arrives is rejected. Active tables and saves remain valid. Intent rows are inert to creation/replay while disabled, but the retained nightly job continues the same 24h/48h aging rules; they are not erased or resurrected. A later re-enable uses fresh client intents after the definitive disabled response cleared automatic ones.
-5. **Phase 7:** expose `/play/now` only after this slice’s recovery evidence is accepted and its own compatibility artifact containing `/play/now → /play/bot` is deployable. Apply the same post-migration server+static rollback rule.
+5. **Phase 23.7:** expose `/play/now` only after this slice’s recovery evidence is accepted and its own compatibility artifact containing `/play/now → /play/bot` is deployable. Apply the same post-migration server+static rollback rule.
