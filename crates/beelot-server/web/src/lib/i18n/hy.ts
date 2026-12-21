@@ -86,6 +86,7 @@ export const hy: Dictionary = {
   "The auction is over": "Աճուրդն ավարտվեց",
   "Menu": "Ընտրացանկ",
   "Take {0}": "Վերցնել {0}",
+  "Highest bid": "Ամենաբարձր հայտը",
   "Pass: the next player may take the card.": "Պաս․ հաջորդ խաղացողը կարող է վերցնել քարտը։",
   "Pass: if all four players pass, the cards are dealt again.": "Պաս․ եթե չորս խաղացողներն էլ պաս ասեն, քարտերը նորից կբաժանվեն։",
   "Pass: you make no bid. If all four players pass, the cards are dealt again.": "Պաս․ դու հայտ չես անում։ Եթե չորս խաղացողներն էլ պաս ասեն, քարտերը նորից կբաժանվեն։",

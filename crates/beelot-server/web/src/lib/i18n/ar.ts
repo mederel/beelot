@@ -91,6 +91,7 @@ export const ar: Dictionary = {
   "The auction is over": "انتهت المزايدة",
   "Menu": "القائمة",
   "Take {0}": "خذ {0}",
+  "Highest bid": "أعلى مزايدة",
   "Pass: the next player may take the card.": "تجوز: اللاعب التالي قد يأخذ البطاقة.",
   "Pass: if all four players pass, the cards are dealt again.": "تجوز: إذا تجوز اللاعبون الأربعة جميعًا، يُعاد توزيع البطاقات.",
   "Pass: you make no bid. If all four players pass, the cards are dealt again.": "تجوز: لا تعلن شيئًا. إذا تجوز اللاعبون الأربعة جميعًا، يُعاد توزيع البطاقات.",

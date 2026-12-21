@@ -7,7 +7,7 @@ import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectSc
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout, findLayoutViolations, describe } from "./layout";
-import { expectLobbySeatsVisible, TABLE } from "./table-layout";
+import { expectAuctionSheet, expectLobbySeatsVisible, TABLE } from "./table-layout";
 import { serveApi, TABLE_ID } from "./mock";
 import { findTextFaults, LARGEST_SCORE, LONG_CODE, LONG_CREW_NAME, LONG_NAMES, MAX_NAME_LENGTH, worstCase } from "./extremes";
 
@@ -64,18 +64,21 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Classic auction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Classic auction in ${language}`);
       const contree = worstCase("contree_bidding");
       Object.assign(contree.bidding, { coincheAllowed: true, highestBidder: LONG_NAMES[1], highestBid: 110, highestBidSuit: "HEARTS" });
       await serveApi(page, { table: contree });
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Contrée auction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Contrée auction in ${language}`);
       const bulgarian = worstCase("contree_bidding");
       Object.assign(bulgarian.bidding, { variant: "BULGARIAN", coincheAllowed: false, highestBidder: LONG_NAMES[1], highestBid: 3, highestBidSuit: "HEARTS" });
       await serveApi(page, { table: bulgarian });
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Bulgarian Belot auction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Bulgarian Belot auction in ${language}`);
       // Bazar Blot (US-216): eighteen values, the four suits and no trumps, and contra; then, after a contra, pass and recontra.
       const open = worstCase("contree_bidding");
       Object.assign(open.bidding, { variant: "BAZAR_BLOT", coincheAllowed: true, highestBidder: LONG_NAMES[1], highestBid: 9, highestBidSuit: "HEARTS" });
@@ -83,6 +86,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Bazar Blot auction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Bazar Blot auction in ${language}`);
       const bazar = worstCase("contree_bidding");
       Object.assign(bazar.bidding, {
         variant: "BAZAR_BLOT",
@@ -97,6 +101,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Bazar Blot auction after a contra in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Bazar Blot auction after a contra in ${language}`);
       // Pilotta (US-217): eighteen values and the four suits, and the double; then, at the Greek ladder's third step, pass
       // and the fourth vida, the longest name of a step.
       const pilotta = worstCase("contree_bidding");
@@ -105,6 +110,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Pilotta auction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Pilotta auction in ${language}`);
       const vida = worstCase("contree_bidding");
       Object.assign(vida.bidding, {
         variant: "PILOTTA",
@@ -121,6 +127,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("section.auction")).toBeVisible();
       await expectFits(page, `the Pilotta auction at the third vida in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Pilotta auction at the third vida in ${language}`);
       // Schieber (US-220): the six modes with their multipliers and Schieben.
       const schieber = worstCase("classic_auction_round_2");
       Object.assign(schieber.bidding, { variant: "SCHIEBER", round: 1, upturnedCard: null });
@@ -129,12 +136,14 @@ for (const language of LANGUAGES) {
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("button.mode")).toHaveCount(6);
       await expectFits(page, `the Schieber choice in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Schieber choice in ${language}`);
       // Coiffeur (US-221): the ten cells, then a joker's ten contracts.
       const coiffeur = coiffeurChoice(worstCase("classic_auction_round_2"), ["SLALOM", "GUSTAV", "JOKER1", "JOKER2"]);
       await serveApi(page, { table: coiffeur });
       await page.goto(`/play/bot/bidding/${TABLE_ID}`, { waitUntil: "networkidle" });
       await expect(page.locator("[data-multiplier]")).toHaveCount(10);
       await expectFits(page, `the Coiffeur choice in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Coiffeur choice in ${language}`);
       await page.locator('button[data-choice="JOKER1"]').click();
       await expect(page.locator("[data-play]")).toHaveCount(10);
       await expectFits(page, `the joker's contract in ${language}`, TABLE);
@@ -149,6 +158,7 @@ for (const language of LANGUAGES) {
       await expect(page.locator("section.auction input")).toBeVisible();
       await expectScoresClear(page);
       await expectFits(page, `the Differenzler prediction in ${language}`, TABLE);
+      await expectAuctionSheet(page, `the Differenzler prediction in ${language}`);
       await open(differenzlerTrick(worstCase("trick_under_review"), 4, true), `/online/private/table/${TABLE_ID}`);
       await expect(page.locator(".hand .hand-card")).toHaveCount(9);
       await expectScoresClear(page);

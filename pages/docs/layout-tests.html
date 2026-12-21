@@ -215,6 +215,10 @@ on a phone on its side, and scrolls inside. <code>expectLobbySeatsVisible</code>
 four layout checks, that every seat is inside the screen, that none lies under the sheet and that no two overlap; the key screens
 call it for the owner's, the guest's and the Arabic lobby, and the long-code case of <code>e2e/extremes.spec.ts</code> in every language.</p>
 
+<p>The auction is a sheet above the hand: <code>expectAuctionSheet</code> (<code>e2e/table-layout.ts</code>) checks that it ends above
+the hand's cards, that the call holding the contract is marked in its history (<code>aria-current</code>) and that every shut choice
+is struck through and points to the line that says why. The key screens call it for the Classic, Bela and Contrée auctions.</p>
+
 <h2 id="landscape">The landscape table</h2>
 <p>A phone on its side gets a table layout of its own: one bar for the scores and the status, the felt down to the bottom
 margin and the hand fanned over its lower edge. It is the same markup under other CSS, switched on by one media condition,
