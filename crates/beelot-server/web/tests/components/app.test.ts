@@ -196,7 +196,12 @@ test("Home has no floating account button, and another page keeps it", async () 
 });
 
 test("a table has no floating account button and no tab bar", async () => {
-  const target = await show("/online/private/table/T1", "en");
+  // The table never answers: it stays on its loading stage instead of leaving for the crew page.
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) => (String(url).startsWith("/api/tables") ? new Promise<Response>(() => {}) : Promise.resolve(guest(String(url)))))
+  );
+  const target = await show("/play/bot/game/T1", "en");
   const { account } = await import("$lib/stores/account.svelte");
   await vi.waitFor(() => assert.ok(account.loaded));
   assert.ok(target.querySelector(".shell.at-table"), "not at a table");
