@@ -85,6 +85,7 @@ export const it: Dictionary = {
   "The auction is over": "L'asta è finita",
   "Menu": "Menu",
   "Take {0}": "Prendi {0}",
+  "Highest bid": "Offerta più alta",
   "Pass: the next player may take the card.": "Passo: il giocatore successivo può prendere la carta.",
   "Pass: if all four players pass, the cards are dealt again.": "Passo: se tutti e quattro passano, si ridistribuisce.",
   "Pass: you make no bid. If all four players pass, the cards are dealt again.": "Passo: non dichiari nulla. Se tutti e quattro passano, si ridistribuisce.",

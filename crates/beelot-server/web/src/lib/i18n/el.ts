@@ -87,6 +87,7 @@ export const el: Dictionary = {
   "The auction is over": "Η δημοπρασία τελείωσε",
   "Menu": "Μενού",
   "Take {0}": "Πάρε {0}",
+  "Highest bid": "Υψηλότερη προσφορά",
   "Pass: the next player may take the card.": "Πάσο: ο επόμενος παίκτης μπορεί να πάρει το φύλλο.",
   "Pass: if all four players pass, the cards are dealt again.": "Πάσο: αν πουν πάσο και οι τέσσερις, τα φύλλα μοιράζονται ξανά.",
   "Pass: you make no bid. If all four players pass, the cards are dealt again.": "Πάσο: δεν κάνεις δήλωση. Αν πουν πάσο και οι τέσσερις, τα φύλλα μοιράζονται ξανά.",

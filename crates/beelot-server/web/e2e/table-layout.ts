@@ -70,3 +70,38 @@ export async function expectLobbySeatsVisible(page: Page, step: string): Promise
   });
   expect(faults, `${step}: the lobby's seats`).toEqual([]);
 }
+
+/**
+ * The auction is a sheet over the table that keeps the hand in view (US-270): the sheet ends above the hand's cards, the current high
+ * bid is marked in its history (`aria-current`), and a choice that is shut is struck through and points to the line that says why.
+ */
+export async function expectAuctionSheet(page: Page, step: string, expected: { highBid: boolean; shut: boolean } = { highBid: false, shut: false }): Promise<void> {
+  const state = await page.evaluate(() => {
+    const sheet = document.querySelector("section.auction")?.getBoundingClientRect();
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".hand .hand-card")).map((card) => card.getBoundingClientRect());
+    const top = cards.length ? Math.min(...cards.map((box) => box.top)) : null;
+    const high = document.querySelectorAll('section.auction .history [aria-current="true"]');
+    const shut = Array.from(document.querySelectorAll<HTMLInputElement>("section.auction input:disabled"));
+    return {
+      sheetBottom: sheet?.bottom ?? null,
+      handTop: top,
+      highBids: high.length,
+      shut: shut.length,
+      struck: shut.filter(
+        (input) =>
+          getComputedStyle(input.parentElement!).textDecorationLine.includes("line-through") ||
+          getComputedStyle(input.parentElement!, "::after").content !== "none" ||
+          getComputedStyle(input.parentElement!, "::after").content !== "none"
+      ).length,
+      described: shut.filter((input) => input.getAttribute("aria-describedby") === "auction-reason").length
+    };
+  });
+  expect(state.sheetBottom, `${step}: the sheet is shown`).not.toBeNull();
+  expect(state.handTop, `${step}: the hand is shown`).not.toBeNull();
+  expect(state.sheetBottom!, `${step}: the sheet ends above the hand's cards`).toBeLessThanOrEqual(state.handTop! + 1);
+  expect(state.highBids, `${step}: at most one call holds the contract`).toBeLessThanOrEqual(1);
+  if (expected.highBid) expect(state.highBids, `${step}: the call that holds the contract is marked`).toBe(1);
+  if (expected.shut) expect(state.shut, `${step}: some choice is shut`).toBeGreaterThan(0);
+  expect(state.struck, `${step}: every shut choice is struck through`).toBe(state.shut);
+  expect(state.described, `${step}: every shut choice points to its reason`).toBe(state.shut);
+}

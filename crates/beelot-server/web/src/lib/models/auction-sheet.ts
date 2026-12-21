@@ -3,6 +3,14 @@
 import type { Bidding, Call, CoiffeurCell } from "$lib/api/types";
 import { COIFFEUR_CELLS } from "./coiffeur";
 
+// The calls that set the contract: a bid, the trump taken or named, kaput, the cell Coiffeur's chooser fills.
+const CONTRACT_CALLS = new Set(["call-bid", "call-trump", "call-kaput", "call-coiffeur"]);
+
+// Where the current high bid stands in the history (US-270): the last call that sets the contract, or -1 while nobody has bid.
+export function highBidIndex(history: Call[]): number {
+  return history.findLastIndex((entry) => entry.callCode !== null && entry.callCode !== undefined && CONTRACT_CALLS.has(entry.callCode.code));
+}
+
 export const BID_VALUES = [80, 90, 100, 110, 120, 130, 140, 150, 160];
 // Bazar Blot (US-216): a number of tens from 8 to 24, and 25 for kaput, the bid of every trick.
 export const KAPUT_BID = 25;

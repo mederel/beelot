@@ -11,7 +11,7 @@
   import Suit from "$lib/cards/Suit.svelte";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import ChoosingPanel from "./ChoosingPanel.svelte";
-  import { GAME_RANKS } from "$lib/models/auction-sheet";
+  import { GAME_RANKS, highBidIndex } from "$lib/models/auction-sheet";
   import CoiffeurPanel from "./CoiffeurPanel.svelte";
   import PredictionPanel from "./PredictionPanel.svelte";
   import type { TableGame } from "./game.svelte";
@@ -50,6 +50,7 @@
   // Pilotta's eighteen values sit the same way, its four suits in the usual row (US-217).
   const sixValues = $derived(auction.bidding.variant === "BAZAR_BLOT" || auction.bidding.variant === "PILOTTA");
   const bazar = $derived(auction.bidding.variant === "BAZAR_BLOT");
+  const highBid = $derived(highBidIndex(model.history));
   const title = $derived(model.titleSuit ? t(model.title, suitName(model.titleSuit)) : t(model.title));
 </script>
 
@@ -67,7 +68,7 @@
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <ol class="history" aria-label={t("Bidding so far")} tabindex="0">
         {#each model.history as entry, index (index)}
-          <li><span>{playerName(entry.playerName)}</span><SuitText text={localized(entry.callCode, entry.call ?? "")} symbolOnly /></li>
+          <li class:high={index === highBid} aria-current={index === highBid ? "true" : undefined}><span>{playerName(entry.playerName)}</span><SuitText text={localized(entry.callCode, entry.call ?? "")} symbolOnly />{#if index === highBid}<span class="visually-hidden">{t("Highest bid")}</span>{/if}</li>
         {/each}
       </ol>
     {/if}
@@ -76,7 +77,7 @@
       <div class="values" class:six={sixValues} role="radiogroup" aria-label={t("Contract value")}>
         {#each model.values as item (item.value)}
           <label class="value" class:checked={value === item.value}>
-            <input type="radio" name="auction-value" value={item.value} checked={value === item.value} disabled={item.disabled || disabled} onchange={() => (value = item.value)} />
+            <input type="radio" name="auction-value" value={item.value} checked={value === item.value} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onchange={() => (value = item.value)} />
             <span>{item.label ? t(item.label) : item.value}</span>
           </label>
         {/each}
@@ -87,7 +88,7 @@
       <div class="suits" class:six={bazar} role="radiogroup" aria-label={t("Trump suit")}>
         {#each model.suits as item (item.suit)}
           <label class="suit" class:checked={suit === item.suit} class:red={isRed(item.suit)} class:wide={item.suit === "NO_TRUMPS" || item.suit === "ALL_TRUMPS"}>
-            <input type="radio" name="auction-suit" value={item.suit} checked={suit === item.suit} disabled={item.disabled || disabled} onchange={() => (suit = item.suit)} />
+            <input type="radio" name="auction-suit" value={item.suit} checked={suit === item.suit} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onchange={() => (suit = item.suit)} />
             {#if item.suit === "NO_TRUMPS" || item.suit === "ALL_TRUMPS"}<span class="word">{contractName(item.suit)}</span>{:else}<Suit suit={item.suit} /><span class="visually-hidden">{contractName(item.suit)}</span>{/if}
           </label>
         {/each}
@@ -97,7 +98,7 @@
     {#if model.mode === "suit"}
       <div class="trumps">
         {#each model.suits as item (item.suit)}
-          <button type="button" class="trump" class:red={isRed(item.suit)} class:hinted={hintOn("trump", item.suit)} disabled={item.disabled || disabled} onclick={() => game.bid("trump", { suit: item.suit })}>
+          <button type="button" class="trump" class:red={isRed(item.suit)} class:hinted={hintOn("trump", item.suit)} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onclick={() => game.bid("trump", { suit: item.suit })}>
             <Suit suit={item.suit} /><span>{contractName(item.suit)}</span>
           </button>
         {/each}
@@ -196,6 +197,15 @@
     background: rgb(255 255 255 / 0.07);
     --suit-red: var(--color-suit-red-dark);
   }
+  /* The call that holds the contract: the one to beat. */
+  .history li.high {
+    color: #1b1203;
+    background: linear-gradient(180deg, var(--color-honey-300), var(--color-honey-500));
+    --suit-red: var(--color-suit-red-on-honey);
+  }
+  .history li.high span:first-child {
+    color: inherit;
+  }
   .history li span:first-child {
     color: var(--color-muted);
   }
@@ -221,8 +231,23 @@
   }
   .value:has(input:disabled),
   .suit:has(input:disabled) {
-    opacity: 0.3;
+    opacity: 0.45;
     cursor: not-allowed;
+  }
+  /* A choice that is shut is struck through: the line under the buttons says why. */
+  .value:has(input:disabled),
+  .suit:has(input:disabled),
+  .trump:disabled {
+    text-decoration: line-through 2px;
+  }
+  /* A suit is a drawing, which a text line does not strike: a slanted bar does. */
+  .suit:has(input:disabled)::after {
+    content: "";
+    position: absolute;
+    inset-inline: 20%;
+    top: 50%;
+    border-top: 2px solid;
+    rotate: -12deg;
   }
   .value.checked,
   .suit.checked {
@@ -290,7 +315,7 @@
     transform: scale(0.95);
   }
   .trump:disabled {
-    opacity: 0.3;
+    opacity: 0.45;
   }
   .trump :global(.suit) {
     width: 1.3rem;

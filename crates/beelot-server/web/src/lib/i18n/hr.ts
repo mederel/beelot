@@ -15,6 +15,7 @@ export const hr: Dictionary = {
   "Progress": "Napredak",
   "Me": "Ja",
   "Menu": "Izbornik",
+  "Highest bid": "Najviša licitacija",
   "Back": "Natrag",
 
   // Home

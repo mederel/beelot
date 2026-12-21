@@ -5,7 +5,7 @@
 import { tabs } from "../src/lib/models/routes";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
-import { expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
+import { expectAuctionSheet, expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
@@ -34,6 +34,7 @@ test.describe("the table", () => {
     await expect(page.locator("section.auction")).toBeVisible();
     await expect(page.locator(".hand")).toBeVisible();
     await expectLayout(page, "the Classic auction", TABLE);
+    await expectAuctionSheet(page, "the Classic auction");
   });
 
   test("the Contrée auction, with a value, a suit and the coinche", async ({ page }) => {
@@ -44,6 +45,7 @@ test.describe("the table", () => {
     await expect(page.locator("section.auction")).toBeVisible();
     await expect(page.getByRole("button", { name: /^Coinche/ })).toBeVisible();
     await expectLayout(page, "the Contrée auction with the coinche choice", TABLE);
+    await expectAuctionSheet(page, "the Contrée auction", { highBid: true, shut: true });
   });
 
   test("a Contrée bidding lesson: the coach over the auction, and why not another call", async ({ page }) => {
@@ -97,6 +99,7 @@ test.describe("the table", () => {
     await expect(page.locator("section.auction")).toBeVisible();
     await expect(page.locator("button.trump")).toHaveCount(4);
     await expectLayout(page, "the Bela auction", TABLE);
+    await expectAuctionSheet(page, "the Bela auction");
   });
 
   test("the Klaverjas auction, with the four suits and pass, the dealer bound to play", async ({ page }) => {

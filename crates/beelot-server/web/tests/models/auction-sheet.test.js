@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import { callsAfterOwn } from "$lib/models/auction-sheet";
 import assert from "node:assert/strict";
-import { auctionSheet, BID_VALUES, doubleStep, SUITS } from "$lib/models/auction-sheet";
+import { auctionSheet, BID_VALUES, doubleStep, highBidIndex, SUITS } from "$lib/models/auction-sheet";
 import { pilottaCallCode, pilottaMultiplier } from "$lib/models/pilotta";
 
 const contree = (extra) => ({
@@ -377,4 +377,50 @@ test("the partner the choice was pushed to must choose, and without multipliers 
   assert.ok(sheet.suits.every((item) => item.multiplier === null));
   assert.equal(sheet.title, "Your partner pushed: choose the trump");
   assert.ok(sheet.suits.every((item) => !item.disabled));
+});
+
+// The current high bid of the history (US-270): the last call that sets the contract, whatever the variant calls it.
+const entry = (code, params = {}) => ({ playerName: "P", call: code, callCode: { code, params } });
+
+test("the high bid is the last call that sets the contract", () => {
+  const history = [
+    entry("call-bid", { value: 90, trump: "HEARTS" }),
+    entry("call-pass"),
+    entry("call-bid", { value: 110, trump: "SPADES" }),
+    entry("call-pass"),
+    entry("call-coinche")
+  ];
+  assert.equal(highBidIndex(history), 2);
+});
+
+test("a history without a bid has no high bid", () => {
+  assert.equal(highBidIndex([]), -1);
+  assert.equal(highBidIndex([entry("call-pass"), entry("call-pass")]), -1);
+});
+
+test("every call that names a contract can be the high bid: take, kaput, Coiffeur's cell", () => {
+  for (const code of ["call-trump", "call-kaput", "call-coiffeur", "call-bid"]) assert.equal(highBidIndex([entry("call-pass"), entry(code)]), 1, code);
+});
+
+test("a contra, a double, a Vida, a schieben, a prediction or a pass is never the high bid", () => {
+  for (const code of [
+    "call-contra",
+    "call-recontra",
+    "call-double",
+    "call-redouble",
+    "call-vida",
+    "call-kontra-vida",
+    "call-third-vida",
+    "call-fourth-vida",
+    "call-schieben",
+    "call-prediction",
+    "call-pass",
+    "call-coinche"
+  ]) {
+    assert.equal(highBidIndex([entry(code)]), -1, code);
+  }
+});
+
+test("a call without a code is skipped", () => {
+  assert.equal(highBidIndex([{ playerName: "P", call: "90 Hearts", callCode: null }, entry("call-pass")]), -1);
 });
