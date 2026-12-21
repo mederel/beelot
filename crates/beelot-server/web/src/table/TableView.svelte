@@ -15,13 +15,14 @@
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import { setDeck } from "$lib/cards/faces.svelte";
   import { MOMENTS } from "$lib/models/moments";
-  import { TableGame } from "./game.svelte";
+  import { placementOf, TableGame } from "./game.svelte";
   import TableHeader from "./TableHeader.svelte";
   import Seat from "./Seat.svelte";
   import Trick from "./Trick.svelte";
   import Hand from "./Hand.svelte";
   import AuctionPanel from "./AuctionPanel.svelte";
   import LobbyPanel from "./LobbyPanel.svelte";
+  import LobbySeat from "./LobbySeat.svelte";
   import RoundResult from "./RoundResult.svelte";
   import MatchEnd from "./MatchEnd.svelte";
   import RoundReview from "./RoundReview.svelte";
@@ -76,12 +77,19 @@
 
   <div class="felt" bind:this={felt} aria-label={t(game.seatCount === 2 ? "Two-player card table" : game.seatCount === 3 ? "Three-player card table" : "Four-player card table")}>
     <div class="ring" aria-hidden="true"></div>
-    {#each placements as placement (placement)}
-      {@const seat = seatAt(placement)}
-      {#if seat && seat.name}
-        <div class="seat-slot {placement}"><Seat {game} {seat} {placement} /></div>
-      {/if}
-    {/each}
+    {#if game.stage === "lobby" && game.lobby}
+      <!-- The lobby is the table: its seats are where the game will put them, the viewer's own at the bottom. -->
+      {#each game.lobby.model.seats as seat (seat.position)}
+        <div class="seat-slot {placementOf(seat.position, game.viewer, game.lobby.model.seats.length)}"><LobbySeat {game} {seat} /></div>
+      {/each}
+    {:else}
+      {#each placements as placement (placement)}
+        {@const seat = seatAt(placement)}
+        {#if seat && seat.name}
+          <div class="seat-slot {placement}"><Seat {game} {seat} {placement} /></div>
+        {/if}
+      {/each}
+    {/if}
 
     <div class="centre" bind:this={game.anchors.centre}>
       {#if game.stage === "play"}
@@ -305,6 +313,11 @@
     top: 42%;
     left: 0.4rem;
     translate: 0 -50%;
+  }
+  .seat-slot.bottom {
+    bottom: 0.6rem;
+    left: 50%;
+    translate: -50% 0;
   }
   .seat-slot.right {
     top: 42%;
