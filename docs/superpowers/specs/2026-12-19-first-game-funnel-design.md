@@ -15,7 +15,7 @@ Custom:       / → Choose game → library → setup → create → table/lobby
 Failure:      pending creation → inline Retry on the felt → a new creation; one request in flight per tap
 ```
 
-This slice includes the minimal Phase 0 foundations it consumes and all of Phase 1:
+This slice includes the minimal Phase 23.0 foundations it consumes and all of Phase 23.1:
 
 - A classified route manifest shared by Rust, TypeScript and tests, plus HTML/API/asset-specific 404 behavior.
 - A **compatibility release** containing `/games → /play/bot`; it is the rollback target for the UI release (§9). A route-less older artifact is never a rollback target.
@@ -32,7 +32,7 @@ This slice includes the minimal Phase 0 foundations it consumes and all of Phase
 
 - Changes to game rules, bots, snapshots, SSE, scoring, account features, existing table-action semantics or resume-record write sites.
 - **Idempotent table creation** (the `Idempotency-Key` header, migration `0021`, intent records, the capability flag and the post-`0021` rollback artifact). It moved unchanged to the [deferred specification](2026-12-20-idempotent-table-creation-design.md), story US-269 (#710). This slice creates tables through the existing header-less `POST /api/tables`.
-- The external `/play/now` public landing route. Phase 7 adds it, with its own compatibility alias, using this slice’s proven controller.
+- The external `/play/now` public landing route. Phase 23.7 adds it, with its own compatibility alias, using this slice’s proven controller.
 - The full Tables, Daily, Progress, Me and Learn redesigns, the unified table renderer (including single-tap play with an optional confirmation, the auction sheet that never covers the hand, the tagged legal card and the stamped round result: program §5.3), Hive/Café rollout and their Day/Night schemes, public marketing and docs generation.
 - Clubs/tournaments UI, new analytics, accounts or backend synchronization of local preferences.
 - A permanent old/new dual frontend.
@@ -47,12 +47,12 @@ Create `crates/beelot-server/web/src/lib/models/route-manifest.json` as the lang
 | --- | --- | --- |
 | `spa` | Generic `index.html` route plus a client view | `/`, `/games`, `/friends/add/{code}`, `/hand/{token}`, existing table paths |
 | `invite` | Existing server OG/head injection followed by the client join view | `/join/{code}`; never added to the generic SPA path set or allowed to shadow `invite.rs` |
-| `redirect` | Server compatibility redirect to an existing route; never registered as a generic SPA view | Phase 0 `/games → /play/bot`; rollback-only Phase 7 `/play/now → /play/bot` |
+| `redirect` | Server compatibility redirect to an existing route; never registered as a generic SPA view | Phase 23.0 `/games → /play/bot`; rollback-only Phase 23.7 `/play/now → /play/bot` |
 | `server-only` | Server-rendered route excluded from generic SPA registration | Localized landings, `/admin/status`, assetlinks; these enter the manifest only with their own later slice |
 
 Rust router registration, `etags::compute` and table-preload classification consume the manifest. Table preload is explicit metadata, not the current `/bidding/`, `/game/` or `/table/` substring test. TypeScript builds `routeFor`/`isKnownRoute` from the same entries, and Rust/Vitest tests compare all consumers. Existing parameterized paths remain byte-identical.
 
-Manifest tests enumerate client-only entries such as `/index.html` separately from Rust server paths; `/join/{code}` remains only the existing invite handler plus client view, never a duplicate generic SPA registration. Redirect-class paths are network-only in the service worker and are never precached, so an offline shell cannot bypass a compatibility redirect. The Phase 7 compatibility artifact carries `/play/now → /play/bot` as its rollback redirect; this is distinct from existing landing CTAs that remain Setup aliases until their Phase 7 migration.
+Manifest tests enumerate client-only entries such as `/index.html` separately from Rust server paths; `/join/{code}` remains only the existing invite handler plus client view, never a duplicate generic SPA registration. Redirect-class paths are network-only in the service worker and are never precached, so an offline shell cannot bypass a compatibility redirect. The Phase 23.7 compatibility artifact carries `/play/now → /play/bot` as its rollback redirect; this is distinct from existing landing CTAs that remain Setup aliases until their Phase 23.7 migration.
 
 This slice adds `/games` and preserves every current alias with its mode preset. `/tables`, `/daily` and `/play/now` are not dead reserved routes; their own slices add them.
 
@@ -64,7 +64,7 @@ This slice adds `/games` and preserves every current alias with its mode preset.
 
 ### 2.3 Compatibility release and interim navigation
 
-Phase 0 first ships `/games` as a server redirect to `/play/bot` in a compatibility artifact that contains the current legacy UI. Phase 1 later replaces that redirect with the new library. Rolling back restores the redirect, so a newly shared `/games` link never lands on a route-less JSON 404. With no migration in this slice, the Phase 0 artifact stays a valid rollback target for the UI release. Route retirement is a separate decision. Before any public CTA uses `/play/now`, Phase 7 likewise ships a compatibility artifact containing `/play/now → /play/bot`; its direct-deal release replaces that redirect, and rollback restores it.
+Phase 23.0 first ships `/games` as a server redirect to `/play/bot` in a compatibility artifact that contains the current legacy UI. Phase 23.1 later replaces that redirect with the new library. Rolling back restores the redirect, so a newly shared `/games` link never lands on a route-less JSON 404. With no migration in this slice, the Phase 23.0 artifact stays a valid rollback target for the UI release. Route retirement is a separate decision. Before any public CTA uses `/play/now`, Phase 23.7 likewise ships a compatibility artifact containing `/play/now → /play/bot`; its direct-deal release replaces that redirect, and rollback restores it.
 
 Until their dedicated slices arrive, the five navigation items use these explicit interim hrefs:
 
@@ -92,7 +92,7 @@ pure models               setup validation · variant defaults · recent/favorit
 
 The design system imports no Play feature. Pure models import no Svelte or DOM API. Existing `createRequest`, variant option validation and target rules remain the single source for creation payloads. The old Setup Sheet is replaced rather than maintained as a second permanent implementation.
 
-Initial tokens cover semantic surface/ink/accent/felt colors, the action materials of §3.6, spacing, radii, focus, shadows and motion, each set per color scheme. During Phases 1–5, `comic` maps to **Club Honey** in Day and Night (§3.6) and the other six keys map to a frozen **Legacy Night** compatibility expression: the current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. Legacy Night is not a fourth target family and the old stylesheet is not retained as a second permanent implementation; Phase 6 retires it when the three target families arrive. Phase 1 atomically changes `THEME_NAMES.comic` and every required dictionary to the reviewed Club Honey label; other player-visible renames land atomically with their Phase 6 mapping. No theme key, unlock, music association or player selection is reset.
+Initial tokens cover semantic surface/ink/accent/felt colors, the action materials of §3.6, spacing, radii, focus, shadows and motion, each set per color scheme. During Phases 23.1–23.5, `comic` maps to **Club Honey** in Day and Night (§3.6) and the other six keys map to a frozen **Legacy Night** compatibility expression: the current dark Honey Night chrome plus each key’s existing felt/ring/card-back tokens, reproduced with the new semantic tokens. Legacy Night is not a fourth target family and the old stylesheet is not retained as a second permanent implementation; Phase 23.6 retires it when the three target families arrive. Phase 23.1 atomically changes `THEME_NAMES.comic` and every required dictionary to the reviewed Club Honey label; other player-visible renames land atomically with their Phase 23.6 mapping. No theme key, unlock, music association or player selection is reset.
 
 ## 3. Screen and state requirements
 
@@ -186,7 +186,7 @@ Focus is a 3px ring (ink in Day, white in Night) offset 3px and is never removed
 
 **Day and Night (US-255).** Light or dark is an independent setting from the theme key: **System** (default, following `prefers-color-scheme`), **Day** or **Night**, in Me → Settings beside the theme swatches.
 
-- Phase 1 gives `comic` (Club Honey) both schemes. The six other keys keep their dark Legacy Night expression until Phase 6 gives every family both schemes; for them the setting is shown but explains that their Day version arrives later.
+- Phase 23.1 gives `comic` (Club Honey) both schemes. The six other keys keep their dark Legacy Night expression until Phase 23.6 gives every family both schemes; for them the setting is shown but explains that their Day version arrives later.
 - The default theme therefore no longer turns every player’s app light: with System, a dark OS keeps Club Honey dark.
 - Each scheme defines its own felt tokens: the Night felt is darker and less saturated, with a dimmer rail, and card faces keep their paper white so card contrast holds.
 - No flash of the wrong scheme and no inline script: with System, CSS media queries alone decide. A forced Day or Night is applied before first paint by a small same-origin `/scheme.js` loaded synchronously in `<head>` before the stylesheet, which the CSP already allows.
@@ -270,7 +270,7 @@ The [deferred specification](2026-12-20-idempotent-table-creation-design.md) kee
 No new analytics ships in this slice, and no conversion counter is enabled by default.
 
 - Existing operational OpenTelemetry can provide bounded route/method/status request counts, including successful `POST /api/tables` creations and later `/play/now` requests. `beelot.matches.started` counts matches **dealt**, not first cards. These sources must not be relabelled as eligible landing views or first-card starts.
-- The eligible server-landing denominator and first-card numerator do not currently exist. They remain **unavailable** until their Phase 7 aggregate counters pass the separate privacy review; the north-star conversion baseline is therefore reported as unavailable rather than inferred from dealt matches or all landing requests.
+- The eligible server-landing denominator and first-card numerator do not currently exist. They remain **unavailable** until their Phase 23.7 aggregate counters pass the separate privacy review; the north-star conversion baseline is therefore reported as unavailable rather than inferred from dealt matches or all landing requests.
 - Record task-based usability baselines for first-visit, returning and custom-setup participants: completion, time to first card, setup abandonment, creation errors, retries and accessibility failures.
 - Include a first visit in each of the ten languages, checking that the language-picked game (§3.1.1) is the one the participant expected.
 - Compare Daily as the fifth navigation tab against a Daily card on Home, with the same tasks, and record which finds today’s deal faster; the interim tab ships until that evidence decides.
@@ -290,7 +290,7 @@ GitHub Pages has no privacy-approved static-view denominator; mark its conversio
 - Literal-key naming, unique-key lists, no key literals outside `storage.ts`, and EN/FR/NL privacy-policy parity for every additive key.
 - The first-visit game for each of the ten languages, Arabic’s Moroccan option, and that Recent or a legacy setup always wins over the language default.
 - `beelot.color-scheme` reads, writes and invalid values; System, Day and Night resolution with and without an OS dark request.
-- All seven theme keys: Phase 1–5 `comic` → Club Honey and the other six → Legacy Night; default remains `comic`; `beelot.theme`, unlocks and music associations are unchanged; `THEME_NAMES`/dictionary changes are atomic and parity-tested; no player is reset. Live OS Reduce Motion changes force/release Reduced correctly. Club Honey Day and Night both pass contrast for every material.
+- All seven theme keys: Phases 23.1–23.5 `comic` → Club Honey and the other six → Legacy Night; default remains `comic`; `beelot.theme`, unlocks and music associations are unchanged; `THEME_NAMES`/dictionary changes are atomic and parity-tested; no player is reset. Live OS Reduce Motion changes force/release Reduced correctly. Club Honey Day and Night both pass contrast for every material.
 
 ### Rust/API contracts
 
@@ -301,7 +301,7 @@ GitHub Pages has no privacy-approved static-view denominator; mark its conversio
 - Manifest parity among Rust router, ETags, preload metadata, TypeScript routes and tests for every current/new alias and parameterized path, with client-only `/index.html` and invite-handler `/join/{code}` classified without duplicate registration.
 - Redirect-class routes are network-only in the service worker. `/join/{code}` still uses `invite.rs` OG injection; landing/admin/assetlinks remain outside the generic path set.
 - Fresh unknown HTML navigation returns the localized shell with 404; API and missing assets keep their current 404s.
-- The Phase 0 `/games → /play/bot` compatibility artifact is a valid rollback target for the UI release (and Phase 7’s `/play/now → /play/bot` artifact for its own); restoring it never strands a shared link.
+- The Phase 23.0 `/games → /play/bot` compatibility artifact is a valid rollback target for the UI release (and Phase 23.7’s `/play/now → /play/bot` artifact for its own); restoring it never strands a shared link.
 - Interim Tables/Daily/Progress/Me hrefs are exactly those in §2.3.
 
 ### Browser and accessibility
@@ -320,7 +320,7 @@ GitHub Pages has no privacy-approved static-view denominator; mark its conversio
 
 ## 9. Release and rollback
 
-1. **Phase 0 compatibility release:** ship the classified manifest work and `/games → /play/bot` with the current legacy UI.
+1. **Phase 23.0 compatibility release:** ship the classified manifest work and `/games → /play/bot` with the current legacy UI.
 2. **UI release:** ship the new static UI, Club Day/Night and the scheme setting only after every acceptance test and reviewed translation is ready. The server changes only by the route manifest and the 404 behavior of §2.2; no migration and no configuration flag are added.
-3. **Rollback:** redeploy the Phase 0 server and static artifact together. Active tables and saves remain valid, the new additive storage keys are ignored by the legacy UI, and the legacy setup keys it reads were kept rollback-readable (§4.1).
-4. **Phase 7:** expose `/play/now` only with its own compatibility artifact containing `/play/now → /play/bot`. If the deferred idempotent creation is adopted before then, its own story brings back the post-migration rollback rule of the [deferred specification](2026-12-20-idempotent-table-creation-design.md).
+3. **Rollback:** redeploy the Phase 23.0 server and static artifact together. Active tables and saves remain valid, the new additive storage keys are ignored by the legacy UI, and the legacy setup keys it reads were kept rollback-readable (§4.1).
+4. **Phase 23.7:** expose `/play/now` only with its own compatibility artifact containing `/play/now → /play/bot`. If the deferred idempotent creation is adopted before then, its own story brings back the post-migration rollback rule of the [deferred specification](2026-12-20-idempotent-table-creation-design.md).
