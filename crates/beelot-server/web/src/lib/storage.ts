@@ -25,6 +25,8 @@ export const KEYS = {
   avatar: "beelot.avatar",
   reactionsEnabled: "beelot.reactions-enabled",
   botComments: "beelot.bot-comments",
+  // "Confirm before playing" (US-270): the first tap lifts a card and the second plays it; off by default, a single tap plays.
+  confirmPlay: "beelot.confirm-play",
   // Opt-in browser notifications (US-228): off until the player turns them on in Settings.
   notifications: "beelot.notifications",
   unlockedThemes: "beelot.unlocked-themes",

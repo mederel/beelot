@@ -4,6 +4,7 @@
   // glows (US-065). During a deal the cards turn face up as their packets land, then slide into order (US-140).
   import { t, cardName } from "$lib/i18n/i18n.svelte";
   import { settings } from "$lib/stores/settings.svelte";
+  import { cardState } from "$lib/models/card-affordance";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import CardBack from "$lib/cards/CardBack.svelte";
   import type { HandCard, TableGame } from "./game.svelte";
@@ -43,16 +44,32 @@
     game.refuse(item.key);
   }
 
-  function activate(item: HandCard, node: Element) {
+  // "Confirm before playing" (US-270): the first tap lifts a card, a second tap on the same card plays it. Enter, Space and a swipe up
+  // play at once.
+  let lifted = $state<string | null>(null);
+  $effect(() => {
+    if (!game.handLive) lifted = null;
+  });
+
+  function activate(item: HandCard, node: Element, { confirm = false } = {}) {
     if (!game.handLive) return;
-    if (!game.legal.includes(item.key)) refuse(item);
+    if (!game.legal.includes(item.key)) {
+      lifted = null;
+      refuse(item);
+    }
     else if (game.coachBlocks(item.key)) {
       // A tutorial's coach explains why this card is not the one to play (US-199).
       shaking = null;
       requestAnimationFrame(() => (shaking = item.key));
       window.setTimeout(() => shaking === item.key && (shaking = null), 450);
       game.coachTap(item.key);
-    } else game.play(item, node);
+    } else if (confirm && settings.confirmPlay && lifted !== item.key) {
+      lifted = item.key;
+      game.flash(t("Tap again to play"), 2500);
+    } else {
+      lifted = null;
+      game.play(item, node);
+    }
   }
 
   // A swipe up from a legal card plays it; the card follows the finger until then.
@@ -82,7 +99,8 @@
       swallowClick = false;
       return;
     }
-    activate(item, event.currentTarget as Element);
+    // A key press makes a click without a pointer: its detail is 0.
+    activate(item, event.currentTarget as Element, { confirm: event.detail > 0 });
   }
 
   function keydown(event: KeyboardEvent, index: number) {
@@ -98,14 +116,14 @@
   <span class="probe" bind:this={probe} aria-hidden="true"></span>
   {#each game.hand as item, index (item.key)}
     {@const p = pose(index)}
-    {@const legal = game.legal.includes(item.key)}
-    {@const illegal = Boolean(game.illegal[item.key])}
+    {@const affordance = cardState(item.key, { live: game.handLive, legal: game.legal, illegal: game.illegal })}
     <button
       bind:this={buttons[index]}
       type="button"
       class="hand-card"
-      class:legal={game.handLive && legal}
-      class:illegal={game.handLive && illegal}
+      class:legal={affordance === "legal"}
+      class:illegal={affordance === "illegal"}
+      class:lifted={lifted === item.key}
       class:hinted={game.hintCard === item.key}
       class:undealt={!item.dealt}
       class:playing={game.playing === item.key}
@@ -114,9 +132,9 @@
       style:--r="{p.rotate}deg"
       style:--y="{p.drop}px"
       style:--z={index}
-      aria-label={game.handLive && legal ? t("Play {0}", cardName(item.card)) : cardName(item.card)}
-      aria-disabled={!game.handLive || !legal ? "true" : undefined}
-      tabindex={game.handLive && (legal || illegal) ? 0 : -1}
+      aria-label={affordance === "legal" ? t("Play {0}", cardName(item.card)) : cardName(item.card)}
+      aria-disabled={affordance === "legal" ? undefined : "true"}
+      tabindex={affordance === "idle" ? -1 : 0}
       onclick={(event) => click(item, event)}
       onpointerdown={(event) => down(event, item)}
       onpointermove={move}
@@ -128,6 +146,7 @@
         <span class="side face"><PlayingCard card={item.card} label={false} /></span>
         <span class="side back"><CardBack /></span>
       </span>
+      {#if affordance === "legal"}<span class="tag" aria-hidden="true">{t("Play")}</span>{/if}
     </button>
   {/each}
 </div>
@@ -213,6 +232,28 @@
       --lift: 30px;
       z-index: 20;
     }
+  }
+  /* The card of "Confirm before playing" that a tap lifted: it waits for the second tap. */
+  .live .hand-card.lifted {
+    --lift: 30px;
+    z-index: 20;
+  }
+  /* The word that says which cards can be played: not the colour alone. */
+  .tag {
+    position: absolute;
+    top: -0.75rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.05rem 0.45rem;
+    border-radius: 99px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #1b1203;
+    background: var(--color-honey-400);
+    pointer-events: none;
   }
   .hand-card.legal:focus-visible {
     --lift: 30px;

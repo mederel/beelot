@@ -219,6 +219,10 @@ call it for the owner's, the guest's and the Arabic lobby, and the long-code cas
 the hand's cards, that the call holding the contract is marked in its history (<code>aria-current</code>) and that every shut choice
 is struck through and points to the line that says why. The key screens call it for the Classic, Bela and Contrée auctions.</p>
 
+<p>On the player's turn <code>expectLegalCards</code> (<code>e2e/table-layout.ts</code>) checks that every card that can be played says
+"Play" in words, that no other card does, that the tags are inside the screen and that the other cards are dimmed; the key
+screens also play the "Confirm before playing" setting: the first tap lifts a card and sends nothing, the second plays it.</p>
+
 <h2 id="landscape">The landscape table</h2>
 <p>A phone on its side gets a table layout of its own: one bar for the scores and the status, the felt down to the bottom
 margin and the hand fanned over its lower edge. It is the same markup under other CSS, switched on by one media condition,

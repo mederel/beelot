@@ -47,6 +47,8 @@ export const settings = $state({
   musicVolume: musicVolumeLevel(read(MUSIC_VOLUME_KEY)) as MusicVolume,
   reactions: read(KEYS.reactionsEnabled) !== "false",
   botComments: read(KEYS.botComments) !== "false",
+  // Confirm before playing (US-270): off by default.
+  confirmPlay: read(KEYS.confirmPlay) === "true",
   // Opt-in browser notifications (US-228): off by default.
   notifications: read(KEYS.notifications) === "true",
   vibration: vibrationEnabled()
@@ -161,6 +163,11 @@ export function setReactions(on: boolean): void {
 export function setBotComments(on: boolean): void {
   settings.botComments = on;
   write(KEYS.botComments, String(on));
+}
+
+export function setConfirmPlay(on: boolean): void {
+  settings.confirmPlay = on;
+  write(KEYS.confirmPlay, String(on));
 }
 
 /** Opt-in browser notifications (US-228): off by default; the browser is asked for permission only when the player turns them on. */

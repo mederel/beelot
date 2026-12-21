@@ -118,6 +118,66 @@ test("tapping a legal card plays it; tapping another explains the rule and sends
   assert.equal(act.mock.calls[0][1].type, "card");
 });
 
+// A tap of a finger or a mouse click carries a detail of 1; the click of Enter or Space has none (a programmatic click() has none either).
+const tap = (card: HTMLElement) => card.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
+
+test("the legal cards carry a Play tag, in words, and no other card does", async () => {
+  const { target } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
+  const cards = [...target.querySelectorAll<HTMLButtonElement>("button.hand-card")];
+  const tagged = cards.filter((card) => card.querySelector(".tag"));
+  assert.equal(tagged.length, 2);
+  assert.ok(tagged.every((card) => card.classList.contains("legal") && card.querySelector(".tag")!.textContent === "Play"));
+});
+
+test("a single tap plays a card unless the player asked to confirm", async () => {
+  const { target } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
+  act.mockResolvedValue({});
+  tap([...target.querySelectorAll<HTMLElement>("button.hand-card.legal")][0]);
+  await vi.advanceTimersByTimeAsync(0);
+  assert.equal(act.mock.calls.length, 1);
+});
+
+test("with Confirm before playing, the first tap lifts the card and the second plays it", async () => {
+  localStorage.setItem("beelot.confirm-play", "true");
+  const { game, target, flushSync } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
+  act.mockResolvedValue({});
+  const [first, second] = [...target.querySelectorAll<HTMLElement>("button.hand-card.legal")];
+  tap(first);
+  flushSync();
+  assert.equal(act.mock.calls.length, 0, "the first tap sends nothing");
+  assert.ok(first.classList.contains("lifted"));
+  assert.equal(game.status, "Tap again to play");
+  tap(second);
+  flushSync();
+  assert.equal(act.mock.calls.length, 0, "a tap on another card only moves the lift");
+  assert.ok(second.classList.contains("lifted") && !first.classList.contains("lifted"));
+  tap(second);
+  await vi.advanceTimersByTimeAsync(0);
+  assert.equal(act.mock.calls.length, 1, "the second tap on the same card plays it");
+});
+
+test("with Confirm before playing, Enter and Space still play at once", async () => {
+  localStorage.setItem("beelot.confirm-play", "true");
+  const { target } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
+  act.mockResolvedValue({});
+  [...target.querySelectorAll<HTMLButtonElement>("button.hand-card.legal")][0].click();
+  await vi.advanceTimersByTimeAsync(0);
+  assert.equal(act.mock.calls.length, 1);
+});
+
+test("with Confirm before playing, a tap on a card that cannot be played explains it and drops the lift", async () => {
+  localStorage.setItem("beelot.confirm-play", "true");
+  const { game, target, flushSync } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
+  const legal = target.querySelector<HTMLElement>("button.hand-card.legal")!;
+  tap(legal);
+  flushSync();
+  tap(target.querySelector<HTMLElement>("button.hand-card.illegal")!);
+  flushSync();
+  assert.ok(!legal.classList.contains("lifted"));
+  assert.equal(game.status, "You must trump.");
+  assert.equal(act.mock.calls.length, 0);
+});
+
 test("the arrow keys move between the cards", async () => {
   const { target } = await draw(myTurn(), `/play/bot/game/${ID}`, "Hand");
   const cards = [...target.querySelectorAll<HTMLButtonElement>("button.hand-card")];

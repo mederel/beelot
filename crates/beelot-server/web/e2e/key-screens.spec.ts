@@ -5,7 +5,7 @@
 import { tabs } from "../src/lib/models/routes";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
-import { expectAuctionSheet, expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
+import { expectAuctionSheet, expectLegalCards, expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
@@ -133,6 +133,31 @@ test.describe("the table", () => {
       await expectLayout(page, `a trick with the ${faces} suits`, TABLE);
     });
   }
+
+  // The player's turn (US-270): the legal cards say Play, the others are dimmed, the status line states the rule, and with Confirm before
+  // playing the first tap lifts a card and the second plays it.
+  test("the player's turn: legal cards tagged, the rule in the status line, and Confirm before playing", async ({ page }) => {
+    const table = fixture("trick_under_review");
+    const { board } = table;
+    Object.assign(board, { reviewingCompletedTrick: false, currentTrick: [], trickWinner: null });
+    board.legalCards = board.hand.slice(0, 2);
+    board.illegalCards = board.hand.slice(2).map((card: object) => ({ card, reason: "MUST_TRUMP", suit: null }));
+    await page.addInitScript(() => localStorage.setItem("beelot.confirm-play", "true"));
+    await openTable(page, table, `/online/private/table/${TABLE_ID}`);
+    await expect(page.locator(".hand .hand-card.legal").first()).toBeVisible();
+    await expect(page.locator(".status")).toContainText("You must trump.");
+    await expectLayout(page, "the player's turn", TABLE);
+    await expectLegalCards(page, "the player's turn");
+    const posted: string[] = [];
+    page.on("request", (request) => request.method() === "POST" && posted.push(request.url()));
+    const card = page.locator(".hand .hand-card.legal").first();
+    await card.click();
+    await expect(card).toHaveClass(/lifted/);
+    await expect(page.locator(".status")).toContainText("Tap again to play");
+    expect(posted, "the first tap sends nothing").toEqual([]);
+    await card.click();
+    await expect.poll(() => posted.length, "the second tap plays the card").toBeGreaterThan(0);
+  });
 
   test("the Schieber choice, with the six modes and their multipliers, and Schieben", async ({ page }) => {
     const table = fixture("classic_auction_round_2");

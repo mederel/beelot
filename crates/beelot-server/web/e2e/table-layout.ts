@@ -105,3 +105,30 @@ export async function expectAuctionSheet(page: Page, step: string, expected: { h
   expect(state.struck, `${step}: every shut choice is struck through`).toBe(state.shut);
   expect(state.described, `${step}: every shut choice points to its reason`).toBe(state.shut);
 }
+
+/**
+ * On the player's turn the cards that can be played rise and carry a "Play" tag, in words (US-270); the others are dimmed. Every tag is
+ * inside the screen and no card without the class carries one.
+ */
+export async function expectLegalCards(page: Page, step: string): Promise<void> {
+  const state = await page.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".hand .hand-card"));
+    const legal = cards.filter((card) => card.classList.contains("legal"));
+    const tags = legal.map((card) => card.querySelector<HTMLElement>(".tag"));
+    return {
+      legal: legal.length,
+      tagged: tags.filter((tag) => tag !== null && tag.textContent?.trim() === "Play").length,
+      strayTags: cards.filter((card) => !card.classList.contains("legal") && card.querySelector(".tag")).length,
+      tagsInside: tags.every((tag) => {
+        const box = tag?.getBoundingClientRect();
+        return Boolean(box) && box!.left >= 0 && box!.right <= innerWidth && box!.top >= 0;
+      }),
+      dimmed: cards.filter((card) => !card.classList.contains("legal")).every((card) => getComputedStyle(card).filter !== "none")
+    };
+  });
+  expect(state.legal, `${step}: some card can be played`).toBeGreaterThan(0);
+  expect(state.tagged, `${step}: every legal card says Play`).toBe(state.legal);
+  expect(state.strayTags, `${step}: no other card says Play`).toBe(0);
+  expect(state.tagsInside, `${step}: the tags are inside the screen`).toBe(true);
+  expect(state.dimmed, `${step}: the other cards are dimmed`).toBe(true);
+}

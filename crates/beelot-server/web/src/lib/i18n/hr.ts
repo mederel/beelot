@@ -16,6 +16,10 @@ export const hr: Dictionary = {
   "Me": "Ja",
   "Menu": "Izbornik",
   "Highest bid": "Najviša licitacija",
+  "Confirm before playing": "Potvrdi prije igranja",
+  "The first tap lifts a card and the second plays it.": "Prvi dodir podiže kartu, drugi je igra.",
+  "Tap again to play": "Dodirni ponovno za igranje",
+  "Play any card.": "Igraj bilo koju kartu.",
   "Back": "Natrag",
 
   // Home

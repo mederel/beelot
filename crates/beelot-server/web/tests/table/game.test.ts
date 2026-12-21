@@ -630,7 +630,8 @@ test("on the player's turn the hand is live and only the cards that follow the r
   assert.equal(game.handLive, true);
   assert.equal(game.legal.length, 2);
   assert.equal(Object.keys(game.illegal).length, 5);
-  assert.equal(game.status, "Your turn to play");
+  assert.match(game.status, /^Your turn to play · /, "the turn, then the rule in words");
+  assert.match(game.status, /Follow the suit led: /);
 });
 
 test("playing a legal card sends it with the declaration choice, locks the hand, and reads the table again", async () => {
