@@ -16,7 +16,7 @@
 <div class="seat" class:empty={seat.empty} class:you={seat.you} data-team={side} data-position={seat.position}>
   <small class="team">{seat.team === null ? t("Player {0}", seat.position + 1) : t(seat.team)}</small>
   {#if seat.empty}
-    <span class="placeholder" aria-hidden="true">?</span>
+    {#if !seat.canSit}<span class="placeholder" aria-hidden="true">?</span>{/if}
     <strong>{t("Empty seat")}</strong>
     {#if seat.canSit}
       <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
@@ -27,7 +27,7 @@
     <span class="state" class:ready={seat.ready || seat.type === "BOT"}>
       {#if seat.type === "BOT"}<Bot size={12} aria-hidden="true" />{t("Ready")}{:else}
         {#if seat.connection === "connected"}<Wifi size={12} aria-hidden="true" />{:else}<WifiOff size={12} aria-hidden="true" />{/if}
-        {t(seat.ready ? "Ready" : "Waiting")} · {t(seat.connection === "bot" ? "Bot takeover" : seat.connection === "disconnected" ? "Disconnected" : "Connected")}
+        {t(seat.ready ? "Ready" : "Waiting")}<span class="visually-hidden"> · {t(seat.connection === "bot" ? "Bot takeover" : seat.connection === "disconnected" ? "Disconnected" : "Connected")}</span>
       {/if}
     </span>
   {/if}
@@ -37,9 +37,9 @@
   .seat {
     display: grid;
     justify-items: center;
-    gap: 0.25rem;
-    width: clamp(6.5rem, 30vw, 9rem);
-    padding: 0.5rem 0.4rem;
+    gap: 0.15rem;
+    width: clamp(6rem, 30vw, 9rem);
+    padding: 0.4rem;
     border-radius: 1.1rem;
     text-align: center;
     background: rgb(0 0 0 / 0.3);
@@ -81,7 +81,6 @@
   }
   .state {
     display: inline-flex;
-    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
     gap: 0.25rem;

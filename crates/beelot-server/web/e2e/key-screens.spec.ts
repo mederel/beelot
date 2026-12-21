@@ -5,7 +5,7 @@
 import { tabs } from "../src/lib/models/routes";
 import { expect, test } from "./fixtures";
 import { type Exemption, expectLayout } from "./layout";
-import { expectPlayedCardsVisible, TABLE } from "./table-layout";
+import { expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
 import { fixture, serveApi, type Snapshot, TABLE_ID } from "./mock";
@@ -338,6 +338,7 @@ test.describe("a private table's lobby", () => {
     await openTable(page, owner, `/online/private/table/${TABLE_ID}`);
     await expect(page.locator("section.lobby")).toBeVisible();
     await expectLayout(page, "the lobby, as the owner", TABLE);
+    await expectLobbySeatsVisible(page, "the lobby, as the owner");
     await page.getByRole("button", { name: "QR code" }).click();
     await expect(page.locator('dialog svg[role="img"]')).toBeVisible();
     await expectLayout(page, "the lobby's QR code", TABLE);
@@ -361,6 +362,7 @@ test.describe("a private table's lobby", () => {
       await openTable(other, guestView, `/online/private/table/${TABLE_ID}`);
       await expect(other.locator("section.lobby")).toBeVisible();
       await expectLayout(other, "the lobby, as the guest", TABLE);
+      await expectLobbySeatsVisible(other, "the lobby, as the guest");
     } finally {
       await context.close();
     }
@@ -830,6 +832,7 @@ test.describe("the key screens in Arabic", () => {
     await openTable(page, fixture("lobby_waiting"), `/online/private/table/${TABLE_ID}`);
     await expect(page.locator("section.lobby")).toBeVisible();
     await expectLayout(page, "the lobby in Arabic", TABLE);
+    await expectLobbySeatsVisible(page, "the lobby in Arabic");
   });
 
   test("the pages in Arabic: crew, statistics, leaderboard, Me, privacy, tutorial and rules", async ({ page }) => {

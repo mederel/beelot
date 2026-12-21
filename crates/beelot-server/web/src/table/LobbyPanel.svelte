@@ -177,13 +177,8 @@
 
 <style>
   .lobby {
-    position: absolute;
+    position: relative;
     z-index: 20;
-    inset-inline-start: max(0.5rem, env(safe-area-inset-left));
-    inset-inline-end: max(0.5rem, env(safe-area-inset-right));
-    bottom: max(0.5rem, env(safe-area-inset-bottom));
-    max-height: calc(100% - 7rem);
-    overflow-y: auto;
     display: grid;
     gap: 0.9rem;
     padding: 1.1rem;
@@ -192,11 +187,9 @@
   }
   @media (min-width: 720px) {
     .lobby {
-      left: 50%;
-      right: auto;
-      translate: -50% 0;
-      width: min(36rem, calc(100% - 2rem));
-      bottom: 1.5rem;
+      justify-self: center;
+      width: min(36rem, 100%);
+      margin-bottom: 1rem;
     }
   }
   h2 {
