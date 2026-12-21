@@ -43,6 +43,7 @@ import { commentFor, greetingFor } from "$lib/models/bot-lines";
 import { botEvents, expressionsFor, isThinking } from "$lib/models/bot-reactions";
 import { botCharacter, isBotName } from "$lib/models/bots";
 import { isJass } from "$lib/cards/faces.svelte";
+import { playRule } from "$lib/models/card-affordance";
 import { arrivalOrder, cardKey, orderHandForDisplay, reasonText } from "$lib/models/card-physics";
 import { callKind, contractAfterCall, contractFromAuction, contractFromBoard, type ContractView } from "$lib/models/contract-badge";
 import { auctionView, gameEvents, playView, type GameEvent, type GameView } from "$lib/models/game-events";
@@ -868,9 +869,15 @@ export class TableGame {
     this.statusFlash = false;
   }
 
-  private showStatus(state: StatusInput): void {
+  // The rule that binds the player's turn in words (US-270): follow the suit led, trump, or any card.
+  private turnRule(): string | null {
+    const rule = playRule({ legal: this.legal, illegal: this.illegal, trump: this.trump });
+    return rule ? t(rule.key, rule.suit ? suitName(rule.suit, false) : "") : null;
+  }
+
+  private showStatus(state: StatusInput, rule: string | null = null): void {
     const { text, args } = tableStatus(state);
-    this.turnText = t(text, ...args.map(playerName));
+    this.turnText = t(text, ...args.map(playerName)) + (rule ? ` · ${rule}` : "");
     window.clearTimeout(this.flashTimer);
     this.setStatus(this.turnText);
     this.noteTurn(state.myTurn);
@@ -1288,15 +1295,18 @@ export class TableGame {
       if (gen !== this.gen) return;
       this.seats = seatsFor();
     }
-    this.showStatus({
-      phase: "play",
-      roundOver: Boolean(board.roundResult),
-      reviewingTrick: board.reviewingCompletedTrick,
-      trickWinner: board.trickWinner,
-      myTurn: board.activePlayerIndex === board.currentPlayerIndex,
-      activeName: board.activePlayer,
-      passAndPlay: table.passAndPlay
-    });
+    this.showStatus(
+      {
+        phase: "play",
+        roundOver: Boolean(board.roundResult),
+        reviewingTrick: board.reviewingCompletedTrick,
+        trickWinner: board.trickWinner,
+        myTurn: board.activePlayerIndex === board.currentPlayerIndex,
+        activeName: board.activePlayer,
+        passAndPlay: table.passAndPlay
+      },
+      myTurn ? this.turnRule() : null
+    );
     const revealed = await this.presentTrick(board, gen);
     if (gen !== this.gen) return;
     // The belote of the viewer's team is celebrated once the card that declared it has landed.

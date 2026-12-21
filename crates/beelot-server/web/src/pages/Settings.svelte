@@ -12,7 +12,7 @@
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
   import { navigate } from "$lib/stores/router.svelte";
-  import { setAvatar, setBotComments, setCardFaces, setColorScheme, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
+  import { setAvatar, setBotComments, setCardFaces, setConfirmPlay, setColorScheme, setEffects, setMusic, setMusicVolume, setNotifications, setPace, setReactions, setTextSize, setSound, setTheme, setVibrationSetting, settings } from "$lib/stores/settings.svelte";
   import Button from "$lib/ui/Button.svelte";
   import { keepInView } from "$lib/ui/keepInView";
   import Segmented from "$lib/ui/Segmented.svelte";
@@ -228,6 +228,7 @@
   <section class="card glass">
     <h2>{t("At the table")}</h2>
     <Switch label={t("Reactions")} hint={t("Send and see quick reactions at online tables.")} checked={settings.reactions} onchange={setReactions} />
+    <Switch label={t("Confirm before playing")} hint={t("The first tap lifts a card and the second plays it.")} checked={settings.confirmPlay} onchange={setConfirmPlay} />
     <Switch label={t("Bot comments")} hint={t("Bots comment on the game.")} checked={settings.botComments} onchange={setBotComments} />
     <Switch label={t("Notifications")} hint={t("Get a browser notification when it is your turn or a friend invites you, while this tab is in the background.")} checked={settings.notifications} onchange={(on) => { setNotifications(on); if (on) void requestNotifications(); }} />
     {#if account.signedIn && account.boardVisible !== null}

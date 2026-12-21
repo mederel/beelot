@@ -31,12 +31,14 @@ test("nothing stored gives the defaults: full effects, normal pace, the Club Hon
   assert.equal(settings.reactions, true);
   assert.equal(settings.botComments, true);
   assert.equal(settings.notifications, false, "notifications are opt-in");
+  assert.equal(settings.confirmPlay, false, "a single tap plays unless the player asks to confirm");
   assert.equal(settings.vibration, true);
 });
 
 test("stored choices are read, and the older reduce-motion setting becomes the reduced level", async () => {
-  const stored = await load({ "beelot.effects": "off", "beelot.pace": "quick", "beelot.sound-enabled": "false", "beelot.bot-comments": "false" });
+  const stored = await load({ "beelot.effects": "off", "beelot.pace": "quick", "beelot.sound-enabled": "false", "beelot.bot-comments": "false", "beelot.confirm-play": "true" });
   assert.equal(stored.settings.effects, "off");
+  assert.equal(stored.settings.confirmPlay, true);
   assert.equal(stored.settings.pace, "quick");
   assert.equal(stored.settings.sound, false);
   assert.equal(stored.settings.botComments, false);
@@ -91,6 +93,9 @@ test("each setter updates the store, the storage and the root element", async ()
   assert.equal(localStorage.getItem("beelot.reactions-enabled"), "false");
   s.setBotComments(false);
   assert.equal(localStorage.getItem("beelot.bot-comments"), "false");
+  s.setConfirmPlay(true);
+  assert.equal(s.settings.confirmPlay, true);
+  assert.equal(localStorage.getItem("beelot.confirm-play"), "true");
   s.setSound(false);
   assert.equal(s.settings.sound, false);
   assert.equal(localStorage.getItem("beelot.sound-enabled"), "false");
