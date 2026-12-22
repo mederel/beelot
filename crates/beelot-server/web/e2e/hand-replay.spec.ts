@@ -49,8 +49,9 @@ test("the replay keeps its layout after each step", async ({ page }) => {
   await expectLayout(page, "after the first trick");
 });
 
-// The replay in the languages that stretch its labels most, and in Arabic, which is right to left (US-272).
-for (const language of ["fr", "ar"] as const) {
+// The replay in the languages that stretch its labels most, and in Arabic, which is right to left (US-272). The seats are named
+// by their words, not by the players' names, so the longest words of each language are the worst case here.
+for (const language of ["fr", "de", "it", "nl", "hr", "bg", "hy", "el", "ar"] as const) {
   test.describe(`in ${language}`, () => {
     test.use({ language });
     test("the replay keeps its layout after a trick", async ({ page }) => {
@@ -58,7 +59,9 @@ for (const language of ["fr", "ar"] as const) {
       await page.goto(`/hand/${TOKEN}`, { waitUntil: "networkidle" });
       for (let i = 0; i < 4; i++)
         await page
-          .getByRole("button", { name: { fr: "Suivant", ar: "التالي" }[language] ?? "Next" })
+          .getByRole("button", {
+            name: { fr: "Suivant", de: "Weiter", it: "Successiva", nl: "Volgende", bg: "Следваща", hy: "Հաջորդ", el: "Επόμενο", ar: "التالي" }[language] ?? "Next"
+          })
           .first()
           .click();
       await expectLayout(page, `the replay after a trick in ${language}`);
