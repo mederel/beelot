@@ -69,7 +69,7 @@ const SCREENS: [string, string][] = [
   ["/online/private/new", "the private table setup sheet"],
   ["/online/public", "the find game panel"],
   ["/tutorial", "the tutorial"],
-  ["/rules", "the rules sheet"],
+  ["/rules", "the rules"],
   ["/stats", "the statistics"],
   ["/daily", "the daily hub"],
   ["/leaderboard", "the leaderboard"],

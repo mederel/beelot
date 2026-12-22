@@ -2,6 +2,7 @@
   // The card table (US-119): the header with the scores and the menu, the felt with the four seats and the trick, the hand,
   // and what comes over them: the auction (US-120), the online lobby (US-121), the round's result, the match end, the
   // round review, the reactions, the pass-and-play cover and the leave question.
+  import HelpSheet from "$lib/features/learn/HelpSheet.svelte";
   import { onDestroy, onMount, untrack } from "svelte";
   import { fade } from "svelte/transition";
   import { fly, scale } from "$lib/ui/motion";
@@ -67,7 +68,7 @@
 
   function openRules() {
     // The tutorial opens in a new tab: this table, and its game, stay as they are (US-251).
-    openHelp({ hint: game.hintAvailable ? () => game.askHint() : null, tutorial: game.tutorial ? "none" : "tab" });
+    openHelp({ variant: game.info?.variant ?? null, rule: game.turnRule(), hint: game.hintAvailable ? () => game.askHint() : null, tutorial: game.tutorial ? "none" : "tab" });
   }
 </script>
 
@@ -223,6 +224,8 @@
     </div>
   </div>
 </Sheet>
+
+<HelpSheet />
 
 <style>
   .table-screen {

@@ -487,8 +487,6 @@ export const de: Dictionary = {
   "Skip to the content": "Zum Inhalt springen",
   "{0} played {1}.": "{0} spielt {1}.",
   "{0} wins the trick.": "{0} macht den Stich.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.":
-    "Du bist offline. Spiele brauchen eine Verbindung; die Regeln und die Anleitung funktionieren weiterhin.",
   "The connection is slow or lost. Retrying…": "Die Verbindung ist langsam oder unterbrochen. Neuer Versuch…",
   "The connection is slow or lost.": "Die Verbindung ist langsam oder unterbrochen.",
   "Reconnect now": "Jetzt neu verbinden",
@@ -698,8 +696,6 @@ export const de: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Jeder Spieler erhält fünf Karten, und eine Karte wird aufgedeckt. Zuerst nimmst du diese Farbe an oder passt. Wenn alle passen, wähl eine andere Farbe; passen alle ein zweites Mal, wird neu gegeben.",
   "Card order": "Kartenreihenfolge",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "Im Trumpf: Bube, 9, Ass, 10, König, Dame, 8, 7. In den anderen Farben: Ass, 10, König, Dame, Bube, 9, 8, 7.",
   "Playing a card": "Eine Karte spielen",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Bedien die ausgespielte Farbe, wenn möglich. Bist du blank und gewinnt ein Gegner, trumpf und übertrumpf, wenn du kannst. Gewinnt dein Partner, darfst du abwerfen.",
@@ -1181,7 +1177,18 @@ export const de: Dictionary = {
   "Play today's deal": "Tagesspiel spielen",
   "Your first attempt of the day is ranked.": "Ihr erster Versuch des Tages wird gewertet.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Ihr Versuch ist offen. Beenden Sie ihn oder warten Sie auf das Tagesspiel von morgen.",
-  "Daily deal: see today's board": "Tagesspiel: heutige Rangliste ansehen"
+  "Daily deal: see today's board": "Tagesspiel: heutige Rangliste ansehen",
+  "Lessons": "Lektionen",
+  "Rules": "Regeln",
+  "Search the rules": "In den Regeln suchen",
+  "No rule matches your search.": "Keine Regel passt zu deiner Suche.",
+  "Trump": "Trumpf",
+  "Other suits": "Andere Farben",
+  "The lessons need a connection.": "Die Lektionen brauchen eine Verbindung.",
+  "You are offline. Games need a connection; the rules are still here.": "Du bist offline. Spiele brauchen eine Verbindung; die Regeln sind weiterhin da.",
+  "You are offline": "Du bist offline",
+  "This page needs a connection.": "Diese Seite braucht eine Verbindung.",
+  "All rules": "Alle Regeln"
 };
 
 export const deMessages: MessageTable = {

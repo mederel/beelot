@@ -1,6 +1,6 @@
 <script lang="ts">
   // The page: the banners, the navigation, the page of the address, the sheets that routes open, and the live regions.
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { api, setPrivateSession } from "$lib/api/client";
   import { createMusicPlayer, musicGain, musicTrack, musicWanted } from "$lib/audio/music";
   import { t } from "$lib/i18n/i18n.svelte";
@@ -17,7 +17,8 @@
   import Home from "./pages/Home.svelte";
   import ErrorBoundary from "$lib/features/play/ErrorBoundary.svelte";
   import NotFound from "$lib/features/play/NotFound.svelte";
-  import HelpSheet from "./pages/HelpSheet.svelte";
+  import OfflinePage from "$lib/features/play/OfflinePage.svelte";
+  import { connection } from "$lib/stores/connection.svelte";
 
   // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
   // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
@@ -28,6 +29,7 @@
   const loadFriend = () => import("$lib/features/tables/AddFriend.svelte");
   const loadHandReplay = () => import("./pages/HandReplay.svelte");
   const loadTutorial = () => import("./pages/Tutorial.svelte");
+  const loadRules = () => import("./pages/Rules.svelte");
   const loadStats = () => import("./pages/Stats.svelte");
   const loadLeaderboard = () => import("./pages/Leaderboard.svelte");
   const loadDaily = () => import("./pages/Daily.svelte");
@@ -41,6 +43,19 @@
   // Setting up a game is a task of its own: no navigation, nothing floating (US-268).
   const settingUp = $derived(current.view === "table-setup" || current.sheet === "setup");
 
+  // An address that needs the server, reached without a connection, is the offline page (US-275). Decided on arrival only:
+  // a table already open stays when the connection drops.
+  const arrival = $derived(`${current.view}/${current.params.id ?? ""}`);
+  const offline = $derived.by(() => {
+    const view = arrival.split("/")[0];
+    return ["table", "join", "friend", "hand"].includes(view) && untrack(() => connection.offline);
+  });
+
+  // The offline note stays for as long as the connection is down: the pages start below it, so that it covers no control
+  // (US-275). A table keeps its place.
+  let bannerHeight = $state(0);
+  const belowBanner = $derived(connection.offline && (current.view !== "table" || offline) ? `calc(${bannerHeight}px + 0.6rem)` : null);
+
   const titles: Record<string, string> = {
     "not-found": "Page not found",
     "game-library": "Choose game",
@@ -49,6 +64,7 @@
     join: "Join a table.",
     friend: "Add a friend.",
     tutorial: "Tutorial",
+    rules: "Rules",
     stats: "My statistics",
     leaderboard: "Leaderboard",
     daily: "Daily",
@@ -58,12 +74,12 @@
 
   // The root says which view is shown, so that the stylesheet can cap the text size at a table (US-236).
   $effect(() => {
-    document.documentElement.dataset.view = current.view;
+    document.documentElement.dataset.view = offline ? "offline" : current.view;
   });
 
   $effect(() => {
     const view = settingUp ? "table-setup" : current.view;
-    document.title = view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
+    document.title = offline ? `${t("You are offline")} — Beelot` : view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
   });
 
   // The music plays at a table only, when the player turned it on and the page is visible (US-164).
@@ -110,22 +126,24 @@
 </script>
 
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
-<Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} />
+<Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} bind:height={bannerHeight} />
 {#if current.view !== "home" && current.view !== "table" && !settingUp}
   <AccountButton />
 {/if}
 
-<div class="shell" class:at-table={current.view === "table"} class:bare={settingUp}>
+<div class="shell" class:at-table={current.view === "table" && !offline} class:bare={settingUp}>
   {#if current.tab && !settingUp}
     <Nav current={current.tab} />
   {/if}
-  <main id="main" tabindex="-1">
+  <main id="main" tabindex="-1" style:padding-top={belowBanner}>
     {#if settingUp}
       {#key current.params.variant}
         <ErrorBoundary load={loadTableSetup}>
           {#snippet children(TableSetup)}<TableSetup />{/snippet}
         </ErrorBoundary>
       {/key}
+    {:else if offline}
+      <OfflinePage />
     {:else if current.view === "home"}
       <Home />
     {:else if current.view === "not-found"}
@@ -153,6 +171,10 @@
     {:else if current.view === "tutorial"}
       <ErrorBoundary load={loadTutorial}>
         {#snippet children(Tutorial)}<Tutorial />{/snippet}
+      </ErrorBoundary>
+    {:else if current.view === "rules"}
+      <ErrorBoundary load={loadRules}>
+        {#snippet children(Rules)}<Rules />{/snippet}
       </ErrorBoundary>
     {:else if current.view === "stats"}
       <ErrorBoundary load={loadStats}>
@@ -183,8 +205,6 @@
     {/if}
   </main>
 </div>
-
-<HelpSheet />
 
 <span class="visually-hidden" role="status" aria-live="polite">{live.score}</span>
 <span class="visually-hidden" role="status" aria-live="polite">{live.game}</span>

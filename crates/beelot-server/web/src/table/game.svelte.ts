@@ -874,7 +874,7 @@ export class TableGame {
   }
 
   // The rule that binds the player's turn in words (US-270): follow the suit led, trump, or any card.
-  private turnRule(): string | null {
+  turnRule(): string | null {
     const rule = playRule({ legal: this.legal, illegal: this.illegal, trump: this.trump });
     return rule ? t(rule.key, rule.suit ? suitName(rule.suit, false) : "") : null;
   }

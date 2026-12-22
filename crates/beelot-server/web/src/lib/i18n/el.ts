@@ -490,8 +490,6 @@ export const el: Dictionary = {
   "Skip to the content": "Μετάβαση στο περιεχόμενο",
   "{0} played {1}.": "{0} έπαιξε {1}.",
   "{0} wins the trick.": "{0} κερδίζει τη μπάζα.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.":
-    "Είσαι εκτός σύνδεσης. Τα παιχνίδια χρειάζονται σύνδεση· οι κανόνες και η εκμάθηση λειτουργούν ακόμα.",
   "The connection is slow or lost. Retrying…": "Η σύνδεση είναι αργή ή χάθηκε. Νέα προσπάθεια…",
   "The connection is slow or lost.": "Η σύνδεση είναι αργή ή χάθηκε.",
   "Reconnect now": "Επανασύνδεση τώρα",
@@ -702,8 +700,6 @@ export const el: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Κάθε παίκτης παίρνει πέντε φύλλα και ένα φύλλο γυρίζει ανοιχτό. Πρώτα, δέξου αυτό το χρώμα ή πες πάσο. Αν πουν όλοι πάσο, διάλεξε άλλο χρώμα· ένα δεύτερο πάσο από όλους φέρνει νέο μοίρασμα.",
   "Card order": "Σειρά των φύλλων",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "Στο ατού: βαλές, 9, άσος, 10, ρήγας, ντάμα, 8, 7. Στα άλλα χρώματα: άσος, 10, ρήγας, ντάμα, βαλές, 9, 8, 7.",
   "Playing a card": "Παίζοντας ένα φύλλο",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Ακολούθησε το χρώμα που άνοιξε όταν μπορείς. Αν δεν έχεις και κερδίζει αντίπαλος, κόψε και ανέβα με ατού όταν μπορείς. Αν κερδίζει ο συμπαίκτης σου, μπορείς να πετάξεις.",
@@ -1186,7 +1182,18 @@ export const el: Dictionary = {
   "Play today's deal": "Παίξτε το μοίρασμα της ημέρας",
   "Your first attempt of the day is ranked.": "Η πρώτη σας προσπάθεια της ημέρας μετράει για την κατάταξη.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Η προσπάθειά σας είναι ανοιχτή. Ολοκληρώστε την ή περιμένετε το αυριανό μοίρασμα.",
-  "Daily deal: see today's board": "Μοίρασμα της ημέρας: δείτε την κατάταξη της ημέρας"
+  "Daily deal: see today's board": "Μοίρασμα της ημέρας: δείτε την κατάταξη της ημέρας",
+  "Lessons": "Μαθήματα",
+  "Rules": "Κανόνες",
+  "Search the rules": "Αναζήτηση στους κανόνες",
+  "No rule matches your search.": "Κανένας κανόνας δεν ταιριάζει με την αναζήτηση.",
+  "Trump": "Ατού",
+  "Other suits": "Άλλα χρώματα",
+  "The lessons need a connection.": "Τα μαθήματα χρειάζονται σύνδεση.",
+  "You are offline. Games need a connection; the rules are still here.": "Είστε εκτός σύνδεσης. Τα παιχνίδια χρειάζονται σύνδεση· οι κανόνες παραμένουν διαθέσιμοι.",
+  "You are offline": "Είστε εκτός σύνδεσης",
+  "This page needs a connection.": "Αυτή η σελίδα χρειάζεται σύνδεση.",
+  "All rules": "Όλοι οι κανόνες"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

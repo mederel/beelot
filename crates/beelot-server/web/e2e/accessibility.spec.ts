@@ -245,8 +245,8 @@ test.describe("keyboard", () => {
   }
 
   test("an open sheet traps the focus and gives it back when it closes", async ({ page }) => {
-    await SHOW.home(page);
-    const opener = page.getByRole("link", { name: "Rules reference" });
+    await page.goto("/games/classic", { waitUntil: "networkidle" });
+    const opener = page.getByRole("button", { name: "Open the rules and card order" });
     await opener.focus();
     await opener.press("Enter");
     const dialog = page.getByRole("dialog");
@@ -382,7 +382,8 @@ test.describe("prefers-reduced-motion: reduce", () => {
 
   test("nothing moves when the rules sheet and the round review open and close", async ({ page }) => {
     await SHOW.home(page);
-    await page.getByRole("link", { name: "Rules reference" }).click();
+    await page.goto("/games/classic");
+    await page.getByRole("button", { name: "Open the rules and card order" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();

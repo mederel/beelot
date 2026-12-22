@@ -9,7 +9,7 @@
     { "path": "/online/public", "class": "spa", "view": "tables", "tab": "tables", "panel": "find" },
     { "path": "/tables", "class": "spa", "view": "tables", "tab": "tables" },
     { "path": "/tutorial", "class": "spa", "view": "tutorial", "tab": "play" },
-    { "path": "/rules", "class": "spa", "view": "home", "tab": "play", "sheet": "help" },
+    { "path": "/rules", "class": "spa", "view": "rules", "tab": "play" },
     { "path": "/settings", "class": "spa", "view": "settings", "tab": "me" },
     { "path": "/stats", "class": "spa", "view": "stats", "tab": "progress" },
     { "path": "/daily", "class": "spa", "view": "daily", "tab": "daily" },

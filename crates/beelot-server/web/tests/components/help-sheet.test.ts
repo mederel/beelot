@@ -2,11 +2,11 @@
 // game stay as they are, and it says whether the course is to be started, resumed or replayed.
 import assert from "node:assert/strict";
 import { flushSync, mount, unmount } from "svelte";
-import { afterEach, beforeEach, test } from "vitest";
+import { afterEach, beforeEach, test, vi } from "vitest";
 import { LESSONS } from "$lib/models/coach";
 import { markLessonDone } from "$lib/models/prefs";
 import { help, openHelp } from "$lib/stores/sheets.svelte";
-import HelpSheet from "../../src/pages/HelpSheet.svelte";
+import HelpSheet from "$lib/features/learn/HelpSheet.svelte";
 
 let app: Record<string, unknown> | null = null;
 
@@ -62,4 +62,25 @@ test("the link starts the course, resumes it, then replays it", () => {
   openHelp({ tutorial: "tab" });
   flushSync();
   assert.match(document.querySelector('a[href="/tutorial"]')?.textContent ?? "", /Replay the tutorial/);
+});
+
+test("from a table it shows the turn's rule, then the variant's play section first, and keeps the game", async () => {
+  app = mount(HelpSheet, { target: document.body });
+  openHelp({ variant: "CONTREE", rule: "Follow hearts.", tutorial: "tab" });
+  flushSync();
+  await vi.waitFor(() => assert.ok(document.querySelector('article[data-variant="contree"]')));
+  const text = document.body.textContent ?? "";
+  assert.ok(text.indexOf("Follow hearts.") >= 0 && text.indexOf("Follow hearts.") < text.indexOf("Card order"));
+  const headings = [...document.querySelectorAll("article h3")].map((heading) => heading.textContent);
+  assert.equal(headings[1], "Playing a card");
+  const all = document.querySelector<HTMLAnchorElement>('a[href="/rules?game=contree"]');
+  assert.equal(all?.target, "_blank");
+});
+
+test("Differenzler's help opens on its own rules, not on Schieber's", async () => {
+  app = mount(HelpSheet, { target: document.body });
+  openHelp({ variant: "DIFFERENZLER", tutorial: "tab" });
+  flushSync();
+  await vi.waitFor(() => assert.ok(document.querySelector('article[data-variant="differenzler"]')));
+  assert.equal(document.querySelectorAll("article h3")[1]?.textContent, "Differenzler variant");
 });

@@ -13,12 +13,14 @@ import { hy } from "$lib/i18n/hy";
 import { it as italian } from "$lib/i18n/it";
 import { fr } from "$lib/i18n/fr";
 import { nl } from "$lib/i18n/nl";
+import { rulesOf } from "$lib/features/learn/rules-content";
 import { REASONS } from "$lib/models/auction-sheet";
 import { BOT_LINES } from "$lib/models/bot-lines";
 import { LESSONS, WHY, WHY_NOT } from "$lib/models/coach";
 import { MOMENTS } from "$lib/models/moments";
 import { LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
 import { submitLabel } from "$lib/models/setup-form";
+import { VARIANT_CATALOG } from "$lib/models/variant-catalog";
 import { HINT_REASONS, MISTAKES, REACTIONS } from "../../src/table/game.svelte";
 
 function files(dir: string): string[] {
@@ -90,7 +92,11 @@ test("the texts of the tables the page translates have a text in every language"
     ...Object.values(REACTIONS).map(([, label]) => label),
     ...Object.values(REASONS),
     ...Object.values(BOT_LINES).flatMap((kinds) => Object.values(kinds).flat()),
-    ...(["solo", "pass", "crew"] as const).map(submitLabel)
+    ...(["solo", "pass", "crew"] as const).map(submitLabel),
+    ...VARIANT_CATALOG.flatMap(({ variant }) => [
+      ...rulesOf(variant).orders.map((order) => order.label),
+      ...rulesOf(variant).sections.flatMap((section) => [section.title, ...section.texts])
+    ])
   ];
   const problems = texts.filter((text) => missing(text).length).map((text) => `"${text}" (${missing(text).join(", ")})`);
   assert.deepEqual(problems, []);

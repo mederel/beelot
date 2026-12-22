@@ -487,8 +487,6 @@ export const it: Dictionary = {
   "Skip to the content": "Vai al contenuto",
   "{0} played {1}.": "{0} gioca {1}.",
   "{0} wins the trick.": "{0} prende la mano.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.":
-    "Sei offline. Le partite richiedono una connessione; le regole e il tutorial funzionano comunque.",
   "The connection is slow or lost. Retrying…": "La connessione è lenta o persa. Nuovo tentativo…",
   "The connection is slow or lost.": "La connessione è lenta o persa.",
   "Reconnect now": "Riconnetti ora",
@@ -696,8 +694,6 @@ export const it: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Ogni giocatore riceve cinque carte e una carta viene scoperta. Prima accetti quel seme o passi. Se tutti passano, scegli un altro seme; se tutti passano una seconda volta, si ridistribuisce.",
   "Card order": "Ordine delle carte",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "A briscola: fante, 9, asso, 10, re, donna, 8, 7. Negli altri semi: asso, 10, re, donna, fante, 9, 8, 7.",
   "Playing a card": "Giocare una carta",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Rispondi al seme d'uscita quando puoi. Se non ne hai e vince un avversario, taglia e sovrataglia quando puoi. Se vince il tuo compagno, puoi scartare.",
@@ -1180,7 +1176,18 @@ export const it: Dictionary = {
   "Play today's deal": "Gioca la mano del giorno",
   "Your first attempt of the day is ranked.": "Il primo tentativo della giornata conta per la classifica.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Il tuo tentativo è aperto. Completalo o aspetta la mano di domani.",
-  "Daily deal: see today's board": "Mano del giorno: vedi la classifica di oggi"
+  "Daily deal: see today's board": "Mano del giorno: vedi la classifica di oggi",
+  "Lessons": "Lezioni",
+  "Rules": "Regole",
+  "Search the rules": "Cerca nelle regole",
+  "No rule matches your search.": "Nessuna regola corrisponde alla ricerca.",
+  "Trump": "Briscola",
+  "Other suits": "Altri semi",
+  "The lessons need a connection.": "Le lezioni richiedono una connessione.",
+  "You are offline. Games need a connection; the rules are still here.": "Sei offline. Le partite richiedono una connessione; le regole restano disponibili.",
+  "You are offline": "Sei offline",
+  "This page needs a connection.": "Questa pagina richiede una connessione.",
+  "All rules": "Tutte le regole"
 };
 
 export const itMessages: MessageTable = {

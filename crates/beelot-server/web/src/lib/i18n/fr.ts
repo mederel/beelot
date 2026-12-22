@@ -499,8 +499,6 @@ export const fr: Dictionary = {
   "Skip to the content": "Aller au contenu",
   "{0} played {1}.": "{0} a joué {1}.",
   "{0} wins the trick.": "{0} remporte le pli.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.":
-    "Vous êtes hors ligne. Les parties demandent une connexion ; les règles et le tutoriel restent disponibles.",
   "The connection is slow or lost. Retrying…": "La connexion est lente ou perdue. Nouvel essai…",
   "The connection is slow or lost.": "La connexion est lente ou perdue.",
   "Reconnect now": "Se reconnecter",
@@ -716,8 +714,6 @@ export const fr: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Chaque joueur reçoit cinq cartes et une carte est retournée. Au premier tour, prenez cette couleur ou passez. Si tout le monde passe, choisissez une autre couleur ; un second tour où tout le monde passe entraîne une nouvelle donne.",
   "Card order": "Ordre des cartes",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "À l'atout : valet, 9, as, 10, roi, dame, 8, 7. Dans les autres couleurs : as, 10, roi, dame, valet, 9, 8, 7.",
   "Playing a card": "Jouer une carte",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Fournissez la couleur demandée quand c'est possible. Si vous n'en avez pas et qu'un adversaire est maître, coupez et surcoupez si vous le pouvez. Si votre partenaire est maître, vous pouvez vous défausser.",
@@ -1221,7 +1217,18 @@ export const fr: Dictionary = {
   "Play today's deal": "Jouer la donne du jour",
   "Your first attempt of the day is ranked.": "Votre première tentative du jour compte pour le classement.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Votre tentative est en cours. Terminez-la ou attendez la donne de demain.",
-  "Daily deal: see today's board": "Donne du jour : voir le classement du jour"
+  "Daily deal: see today's board": "Donne du jour : voir le classement du jour",
+  "Lessons": "Leçons",
+  "Rules": "Règles",
+  "Search the rules": "Chercher dans les règles",
+  "No rule matches your search.": "Aucune règle ne correspond à votre recherche.",
+  "Trump": "Atout",
+  "Other suits": "Autres couleurs",
+  "The lessons need a connection.": "Les leçons demandent une connexion.",
+  "You are offline. Games need a connection; the rules are still here.": "Vous êtes hors ligne. Les parties demandent une connexion ; les règles restent disponibles.",
+  "You are offline": "Vous êtes hors ligne",
+  "This page needs a connection.": "Cette page demande une connexion.",
+  "All rules": "Toutes les règles"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -475,7 +475,6 @@ export const hy: Dictionary = {
   "Skip to the content": "Անցնել բովանդակությանը",
   "{0} played {1}.": "{0}-ը խաղաց {1}։",
   "{0} wins the trick.": "{0}-ը վերցնում է կաշառքը։",
-  "You are offline. Games need a connection; the rules and the tutorial still work.": "Դու անցանց ես։ Խաղերը կապ են պահանջում․ կանոններն ու ուսուցումը դեռ աշխատում են։",
   "The connection is slow or lost. Retrying…": "Կապը դանդաղ է կամ կորել է։ Կրկին փորձում ենք…",
   "The connection is slow or lost.": "Կապը դանդաղ է կամ կորել է։",
   "Reconnect now": "Վերամիանալ հիմա",
@@ -682,8 +681,6 @@ export const hy: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Յուրաքանչյուր խաղացող ստանում է հինգ քարտ, և մեկ քարտը բացվում է։ Նախ ընդունիր այդ գույնը կամ պաս ասա։ Երբ բոլորը պաս ասեն, ընտրիր այլ գույն․ երկրորդ անգամ բոլորի պասից հետո քարտերը նորից են բաժանվում։",
   "Card order": "Քարտերի հերթականություն",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "Կոզրում՝ վալետ, 9, տուզ, 10, թագավոր, թագուհի, 8, 7։ Մյուս գույներում՝ տուզ, 10, թագավոր, թագուհի, վալետ, 9, 8, 7։",
   "Playing a card": "Քարտ խաղալը",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Խաղա տրված գույնը, երբ հնարավոր է։ Եթե չունես, և մրցակիցն է հաղթում, կոզր խաղա և գերազանցիր, երբ կարող ես։ Եթե զուգընկերդ է հաղթում, կարող ես ցանկացած քարտ գցել։",
@@ -1172,7 +1169,18 @@ export const hy: Dictionary = {
   "Play today's deal": "Խաղալ օրվա բաժանումը",
   "Your first attempt of the day is ranked.": "Օրվա ձեր առաջին փորձը հաշվվում է դասակարգման մեջ։",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Ձեր փորձը բաց է։ Ավարտեք այն կամ սպասեք վաղվա բաժանմանը։",
-  "Daily deal: see today's board": "Օրվա բաժանում․ տեսնել այսօրվա աղյուսակը"
+  "Daily deal: see today's board": "Օրվա բաժանում․ տեսնել այսօրվա աղյուսակը",
+  "Lessons": "Դասեր",
+  "Rules": "Կանոններ",
+  "Search the rules": "Որոնել կանոններում",
+  "No rule matches your search.": "Ոչ մի կանոն չի համապատասխանում որոնմանը։",
+  "Trump": "Կոզր",
+  "Other suits": "Մյուս գույները",
+  "The lessons need a connection.": "Դասերի համար կապ է պետք։",
+  "You are offline. Games need a connection; the rules are still here.": "Դուք ցանցից դուրս եք։ Խաղերի համար կապ է պետք. կանոնները մնում են հասանելի։",
+  "You are offline": "Դուք ցանցից դուրս եք",
+  "This page needs a connection.": "Այս էջի համար կապ է պետք։",
+  "All rules": "Բոլոր կանոնները"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

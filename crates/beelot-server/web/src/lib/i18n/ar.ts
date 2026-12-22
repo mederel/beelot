@@ -498,7 +498,6 @@ export const ar: Dictionary = {
   "Skip to the content": "تخطَّ إلى المحتوى",
   "{0} played {1}.": "{0} لعب {1}.",
   "{0} wins the trick.": "{0} يربح الأكلة.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.": "أنت غير متصل بالإنترنت. المباريات تتطلب اتصالًا؛ القواعد والدرس التعليمي لا تزال تعمل.",
   "The connection is slow or lost. Retrying…": "الاتصال بطيء أو منقطع. إعادة المحاولة…",
   "The connection is slow or lost.": "الاتصال بطيء أو منقطع.",
   "Reconnect now": "أعد الاتصال الآن",
@@ -696,8 +695,6 @@ export const ar: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "يتلقى كل لاعب خمس بطاقات وتُكشف بطاقة واحدة. أولًا، اقبل هذا اللون أو تجوز. بعد أن يتجاوز الجميع، اختر لونًا آخر؛ وإن تجاوز الجميع مرة ثانية، يُعاد التوزيع.",
   "Card order": "ترتيب البطاقات",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "في الأتو: جاك، 9، آس، 10، ملك، سيدة، 8، 7. في الألوان الأخرى: آس، 10، ملك، سيدة، جاك، 9، 8، 7.",
   "Playing a card": "لعب بطاقة",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "طاوِع لون اللعب حين تستطيع. إن لم تملك منه وكان الخصم رابحًا، اقطع وتفوق على الأتو حين تستطيع. وإن كان شريكك رابحًا، فيمكنك التخلص من بطاقة.",
@@ -1199,7 +1196,18 @@ export const ar: Dictionary = {
   "Play today's deal": "العب توزيع اليوم",
   "Your first attempt of the day is ranked.": "محاولتك الأولى لهذا اليوم تُحتسب في الترتيب.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "محاولتك مفتوحة. أكملها أو انتظر توزيع الغد.",
-  "Daily deal: see today's board": "توزيع اليوم: اعرض لوحة اليوم"
+  "Daily deal: see today's board": "توزيع اليوم: اعرض لوحة اليوم",
+  "Lessons": "الدروس",
+  "Rules": "القواعد",
+  "Search the rules": "ابحث في القواعد",
+  "No rule matches your search.": "لا توجد قاعدة تطابق بحثك.",
+  "Trump": "الأتو",
+  "Other suits": "الألوان الأخرى",
+  "The lessons need a connection.": "تحتاج الدروس إلى اتصال.",
+  "You are offline. Games need a connection; the rules are still here.": "أنت غير متصل. تحتاج المباريات إلى اتصال، أما القواعد فلا تزال هنا.",
+  "You are offline": "أنت غير متصل",
+  "This page needs a connection.": "تحتاج هذه الصفحة إلى اتصال.",
+  "All rules": "كل القواعد"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.
