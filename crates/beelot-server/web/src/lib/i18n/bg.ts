@@ -827,6 +827,7 @@ export const bg: Dictionary = {
   "Next": "Следваща",
   "Deal": "Раздаване",
   "Trick {0} of {1}": "Ръка {0} от {1}",
+  "{0} takes trick {1}.": "{0} взима ръка {1}.",
   "Back to result": "Обратно към резултата",
   "{0} wins the trick": "{0} взима ръката",
   "Final score": "Краен резултат",

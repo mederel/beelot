@@ -61,7 +61,8 @@ import {
   type MomentChip,
   type MomentKind
 } from "$lib/models/moments";
-import { leaveConfirmation } from "$lib/models/small";
+import { leaveConfirmation, leaveDestination } from "$lib/models/small";
+import { seatStatusKey } from "$lib/models/reconnect";
 import { scoreBarAnnouncement, scoreBarModel, type ScoreBarModel } from "$lib/models/score-bar";
 import { tableChips, type Chip } from "$lib/models/table-chips";
 import { passHelp, tableStatus, type StatusInput } from "$lib/models/table-status";
@@ -762,10 +763,8 @@ export class TableGame {
         if (settings.reactions) this.loadReactions(snapshot);
       }
       this.announceHandovers(snapshot);
-      if (mine && mine.connectionState !== "CONNECTED") {
-        const text = mine.connectionState !== "BOT_TAKEOVER" ? "Disconnected" : mine.takingBack ? "A bot plays your seat until the next trick." : "Bot takeover";
-        this.setStatus(t(text));
-      }
+      const seatStatus = seatStatusKey(mine);
+      if (seatStatus) this.setStatus(t(seatStatus));
       return;
     }
     this.leaveKind = "solo";
@@ -1984,6 +1983,6 @@ export class TableGame {
     const destination = this.leave.destination;
     this.leave = { ...this.leave, open: false };
     setLeaveGuard(null);
-    navigate(destination);
+    navigate(leaveDestination(destination));
   }
 }

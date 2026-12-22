@@ -111,3 +111,10 @@ export function makeGapTracker({ setTimer, clearTimer, movesOf, view }: any) {
     }
   };
 }
+
+// The status line of the viewer's seat (US-272): null while it is connected, else the translation key that says why not.
+export function seatStatusKey(seat: { connectionState?: string; takingBack?: boolean } | null | undefined): string | null {
+  if (!seat || seat.connectionState === "CONNECTED") return null;
+  if (seat.connectionState !== "BOT_TAKEOVER") return "Disconnected";
+  return seat.takingBack ? "A bot plays your seat until the next trick." : "Bot takeover";
+}

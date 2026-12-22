@@ -22,3 +22,11 @@ test("the button waits ten seconds and the line stays five", () => {
   assert.equal(reconnect.BUTTON_DELAY_MS, 10000);
   assert.equal(reconnect.MISSED_LINE_MS, 5000);
 });
+
+test("the seat's status says why it is not connected, and nothing while it is (US-272)", () => {
+  assert.equal(reconnect.seatStatusKey({ connectionState: "CONNECTED" }), null);
+  assert.equal(reconnect.seatStatusKey(null), null);
+  assert.equal(reconnect.seatStatusKey({ connectionState: "DISCONNECTED" }), "Disconnected");
+  assert.equal(reconnect.seatStatusKey({ connectionState: "BOT_TAKEOVER", takingBack: false }), "Bot takeover");
+  assert.equal(reconnect.seatStatusKey({ connectionState: "BOT_TAKEOVER", takingBack: true }), "A bot plays your seat until the next trick.");
+});

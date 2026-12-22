@@ -5,7 +5,7 @@
   import { ChevronLeft, ChevronRight } from "@lucide/svelte";
   import { api, type ApiError } from "$lib/api/client";
   import { cardName, formatNumber, t } from "$lib/i18n/i18n.svelte";
-  import { cardText, parseCard, stepCount, stepOf, type SharedHand } from "$lib/models/hand-replay";
+  import { cardText, parseCard, SEATS, stepCount, stepOf, trickExplanation, type SharedHand } from "$lib/models/hand-replay";
   import PlayingCard from "$lib/cards/PlayingCard.svelte";
   import Button from "$lib/ui/Button.svelte";
 
@@ -27,6 +27,21 @@
 
   const view = $derived(hand ? stepOf(hand, step) : null);
   const seatNames = $derived([t("North"), t("East"), t("South"), t("West")]);
+  // The seat that won the last complete trick, in words, once a trick is finished (US-272).
+  const explanation = $derived(hand && view && view.trick.length === SEATS ? trickExplanation(hand, view.trickNumber) : null);
+
+  let shared = $state(false);
+  // The same link as the review's Share hand: a messenger gets it when there is one, else it is copied (US-234).
+  async function share() {
+    try {
+      const url = location.href;
+      if (navigator.share) await navigator.share({ url });
+      else await navigator.clipboard.writeText(url);
+      shared = true;
+    } catch {
+      /* cancelled, or nothing can share it: the button stays */
+    }
+  }
 
   function go(by: number) {
     answer = null;
@@ -75,10 +90,12 @@
       </section>
     </div>
     <p class="status" role="status" aria-live="polite">{view.trickNumber === 0 ? t("Deal") : t("Trick {0} of {1}", view.trickNumber, hand.tricks.length)}</p>
+    {#if explanation}<p class="explain">{t("{0} takes trick {1}.", seatNames[explanation.winner], view.trickNumber)}</p>{/if}
     <div class="actions">
       <Button variant="secondary" disabled={step === 0} onclick={() => go(-1)}><ChevronLeft size={18} aria-hidden="true" />{t("Previous")}</Button>
       <Button disabled={view.next === null} onclick={() => go(1)}>{t("Next")}<ChevronRight size={18} aria-hidden="true" /></Button>
     </div>
+    <div class="share"><Button variant="ghost" onclick={share}>{shared ? t("Copied") : t("Share hand")}</Button></div>
     {#if view.next !== null}<p class="muted">{t("Tap one of the cards to see what would have happened.")}</p>{/if}
     {#if refusal}<p class="note" role="alert">{refusal}</p>{/if}
     {#if answer}
@@ -99,6 +116,18 @@
 </div>
 
 <style>
+  .replay {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  .explain {
+    font-weight: 600;
+  }
+  .share {
+    display: flex;
+    justify-content: center;
+  }
   .board {
     display: grid;
     gap: 0.6rem;

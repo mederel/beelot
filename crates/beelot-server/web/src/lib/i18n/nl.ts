@@ -840,6 +840,7 @@ export const nl: Dictionary = {
   "Next": "Volgende",
   "Deal": "Gedeeld",
   "Trick {0} of {1}": "Slag {0} van {1}",
+  "{0} takes trick {1}.": "{0} wint slag {1}.",
   "Back to result": "Terug naar resultaat",
   "{0} wins the trick": "{0} wint de slag",
   "Final score": "Eindstand",

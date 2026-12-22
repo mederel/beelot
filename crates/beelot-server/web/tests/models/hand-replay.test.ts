@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { cardText, parseCard, stepCount, stepOf, type SharedHand } from "$lib/models/hand-replay";
+import { cardText, parseCard, stepCount, stepOf, trickExplanation, type SharedHand } from "$lib/models/hand-replay";
 import { handLinkUrl } from "$lib/models/small";
 import { routeFor } from "$lib/models/routes";
 
@@ -79,4 +79,11 @@ test("at the end nobody plays", () => {
 test("a hand's link opens the hand view with its token", () => {
   assert.equal(handLinkUrl("https://beelot.example", "abc"), "https://beelot.example/hand/abc");
   assert.deepEqual(routeFor("/hand/abc"), { view: "hand", tab: null, sheet: null, phase: null, params: { id: "abc" } });
+});
+
+test("a finished trick says who led it and who won it; the deal and unknown tricks say nothing (US-272)", () => {
+  assert.deepEqual(trickExplanation(hand, 1), { leader: 0, winner: 1 });
+  assert.deepEqual(trickExplanation(hand, 2), { leader: 1, winner: 0 });
+  assert.equal(trickExplanation(hand, 0), null);
+  assert.equal(trickExplanation(hand, 3), null);
 });

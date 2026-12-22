@@ -11,6 +11,12 @@ export function leaveConfirmation({ kind, matchComplete }: { kind: "online" | "s
   };
 }
 
+// Where a confirmed leave goes (US-272): a game's setup or the game library is not a place to rest, so it is Play.
+export function leaveDestination(destination: string): string {
+  const pathname = destination.split(/[?#]/, 1)[0];
+  return pathname === "/games" || pathname.startsWith("/games/") ? "/" : destination;
+}
+
 export const STATS_PANELS = ["overall", "variant", "difficulty"] as const;
 export type StatsPanel = (typeof STATS_PANELS)[number];
 

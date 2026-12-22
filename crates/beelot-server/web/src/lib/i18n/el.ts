@@ -822,6 +822,7 @@ export const el: Dictionary = {
   "Next": "Επόμενο",
   "Deal": "Μοίρασμα",
   "Trick {0} of {1}": "Μπάζα {0} από {1}",
+  "{0} takes trick {1}.": "Ο {0} παίρνει τη μπάζα {1}.",
   "Back to result": "Πίσω στο αποτέλεσμα",
   "{0} wins the trick": "{0} κερδίζει τη μπάζα",
   "Final score": "Τελικό σκορ",

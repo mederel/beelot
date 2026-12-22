@@ -827,6 +827,7 @@ export const ar: Dictionary = {
   "Next": "التالي",
   "Deal": "التوزيع",
   "Trick {0} of {1}": "أكلة {0} من {1}",
+  "{0} takes trick {1}.": "{0} يأخذ الأكلة {1}.",
   "Back to result": "العودة إلى النتيجة",
   "{0} wins the trick": "{0} يربح الأكلة",
   "Final score": "النتيجة النهائية",
