@@ -41,7 +41,7 @@ test("the replay names the winner of each finished trick and offers Share", asyn
   await expect(page.getByText("East takes trick 1.")).toBeVisible();
 });
 
-test("the replay keeps its layout after each step", async ({ page }, testInfo) => {
+test("the replay keeps its layout after each step", async ({ page }) => {
   await serveApi(page, { routes: { [`/api/hands/${TOKEN}`]: hand } });
   await page.goto(`/hand/${TOKEN}`, { waitUntil: "networkidle" });
   await expectLayout(page, "the deal");
