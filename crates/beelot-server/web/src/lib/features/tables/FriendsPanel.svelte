@@ -67,7 +67,7 @@
 {:else if !friends.data}
   <Skeleton label={t("Loading")} />
 {:else}
-  {@const data = friends.data}
+  {@const data = friends.data!}
   <section class="card glass friends">
     <h2>{t("Friends")}</h2>
     <div class="link-row">
