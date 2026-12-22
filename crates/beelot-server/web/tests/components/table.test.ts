@@ -322,6 +322,8 @@ test("the round result shows who made the contract, the points and the buttons t
   const { target } = await draw(read("round_over_with_announcements"), `/play/bot/game/${ID}`, "RoundResult");
   assert.match(target.textContent!, /card points/);
   const labels = [...target.querySelectorAll("button, a")].map((element) => element.textContent?.trim());
+  // Results is in the table menu now (US-271): the result has no other secondary action than Review.
+  assert.ok(!labels.some((text) => text === "Results"), "Results is not a button of the result");
   assert.ok(
     labels.some((text) => /next round|Next round|Review/i.test(text ?? "")),
     `a next step in ${labels.join("|")}`

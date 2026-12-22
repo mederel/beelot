@@ -4,12 +4,18 @@
   import Button from "$lib/ui/Button.svelte";
   import type { TableGame } from "./game.svelte";
 
-  let { game }: { game: TableGame } = $props();
+  let { game, onclosed }: { game: TableGame; onclosed?: () => void } = $props();
   let thanked = $state(false);
 
   function answer(fun: boolean) {
     thanked = true;
     game.answerFun(fun);
+    onclosed?.();
+  }
+
+  function notNow() {
+    game.closeFeedback();
+    onclosed?.();
   }
 </script>
 
@@ -21,7 +27,7 @@
     <div class="row">
       <Button size="sm" variant="secondary" onclick={() => answer(true)}>{t("Yes")}</Button>
       <Button size="sm" variant="secondary" onclick={() => answer(false)}>{t("No")}</Button>
-      <Button size="sm" variant="ghost" onclick={() => game.closeFeedback()}>{t("Not now")}</Button>
+      <Button size="sm" variant="ghost" onclick={notNow}>{t("Not now")}</Button>
     </div>
     <small>{t("Only counted: nothing links your answer to you.")}</small>
   {/if}

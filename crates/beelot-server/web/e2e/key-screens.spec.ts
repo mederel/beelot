@@ -334,6 +334,9 @@ test.describe("the table", () => {
     };
     await openTable(page, table, `/play/bot/game/${TABLE_ID}`);
     await expect(page.getByRole("dialog", { name: /win the match/i })).toBeVisible();
+    // The utilities of the match end are in its More menu (US-271): the game file is one tap away there.
+    await expect(page.getByRole("button", { name: "Rematch" })).toBeVisible();
+    await page.getByRole("button", { name: "More" }).click();
     await expect(page.getByRole("button", { name: "Download game file" })).toBeVisible();
     await expectLayout(page, "the match end", TABLE);
   });

@@ -5,7 +5,7 @@
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import { fly, scale } from "$lib/ui/motion";
-  import { Home, Eye, Settings2, Trophy, Repeat, Download } from "@lucide/svelte";
+  import { ChevronDown, Home, Eye, Settings2, Trophy, Repeat, Download } from "@lucide/svelte";
   import { formatNumber, playerName, t } from "$lib/i18n/i18n.svelte";
   import { rematchTexts } from "$lib/models/moments";
   import { signInRequest } from "$lib/stores/account.svelte";
@@ -27,6 +27,9 @@
   const rematch = $derived(rematchTexts(model.rematch ?? { state: "idle", names: [] }, t));
   const scores = untrack(() => model.podium).map((step) => new Tween(game.matchEndAnimate && settings.effects === "full" ? 0 : step.score, { duration: 1200, easing: cubicOut }));
   let playButton: HTMLElement | null = $state(null);
+  // The utilities of the match end sit behind "More" (US-271), and the feedback question opens from there on request.
+  let more = $state(false);
+  let feedbackOpen = $state(false);
   let overlay: HTMLElement;
 
   onMount(() => {
@@ -104,17 +107,21 @@
       </section>
     {/if}
 
-    {#if model.feedback}<FeedbackPrompt {game} />{/if}
+    {#if model.feedback || feedbackOpen}<FeedbackPrompt {game} onclosed={() => (feedbackOpen = false)} />{/if}
 
     <div class="actions">
       <Button bind:element={playButton} size="lg" block disabled={rematch.disabled} onclick={() => game.rematch()}><Repeat size={18} aria-hidden="true" />{rematch.label}</Button>
-      <div class="row">
-        {#if model.solo}<Button variant="secondary" href="/play/bot" onclick={() => game.dismissMatchEnd()}><Settings2 size={16} aria-hidden="true" />{t("Change options")}</Button>{/if}
-        <Button variant="secondary" href="/" onclick={() => game.dismissMatchEnd()}><Home size={16} aria-hidden="true" />{t("Back to home")}</Button>
-      </div>
-      <Button variant="ghost" onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
-      <Button variant="ghost" size="sm" data-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => game.downloadDebugFile()}><Download size={16} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</Button>
-      <ReportLink class="report" />
+      <Button variant="secondary" block href="/" onclick={() => game.dismissMatchEnd()}><Home size={16} aria-hidden="true" />{t("Back to Play")}</Button>
+      <button class="more-toggle" type="button" aria-expanded={more} aria-controls="match-more" onclick={() => (more = !more)}>{t("More")} <ChevronDown size={16} aria-hidden="true" class={more ? "open" : ""} /></button>
+      {#if more}
+        <div class="more glass" id="match-more">
+          <Button variant="ghost" onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
+          <Button variant="ghost" href={model.solo ? "/games" : "/online/private"} onclick={() => game.dismissMatchEnd()}><Settings2 size={16} aria-hidden="true" />{t("New game")}</Button>
+          <Button variant="ghost" size="sm" data-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => game.downloadDebugFile()}><Download size={16} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</Button>
+          <Button variant="ghost" onclick={() => (feedbackOpen = true)}>{t("Feedback")}</Button>
+          <ReportLink class="report" />
+        </div>
+      {/if}
     </div>
   </div>
 </div>
@@ -268,6 +275,29 @@
     display: grid;
     gap: 0.5rem;
     width: 100%;
+  }
+  .more-toggle {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 2.75rem;
+    padding: 0 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--color-muted);
+  }
+  .more-toggle :global(svg) {
+    transition: rotate 0.3s;
+  }
+  .more-toggle :global(svg.open) {
+    rotate: 180deg;
+  }
+  .more {
+    display: grid;
+    gap: 0.3rem;
+    padding: 0.4rem;
+    border-radius: 1.1rem;
   }
   .row {
     display: flex;
