@@ -56,7 +56,11 @@ for (const language of ["fr", "ar"] as const) {
     test("the replay keeps its layout after a trick", async ({ page }) => {
       await serveApi(page, { routes: { [`/api/hands/${TOKEN}`]: hand } });
       await page.goto(`/hand/${TOKEN}`, { waitUntil: "networkidle" });
-      for (let i = 0; i < 4; i++) await page.getByRole("button", { name: { fr: "Suivant", ar: "التالي" }[language] ?? "Next" }).first().click();
+      for (let i = 0; i < 4; i++)
+        await page
+          .getByRole("button", { name: { fr: "Suivant", ar: "التالي" }[language] ?? "Next" })
+          .first()
+          .click();
       await expectLayout(page, `the replay after a trick in ${language}`);
     });
   });
