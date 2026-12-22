@@ -12,6 +12,7 @@
     { "path": "/rules", "class": "spa", "view": "home", "tab": "play", "sheet": "help" },
     { "path": "/settings", "class": "spa", "view": "settings", "tab": "me" },
     { "path": "/stats", "class": "spa", "view": "stats", "tab": "progress" },
+    { "path": "/daily", "class": "spa", "view": "daily", "tab": "daily" },
     { "path": "/leaderboard", "class": "spa", "view": "leaderboard", "tab": "daily" },
     { "path": "/privacy", "class": "spa", "view": "privacy", "tab": "me" },
     { "path": "/games", "class": "spa", "view": "game-library", "tab": "play" },

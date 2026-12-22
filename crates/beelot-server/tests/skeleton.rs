@@ -7,7 +7,7 @@ use beelot_server::route_manifest;
 use common::{body_bytes, body_json, test_state};
 use tower::ServiceExt;
 
-const SPA_PATHS: [&str; 31] = [
+const SPA_PATHS: [&str; 32] = [
     "/games",
     "/games/classic",
     "/games/contree",
@@ -35,6 +35,7 @@ const SPA_PATHS: [&str; 31] = [
     "/rules",
     "/settings",
     "/stats",
+    "/daily",
     "/leaderboard",
     "/friends/add/abc",
     "/privacy",

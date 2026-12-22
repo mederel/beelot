@@ -5,7 +5,7 @@
 import manifest from "./route-manifest.json" with { type: "json" };
 
 export type View =
-  "home" | "tables" | "join" | "friend" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+  "home" | "tables" | "join" | "friend" | "daily" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
 export type TablesPanel = "find" | "private" | "friends";
 export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
@@ -32,9 +32,9 @@ const idRoutes = shown.filter((entry) => entry.path.includes("{")).map((entry) =
 
 export const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "play", label: "Play", href: "/" },
-  // Daily still borrows the leaderboard's page (US-268); Tables has its own page (US-273).
+  // Tables has its own page (US-273); Daily is one hub (US-274).
   { id: "tables", label: "Tables", href: "/tables" },
-  { id: "daily", label: "Daily", href: "/leaderboard" },
+  { id: "daily", label: "Daily", href: "/daily" },
   { id: "progress", label: "Progress", href: "/stats" },
   { id: "me", label: "Me", href: "/settings" }
 ];

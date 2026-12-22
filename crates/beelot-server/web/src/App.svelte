@@ -30,6 +30,7 @@
   const loadTutorial = () => import("./pages/Tutorial.svelte");
   const loadStats = () => import("./pages/Stats.svelte");
   const loadLeaderboard = () => import("./pages/Leaderboard.svelte");
+  const loadDaily = () => import("./pages/Daily.svelte");
   const loadSettings = () => import("./pages/Settings.svelte");
   const loadPrivacy = () => import("./pages/Privacy.svelte");
   const loadGameLibrary = () => import("$lib/features/play/GameLibrary.svelte");
@@ -50,6 +51,7 @@
     tutorial: "Tutorial",
     stats: "My statistics",
     leaderboard: "Leaderboard",
+    daily: "Daily",
     settings: "Settings",
     privacy: "Privacy policy"
   };
@@ -155,6 +157,10 @@
     {:else if current.view === "stats"}
       <ErrorBoundary load={loadStats}>
         {#snippet children(Stats)}<Stats />{/snippet}
+      </ErrorBoundary>
+    {:else if current.view === "daily"}
+      <ErrorBoundary load={loadDaily}>
+        {#snippet children(Daily)}<Daily />{/snippet}
       </ErrorBoundary>
     {:else if current.view === "leaderboard"}
       <ErrorBoundary load={loadLeaderboard}>

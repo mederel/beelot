@@ -142,6 +142,22 @@ export function dailyMineNote(mine: DailyInfo["mine"]): { text: string; values: 
   return { text: "Your rank: {0} ({1})", values: [mine.rank ?? 0, mine.score] };
 }
 
+// The state of the Daily hub's deal (US-274): a guest, an attempt in progress, a finished attempt, or a deal that can be
+// started. The viewer is the one the server answers for: `mine` is null for a guest.
+export type DailyStatus = "guest" | "open" | "played" | "ready";
+
+export function dailyStatus(info: DailyInfo, signedIn: boolean): DailyStatus {
+  if (!signedIn) return "guest";
+  if (info.mine?.score != null) return "played";
+  if (info.mine) return "open";
+  return "ready";
+}
+
+// The label key of the day's variant, as the hub and the home card show it.
+export function dailyVariantKey(info: DailyInfo): string {
+  return info.variant === "CONTREE" ? "Contrée" : info.variant === "BELA" ? "Bela" : info.variant === "BULGARIAN" ? "Bulgarian Belot" : "Classic Belote";
+}
+
 // The rows of the daily board's table.
 export const dailyRows = (rows: DailyInfo["rows"]) => rows.map((row) => [row.rank, row.name, row.score]);
 

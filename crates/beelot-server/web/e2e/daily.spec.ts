@@ -1,0 +1,72 @@
+// The Daily hub (US-274), driven with the API answered from the page's side (mock.ts): a guest reads the boards, a signed-in
+// player sees the result and the rank, the deal starts from the hub, a lost connection says so, and the hub has no layout
+// fault on any device of the matrix.
+import { expect, test } from "./fixtures";
+import { expectLayout } from "./layout";
+import { LARGEST_SCORE, LONG_NAMES } from "./extremes";
+import { serveApi } from "./mock";
+
+const TODAY = { day: "2026-12-22", variant: "CLASSIC", today: true, rows: [{ rank: 1, name: "Ada", score: 88 }], mine: null };
+const YESTERDAY = { day: "2026-12-21", variant: "BELA", today: false, rows: [{ rank: 1, name: "Grace", score: 91 }], mine: null };
+
+test("a guest reads the boards, sees the deal, and learns that guests are not ranked", async ({ page }) => {
+  await serveApi(page, { routes: { "/api/daily?day=today": TODAY, "/api/daily?day=yesterday": YESTERDAY } });
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  await expect(page.getByRole("button", { name: "Play today's deal" })).toBeVisible();
+  await expect(page.getByText("Guests can play it but are not ranked.").first()).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Ada" })).toBeVisible();
+  await page.getByRole("radio", { name: "Yesterday" }).check();
+  await expect(page.getByRole("cell", { name: "Grace" })).toBeVisible();
+  await expectLayout(page, "the Daily hub");
+});
+
+test("a signed-in player who has finished sees the score and the rank", async ({ page }) => {
+  const mine = { ...TODAY, mine: { score: 42, rank: 2 } };
+  await serveApi(page, { account: { signedIn: true, name: "Ana" }, routes: { "/api/daily?day=today": mine, "/api/daily?day=yesterday": YESTERDAY } });
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  await expect(page.getByText("Your score: 42")).toBeVisible();
+  await expect(page.getByText("Your rank: 2 (42)")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Play today's deal" })).toHaveCount(0);
+  await expectLayout(page, "the Daily hub, finished");
+});
+
+test("a signed-in player who has not played starts the deal from the hub", async ({ page }) => {
+  await serveApi(page, { account: { signedIn: true, name: "Ana" }, routes: { "/api/daily?day=today": TODAY, "/api/daily?day=yesterday": YESTERDAY } });
+  // Registered after serveApi, so it answers first: the POST that opens today's table.
+  await page.route(
+    (url) => url.pathname === "/api/daily",
+    (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 201, json: { tableId: "01234567-89ab-cdef-0123-456789abcdef", playerToken: "t", day: TODAY.day, variant: "CLASSIC" } })
+        : route.fallback()
+  );
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Play today's deal" }).click();
+  await expect(page).toHaveURL(/\/play\/bot\/bidding\/01234567-89ab-cdef-0123-456789abcdef/);
+});
+
+test("a lost connection says so, and the hub offers Retry", async ({ page }) => {
+  await page.route(
+    (url) => url.pathname === "/api/daily",
+    (route) => route.abort("internetdisconnected")
+  );
+  await page.goto("/daily", { waitUntil: "domcontentloaded" });
+  // The wrapper retries a lost connection for a while before it gives up.
+  await expect(page.getByText("You are offline. The deal and the boards need a connection.")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("button", { name: "Retry" }).first()).toBeVisible();
+});
+
+test("the hub in Arabic, with the largest text, the longest names and the largest score, has no layout fault", async ({ page, context }) => {
+  await context.addInitScript(() => {
+    localStorage.setItem("beelot.language", "ar");
+    localStorage.setItem("beelot.text-size", "extra-large");
+  });
+  const rows = LONG_NAMES.map((name, index) => ({ rank: index + 1, name, score: LARGEST_SCORE - index }));
+  await serveApi(page, {
+    account: { signedIn: true, name: LONG_NAMES[0] },
+    routes: { "/api/daily?day=today": { ...TODAY, rows, mine: { score: LARGEST_SCORE, rank: 1 } }, "/api/daily?day=yesterday": { ...YESTERDAY, rows } }
+  });
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expectLayout(page, "the Daily hub in Arabic, largest text");
+});

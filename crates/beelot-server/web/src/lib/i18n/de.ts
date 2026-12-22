@@ -1170,7 +1170,18 @@ export const de: Dictionary = {
   "Leave and create a table": "Verlassen und einen Tisch erstellen",
   "Private tables, solo games and watching stay open.": "Private Tische, Solospiele und Zuschauen bleiben offen.",
   "Add me as a friend on Beelot": "Füge mich als Freund auf Beelot hinzu",
-  "Loading": "Laden"
+  "Loading": "Laden",
+  // Daily hub (US-274)
+  "Today's deal": "Tagesspiel",
+  "Boards": "Ranglisten",
+  "Guests can play it but are not ranked.": "Gäste können es spielen, werden aber nicht gewertet.",
+  "Loading the daily deal.": "Tagesspiel wird geladen.",
+  "You are offline. The deal and the boards need a connection.": "Sie sind offline. Das Tagesspiel und die Ranglisten brauchen eine Verbindung.",
+  "The bots play at the Challenging level. The same deal for everyone.": "Die Bots spielen auf der anspruchsvollen Stufe. Für alle dasselbe Tagesspiel.",
+  "Play today's deal": "Tagesspiel spielen",
+  "Your first attempt of the day is ranked.": "Ihr erster Versuch des Tages wird gewertet.",
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Ihr Versuch ist offen. Beenden Sie ihn oder warten Sie auf das Tagesspiel von morgen.",
+  "Daily deal: see today's board": "Tagesspiel: heutige Rangliste ansehen"
 };
 
 export const deMessages: MessageTable = {

@@ -1199,7 +1199,18 @@ export const bg: Dictionary = {
   "Leave and create a table": "Напуснете и създайте маса",
   "Private tables, solo games and watching stay open.": "Частните маси, соло игрите и гледането остават достъпни.",
   "Add me as a friend on Beelot": "Добавете ме като приятел в Beelot",
-  "Loading": "Зареждане"
+  "Loading": "Зареждане",
+  // Daily hub (US-274)
+  "Today's deal": "Раздаване на деня",
+  "Boards": "Класации",
+  "Guests can play it but are not ranked.": "Гостите могат да я играят, но не се класират.",
+  "Loading the daily deal.": "Зарежда се раздаването на деня.",
+  "You are offline. The deal and the boards need a connection.": "Офлайн сте. Раздаването на деня и класациите изискват връзка.",
+  "The bots play at the Challenging level. The same deal for everyone.": "Ботовете играят на предизвикателно ниво. Едно и също раздаване за всички.",
+  "Play today's deal": "Играйте раздаването на деня",
+  "Your first attempt of the day is ranked.": "Първият ви опит за деня се класира.",
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Опитът ви е отворен. Завършете го или изчакайте утрешното раздаване.",
+  "Daily deal: see today's board": "Раздаване на деня: вижте днешната класация"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

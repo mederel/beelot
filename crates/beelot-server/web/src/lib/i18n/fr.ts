@@ -1210,7 +1210,18 @@ export const fr: Dictionary = {
   "Leave and create a table": "Quitter et créer une table",
   "Private tables, solo games and watching stay open.": "Les tables privées, les parties en solo et le mode spectateur restent ouverts.",
   "Add me as a friend on Beelot": "Ajoutez-moi comme ami sur Beelot",
-  "Loading": "Chargement"
+  "Loading": "Chargement",
+  // Daily hub (US-274)
+  "Today's deal": "Donne du jour",
+  "Boards": "Classements",
+  "Guests can play it but are not ranked.": "Les invités peuvent y jouer, sans classement.",
+  "Loading the daily deal.": "Chargement de la donne du jour…",
+  "You are offline. The deal and the boards need a connection.": "Vous êtes hors ligne. La donne du jour et les classements demandent une connexion.",
+  "The bots play at the Challenging level. The same deal for everyone.": "Les bots jouent au niveau Exigeant. La même donne pour tout le monde.",
+  "Play today's deal": "Jouer la donne du jour",
+  "Your first attempt of the day is ranked.": "Votre première tentative du jour compte pour le classement.",
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Votre tentative est en cours. Terminez-la ou attendez la donne de demain.",
+  "Daily deal: see today's board": "Donne du jour : voir le classement du jour"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

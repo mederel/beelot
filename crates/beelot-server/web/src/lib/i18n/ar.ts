@@ -1188,7 +1188,18 @@ export const ar: Dictionary = {
   "Leave and create a table": "غادر وأنشئ طاولة",
   "Private tables, solo games and watching stay open.": "الطاولات الخاصة والألعاب الفردية والمشاهدة تظل متاحة.",
   "Add me as a friend on Beelot": "أضفني كصديق على Beelot",
-  "Loading": "جارٍ التحميل"
+  "Loading": "جارٍ التحميل",
+  // Daily hub (US-274)
+  "Today's deal": "توزيع اليوم",
+  "Boards": "اللوحات",
+  "Guests can play it but are not ranked.": "يمكن للضيوف اللعب به، لكنهم لا يُصنَّفون.",
+  "Loading the daily deal.": "جارٍ تحميل توزيع اليوم.",
+  "You are offline. The deal and the boards need a connection.": "أنت غير متصل بالإنترنت. يحتاج توزيع اليوم واللوحات إلى اتصال.",
+  "The bots play at the Challenging level. The same deal for everyone.": "تلعب الروبوتات بالمستوى الصعب. التوزيع نفسه للجميع.",
+  "Play today's deal": "العب توزيع اليوم",
+  "Your first attempt of the day is ranked.": "محاولتك الأولى لهذا اليوم تُحتسب في الترتيب.",
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "محاولتك مفتوحة. أكملها أو انتظر توزيع الغد.",
+  "Daily deal: see today's board": "توزيع اليوم: اعرض لوحة اليوم"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.
