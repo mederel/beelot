@@ -443,6 +443,53 @@ async fn a_player_sees_only_their_own_statistics() {
 }
 
 #[tokio::test]
+async fn a_match_s_score_sheet_is_read_by_its_players_alone() {
+    let pool = db::test_pool().await;
+    let (state, clock) = test_state_with_clock();
+    let app = router(state.with_pool(pool.clone()));
+    let finn = account(&pool, "Finn").await;
+    let gail = account(&pool, "Gail").await;
+    HistoryRecorder::new(pool.clone())
+        .record(finished(
+            Some(finn),
+            vec![round(Team::NorthSouth, 100, false, true, None, 150, 12)],
+            false,
+        ))
+        .await;
+    let get = async |token: Option<&str>, path: String| {
+        let mut request = Request::get(path);
+        if let Some(token) = token {
+            request = request.header(header::COOKIE, format!("BEELOT_SESSION={token}"));
+        }
+        let response = app
+            .clone()
+            .oneshot(request.body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        (response.status(), body_json(response).await)
+    };
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    let gails = sessions::start(&pool, gail, clock.now()).await.unwrap();
+    let (_, statistics) = get(Some(&finns), "/api/statistics".into()).await;
+    let id = statistics["recentMatches"][0]["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (status, sheet) = get(Some(&finns), format!("/api/matches/{id}")).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(sheet["rounds"][0]["taker"], "us");
+    assert_eq!(sheet["rounds"][0]["contractValue"], 100);
+    assert_eq!(sheet["rounds"][0]["us"], 150);
+    assert_eq!(sheet["rounds"][0]["them"], 12);
+    let (status, _) = get(Some(&gails), format!("/api/matches/{id}")).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let (status, _) = get(None, format!("/api/matches/{id}")).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = get(Some(&finns), "/api/matches/nonsense".into()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
 async fn the_statistics_hold_the_weekly_mistakes_and_their_kinds() {
     let pool = db::test_pool().await;
     let (state, clock) = test_state_with_clock();
@@ -657,7 +704,11 @@ async fn the_statistics_of_several_matches_are_pinned() {
     for match_ in matches {
         recorder.record(match_).await;
     }
-    let statistics = statistics_of(&app, &pool, ana).await;
+    let mut statistics = statistics_of(&app, &pool, ana).await;
+    // Each recent match has the id its score sheet is asked for with (US-276); the ids differ on every run.
+    for match_ in statistics["recentMatches"].as_array_mut().unwrap() {
+        assert!(match_.as_object_mut().unwrap().remove("id").is_some());
+    }
     assert_eq!(
         statistics,
         json!({
