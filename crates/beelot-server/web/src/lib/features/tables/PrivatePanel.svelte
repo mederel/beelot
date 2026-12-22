@@ -101,13 +101,14 @@
       </label>
       <span class="label" id="invitation-code-label">{t("Invitation code")}</span>
       <CodeBoxes bind:value={code} labelledby="invitation-code-label" />
-      <p class="message" role="alert">{message}</p>
       <div class="actions">
         <Button type="submit" {busy}>{t("Join table")}</Button>
         <Button variant="secondary" onclick={watch}><Eye size={18} aria-hidden="true" />{t("Watch this table")}</Button>
       </div>
     </form>
   </div>
+
+  <p class="message" role="alert">{message}</p>
 
   <OpenTablesList tables={open} loading={openLoading} forgettable onforget={forget} />
 </div>
