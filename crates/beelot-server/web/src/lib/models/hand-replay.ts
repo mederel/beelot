@@ -66,3 +66,10 @@ export const cardText = (card: Card) => `${card.rank}${card.suit[0]}`;
 
 /** The points of a what-if beside the original round's, as the difference for North–South. */
 export const pointsGap = (answer: { points: { northSouth: number }; original: { northSouth: number } }) => answer.points.northSouth - answer.original.northSouth;
+
+/** What a complete trick came to, in seats: who led it and who won it. Null at the deal or for an unknown trick (US-272). */
+export function trickExplanation(hand: SharedHand, trickNumber: number): { leader: number; winner: number } | null {
+  const trick = hand.tricks[trickNumber - 1];
+  if (trickNumber < 1 || !trick) return null;
+  return { leader: trick.cards[0].seat, winner: trick.winner };
+}

@@ -802,6 +802,7 @@ export const hy: Dictionary = {
   "Next": "Հաջորդ",
   "Deal": "Բաժանում",
   "Trick {0} of {1}": "Կաշառք {0}՝ {1}-ից",
+  "{0} takes trick {1}.": "{0}-ն վերցնում է կաշառք {1}-ը։",
   "Back to result": "Վերադառնալ արդյունքին",
   "{0} wins the trick": "{0}-ը վերցնում է կաշառքը",
   "Final score": "Վերջնական հաշիվ",

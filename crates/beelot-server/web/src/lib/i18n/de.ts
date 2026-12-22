@@ -818,6 +818,7 @@ export const de: Dictionary = {
   "Next": "Weiter",
   "Deal": "Spiel",
   "Trick {0} of {1}": "Stich {0} von {1}",
+  "{0} takes trick {1}.": "{0} gewinnt Stich {1}.",
   "Back to result": "Zurück zum Ergebnis",
   "{0} wins the trick": "{0} macht den Stich",
   "Final score": "Schlussstand",

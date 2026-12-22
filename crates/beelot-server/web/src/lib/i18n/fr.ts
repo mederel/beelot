@@ -848,6 +848,7 @@ export const fr: Dictionary = {
   "Next": "Suivant",
   "Deal": "Donne",
   "Trick {0} of {1}": "Pli {0} sur {1}",
+  "{0} takes trick {1}.": "{0} remporte le pli {1}.",
   "Back to result": "Retour au résultat",
   "{0} wins the trick": "{0} remporte le pli",
   "Final score": "Score final",

@@ -62,7 +62,10 @@ the `check` job's step "Check that Cargo.lock is up to date" fails, the lock's c
   without both is not ready to open as a pull request.
 - Prefer clear, idiomatic code and small, reviewable commits.
 - Every commit is GPG-signed: set `commit.gpgsign=true` (the signing key is `user.signingkey`, `31AF284B`) or commit with
-  `-S`. To sign commits already on a branch, rebase them with
+  `-S`.
+  Never turn signing off for a commit: no `-c commit.gpgsign=false`, no `--no-gpg-sign`. If a commit is refused, fix the
+  signing and commit again, and tell the user; do not commit unsigned. Before pushing, check that every new commit shows as
+  verified on GitHub (`gh api repos/<owner>/<repo>/commits/<sha> --jq .commit.verification.verified` is `true`). To sign commits already on a branch, rebase them with
   `git rebase --exec 'git commit --amend --no-edit -S' <base>` and force-push the branch.
 - Do not modify generated files unless the task explicitly requires it.
 - Pull request titles are Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, ...):
