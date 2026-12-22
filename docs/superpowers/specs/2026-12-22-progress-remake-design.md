@@ -1,6 +1,6 @@
 # Progress: Overview, Rankings and Matches, with replay of past matches (US-276, #721)
 
-**Status:** waiting for approval.
+**Status:** approved on 2026-12-22.
 
 ## Intent
 A player follows their progress in one place and can go back over the cards of a finished match. Guests are never walled off
