@@ -99,20 +99,24 @@ const announcements = section("Announcements", ANNOUNCE);
 const follow = playing("Playing a card", PLAY);
 const scoring = section("Scoring", SCORE_POINTS, SCORE_CAPOT, SCORE_TARGET);
 const contracts = section("Tout-atout and sans-atout", TOUT_BIDS, SANS, TOUT, TOUT_BELOTE);
-const schieberPlay = playing("Schieber variant", SCHIEBER_DEAL);
+// Coiffeur and Differenzler refer to Schieber's rules: they follow the game's own, which say what differs.
+const schieberBase = section("Schieber variant", SCHIEBER_DEAL);
 
 const RULES: Record<Variant, VariantRules> = {
   CLASSIC: { orders: BELOTE_ORDERS, sections: [section("Classic Belote", CLASSIC_LEAD), section("Deal and trump", DEAL), announcements, follow, scoring] },
   CONTREE: { orders: [...BELOTE_ORDERS, NO_TRUMPS, ALL_TRUMPS], sections: [section("Contrée variant", CONTREE), announcements, follow, scoring, contracts] },
   BELA: { orders: BELOTE_ORDERS, sections: [section("Bela variant", BELA_DEAL, BELA_SCORE), announcements, follow] },
-  BULGARIAN: { orders: [...BELOTE_ORDERS, NO_TRUMPS, ALL_TRUMPS], sections: [section("Bulgarian Belot", BULGARIAN), follow] },
+  BULGARIAN: {
+    orders: [...BELOTE_ORDERS, NO_TRUMPS, ALL_TRUMPS],
+    sections: [section("Bulgarian Belot", BULGARIAN), announcements, follow, section("Tout-atout and sans-atout", SANS, TOUT)]
+  },
   KLABERJASS: { orders: BELOTE_ORDERS, sections: [playing("Klaberjass variant", KLABERJASS)] },
   KLAVERJAS: { orders: BELOTE_ORDERS, sections: [playing("Klaverjas variant", KLAVERJAS_DEAL, ROTTERDAM), section("Scoring", ROEM)] },
   BAZAR_BLOT: { orders: [...BELOTE_ORDERS, NO_TRUMPS], sections: [section("Bazar Blot variant", BAZAR_DEAL, BAZAR_SCORE), follow] },
   PILOTTA: { orders: BELOTE_ORDERS, sections: [playing("Pilotta variant", PILOTTA_DEAL), section("Scoring", PILOTTA_SCORE, VIDA)] },
-  SCHIEBER: { orders: [...JASS_ORDERS, OBENABE, UNDENUFE], sections: [schieberPlay, section("Scoring", SCHIEBER_SCORE)] },
-  COIFFEUR: { orders: [...JASS_ORDERS, OBENABE, UNDENUFE], sections: [section("Coiffeur variant", COIFFEUR_DEAL, COIFFEUR_SCORE), schieberPlay] },
-  DIFFERENZLER: { orders: JASS_ORDERS, sections: [section("Differenzler variant", DIFF_DEAL, DIFF_SCORE), schieberPlay] }
+  SCHIEBER: { orders: [...JASS_ORDERS, OBENABE, UNDENUFE], sections: [playing("Schieber variant", SCHIEBER_DEAL), section("Scoring", SCHIEBER_SCORE)] },
+  COIFFEUR: { orders: [...JASS_ORDERS, OBENABE, UNDENUFE], sections: [playing("Coiffeur variant", COIFFEUR_DEAL, COIFFEUR_SCORE), schieberBase] },
+  DIFFERENZLER: { orders: JASS_ORDERS, sections: [playing("Differenzler variant", DIFF_DEAL, DIFF_SCORE), schieberBase] }
 };
 
 export const rulesOf = (variant: Variant): VariantRules => RULES[variant];

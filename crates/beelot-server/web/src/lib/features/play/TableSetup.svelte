@@ -1,6 +1,7 @@
 <script lang="ts">
   // Step two of a new game (US-268): the chosen variant in any mode, with only what applies to it. It also answers the three
   // older setup addresses. Nothing is remembered before the table exists.
+  import HelpSheet from "$lib/features/learn/HelpSheet.svelte";
   import { onMount, tick } from "svelte";
   import { ArrowRight, CircleHelp } from "@lucide/svelte";
   import { api, forgetTableSession, getPrivateSession, setPrivateSession } from "$lib/api/client";
@@ -267,6 +268,8 @@
   confirmLabel={t("Leave and create a table")}
   onconfirm={deal}
 />
+
+<HelpSheet />
 
 <style>
   .chosen {

@@ -118,5 +118,5 @@ test("the early colour script is kept with the shell, so that a table is dark of
 });
 
 test("Learn and Rules are kept with the shell, so that they open offline (US-275)", () => {
-  for (const name of ["Rules", "Tutorial", "VariantRules"]) assert.match(worker, new RegExp(`"/assets/${name}[^"]*\\.js"`), name);
+  for (const name of ["Rules", "Tutorial"]) assert.match(worker, new RegExp(`"/assets/${name}[^"]*\\.js"`), name);
 });

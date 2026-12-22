@@ -19,7 +19,6 @@
   import NotFound from "$lib/features/play/NotFound.svelte";
   import OfflinePage from "$lib/features/play/OfflinePage.svelte";
   import { connection } from "$lib/stores/connection.svelte";
-  import HelpSheet from "./pages/HelpSheet.svelte";
 
   // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
   // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
@@ -41,11 +40,6 @@
   const loadTableView = () => import("./table/TableView.svelte");
 
   const current = $derived(route());
-  // The offline note stays for as long as the connection is down: the pages start below it, so that it covers no control
-  // (US-275). A table keeps its place.
-  let bannerHeight = $state(0);
-  const belowBanner = $derived(connection.offline && current.view !== "table" ? `calc(${bannerHeight}px + 0.6rem)` : null);
-
   // Setting up a game is a task of its own: no navigation, nothing floating (US-268).
   const settingUp = $derived(current.view === "table-setup" || current.sheet === "setup");
 
@@ -56,6 +50,11 @@
     const view = arrival.split("/")[0];
     return ["table", "join", "friend", "hand"].includes(view) && untrack(() => connection.offline);
   });
+
+  // The offline note stays for as long as the connection is down: the pages start below it, so that it covers no control
+  // (US-275). A table keeps its place.
+  let bannerHeight = $state(0);
+  const belowBanner = $derived(connection.offline && (current.view !== "table" || offline) ? `calc(${bannerHeight}px + 0.6rem)` : null);
 
   const titles: Record<string, string> = {
     "not-found": "Page not found",
@@ -75,7 +74,7 @@
 
   // The root says which view is shown, so that the stylesheet can cap the text size at a table (US-236).
   $effect(() => {
-    document.documentElement.dataset.view = current.view;
+    document.documentElement.dataset.view = offline ? "offline" : current.view;
   });
 
   $effect(() => {
@@ -132,7 +131,7 @@
   <AccountButton />
 {/if}
 
-<div class="shell" class:at-table={current.view === "table"} class:bare={settingUp}>
+<div class="shell" class:at-table={current.view === "table" && !offline} class:bare={settingUp}>
   {#if current.tab && !settingUp}
     <Nav current={current.tab} />
   {/if}
@@ -206,8 +205,6 @@
     {/if}
   </main>
 </div>
-
-<HelpSheet />
 
 <span class="visually-hidden" role="status" aria-live="polite">{live.score}</span>
 <span class="visually-hidden" role="status" aria-live="polite">{live.game}</span>

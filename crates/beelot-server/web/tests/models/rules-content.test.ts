@@ -19,6 +19,13 @@ test("each of the eleven variants has card orders and rules of its own", () => {
   }
 });
 
+test("the section on which card may be played is the variant's own", () => {
+  for (const variant of ["SCHIEBER", "COIFFEUR", "DIFFERENZLER"] as const) {
+    const name = VARIANT_CATALOG.find((entry) => entry.variant === variant)!.name;
+    assert.equal(rulesOf(variant).sections.find((section) => section.play)?.title, `${name} variant`);
+  }
+});
+
 test("the 36-card games order nine ranks, the others eight", () => {
   for (const { variant, cards } of VARIANT_CATALOG) {
     for (const order of rulesOf(variant).orders) assert.equal(order.ranks.length, cards === 36 ? 9 : 8, `${variant} ${order.label}`);

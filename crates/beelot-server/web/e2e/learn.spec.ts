@@ -41,6 +41,11 @@ test("a table's address offline is the offline page, and an unknown one the not-
   for (const name of ["Play", "Learn", "Docs"]) await expect(page.locator("main").getByRole("link", { name, exact: true })).toBeVisible();
   await expect(page.locator("main").getByRole("button", { name: "Retry" })).toBeVisible();
   await expectLayout(page, "the offline page");
+  // A table's own address, loaded cold: the offline page, below the note, not under it.
+  await page.goto("/play/bot/game/0b9c2a4e-offline");
+  await expect(page.getByRole("heading", { name: "You are offline" })).toBeVisible();
+  await page.waitForTimeout(600);
+  await expectLayout(page, "the offline page at a table's address");
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });

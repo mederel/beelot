@@ -6,7 +6,7 @@ import { afterEach, beforeEach, test, vi } from "vitest";
 import { LESSONS } from "$lib/models/coach";
 import { markLessonDone } from "$lib/models/prefs";
 import { help, openHelp } from "$lib/stores/sheets.svelte";
-import HelpSheet from "../../src/pages/HelpSheet.svelte";
+import HelpSheet from "$lib/features/learn/HelpSheet.svelte";
 
 let app: Record<string, unknown> | null = null;
 
@@ -75,4 +75,12 @@ test("from a table it shows the turn's rule, then the variant's play section fir
   assert.equal(headings[1], "Playing a card");
   const all = document.querySelector<HTMLAnchorElement>('a[href="/rules?game=contree"]');
   assert.equal(all?.target, "_blank");
+});
+
+test("Differenzler's help opens on its own rules, not on Schieber's", async () => {
+  app = mount(HelpSheet, { target: document.body });
+  openHelp({ variant: "DIFFERENZLER", tutorial: "tab" });
+  flushSync();
+  await vi.waitFor(() => assert.ok(document.querySelector('article[data-variant="differenzler"]')));
+  assert.equal(document.querySelectorAll("article h3")[1]?.textContent, "Differenzler variant");
 });
