@@ -341,7 +341,8 @@ pub async fn played_by_page(
     after: Option<PageStart>,
     limit: usize,
 ) -> sqlx::Result<Vec<StoredMatch>> {
-    read(pool, account, None, after, limit).await
+    let read = read(pool, account, None, after, limit);
+    crate::traces::db("matches.played_by_page", read).await
 }
 
 /// The match, when the account held a seat in it.
@@ -350,7 +351,8 @@ pub async fn played(
     account: Uuid,
     match_id: Uuid,
 ) -> sqlx::Result<Option<StoredMatch>> {
-    Ok(read(pool, account, Some(match_id), None, 1).await?.pop())
+    let read = read(pool, account, Some(match_id), None, 1);
+    Ok(crate::traces::db("matches.played", read).await?.pop())
 }
 
 async fn read(
@@ -360,7 +362,7 @@ async fn read(
     after: Option<PageStart>,
     limit: usize,
 ) -> sqlx::Result<Vec<StoredMatch>> {
-    crate::traces::db("matches.played_by_page", async move {
+    async {
         let mut query = QueryBuilder::<MySql>::new(
             "SELECT m.id, m.ended_at, m.mode, m.variant, m.difficulty, m.north_south_score, \
          m.east_west_score, m.winning_team, m.announcements, m.all_trumps, m.target FROM \
@@ -479,7 +481,7 @@ async fn read(
                 });
         }
         Ok(matches)
-    })
+    }
     .await
 }
 
