@@ -5,6 +5,8 @@ import { leaveConfirmation, leaveDestination } from "$lib/models/small";
 test("a confirmed leave goes to Play, not to a game's setup or the library (US-272)", () => {
   assert.equal(leaveDestination("/games/contree"), "/");
   assert.equal(leaveDestination("/games"), "/");
+  assert.equal(leaveDestination("/play/bot"), "/");
+  assert.equal(leaveDestination("/play/local"), "/");
   assert.equal(leaveDestination("/stats"), "/stats");
   assert.equal(leaveDestination("/online/private"), "/online/private");
   assert.equal(leaveDestination("/"), "/");

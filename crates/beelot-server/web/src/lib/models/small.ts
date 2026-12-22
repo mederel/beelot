@@ -11,10 +11,12 @@ export function leaveConfirmation({ kind, matchComplete }: { kind: "online" | "s
   };
 }
 
-// Where a confirmed leave goes (US-272): a game's setup or the game library is not a place to rest, so it is Play.
+// Where a confirmed leave goes (US-272): a game's setup, the game library or the solo setup is not a place to rest, so it is Play.
 export function leaveDestination(destination: string): string {
   const pathname = destination.split(/[?#]/, 1)[0];
-  return pathname === "/games" || pathname.startsWith("/games/") ? "/" : destination;
+  // A solo table leaves to /play/bot, which opens the setup sheet: Play is the page it means.
+  const setup = pathname === "/games" || pathname.startsWith("/games/") || pathname === "/play/bot" || pathname === "/play/local";
+  return setup ? "/" : destination;
 }
 
 export const STATS_PANELS = ["overall", "variant", "difficulty"] as const;
