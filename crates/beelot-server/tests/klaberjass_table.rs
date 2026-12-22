@@ -2,6 +2,7 @@
 
 use beelot_game::bot::strategies;
 use beelot_game::{Card, Difficulty, Variant};
+use beelot_server::tables::finished::FinishedMatch;
 use beelot_server::tables::{
     Action, Actor, Lobby, Status, Table, TableKind, TableSetup, local_seats,
 };
@@ -39,11 +40,25 @@ fn card_action(card: Card) -> Action {
     }
 }
 
+/// The cards of every round (US-276): as many records as rounds, one card from each seat in every trick.
+fn assert_cards(finished: &FinishedMatch, seats: usize) {
+    assert_eq!(finished.hands.len(), finished.rounds.len());
+    for hand in &finished.hands {
+        assert!(!hand.tricks.is_empty());
+        assert!(hand.tricks.iter().all(|trick| trick.cards.len() == seats));
+    }
+}
+
 /// Plays the human's turns until `done` says the table has reached the point.
-fn play_until(table: &mut Table, actor: Actor, done: impl Fn(&Table) -> bool) {
+fn play_until(
+    table: &mut Table,
+    actor: Actor,
+    done: impl Fn(&Table) -> bool,
+) -> Option<FinishedMatch> {
+    let mut finished = None;
     for _ in 0..3_000 {
         if done(table) {
-            return;
+            return finished;
         }
         let action = if let Some(board) = table.board() {
             if board.round_result().is_some() {
@@ -61,9 +76,10 @@ fn play_until(table: &mut Table, actor: Actor, done: impl Fn(&Table) -> bool) {
                 _ => Action::Pass,
             }
         };
-        table
+        let outcome = table
             .apply(actor, action.clone(), T0)
             .unwrap_or_else(|error| panic!("{action:?} was refused: {error:?}"));
+        finished = outcome.finished.or(finished);
     }
     panic!("the table never reached the point");
 }
@@ -81,9 +97,10 @@ fn a_solo_table_has_two_seats_and_the_bot_answers() {
 #[test]
 fn a_solo_match_is_played_to_its_end_and_a_rematch_starts_another() {
     let mut table = solo(11);
-    play_until(&mut table, Actor::Device, |table| {
+    let finished = play_until(&mut table, Actor::Device, |table| {
         table.match_score().is_some_and(|score| score.complete())
     });
+    assert_cards(&finished.unwrap(), 2);
     let score = table.match_score().unwrap();
     assert!(score.north_south().max(score.east_west()) >= 500);
     table.apply(Actor::Device, Action::Rematch, T0).unwrap();

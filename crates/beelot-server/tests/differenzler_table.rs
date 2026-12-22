@@ -9,6 +9,7 @@ use beelot_game::bot::strategies;
 use beelot_game::{Difficulty, Variant};
 use beelot_server::api::{Viewer, snapshot};
 use beelot_server::app::router;
+use beelot_server::tables::finished::FinishedMatch;
 use beelot_server::tables::{Action, Actor, Lobby, Table, TableSetup, local_seats};
 use common::{call, get_request, json_request, test_state};
 use serde_json::{Value, json};
@@ -145,10 +146,20 @@ fn a_spectator_sees_the_predictions_and_the_trump_card_but_no_hand() {
     assert!(seen["differenzler"]["trumpCard"].is_object());
 }
 
+/// The cards of every round (US-276): as many records as rounds, one card from each seat in every trick.
+fn assert_cards(finished: &FinishedMatch, seats: usize) {
+    assert_eq!(finished.hands.len(), finished.rounds.len());
+    for hand in &finished.hands {
+        assert!(!hand.tricks.is_empty());
+        assert!(hand.tricks.iter().all(|trick| trick.cards.len() == seats));
+    }
+}
+
 #[test]
 fn a_finished_match_shows_the_places_and_the_trump_card_goes_with_the_first_lead() {
     let mut table = solo(3);
     let mut hidden = false;
+    let mut finished = None;
     for turn in 0.. {
         assert!(turn < 3_000, "the match does not end");
         if table.match_score().is_some_and(|score| score.complete()) {
@@ -172,9 +183,11 @@ fn a_finished_match_shows_the_places_and_the_trump_card_goes_with_the_first_lead
                 }
             }
         };
-        table.apply(Actor::Device, action, T0).unwrap();
+        let outcome = table.apply(Actor::Device, action, T0).unwrap();
+        finished = outcome.finished.or(finished);
     }
     assert!(hidden);
+    assert_cards(&finished.unwrap(), 3);
     let seen = view(&table, Viewer::Device);
     assert_eq!(seen["differenzler"]["deal"], 12);
     let mut places: Vec<u64> = seen["differenzler"]["seats"]

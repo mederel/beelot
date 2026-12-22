@@ -154,7 +154,10 @@ fn is_solve(method: &Method, path: &str) -> bool {
             .strip_prefix("/api/hands/")
             .and_then(|rest| rest.split_once('/'))
             .is_some_and(|(_, route)| route == "what-if");
-    table_search || hand_search
+    // So does the "what if" of a match's own round (US-276): `/api/matches/{id}/rounds/{round}/what-if`.
+    let match_search =
+        method == Method::POST && path.starts_with("/api/matches/") && path.ends_with("/what-if");
+    table_search || hand_search || match_search
 }
 
 /// The operator's page and its sign-in: every try counts against the creation limit, the strictest, so the token
@@ -260,6 +263,9 @@ mod tests {
         assert!(!solve(Method::GET, "/api/tables/abc"));
         assert!(!solve(Method::POST, "/api/tables/abc/hint"));
         assert!(!solve(Method::GET, "/api/tables/abc/hint/extra"));
+        assert!(solve(Method::POST, "/api/hands/token/what-if"));
+        assert!(solve(Method::POST, "/api/matches/abc/rounds/0/what-if"));
+        assert!(!solve(Method::GET, "/api/matches/abc/rounds/0"));
     }
 
     const PEER: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(9, 9, 9, 9)), 1234);

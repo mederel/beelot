@@ -35,6 +35,9 @@ pub struct RoundHand {
     pub declarer: Seat,
     pub direction: Direction,
     pub tricks: Vec<ReplayedTrick>,
+    /// Coiffeur (US-221): the mode each trick was played in, which changes during a Slalom or a Gustav; empty elsewhere.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub modes: Vec<Trump>,
 }
 
 impl RoundHand {

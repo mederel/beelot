@@ -2056,18 +2056,25 @@ impl Table {
             return;
         };
         game.round_recorded = true;
+        let tricks: Vec<ReplayedTrick> = board
+            .review()
+            .into_iter()
+            .map(|trick| ReplayedTrick {
+                cards: trick.cards,
+                winner: trick.winner,
+            })
+            .collect();
+        let modes = round.coiffeur.map_or_else(Vec::new, |choice| {
+            (0..tricks.len())
+                .map(|trick| choice.play.mode(trick))
+                .collect()
+        });
         game.hands.push(RoundHand {
+            modes,
             trump: round.trump,
             declarer: board.declarer(),
             direction: board.direction(),
-            tricks: board
-                .review()
-                .into_iter()
-                .map(|trick| ReplayedTrick {
-                    cards: trick.cards,
-                    winner: trick.winner,
-                })
-                .collect(),
+            tricks,
         });
         let points = round.result.north_south_awarded;
         let complete = game.score.record_summary(round);

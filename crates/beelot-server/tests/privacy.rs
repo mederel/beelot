@@ -1040,6 +1040,7 @@ fn match_with_cards(account: Uuid, other: Uuid, at: OffsetDateTime) -> FinishedM
     let card = |text: &str| serde_json::from_value(serde_json::json!(text)).unwrap();
     FinishedMatch {
         hands: vec![RoundHand {
+            modes: Vec::new(),
             trump: Trump::Hearts,
             declarer: 0,
             direction: Direction::default(),

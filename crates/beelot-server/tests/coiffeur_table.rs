@@ -5,6 +5,7 @@ use beelot_game::bot::strategies;
 use beelot_game::coiffeur::{CoiffeurCell, CoiffeurChoice, CoiffeurPlay, Order};
 use beelot_game::{Card, Difficulty, Suit, Team, Trump, Variant};
 use beelot_server::api::{Viewer, snapshot};
+use beelot_server::tables::finished::FinishedMatch;
 use beelot_server::tables::{Action, Actor, Lobby, Refusal, Table, TableSetup, local_seats};
 use serde_json::{Value, json};
 use time::OffsetDateTime;
@@ -101,17 +102,28 @@ fn next_move(table: &Table) -> Action {
     }
 }
 
-fn play_until(table: &mut Table, done: impl Fn(&Table) -> bool) {
+fn play_until(table: &mut Table, done: impl Fn(&Table) -> bool) -> Option<FinishedMatch> {
+    let mut finished = None;
     for _ in 0..5_000 {
         if done(table) {
-            return;
+            return finished;
         }
         let action = next_move(table);
-        table
+        let outcome = table
             .apply(Actor::Device, action.clone(), T0)
             .unwrap_or_else(|error| panic!("{action:?}: {error:?}"));
+        finished = outcome.finished.or(finished);
     }
     panic!("the table never reached the point");
+}
+
+/// The cards of every round (US-276): as many records as rounds, one card from each seat in every trick.
+fn assert_cards(finished: &FinishedMatch, seats: usize) {
+    assert_eq!(finished.hands.len(), finished.rounds.len());
+    for hand in &finished.hands {
+        assert!(!hand.tricks.is_empty());
+        assert!(hand.tricks.iter().all(|trick| trick.cards.len() == seats));
+    }
 }
 
 fn complete(table: &Table) -> bool {
@@ -122,7 +134,15 @@ fn complete(table: &Table) -> bool {
 fn a_solo_coiffeur_match_is_twenty_deals_and_a_rematch_starts_an_empty_slate() {
     let mut table = solo(5);
     assert_eq!(table.match_score().unwrap().target(), 0);
-    play_until(&mut table, complete);
+    let finished = play_until(&mut table, complete).unwrap();
+    assert_cards(&finished, 4);
+    // A Slalom or a Gustav changes mode during the round: each trick's is kept (US-276).
+    assert!(
+        finished
+            .hands
+            .iter()
+            .all(|hand| hand.modes.len() == hand.tricks.len())
+    );
     let score = table.match_score().unwrap();
     assert_eq!(score.rounds().len(), 20);
     let slate = score.coiffeur_slate().unwrap();
