@@ -206,9 +206,9 @@ export function rematchView(match: Match | null | undefined, seats: { name: stri
 // The texts of the primary button and of the status line under it for a rematch view.
 export function rematchTexts(view: RematchView, translate: (text: string, ...args: unknown[]) => string) {
   const names = view.names.join(", ");
-  if (view.state === "waiting") return { label: translate("Play again"), status: translate("Waiting for {0}…", names), disabled: true };
+  if (view.state === "waiting") return { label: translate("Rematch"), status: translate("Waiting for {0}…", names), disabled: true };
   if (view.state === "proposed") return { label: translate("Accept rematch"), status: translate("Rematch proposed by {0}", names), disabled: false };
-  return { label: translate("Play again"), status: "", disabled: false };
+  return { label: translate("Rematch"), status: "", disabled: false };
 }
 
 export interface ReviewStep {

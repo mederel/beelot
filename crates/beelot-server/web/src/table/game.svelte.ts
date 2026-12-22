@@ -32,6 +32,7 @@ import { buzz } from "$lib/fx/haptics";
 import { flyPacket, pause, boxOf, type Box } from "$lib/fx/flight";
 import { burst } from "$lib/fx/particles";
 import { cardName, formatNumber, language, localized, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
+import { isSealed, roundScoreBars, type RoundScoreBars } from "$lib/models/round-result";
 import { countMatch, dismissOffer, loadOffer, saveOffer, shouldOffer } from "$lib/models/account-offer";
 import { countFeedbackMatch, funAnswer, loadFeedback, markAsked, saveFeedback, shouldAskFun } from "$lib/models/game-feedback";
 import { auctionSheet, callsAfterOwn, KAPUT_BID, type AuctionSheetModel } from "$lib/models/auction-sheet";
@@ -190,6 +191,10 @@ export interface RoundView {
   review: boolean;
   northSouth: number;
   eastWest: number;
+  /** A made contract, stamped like a seal (US-271). */
+  sealed: boolean;
+  /** The match's score bars before and after the round, when the variant has a target (US-271). */
+  score: RoundScoreBars | null;
   /** Differenzler (US-222): each player's row, in place of the teams' points. */
   rows?: DifferenzlerRow[];
 }
@@ -1541,7 +1546,9 @@ export class TableGame {
         results: match.complete,
         review: Boolean(round.review?.length),
         northSouth: round.northSouthAwarded,
-        eastWest: round.eastWestAwarded
+        eastWest: round.eastWestAwarded,
+        sealed: isSealed(round, board),
+        score: roundScoreBars({ match, round, board })
       };
       if (revealed) {
         const moments = momentsForRound({ round, board, match, myTeam });
@@ -1597,6 +1604,8 @@ export class TableGame {
       review: false,
       northSouth: 0,
       eastWest: 0,
+      sealed: false,
+      score: null,
       rows
     };
     if (revealed) sfx.play(best ? "roundWin" : "roundLose");
@@ -1618,14 +1627,20 @@ export class TableGame {
     if (animate && (model.iWon || model.goal?.celebration)) {
       sfx.play("matchWin");
       buzz("win");
-      if (settings.effects !== "off") burst("large-confetti");
     }
+    // Confetti is for a match won by the viewer's team, and only at the Full effects level (US-271).
+    if (animate && model.iWon && settings.effects === "full") burst("large-confetti");
   }
 
   dismissMatchEnd(): void {
     this.matchEndDismissed = true;
     this.matchEndShown = false;
     this.matchEnd = null;
+  }
+
+  /** Whether the match end of this match can be shown again, from the table menu (US-271). */
+  get canReopenMatchEnd(): boolean {
+    return this.matchEndLast !== null;
   }
 
   reopenMatchEnd(): void {

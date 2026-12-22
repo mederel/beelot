@@ -821,3 +821,88 @@ test("sending a reaction shows it at the player's own seat; a refusal is shown i
   await game.react("GOOD_GAME");
   assert.equal(game.status, "Too many reactions");
 });
+
+test("a finished round carries its score bars from the score before it to the score after it, and a made contract is sealed", async () => {
+  table.mockResolvedValue(read("round_over_with_announcements"));
+  const game = open(`/play/bot/game/${ID}`, null);
+  await game.loadSolo();
+  await settle();
+  const score = game.round!.score!;
+  assert.equal(score.target, 1000);
+  assert.deepEqual(score.after, [0, 302]);
+  assert.deepEqual(score.before, [0, 0]);
+  assert.equal(game.round!.sealed, false, "a failed contract is not sealed");
+
+  const made = read("round_over_with_announcements");
+  made.board.roundResult.contractMade = true;
+  table.mockResolvedValue(made);
+  const other = open(`/play/bot/game/${ID}`, null);
+  await other.loadSolo();
+  await settle();
+  assert.equal(other.round!.sealed, true);
+});
+
+test("the match's confetti is for a match the viewer's team wins, at the Full effects level only; its results reopen from the menu", async () => {
+  localStorage.setItem("beelot.effects", "full");
+  // No request to reduce motion from the system: an earlier test may have left one.
+  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as never;
+  sessionStorage.clear();
+  vi.resetModules();
+  const burst = vi.mocked((await import("$lib/fx/particles")).burst);
+  module = await import("../../src/table/game.svelte");
+  router = await import("$lib/stores/router.svelte");
+  const recap = {
+    rounds: 6,
+    biggestRound: null,
+    announcements: { northSouth: { tierce: 0, cinquante: 0, cent: 0, carre: 0 }, eastWest: { tierce: 0, cinquante: 0, cent: 0, carre: 0 } }
+  };
+  const finishedFor = (winner: "North–South" | "East–West") => {
+    const snapshot = read("round_over_with_announcements");
+    snapshot.match = {
+      ...snapshot.match,
+      complete: true,
+      winner,
+      target: 1000,
+      northSouth: winner === "North–South" ? 1010 : 600,
+      eastWest: winner === "East–West" ? 1010 : 600,
+      recap
+    };
+    return snapshot;
+  };
+  const mine = read("round_over_with_announcements").board.currentPlayerIndex % 2 === 0 ? "North–South" : "East–West";
+  const theirs = mine === "North–South" ? "East–West" : "North–South";
+
+  // The last card lands on a table that was playing: only then is the match end revealed, not when it is loaded cold.
+  const landing = async (game: import("../../src/table/game.svelte").TableGame, snapshot: ReturnType<typeof read>) => {
+    const before = structuredClone(snapshot);
+    before.board.reviewingCompletedTrick = false;
+    before.board.roundResult = null;
+    before.board.trickWinner = null;
+    before.board.completedTricks = 7;
+    before.board.currentTrick = snapshot.board.currentTrick.slice(0, 3);
+    before.match = { ...before.match, complete: false };
+    table.mockResolvedValue(before);
+    await game.loadSolo();
+    await settle();
+    table.mockResolvedValue(snapshot);
+    const arriving = game.loadSolo();
+    await settle();
+    await arriving;
+  };
+
+  const won = open(`/play/bot/game/${ID}`, null);
+  await landing(won, finishedFor(mine));
+  assert.ok(won.matchEnd, "the match end is shown");
+  assert.equal(won.matchEnd!.iWon, true);
+  assert.equal(burst.mock.calls.filter((call) => call[0] === "large-confetti").length, 1, "a match won by my team bursts once");
+  assert.equal(won.canReopenMatchEnd, true);
+  won.dismissMatchEnd();
+  won.reopenMatchEnd();
+  assert.ok(won.matchEnd, "the results reopen from the menu");
+
+  burst.mockClear();
+  const lost = open(`/play/bot/game/${ID}`, null);
+  await landing(lost, finishedFor(theirs));
+  assert.equal(lost.matchEnd?.iWon, false);
+  assert.equal(burst.mock.calls.filter((call) => call[0] === "large-confetti").length, 0, "a match lost by my team does not burst");
+});
