@@ -40,7 +40,7 @@
   });
 </script>
 
-<section class="result glass" class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} class:individual={Boolean(round.rows)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
+<section class="result glass" class:plain={!game.coiffeurSlate} class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
   <h2 id="round-title">{round.title}</h2>
   {#if round.sealed}
     <!-- A made contract is stamped like a seal (US-271): the mark is for the eye, the title says it to a screen reader. -->
@@ -76,9 +76,7 @@
     z-index: 15;
     left: 50%;
     top: 50%;
-    /* Lower than the old centre: the breakdown is in view now, so the panel is taller, and its top must clear the status line. */
-    top: 56%;
-    translate: -50% -50%;
+    translate: -50% -55%;
     width: min(24rem, calc(100% - 1.5rem));
     display: grid;
     gap: 0.8rem;
@@ -88,6 +86,15 @@
     /* Opaque: the last trick is still on the felt behind the panel and must not show through the text. */
     background: linear-gradient(180deg, rgb(32 28 66), rgb(17 15 36));
   }
+  /* A round that is not the Coiffeur's: the breakdown or the Differenzler scores are in view, so the panel can be taller than the
+     screen's middle. It starts under the status line and scrolls inside itself when the screen is too short for it (US-271). */
+  .result.plain {
+    top: 6.75rem;
+    translate: -50% 0;
+    max-height: calc(100% - 7.75rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
   .slate {
     position: relative;
     max-height: 30dvh;
@@ -96,13 +103,7 @@
   }
   /* The slate makes the panel taller: centred, it stays clear of the status line above it. */
   .result.coiffeur {
-    top: 50%;
     translate: -50% -50%;
-  }
-  /* Differenzler (US-222): the header holds a score for each player; the panel starts a little lower. */
-  .result.individual {
-    top: 50%;
-    translate: -50% -52%;
   }
   @media (max-height: 640px) {
     .result.coiffeur .slate {
