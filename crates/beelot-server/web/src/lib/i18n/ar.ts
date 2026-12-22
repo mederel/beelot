@@ -1188,7 +1188,7 @@ export const ar: Dictionary = {
   "Leave and create a table": "غادر وأنشئ طاولة",
   "Private tables, solo games and watching stay open.": "الطاولات الخاصة والألعاب الفردية والمشاهدة تظل متاحة.",
   "Add me as a friend on Beelot": "أضفني كصديق على Beelot",
-  "Loading": "جارٍ التحميل",
+  "Loading": "جارٍ التحميل"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

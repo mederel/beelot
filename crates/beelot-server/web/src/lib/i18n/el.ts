@@ -1175,7 +1175,7 @@ export const el: Dictionary = {
   "Leave and create a table": "Φύγετε και δημιουργήστε ένα τραπέζι",
   "Private tables, solo games and watching stay open.": "Τα ιδιωτικά τραπέζια, τα σόλο παιχνίδια και η παρακολούθηση παραμένουν ανοιχτά.",
   "Add me as a friend on Beelot": "Προσθέστε με ως φίλο στο Beelot",
-  "Loading": "Φόρτωση",
+  "Loading": "Φόρτωση"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

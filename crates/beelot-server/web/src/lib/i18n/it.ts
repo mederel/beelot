@@ -1169,7 +1169,7 @@ export const it: Dictionary = {
   "Leave and create a table": "Lascia e crea un tavolo",
   "Private tables, solo games and watching stay open.": "I tavoli privati, le partite in solo e la visione restano aperti.",
   "Add me as a friend on Beelot": "Aggiungimi come amico su Beelot",
-  "Loading": "Caricamento",
+  "Loading": "Caricamento"
 };
 
 export const itMessages: MessageTable = {

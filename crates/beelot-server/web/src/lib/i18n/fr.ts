@@ -1210,7 +1210,7 @@ export const fr: Dictionary = {
   "Leave and create a table": "Quitter et créer une table",
   "Private tables, solo games and watching stay open.": "Les tables privées, les parties en solo et le mode spectateur restent ouverts.",
   "Add me as a friend on Beelot": "Ajoutez-moi comme ami sur Beelot",
-  "Loading": "Chargement",
+  "Loading": "Chargement"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

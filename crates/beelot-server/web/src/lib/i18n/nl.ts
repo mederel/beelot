@@ -1201,7 +1201,7 @@ export const nl: Dictionary = {
   "Leave and create a table": "Verlaat en maak een tafel",
   "Private tables, solo games and watching stay open.": "Privétafels, solospellen en meekijken blijven gewoon beschikbaar.",
   "Add me as a friend on Beelot": "Voeg me toe als vriend op Beelot",
-  "Loading": "Laden",
+  "Loading": "Laden"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -4,7 +4,21 @@
 // them.
 import manifest from "./route-manifest.json" with { type: "json" };
 
-export type View = "home" | "tables" | "join" | "friend" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+export type View =
+  | "home"
+  | "tables"
+  | "join"
+  | "friend"
+  | "tutorial"
+  | "settings"
+  | "stats"
+  | "leaderboard"
+  | "privacy"
+  | "table"
+  | "hand"
+  | "game-library"
+  | "table-setup"
+  | "not-found";
 export type TablesPanel = "find" | "private" | "friends";
 export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";

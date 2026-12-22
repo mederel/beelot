@@ -1170,7 +1170,7 @@ export const de: Dictionary = {
   "Leave and create a table": "Verlassen und einen Tisch erstellen",
   "Private tables, solo games and watching stay open.": "Private Tische, Solospiele und Zuschauen bleiben offen.",
   "Add me as a friend on Beelot": "Füge mich als Freund auf Beelot hinzu",
-  "Loading": "Laden",
+  "Loading": "Laden"
 };
 
 export const deMessages: MessageTable = {
