@@ -71,6 +71,7 @@ const SCREENS: [string, string][] = [
   ["/tutorial", "the tutorial"],
   ["/rules", "the rules sheet"],
   ["/stats", "the statistics"],
+  ["/daily", "the daily hub"],
   ["/leaderboard", "the leaderboard"],
   ["/settings", "the settings"],
   ["/privacy", "the privacy policy"]
@@ -175,14 +176,14 @@ test("the leaderboard offers its seasons and asks for the one chosen", async () 
   assert.ok(asked[0] && !asked[0].includes("season="), "the first request is the all-time ranking");
 });
 
-// US-268, US-273: five destinations; Tables has its own page now, the leaderboard is still Daily.
-test("the navigation has five items, and the leaderboard is Daily for now", async () => {
-  const target = await show("/leaderboard", "en");
+// US-268, US-273, US-274: five destinations; Tables has its own page, and Daily is one hub at /daily.
+test("the navigation has five items, and Daily is its hub", async () => {
+  const target = await show("/daily", "en");
   const items = [...target.querySelectorAll("nav .tab")].map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
   assert.deepEqual(items, [
     ["Play", "/"],
     ["Tables", "/tables"],
-    ["Daily", "/leaderboard"],
+    ["Daily", "/daily"],
     ["Progress", "/stats"],
     ["Me", "/settings"]
   ]);

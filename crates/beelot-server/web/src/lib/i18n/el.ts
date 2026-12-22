@@ -1175,7 +1175,18 @@ export const el: Dictionary = {
   "Leave and create a table": "Φύγετε και δημιουργήστε ένα τραπέζι",
   "Private tables, solo games and watching stay open.": "Τα ιδιωτικά τραπέζια, τα σόλο παιχνίδια και η παρακολούθηση παραμένουν ανοιχτά.",
   "Add me as a friend on Beelot": "Προσθέστε με ως φίλο στο Beelot",
-  "Loading": "Φόρτωση"
+  "Loading": "Φόρτωση",
+  // Daily hub (US-274)
+  "Today's deal": "Το παιχνίδι της ημέρας",
+  "Boards": "Κατατάξεις",
+  "Guests can play it but are not ranked.": "Οι επισκέπτες μπορούν να το παίξουν, χωρίς κατάταξη.",
+  "Loading the daily deal.": "Φόρτωση του παιχνιδιού της ημέρας.",
+  "You are offline. The deal and the boards need a connection.": "Είστε εκτός σύνδεσης. Το παιχνίδι και οι κατατάξεις χρειάζονται σύνδεση.",
+  "The bots play at the Challenging level. The same deal for everyone.": "Τα bots παίζουν στο απαιτητικό επίπεδο. Η ίδια τράπουλα για όλους.",
+  "Play today's deal": "Παίξτε το παιχνίδι της ημέρας",
+  "Your first attempt of the day is ranked.": "Η πρώτη σας προσπάθεια της ημέρας μετράει για την κατάταξη.",
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Η προσπάθειά σας είναι ανοιχτή. Ολοκληρώστε την ή περιμένετε το αυριανό παιχνίδι.",
+  "Daily deal: see today's board": "Παιχνίδι ημέρας: δείτε την κατάταξη της ημέρας"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

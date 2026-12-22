@@ -4,7 +4,7 @@
   import { onMount } from "svelte";
   import { apiJson } from "$lib/api/client";
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
-  import { dailyMineNote, isMineListed, mineNote, type DailyInfo } from "$lib/models/small";
+  import { isMineListed, mineNote } from "$lib/models/small";
   import Segmented from "$lib/ui/Segmented.svelte";
   import ProgressTabs from "./ProgressTabs.svelte";
 
@@ -13,9 +13,6 @@
   let ranking = $state("all");
   let board = $state<any>(null);
   let failed = $state(false);
-  let day = $state<"today" | "yesterday">("today");
-  let daily = $state<DailyInfo | null>(null);
-  let dailyKnown = $state(false);
 
   async function loadBoard() {
     failed = false;
@@ -28,18 +25,8 @@
     failed = !board;
   }
 
-  async function loadDaily() {
-    try {
-      daily = await apiJson<DailyInfo>(`/api/daily?day=${day}`);
-    } catch {
-      daily = null;
-    }
-    dailyKnown = true;
-  }
-
   onMount(() => {
     loadBoard();
-    loadDaily();
   });
 
   const rankingOptions = $derived([
@@ -47,7 +34,6 @@
     ...(board?.seasons ?? []).map((season: { id: string; current: boolean }) => ({ value: season.id, label: season.current ? t("{0} (current season)", season.id) : season.id })),
   ]);
   const note = $derived(board ? mineNote(board.mine, board.minMatches) : null);
-  const dailyNote = $derived(daily ? dailyMineNote(daily.mine) : null);
 </script>
 
 <div class="page board">
@@ -84,24 +70,10 @@
   <p class="note">{t("The top 50 players of the variant, rated with Glicko-2 from public matches with every seat held by a human (four players, or two in Klaberjass). Players need at least ten rated matches to be listed.")}</p>
   {#if board?.season}<p class="note">{t("A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.")}</p>{/if}
 
-  {#if dailyKnown && daily}
-    <section class="daily glass">
-      <h2><CalendarDays size={20} aria-hidden="true" />{t("Daily deal")}</h2>
-      <Segmented name="daily-day" label={t("Day")} size="sm" bind:value={day} onchange={loadDaily} options={[{ value: "today", label: t("Today") }, { value: "yesterday", label: t("Yesterday") }]} />
-      {#if dailyNote}<p class="mine" role="status">{t(dailyNote.text, ...dailyNote.values.map((value) => formatNumber(value)))}</p>{/if}
-      {#if daily.rows.length === 0}
-        <p class="muted">{t("No score yet for this day.")}</p>
-      {:else}
-        <table class="data-table">
-          <thead><tr><th scope="col">#</th><th scope="col">{t("Player")}</th><th scope="col">{t("Score")}</th></tr></thead>
-          <tbody>
-            {#each daily.rows as row (row.rank)}<tr><th scope="row">{formatNumber(row.rank)}</th><td>{row.name}</td><td>{formatNumber(row.score)}</td></tr>{/each}
-          </tbody>
-        </table>
-      {/if}
-      <p class="note">{t("The same deal for everyone, one try a day for signed-in players. Guests can play it but are not ranked.")}</p>
-    </section>
-  {/if}
+  <a class="daily-link glass" href="/daily">
+    <CalendarDays size={20} aria-hidden="true" />
+    <span>{t("Daily deal: see today's board")}</span>
+  </a>
 </div>
 
 <style>
@@ -184,16 +156,12 @@
     color: var(--color-faint);
     font-size: 0.82rem;
   }
-  .daily {
-    display: grid;
-    gap: 0.8rem;
-    padding: 1.25rem;
-    border-radius: 1.5rem;
-  }
-  .daily h2 {
+  .daily-link {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    font-size: 1.2rem;
+    gap: 0.6rem;
+    padding: 1rem 1.25rem;
+    border-radius: 1.5rem;
+    font-weight: 650;
   }
 </style>

@@ -42,8 +42,8 @@ test("the sources never write markup or a style attribute, which the policy woul
 const concrete = (path: string) => path.replace("{slug}", "bela").replace(/\{[a-z]+\}/, "abc");
 
 test("the client knows every page of the route manifest, and no redirect", () => {
-  assert.equal(manifest.routes.length, 23);
-  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 23);
+  assert.equal(manifest.routes.length, 24);
+  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 24);
   for (const entry of manifest.routes) {
     const path = concrete(entry.path);
     assert.ok(isKnownRoute(path), path);

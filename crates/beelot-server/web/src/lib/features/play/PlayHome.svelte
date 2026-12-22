@@ -41,7 +41,6 @@
   let daily = $state<ReturnType<typeof dailyCard> | null>(null);
   let message = $state("");
   let version = $state<{ text: string; href: string | null } | null>(null);
-  let dailyBusy = $state(false);
 
   const heroCards = [
     { rank: "J", suit: "HEARTS" },
@@ -117,21 +116,6 @@
     }
   }
 
-  async function startDaily() {
-    if (!daily?.canStart || dailyBusy) return;
-    message = "";
-    dailyBusy = true;
-    try {
-      const access = await api.startDaily();
-      navigate(`/play/bot/bidding/${access.tableId}`);
-    } catch (error) {
-      message = (error as Error).message;
-      loadDaily();
-    } finally {
-      dailyBusy = false;
-    }
-  }
-
   function forget(tableId: string) {
     forgetOnlineResume(local, tableId);
     online = online.filter((card) => card.tableId !== tableId);
@@ -180,7 +164,7 @@
   });
 
   const shortcuts = [
-    { href: "/leaderboard", icon: CalendarDays, title: "Daily", tone: "violet" },
+    { href: "/daily", icon: CalendarDays, title: "Daily", tone: "violet" },
     { href: "/play/local", icon: Repeat2, title: "Pass and play", tone: "mint" },
     { href: "/online/private", icon: Users, title: "Tables", tone: "honey" },
     { href: "/online/public", icon: Globe, title: "Find a game", tone: "coral" }
@@ -280,10 +264,10 @@
 
   <div class="status-cards">
     {#if daily}
-      <a class="status-card daily" class:done={!daily.canStart} href="/" aria-disabled={!daily.canStart || undefined} onclick={(event) => { event.preventDefault(); startDaily(); }} in:fly={{ y: 16, duration: 320 }}>
+      <a class="status-card daily" class:done={!daily.canStart} href="/daily" in:fly={{ y: 16, duration: 320 }}>
         <span class="icon"><CalendarDays size={20} aria-hidden="true" /></span>
         <span class="copy"><strong>{t("Daily deal")}</strong><small>{t("{0} · {1}", t(daily.variantKey), t(daily.detail, ...daily.values.map((value) => formatNumber(value))))}</small></span>
-        {#if daily.canStart}<ArrowRight size={20} aria-hidden="true" />{/if}
+        <ArrowRight size={20} aria-hidden="true" />
       </a>
     {/if}
     {#if goals.ledger}
