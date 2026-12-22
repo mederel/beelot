@@ -2,9 +2,10 @@
 // clipped, nothing overlapping, touch targets of 44 px. The tables are the recorded snapshots of tests/contract, served from the
 // page's side (mock.ts), so that a state like the match end is reached in one step and is the same on every run and every size.
 // The tests that play a real round (solo-round, auction-layout) call the same helper on the live game.
+import type { Page } from "@playwright/test";
 import { tabs } from "../src/lib/models/routes";
 import { expect, test } from "./fixtures";
-import { type Exemption, expectLayout } from "./layout";
+import { describe, type Exemption, expectLayout, findLayoutViolations } from "./layout";
 import { expectAuctionSheet, expectLegalCards, expectLobbySeatsVisible, expectPlayedCardsVisible, TABLE } from "./table-layout";
 import { coiffeurChoice, coiffeurResult } from "./coiffeur";
 import { differenzlerPrediction, differenzlerResult, differenzlerTrick, expectResultTitleClear, expectScoresClear } from "./differenzler";
@@ -18,6 +19,12 @@ const EXEMPTIONS: Exemption[] = [
     reason: "six boxes of 44 px need 284 px and the card of a 320 px screen leaves 248 px; they are 37 px wide, side by side, and the code can be pasted"
   }
 ];
+
+/** With the text at 200%: nothing makes the page wider than the screen, and nothing is cut off. */
+async function expectReachable(page: Page, step: string) {
+  const violations = (await findLayoutViolations(page, { exemptions: EXEMPTIONS })).filter((violation) => violation.invariant === "scroll" || violation.invariant === "clipped");
+  expect(violations.map(describe), `reach of "${step}"`).toEqual([]);
+}
 
 const guest = { signedIn: false };
 const signedIn = { signedIn: true, name: "Ana" };
@@ -603,12 +610,64 @@ test.describe("the pages", () => {
     });
     await page.goto("/stats?panel=matches", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Score sheet" }).first().click();
-    await expect(page.getByText("Round 1")).toBeVisible();
+    await expect(page.locator("ol.rounds li")).toBeVisible();
     await expectLayout(page, "the matches with a score sheet", { exemptions: EXEMPTIONS });
     // The widest round to replay: nine cards in each of four hands.
     await page.getByRole("button", { name: /^Replay/ }).click();
     await expect(page.getByRole("dialog").getByRole("button", { name: "Next" })).toBeVisible();
     await expectLayout(page, "the replay of a match's round", { exemptions: EXEMPTIONS });
+  });
+
+  // The open score sheet and the replay in the right-to-left language with the browser's text at 200% (US-276).
+  test("the matches and a replay, in Arabic with larger text (US-276)", async ({ page, context, browserName }, testInfo) => {
+    // Only Chromium can be told the font size; the case brings its own window, like the other larger-text checks.
+    test.skip(browserName !== "chromium" || testInfo.project.name !== "desktop", "one window of its own");
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await context.addInitScript(() => localStorage.setItem("beelot.language", "ar"));
+    const session = await page.context().newCDPSession(page);
+    await session.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 32 } });
+    const match = (id: string, variant: string) => ({
+      id,
+      endedAt: "2026-11-24T18:00:00Z",
+      mode: "PUBLIC",
+      variant,
+      partner: "Maximilienne-Constance",
+      opponents: ["Camille", "Bartholomew-Fitzgerald"],
+      teamScore: 1020,
+      opponentScore: 870,
+      won: true,
+      target: 1000
+    });
+    await serveApi(page, {
+      account: signedIn,
+      routes: {
+        "/api/statistics": {
+          overall: { played: 2, won: 2, lost: 0, winRate: 100 },
+          contracts: { taken: 0, made: 0, coinchesByTeam: 0, coinchesByTeamWon: 0, coinchesAgainstTeam: 0, coinchesAgainstTeamWon: 0, capots: 0, belotes: 0 },
+          averagePointsPerRound: null,
+          byVariant: [],
+          byDifficulty: [],
+          recentMatches: [match("m1", "CONTREE"), match("m2", "BAZAR_BLOT")]
+        },
+        "/api/matches/m1/rounds/0": {
+          variant: "SCHIEBER",
+          players: ["You", "Camille", "Maximilienne-Constance", "Bartholomew-Fitzgerald"],
+          trump: "HEARTS",
+          declarer: 0,
+          direction: "COUNTER_CLOCKWISE",
+          whatIf: false,
+          tricks: ["6", "7", "8", "9", "10", "J", "Q", "K", "A"].map((rank) => ({ winner: 0, cards: ["H", "D", "C", "S"].map((suit, seat) => ({ seat, card: `${rank}${suit}` })) }))
+        },
+        "/api/matches/m1": { variant: "CONTREE", rounds: [{ taker: "us", trump: "ALL_TRUMPS", contractValue: 160, coinched: true, made: false, us: 0, them: 322, replay: true }] }
+      }
+    });
+    await page.goto("/stats?panel=matches", { waitUntil: "networkidle" });
+    await page.locator("li.match button").first().click();
+    await expect(page.locator("ol.rounds button")).toBeVisible();
+    await expectReachable(page, "the score sheet in Arabic at 200%");
+    await page.locator("ol.rounds button").click();
+    await expect(page.getByRole("dialog").locator(".board")).toBeVisible();
+    await expectReachable(page, "the replay in Arabic at 200%");
   });
 
   test("the leaderboard and the daily deal", async ({ page }) => {
