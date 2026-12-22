@@ -37,7 +37,7 @@ test("the page says how many moves it missed while its link was down, and keeps 
     [tableId, playerToken]
   );
 
-  // Wait until it is the player's turn to act, letting the friend pass whenever it is theirs.
+  // Wait until it is the player's turn to act: the friend passes or plays a card whenever it is theirs.
   let turn = false;
   for (let i = 0; i < 150 && !turn; i++) {
     const mine = await snapshotOf(tableId, playerToken);
@@ -45,6 +45,10 @@ test("the page says how many moves it missed while its link was down, and keeps 
     if (!turn) {
       const theirs = await snapshotOf(tableId, friendToken);
       if (theirs.bidding?.playerTurn) await post(`${base}/api/tables/${tableId}/actions`, { type: "pass" }, friendToken);
+      else if (theirs.board?.legalCards?.length) {
+        const card = theirs.board.legalCards[0];
+        await post(`${base}/api/tables/${tableId}/actions`, { type: "card", rank: card.rank, suit: card.suit }, friendToken);
+      }
       await new Promise((resolve) => setTimeout(resolve, 300));
     }
   }
