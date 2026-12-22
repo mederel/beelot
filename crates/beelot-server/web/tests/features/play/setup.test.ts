@@ -58,6 +58,7 @@ test("every variant and mode shows the fields that apply and asks for the table 
   for (const entry of VARIANT_CATALOG) {
     for (const mode of SETUP_MODES) {
       localStorage.clear();
+      sessionStorage.clear();
       const where = `${entry.slug} ${mode}`;
       const { target, has, submit } = await show(`/games/${entry.slug}?mode=${mode}`);
       const blocks = setupBlocks(mode, entry.variant);

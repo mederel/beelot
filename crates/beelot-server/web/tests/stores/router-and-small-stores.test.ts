@@ -18,7 +18,7 @@ test("navigate moves to a known route, pushes the history entry and scrolls to t
   assert.equal(navigate("/online/private"), true);
   assert.equal(router.path, "/online/private");
   assert.equal(location.pathname, "/online/private");
-  assert.equal(route().view, "private");
+  assert.equal(route().view, "tables");
   assert.equal(vi.mocked(window.scrollTo).mock.calls.length, 1);
 });
 

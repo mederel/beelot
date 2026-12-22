@@ -21,9 +21,7 @@ beforeEach(() => {
     vi.fn(async (url: string) => {
       calls.push(String(url));
       if (url === "/api/tables/join") {
-        return joinStatus === 200
-          ? json({ tableId: "t9", playerToken: "tok" })
-          : json({ code: "table-closed", message: "This table does not exist." }, joinStatus);
+        return joinStatus === 200 ? json({ tableId: "t9", playerToken: "tok" }) : json({ code: "table-closed", message: "This table does not exist." }, joinStatus);
       }
       if (url === "/api/friends/link") {
         return friendStatus === 200 ? json({ status: "friends", name: "Camille" }) : json({}, friendStatus);
@@ -85,11 +83,12 @@ test("joining with the code of the address takes the player to the table", async
 
 test("a refused join stays on the page with the error inline", async () => {
   joinStatus = 404;
+  const { router } = await import("$lib/stores/router.svelte");
+  router.path = "/join/ABC234";
   const { target, submit } = await show("join", "ABC234");
   submit();
   await vi.waitFor(() => assert.match(target.textContent!, /This table does not exist/));
   assert.equal(sessionStorage.getItem("beelot.private-table-session"), null);
-  const { router } = await import("$lib/stores/router.svelte");
   assert.notEqual(router.path, "/online/private/table/t9");
 });
 
@@ -118,7 +117,8 @@ test("adding a friend asks first and answers inline", async () => {
   assert.deepEqual(calls, [], "the link was opened without asking");
   press("Add friend");
   await vi.waitFor(() => assert.match(target.textContent!, /You and Camille are friends now/));
-  assert.ok(calls.includes("/api/friends/link"));
+  const requested: string[] = calls;
+  assert.ok(requested.includes("/api/friends/link"));
 });
 
 test("a guest is offered sign-in instead of an error", async () => {
