@@ -4,7 +4,9 @@
 // them.
 import manifest from "./route-manifest.json" with { type: "json" };
 
-export type View = "home" | "private" | "public" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+export type View =
+  "home" | "tables" | "join" | "friend" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+export type TablesPanel = "find" | "private" | "friends";
 export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
 
@@ -16,6 +18,8 @@ interface Entry {
   sheet?: "setup" | "help";
   mode?: SetupMode;
   tablePhase?: "auction" | "online";
+  /** The panel of the Tables page this address opens (US-273). */
+  panel?: TablesPanel;
   /** The values a `{slug}` may take. */
   slugs?: string[];
 }
@@ -28,8 +32,8 @@ const idRoutes = shown.filter((entry) => entry.path.includes("{")).map((entry) =
 
 export const tabs: { id: Tab; label: string; href: string }[] = [
   { id: "play", label: "Play", href: "/" },
-  // Until Tables and Daily have pages of their own, the pages that hold them today (US-268).
-  { id: "tables", label: "Tables", href: "/online/private" },
+  // Daily still borrows the leaderboard's page (US-268); Tables has its own page (US-273).
+  { id: "tables", label: "Tables", href: "/tables" },
   { id: "daily", label: "Daily", href: "/leaderboard" },
   { id: "progress", label: "Progress", href: "/stats" },
   { id: "me", label: "Me", href: "/settings" }
@@ -41,6 +45,8 @@ export interface Route {
   sheet: "setup" | "help" | null;
   phase: "auction" | "online" | null;
   params: { id?: string; mode?: SetupMode; variant?: string };
+  /** Only set for the Tables view, so the other views keep their exact shape. */
+  panel?: TablesPanel;
 }
 
 function match(path: string): { entry: Entry; id?: string } | null {
@@ -63,7 +69,16 @@ export function routeFor(path: string): Route {
     const asked = new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("mode");
     return { view, tab, sheet, phase: tablePhase, params: { variant: found.id, mode: asked === "pass" || asked === "crew" ? asked : "solo" } };
   }
-  return { view, tab, sheet, phase: tablePhase, params: found.id ? { id: found.id } : mode ? { mode } : {} };
+  const route: Route = { view, tab, sheet, phase: tablePhase, params: found.id ? { id: found.id } : mode ? { mode } : {} };
+  if (view === "tables") route.panel = panelOf(path, found.entry);
+  return route;
+}
+
+// The panel of the Tables page (US-273): the ?panel= query wins, then the entry's own panel, then Find game.
+function panelOf(path: string, entry: Entry): TablesPanel {
+  const asked = new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("panel");
+  if (asked === "find" || asked === "private" || asked === "friends") return asked;
+  return entry.panel ?? "find";
 }
 
 export function isKnownRoute(path: string): boolean {

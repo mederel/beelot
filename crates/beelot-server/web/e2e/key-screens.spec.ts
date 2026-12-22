@@ -411,11 +411,11 @@ test.describe("the pages", () => {
     invites: []
   };
 
-  test("the crew and friends tab, signed in", async ({ page }) => {
+  test("the friends panel, signed in", async ({ page }) => {
     await serveApi(page, { account: signedIn, routes: { "/api/friends": friends } });
-    await page.goto("/online/private", { waitUntil: "networkidle" });
+    await page.goto("/tables?panel=friends", { waitUntil: "networkidle" });
     await expect(page.getByText("Camille")).toBeVisible();
-    await expectLayout(page, "the crew and friends tab", { exemptions: EXEMPTIONS });
+    await expectLayout(page, "the friends panel", { exemptions: EXEMPTIONS });
   });
 
   // A shared hand (US-234): eight tricks, and the answer of a "what if" from the first card. Only the layout is under test.
@@ -451,10 +451,10 @@ test.describe("the pages", () => {
     await expectLayout(page, "a missing shared hand", { exemptions: EXEMPTIONS });
   });
 
-  test("the crew tab, as a guest", async ({ page }) => {
+  test("the private panel, as a guest", async ({ page }) => {
     await serveApi(page);
     await page.goto("/online/private", { waitUntil: "networkidle" });
-    await expectLayout(page, "the crew tab as a guest", { exemptions: EXEMPTIONS });
+    await expectLayout(page, "the private panel as a guest", { exemptions: EXEMPTIONS });
   });
 
   test("the statistics, with a record, a rating and recent matches", async ({ page }) => {

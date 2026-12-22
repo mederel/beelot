@@ -1,9 +1,11 @@
-// US-268: a quick match gives up a private seat only when the player says so.
+// US-273: the Find game panel — a quick match gives up a private seat only when the player says so, and a
+// leaver wait says what stays open.
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test, vi } from "vitest";
 
 let calls: string[] = [];
 let fail = false;
+let leaverWait = false;
 let close: () => void = () => {};
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -14,11 +16,15 @@ beforeEach(() => {
   sessionStorage.clear();
   calls = [];
   fail = false;
+  leaverWait = false;
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
       calls.push(String(url));
-      if (url === "/api/matchmaking/quick-match") return fail ? json({}, 500) : json({ tableId: "p2", playerToken: "tok" });
+      if (url === "/api/matchmaking/quick-match") {
+        if (leaverWait) return json({ code: "leaver-wait", params: { minutes: 5 }, message: "Wait 5 min" }, 409);
+        return fail ? json({}, 500) : json({ tableId: "p2", playerToken: "tok" });
+      }
       return json({});
     })
   );
@@ -40,10 +46,10 @@ async function show(seated: boolean) {
   await i18n.loadLanguage("en");
   await i18n.setLanguage("en");
   const { flushSync, mount, unmount } = await import("svelte");
-  const { default: Public } = await import("../../src/pages/Public.svelte");
+  const { default: FindGamePanel } = await import("../../src/lib/features/tables/FindGamePanel.svelte");
   const target = document.createElement("div");
   document.body.append(target);
-  const app = mount(Public, { target });
+  const app = mount(FindGamePanel, { target });
   close = () => unmount(app);
   flushSync();
   const find = target.querySelector<HTMLButtonElement>('form button[type="submit"]')!;
@@ -85,4 +91,22 @@ test("without a seat it goes straight to quick match, and an error frees the but
   assert.ok(!document.querySelector("dialog[open]"));
   await vi.waitFor(() => assert.equal(moves().length, 1));
   await vi.waitFor(() => assert.equal(find.disabled, false));
+});
+
+test("a leaver wait gives its minutes and says private tables, solo games and watching stay open", async () => {
+  leaverWait = true;
+  const { target, find, submit } = await show(false);
+  submit();
+  await vi.waitFor(() => assert.match(target.textContent!, /wait about 5 min before joining another public table/));
+  assert.match(target.textContent!, /Private tables, solo games and watching stay open/);
+  assert.equal(sessionStorage.getItem("beelot.private-table-session"), null, "no seat was taken");
+  await vi.waitFor(() => assert.equal(find.disabled, false));
+});
+
+test("the lobby counts and the open tables have their own places", async () => {
+  const { target } = await show(false);
+  // The activity answer of the stub carries no counts, so no activity list is shown rather than a wrong one.
+  assert.ok(!target.querySelector(".activity"), "an activity list without counts");
+  await vi.waitFor(() => assert.match(target.textContent!, /No open tables/));
+  assert.match(target.textContent!, /Quick match/);
 });

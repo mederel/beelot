@@ -1192,7 +1192,25 @@ export const fr: Dictionary = {
   "You are at a private table": "Vous êtes à une table privée",
   "Finding a game gives up your seat there.": "Chercher une partie vous fera quitter votre place.",
   "Keep current table": "Garder ma table",
-  "Leave and find a game": "Quitter et chercher une partie"
+  "Leave and find a game": "Quitter et chercher une partie",
+  "Find a game, join your crew or bring your friends.": "Trouvez une partie, rejoignez votre équipe ou invitez vos amis.",
+  "Private": "Privée",
+  "No open tables.": "Aucune table en cours.",
+  "Forget": "Oublier",
+  "Open a private table to invite your friends.": "Ouvrez une table privée pour inviter vos amis.",
+  "Sign in to see your friends.": "Connectez-vous pour voir vos amis.",
+  "Join a table.": "Rejoindre une table.",
+  "A friend invites you to this table. Join with your name, or just watch.": "Un ami vous invite à cette table. Rejoignez-la avec votre nom, ou regardez simplement.",
+  "An invitation code is six letters and digits.": "Un code d'invitation compte six lettres et chiffres.",
+  "Add a friend.": "Ajouter un ami.",
+  "A friend shared their link with you. Add them to your friends?": "Un ami a partagé son lien avec vous. L'ajoutez-vous à vos amis ?",
+  "Add friend": "Ajouter",
+  "This gives up your seat at your current table.": "Cela vous fera quitter votre place à votre table actuelle.",
+  "Leave and join this table": "Quitter et rejoindre cette table",
+  "Leave and create a table": "Quitter et créer une table",
+  "Private tables, solo games and watching stay open.": "Les tables privées, les parties en solo et le mode spectateur restent ouverts.",
+  "Add me as a friend on Beelot": "Ajoutez-moi comme ami sur Beelot",
+  "Loading": "Chargement"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

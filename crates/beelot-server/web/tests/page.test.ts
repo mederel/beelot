@@ -42,8 +42,8 @@ test("the sources never write markup or a style attribute, which the policy woul
 const concrete = (path: string) => path.replace("{slug}", "bela").replace(/\{[a-z]+\}/, "abc");
 
 test("the client knows every page of the route manifest, and no redirect", () => {
-  assert.equal(manifest.routes.length, 22);
-  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 22);
+  assert.equal(manifest.routes.length, 23);
+  assert.equal(new Set(manifest.routes.map((entry) => entry.path)).size, 23);
   for (const entry of manifest.routes) {
     const path = concrete(entry.path);
     assert.ok(isKnownRoute(path), path);
@@ -52,13 +52,21 @@ test("the client knows every page of the route manifest, and no redirect", () =>
   }
   assert.equal(routeFor("/play/bot/bidding/abc").phase, "auction");
   assert.equal(routeFor("/online/public/table/abc").phase, "online");
-  // An invite link (US-212) opens the Crew page, which takes the code from the address; the server answers it itself.
-  assert.deepEqual(routeFor("/join/ABC234"), { view: "private", tab: "tables", sheet: null, phase: null, params: { id: "ABC234" } });
+  // An invite link (US-212, US-273) opens its own confirmation, which takes the code from the address; the server answers it itself.
+  assert.deepEqual(routeFor("/join/ABC234"), { view: "join", tab: "tables", sheet: null, phase: null, params: { id: "ABC234" } });
   assert.deepEqual(
     manifest.routes.filter((entry) => entry.path.startsWith("/join/")).map((entry) => entry.class),
     ["invite"]
   );
   assert.match(read("../src/routes/invite.rs"), /"\/join\/\{code\}"/);
+  // The Tables page and its panels (US-273): the query chooses the panel, the older addresses keep theirs.
+  assert.deepEqual(routeFor("/tables"), { view: "tables", tab: "tables", sheet: null, phase: null, params: {}, panel: "find" });
+  assert.equal(routeFor("/tables?panel=private").panel, "private");
+  assert.equal(routeFor("/tables?panel=friends").panel, "friends");
+  assert.equal(routeFor("/tables?panel=nowhere").panel, "find");
+  assert.equal(routeFor("/online/private").panel, "private");
+  assert.equal(routeFor("/online/public").panel, "find");
+  assert.equal(routeFor("/settings").panel, undefined);
 });
 
 test("an unknown address is not found, and a query or a fragment changes no route", () => {

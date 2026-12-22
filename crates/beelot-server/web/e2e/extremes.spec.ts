@@ -264,7 +264,7 @@ for (const language of LANGUAGES) {
       await expectLobbySeatsVisible(page, `the lobby in ${language}`);
     });
 
-    test("the crew tab with long friends and a long name", async ({ page }) => {
+    test("the friends panel with long friends and the private panel with a long name", async ({ page }) => {
       const friends = {
         code: LONG_CODE,
         friends: LONG_NAMES.map((name, index) => ({ id: `f${index}`, name, online: index % 2 === 0 })),
@@ -272,10 +272,12 @@ for (const language of LANGUAGES) {
         invites: []
       };
       await serveApi(page, { account: signedIn, routes: { "/api/friends": friends } });
-      await page.goto("/online/private", { waitUntil: "networkidle" });
+      await page.goto("/tables?panel=friends", { waitUntil: "networkidle" });
       await expect(page.getByText(LONG_NAMES[1]).first()).toBeVisible();
+      await expectFits(page, `the friends panel in ${language}`);
+      await page.goto("/online/private", { waitUntil: "networkidle" });
       await page.locator("input[name=playerName]").first().fill(LONG_NAMES[2]);
-      await expectFits(page, `the crew tab in ${language}`);
+      await expectFits(page, `the private panel in ${language}`);
     });
 
     test("the statistics and the leaderboard with the largest numbers", async ({ page }) => {

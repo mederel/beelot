@@ -15,7 +15,9 @@ export interface Invite {
 
 export const friends = $state({
   data: null as null | { code: string; friends: Friend[]; requests: Friend[]; invites: Invite[] },
-  invite: null as Invite | null
+  invite: null as Invite | null,
+  // Set when the last load failed, so the Friends panel can offer Retry instead of showing nothing.
+  error: false
 });
 
 let timer: number | null = null;
@@ -25,8 +27,10 @@ export async function loadFriends(): Promise<void> {
   try {
     const data = await apiJson("/api/friends");
     friends.data = Array.isArray(data?.friends) && Array.isArray(data.requests) && Array.isArray(data.invites) ? data : null;
+    friends.error = false;
   } catch {
     friends.data = null;
+    friends.error = true;
   }
   if (!friends.data) return;
   const fresh = newInvites(friends.data.invites, seen);
@@ -43,6 +47,7 @@ export function startFriendsPolling(signedIn: boolean): void {
   timer = null;
   if (!signedIn) {
     friends.data = null;
+    friends.error = false;
     return;
   }
   loadFriends();

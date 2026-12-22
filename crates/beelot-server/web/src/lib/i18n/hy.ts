@@ -1143,7 +1143,25 @@ export const hy: Dictionary = {
   "You are at a private table": "Դուք մասնավոր սեղանի մոտ եք",
   "Finding a game gives up your seat there.": "Խաղ փնտրելով՝ դուք զիջում եք ձեր տեղն այնտեղ։",
   "Keep current table": "Պահել ընթացիկ սեղանը",
-  "Leave and find a game": "Լքել և գտնել խաղ"
+  "Leave and find a game": "Լքել և գտնել խաղ",
+  "Find a game, join your crew or bring your friends.": "Գտեք խաղ, միացեք ձեր խմբին կամ հրավիրեք ձեր ընկերներին:",
+  "Private": "Մասնավոր",
+  "No open tables.": "Բաց սեղաններ չկան:",
+  "Forget": "Մոռանալ",
+  "Open a private table to invite your friends.": "Բացեք մասնավոր սեղան՝ ձեր ընկերներին հրավիրելու համար:",
+  "Sign in to see your friends.": "Մուտք գործեք՝ ձեր ընկերներին տեսնելու համար:",
+  "Join a table.": "Միացեք սեղանին:",
+  "A friend invites you to this table. Join with your name, or just watch.": "Ընկերը հրավիրում է ձեզ այս սեղանին։ Միացեք ձեր անունով կամ պարզապես դիտեք:",
+  "An invitation code is six letters and digits.": "Հրավերի կոդը վեց տառ և թվանշան է:",
+  "Add a friend.": "Ավելացնել ընկեր:",
+  "A friend shared their link with you. Add them to your friends?": "Ընկերը կիսեց իր հղումը ձեզ հետ։ Այն ավելացնե՞նք ձեր ընկերներին:",
+  "Add friend": "Ավելացնել ընկեր",
+  "This gives up your seat at your current table.": "Դրանով դուք կազատեք ձեր տեղը ընթացիկ սեղանին:",
+  "Leave and join this table": "Դուրս գալ և միանալ այս սեղանին",
+  "Leave and create a table": "Դուրս գալ և ստեղծել սեղան",
+  "Private tables, solo games and watching stay open.": "Մասնավոր սեղանները, սոլո խաղերը և դիտումը մնում են բաց:",
+  "Add me as a friend on Beelot": "Ավելացրեք ինձ որպես ընկեր Beelot-ում",
+  "Loading": "Բեռնում"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
