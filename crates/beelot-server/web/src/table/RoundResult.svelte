@@ -76,7 +76,9 @@
     z-index: 15;
     left: 50%;
     top: 50%;
-    translate: -50% -55%;
+    /* Lower than the old centre: the breakdown is in view now, so the panel is taller, and its top must clear the status line. */
+    top: 56%;
+    translate: -50% -50%;
     width: min(24rem, calc(100% - 1.5rem));
     display: grid;
     gap: 0.8rem;
@@ -94,10 +96,12 @@
   }
   /* The slate makes the panel taller: centred, it stays clear of the status line above it. */
   .result.coiffeur {
+    top: 50%;
     translate: -50% -50%;
   }
   /* Differenzler (US-222): the header holds a score for each player; the panel starts a little lower. */
   .result.individual {
+    top: 50%;
     translate: -50% -52%;
   }
   @media (max-height: 640px) {
