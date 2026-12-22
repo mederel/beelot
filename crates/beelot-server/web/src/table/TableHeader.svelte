@@ -357,6 +357,12 @@
     background: rgb(0 0 0 / 0.25);
     border: 1px solid rgb(255 255 255 / 0.06);
     text-align: center;
+    /* One line at any width: a rule appended to "Your turn" must not wrap and push the felt down. */
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   .status:empty {
     display: none;
