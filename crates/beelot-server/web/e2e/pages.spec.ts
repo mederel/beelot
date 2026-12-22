@@ -20,6 +20,11 @@ const PATHS = [
   "/online/private",
   "/online/private/new",
   "/online/public",
+  "/tables",
+  "/tables?panel=private",
+  "/tables?panel=friends",
+  "/join/ABC234",
+  "/friends/add/ABC234",
   "/tutorial",
   "/rules",
   "/stats",
@@ -70,7 +75,8 @@ test("a friend joins by typing the code on the home page", async ({ page, browse
     await boxes.first().click();
     await friend.keyboard.type(code.toLowerCase());
     await friend.locator("form.join-code").getByRole("button", { name: "Join table" }).click();
-    await expect(friend).toHaveURL(/\/online\/private$/);
+    // The invite link opens its own confirmation (US-273), with the code from the address.
+    await expect(friend).toHaveURL(/\/join\/[A-Z0-9]{6}$/);
     await friend.locator('input[name="playerName"]').fill("Benoit");
     await friend.getByRole("button", { name: "Join table" }).click();
     for (const lobby of [friend, page]) await expect(lobby.locator(".felt .seat:not(.empty)")).toHaveCount(2);
