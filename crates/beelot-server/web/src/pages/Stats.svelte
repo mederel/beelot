@@ -1,47 +1,41 @@
 <script lang="ts">
-  import { individualRecent } from "$lib/models/differenzler";
-  // My statistics (US-024, US-068, US-124): a guest is invited to sign in; a signed-in player sees the record, one panel at
-  // a time (overall, by variant, by bot difficulty), the rating and its history, the contracts and the recent matches.
+  // Progress (US-024, US-068, US-124, US-276): Overview at /stats and Matches at /stats?panel=matches. A guest is offered to
+  // sign in, with the public pages one link away; a signed-in player sees the record, the rating and its history, the
+  // contracts and the matches.
   import { Flame, Swords, Trophy, Target } from "@lucide/svelte";
   import { onMount } from "svelte";
   import { fly } from "$lib/ui/motion";
   import { apiJson, type ApiError } from "$lib/api/client";
-  import { formatNumber, language, localized, playerName, t } from "$lib/i18n/i18n.svelte";
+  import { formatNumber, language, localized, t } from "$lib/i18n/i18n.svelte";
   import { ratingRows, sparklinePoints, statsPanel, type RatingRow } from "$lib/models/small";
   import { kindRows, showChart, trendPoints, type MistakeWeek } from "$lib/models/mistake-trend";
   import { HINT_REASONS } from "../table/game.svelte";
   import { goals, goalText } from "$lib/stores/goals.svelte";
+  import MatchList from "$lib/features/progress/MatchList.svelte";
+  import { labelKey } from "$lib/features/progress/labels";
+  import { route } from "$lib/stores/router.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
   import Button from "$lib/ui/Button.svelte";
   import SignInPanel from "./SignInPanel.svelte";
   import ProgressTabs from "./ProgressTabs.svelte";
 
-  let view = $state<"loading" | "guest" | "empty" | "error" | "ready">("loading");
+  let view = $state<"loading" | "guest" | "empty" | "offline" | "error" | "ready">("loading");
+  let ratingsFailed = $state(false);
   let stats = $state<any>(null);
   let ratings = $state<RatingRow[]>([]);
   let panel = $state<"overall" | "variant" | "difficulty">("overall");
   let signIn = $state(false);
 
-  const labels: Record<string, string> = {
-    CLASSIC: "Classic Belote",
-    CONTREE: "Contrée",
-    BELA: "Bela",
-    BULGARIAN: "Bulgarian Belot",
-    KLABERJASS: "Klaberjass",
-    KLAVERJAS: "Klaverjas",
-    BAZAR_BLOT: "Bazar Blot",
-    PILOTTA: "Pilotta",
-    SCHIEBER: "Schieber",
-    COIFFEUR: "Coiffeur",
-    DIFFERENZLER: "Differenzler",
-    RELAXED: "Relaxed",
-    CHALLENGING: "Challenging",
-    SOLO: "Against bots",
-    PRIVATE: "Private table",
-    PUBLIC: "Public table"
-  };
-  const label = (key: string) => t(labels[key] ?? key);
+  const label = (key: string) => t(labelKey(key));
   const percent = (value: number | null | undefined) => (value == null ? "—" : `${formatNumber(value)} %`);
+
+  const matchesPanel = $derived(route().params.panel === "matches");
+  // The two addresses are one view: the router does not scroll, so the panel starts at its top.
+  let previous: boolean | null = null;
+  $effect(() => {
+    if (previous !== null && previous !== matchesPanel) window.scrollTo({ top: 0 });
+    previous = matchesPanel;
+  });
 
   async function load() {
     view = "loading";
@@ -49,10 +43,9 @@
       stats = await apiJson("/api/statistics");
     } catch (error) {
       stats = null;
-      if ((error as ApiError).status === 401) {
-        view = "guest";
-        return;
-      }
+      const failure = error as ApiError;
+      view = failure.status === 401 ? "guest" : failure.network ? "offline" : "error";
+      return;
     }
     if (!stats) {
       view = "error";
@@ -63,11 +56,16 @@
       return;
     }
     view = "ready";
+    await loadRatings();
+  }
+
+  async function loadRatings() {
+    ratingsFailed = false;
     try {
       ratings = ratingRows((await apiJson("/api/ratings")).ratings);
     } catch {
-      // The record above is still shown; the wrapper has shown the connection note when the connection was the cause.
-      ratings = ratingRows(undefined);
+      // The record is still shown.
+      ratingsFailed = true;
     }
   }
 
@@ -86,7 +84,6 @@
       ["Average points per round", stats.averagePointsPerRound == null ? "—" : formatNumber(stats.averagePointsPerRound)]
     ];
   });
-  const dateFormat = $derived(new Intl.DateTimeFormat(language(), { dateStyle: "medium", timeStyle: "short" }));
   const winRate = $derived(stats?.overall?.winRate ?? 0);
   // The costly cards of the rounds played alone (US-243); an older server sends none.
   const weeks = $derived<MistakeWeek[]>(stats?.mistakes?.weeks ?? []);
@@ -98,22 +95,31 @@
 
 <div class="page stats">
   <header class="head">
-    <ProgressTabs current="stats" />
+    <ProgressTabs current={matchesPanel ? "matches" : "overview"} />
     <p class="eyebrow">{t("Your progress")}</p>
-    <h1 class="page-title">{t("My statistics")}</h1>
-    {#if goals.ledger}<p class="goal"><Flame size={18} aria-hidden="true" />{goalText()}</p>{/if}
+    <h1 class="page-title">{matchesPanel ? t("Matches") : t("My statistics")}</h1>
+    {#if goals.ledger && !matchesPanel}<p class="goal"><Flame size={18} aria-hidden="true" />{goalText()}</p>{/if}
   </header>
 
-  {#if view === "guest"}
+  {#if view === "loading"}
+    <p class="muted" role="status">{t("Loading your statistics.")}</p>
+  {:else if view === "guest"}
     <section class="card glass" in:fly={{ y: 12, duration: 300 }}>
       <h2>{localized({ code: "sign-in-statistics" }, "Sign in to see your statistics.")}</h2>
       <p class="muted">{t("Create an account with a passkey to keep your results and see your progress here.")}</p>
       {#if signIn}<SignInPanel ondone={load} />{:else}<Button variant="secondary" onclick={() => (signIn = true)}>{t("Sign in")}</Button>{/if}
+      <p><a class="link" href="/leaderboard">{t("See the rankings")}</a> · <a class="link" href="/daily">{t("See the daily deal")}</a></p>
     </section>
   {:else if view === "empty"}
     <p class="card glass muted">{t("No finished matches yet. Finish a match while signed in and it will appear here.")}</p>
-  {:else if view === "error"}
-    <p class="card glass muted">{t("Something went wrong. Please try again.")}</p>
+  {:else if view === "offline" || view === "error"}
+    <section class="card glass">
+      <p class="muted" role="alert">{view === "offline" ? t("You are offline. Your matches and statistics need a connection.") : t("Something went wrong. Please try again.")}</p>
+      <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
+    </section>
+  {:else if view === "ready" && stats && matchesPanel}
+    <p class="note">{t("Your last {0} matches.", formatNumber(20))}</p>
+    <MatchList matches={stats.recentMatches} />
   {:else if view === "ready" && stats}
     <section class="overview" aria-label={t("Match record")} in:fly={{ y: 12, duration: 300 }}>
       <div class="ring glass" style:--rate={winRate}>
@@ -146,7 +152,13 @@
       </section>
     {/if}
 
-    {#if ratings.length}
+    {#if ratingsFailed}
+      <section class="card glass">
+        <h2>{t("Rating")}</h2>
+        <p class="muted" role="alert">{t("Your rating could not be loaded.")}</p>
+        <Button variant="secondary" size="sm" onclick={loadRatings}>{t("Retry")}</Button>
+      </section>
+    {:else if ratings.length}
       <section class="card glass">
         <h2>{t("Rating")}</h2>
         <div class="ratings">
@@ -210,37 +222,8 @@
 
     <section class="card glass">
       <h2>{t("Recent matches")}</h2>
-      <div class="scroll">
-        <table class="data-table">
-          <thead>
-            <tr>{#each ["Date", "Mode", "Variant", "Target", "Partner", "Opponents", "Score", "Result"] as heading (heading)}<th scope="col">{t(heading)}</th>{/each}</tr>
-          </thead>
-          <tbody>
-            {#each stats.recentMatches as match, index (index)}
-              {@const alone = individualRecent(match)}
-              <tr>
-                <th scope="row">{dateFormat.format(new Date(match.endedAt))}</th>
-                <td>{match.mode === "SOLO" && match.difficulty ? t("{0} ({1})", label(match.mode), label(match.difficulty)) : label(match.mode)}</td>
-                <td>{label(match.variant)}</td>
-                {#if alone}
-                  <!-- Differenzler (US-222): no target and no partner; the others with their penalty points, and the place. -->
-                  <td>—</td>
-                  <td>—</td>
-                  <td>{alone.others.map((player) => `${playerName(player.name)} (${formatNumber(player.score)})`).join(", ")}</td>
-                  <td>{formatNumber(alone.total)}</td>
-                  <td><span class="result" class:won={match.won}>{match.won ? t("Won") : t("Place {0}", alone.place)}</span></td>
-                {:else}
-                  <td>{formatNumber(match.target)}</td>
-                  <td>{playerName(match.partner)}</td>
-                  <td>{match.opponents.map(playerName).join(", ")}</td>
-                  <td>{formatNumber(match.teamScore)} – {formatNumber(match.opponentScore)}</td>
-                  <td><span class="result" class:won={match.won}>{t(match.won ? "Won" : "Lost")}</span></td>
-                {/if}
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <MatchList matches={stats.recentMatches.slice(0, 5)} />
+      <a class="link" href="/stats?panel=matches">{t("All matches")}</a>
     </section>
   {/if}
 </div>
@@ -427,17 +410,5 @@
   dd {
     font-weight: 650;
     text-align: end;
-  }
-  .result {
-    padding: 0.2rem 0.6rem;
-    border-radius: 99px;
-    font-weight: 650;
-    font-size: 0.8rem;
-    color: var(--text-coral);
-    background: rgb(255 92 122 / 0.12);
-  }
-  .result.won {
-    color: var(--text-mint);
-    background: rgb(79 240 189 / 0.12);
   }
 </style>

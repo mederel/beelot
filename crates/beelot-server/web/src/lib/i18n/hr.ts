@@ -166,7 +166,25 @@ export const hr: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Niste na mreži. Za igre je potrebna veza; pravila su i dalje tu.",
   "You are offline": "Niste na mreži",
   "This page needs a connection.": "Za ovu stranicu potrebna je veza.",
-  "All rules": "Sva pravila"
+  "All rules": "Sva pravila",
+  "Overview": "Pregled",
+  "Rankings": "Ljestvice",
+  "Score sheet": "Zapisnik bodova",
+  "Loading the score sheet.": "Učitavanje zapisnika bodova.",
+  "Round {0}": "Dijeljenje {0}",
+  "Taken by: {0}": "Zvao: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: {1} najavljeno, {2} osvojeno",
+  "Loading your statistics.": "Učitavanje vaše statistike.",
+  "You are offline. Your matches and statistics need a connection.": "Niste na mreži. Za vaše partije i statistiku potrebna je veza.",
+  "See the rankings": "Pogledaj ljestvice",
+  "See the daily deal": "Pogledaj dnevno dijeljenje",
+  "Your last {0} matches.": "Vaših zadnjih {0} partija.",
+  "Your rating could not be loaded.": "Vaš rejting nije se mogao učitati.",
+  "All matches": "Sve partije",
+  "You are offline. The rankings need a connection.": "Niste na mreži. Za ljestvice je potrebna veza.",
+  "Loading the rankings.": "Učitavanje ljestvica.",
+  "Differenzler is never rated: it has no ranking.": "Differenzler se nikad ne boduje za rejting: nema ljestvicu.",
+  "Partner": "Partner"
 };
 
 export const hrMessages: MessageTable = {

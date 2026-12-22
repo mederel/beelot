@@ -8,11 +8,11 @@
 36-card replay; a slow answer overtaking a newer choice; offline on each view.
 
 ## Pull request 1 (`Part of #721`)
-- [ ] Server: `COIFFEUR` ranking; Klaberjass in recent matches; `id` on recent matches; `GET /api/matches/{id}` (the score
+- [x] Server: `COIFFEUR` ranking; Klaberjass in recent matches; `id` on recent matches; `GET /api/matches/{id}` (the score
   sheet: `{variant, rounds: [{taker: "us"|"them"|null, trump, contractValue, coinched, made, us, them, seats}]}`),
   404 without a seat. Tests in `tests/history.rs`, `tests/leaderboard.rs`, `history/statistics.rs`.
-- [ ] Routes: `/stats?panel=matches`; `/leaderboard` in the Progress tab; three-way `ProgressTabs`.
-- [ ] `MatchList.svelte` (cards and score sheet), Overview's last five, states, Rankings from the catalogue with a
+- [x] Routes: `/stats?panel=matches`; `/leaderboard` in the Progress tab; three-way `ProgressTabs`.
+- [x] `MatchList.svelte` (cards and score sheet), Overview's last five, states, Rankings from the catalogue with a
   stale-answer guard. Component tests; e2e and layout checks updated.
 
 ## Pull request 2 (`Closes #721`, auto-merge off)

@@ -1207,7 +1207,24 @@ export const ar: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "أنت غير متصل. تحتاج المباريات إلى اتصال، أما القواعد فلا تزال هنا.",
   "You are offline": "أنت غير متصل",
   "This page needs a connection.": "تحتاج هذه الصفحة إلى اتصال.",
-  "All rules": "كل القواعد"
+  "All rules": "كل القواعد",
+  "Overview": "نظرة عامة",
+  "Rankings": "الترتيب",
+  "Score sheet": "ورقة النقاط",
+  "Loading the score sheet.": "جارٍ تحميل ورقة النقاط.",
+  "Round {0}": "الجولة {0}",
+  "Taken by: {0}": "أخذها: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: أعلن {1} وأخذ {2}",
+  "Loading your statistics.": "جارٍ تحميل إحصائياتك.",
+  "You are offline. Your matches and statistics need a connection.": "أنت غير متصل. تحتاج مبارياتك وإحصائياتك إلى اتصال.",
+  "See the rankings": "عرض الترتيب",
+  "See the daily deal": "عرض توزيعة اليوم",
+  "Your last {0} matches.": "آخر {0} مباراة لك.",
+  "Your rating could not be loaded.": "تعذر تحميل تصنيفك.",
+  "All matches": "كل المباريات",
+  "You are offline. The rankings need a connection.": "أنت غير متصل. يحتاج الترتيب إلى اتصال.",
+  "Loading the rankings.": "جارٍ تحميل الترتيب.",
+  "Differenzler is never rated: it has no ranking.": "لا يُحتسب Differenzler في التصنيف أبدًا، فلا ترتيب له."
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

@@ -1180,7 +1180,24 @@ export const hy: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Դուք ցանցից դուրս եք։ Խաղերի համար կապ է պետք. կանոնները մնում են հասանելի։",
   "You are offline": "Դուք ցանցից դուրս եք",
   "This page needs a connection.": "Այս էջի համար կապ է պետք։",
-  "All rules": "Բոլոր կանոնները"
+  "All rules": "Բոլոր կանոնները",
+  "Overview": "Ակնարկ",
+  "Rankings": "Վարկանիշներ",
+  "Score sheet": "Հաշվի թերթիկ",
+  "Loading the score sheet.": "Հաշվի թերթիկը բեռնվում է։",
+  "Round {0}": "Բաժանում {0}",
+  "Taken by: {0}": "Վերցրել է՝ {0}",
+  "{0}: {1} announced, {2} taken": "{0}. հայտարարել է {1}, վերցրել է {2}",
+  "Loading your statistics.": "Ձեր վիճակագրությունը բեռնվում է։",
+  "You are offline. Your matches and statistics need a connection.": "Դուք ցանցից դուրս եք։ Ձեր խաղերի և վիճակագրության համար կապ է պետք։",
+  "See the rankings": "Տեսնել վարկանիշները",
+  "See the daily deal": "Տեսնել օրվա բաժանումը",
+  "Your last {0} matches.": "Ձեր վերջին {0} խաղերը։",
+  "Your rating could not be loaded.": "Ձեր վարկանիշը չհաջողվեց բեռնել։",
+  "All matches": "Բոլոր խաղերը",
+  "You are offline. The rankings need a connection.": "Դուք ցանցից դուրս եք։ Վարկանիշների համար կապ է պետք։",
+  "Loading the rankings.": "Վարկանիշները բեռնվում են։",
+  "Differenzler is never rated: it has no ranking.": "Differenzler-ը երբեք չի գնահատվում. վարկանիշային աղյուսակ չունի։"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -59,7 +59,7 @@ export interface Route {
   tab: Tab | null;
   sheet: "setup" | null;
   phase: "auction" | "online" | null;
-  params: { id?: string; mode?: SetupMode; variant?: string };
+  params: { id?: string; mode?: SetupMode; variant?: string; panel?: "matches" };
   /** Only set for the Tables view, so the other views keep their exact shape. */
   panel?: TablesPanel;
 }
@@ -89,6 +89,8 @@ export function routeFor(path: string): Route {
     const game = new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("game");
     if (game) route.params.variant = game;
   }
+  // Overview and Matches are two addresses of the statistics (US-276); anything but "matches" is Overview.
+  if (view === "stats" && new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("panel") === "matches") route.params.panel = "matches";
   if (view === "tables") route.panel = panelOf(path, found.entry);
   return route;
 }

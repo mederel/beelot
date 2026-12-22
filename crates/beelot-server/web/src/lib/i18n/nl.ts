@@ -1220,7 +1220,24 @@ export const nl: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Je bent offline. Spellen hebben een verbinding nodig; de regels zijn er nog.",
   "You are offline": "Je bent offline",
   "This page needs a connection.": "Voor deze pagina is een verbinding nodig.",
-  "All rules": "Alle regels"
+  "All rules": "Alle regels",
+  "Overview": "Overzicht",
+  "Rankings": "Klassementen",
+  "Score sheet": "Scoreblad",
+  "Loading the score sheet.": "Het scoreblad wordt geladen.",
+  "Round {0}": "Deling {0}",
+  "Taken by: {0}": "Genomen door: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: {1} voorspeld, {2} gehaald",
+  "Loading your statistics.": "Je statistieken worden geladen.",
+  "You are offline. Your matches and statistics need a connection.": "Je bent offline. Voor je partijen en statistieken is een verbinding nodig.",
+  "See the rankings": "Bekijk de klassementen",
+  "See the daily deal": "Bekijk de dagelijkse deling",
+  "Your last {0} matches.": "Je laatste {0} partijen.",
+  "Your rating could not be loaded.": "Je rating kon niet worden geladen.",
+  "All matches": "Alle partijen",
+  "You are offline. The rankings need a connection.": "Je bent offline. Voor de klassementen is een verbinding nodig.",
+  "Loading the rankings.": "De klassementen worden geladen.",
+  "Differenzler is never rated: it has no ranking.": "Differenzler telt nooit voor de rating: er is geen klassement."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

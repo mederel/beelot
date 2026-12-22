@@ -66,7 +66,7 @@
     tutorial: "Tutorial",
     rules: "Rules",
     stats: "My statistics",
-    leaderboard: "Leaderboard",
+    leaderboard: "Rankings",
     daily: "Daily",
     settings: "Settings",
     privacy: "Privacy policy"
@@ -79,7 +79,7 @@
 
   $effect(() => {
     const view = settingUp ? "table-setup" : current.view;
-    document.title = offline ? `${t("You are offline")} — Beelot` : view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(titles[view] ?? "")} — Beelot`;
+    document.title = offline ? `${t("You are offline")} — Beelot` : view === "home" ? t("Beelot — Play Belote") : view === "table" ? `${t("Play")} — Beelot` : `${t(view === "stats" && current.params.panel === "matches" ? "Matches" : (titles[view] ?? ""))} — Beelot`;
   });
 
   // The music plays at a table only, when the player turned it on and the page is visible (US-164).

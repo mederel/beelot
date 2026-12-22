@@ -1188,7 +1188,24 @@ export const de: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Du bist offline. Spiele brauchen eine Verbindung; die Regeln sind weiterhin da.",
   "You are offline": "Du bist offline",
   "This page needs a connection.": "Diese Seite braucht eine Verbindung.",
-  "All rules": "Alle Regeln"
+  "All rules": "Alle Regeln",
+  "Overview": "Übersicht",
+  "Rankings": "Ranglisten",
+  "Score sheet": "Punkteblatt",
+  "Loading the score sheet.": "Das Punkteblatt wird geladen.",
+  "Round {0}": "Runde {0}",
+  "Taken by: {0}": "Genommen von: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: {1} angesagt, {2} gemacht",
+  "Loading your statistics.": "Deine Statistik wird geladen.",
+  "You are offline. Your matches and statistics need a connection.": "Du bist offline. Deine Partien und Statistik brauchen eine Verbindung.",
+  "See the rankings": "Ranglisten ansehen",
+  "See the daily deal": "Zum Spiel des Tages",
+  "Your last {0} matches.": "Deine letzten {0} Partien.",
+  "Your rating could not be loaded.": "Deine Wertung konnte nicht geladen werden.",
+  "All matches": "Alle Partien",
+  "You are offline. The rankings need a connection.": "Du bist offline. Die Ranglisten brauchen eine Verbindung.",
+  "Loading the rankings.": "Die Ranglisten werden geladen.",
+  "Differenzler is never rated: it has no ranking.": "Differenzler wird nie gewertet: Es gibt keine Rangliste."
 };
 
 export const deMessages: MessageTable = {
