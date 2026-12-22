@@ -99,10 +99,10 @@
      above the home indicator without scrolling (US-271). */
   @media (max-height: 640px) and (orientation: portrait) {
     .result.plain {
-      top: 5.5rem;
-      max-height: calc(100% - 9rem);
-      gap: 0.5rem;
-      padding: 0.9rem;
+      top: 6rem;
+      max-height: calc(100% - 9.5rem);
+      gap: 0.4rem;
+      padding: 0.85rem;
     }
     .result.plain h2 {
       font-size: 1.35rem;
@@ -112,7 +112,7 @@
     }
     .result.plain .breakdown {
       font-size: 0.74rem;
-      line-height: 1.4;
+      line-height: 1.3;
     }
   }
   .slate {
