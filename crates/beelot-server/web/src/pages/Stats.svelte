@@ -108,7 +108,10 @@
       <h2>{localized({ code: "sign-in-statistics" }, "Sign in to see your statistics.")}</h2>
       <p class="muted">{t("Create an account with a passkey to keep your results and see your progress here.")}</p>
       {#if signIn}<SignInPanel ondone={load} />{:else}<Button variant="secondary" onclick={() => (signIn = true)}>{t("Sign in")}</Button>{/if}
-      <p><a class="link" href="/leaderboard">{t("See the rankings")}</a> · <a class="link" href="/daily">{t("See the daily deal")}</a></p>
+      <div class="ways">
+        <Button variant="link" href="/leaderboard">{t("See the rankings")}</Button>
+        <Button variant="link" href="/daily">{t("See the daily deal")}</Button>
+      </div>
     </section>
   {:else if view === "empty"}
     <p class="card glass muted">{t("No finished matches yet. Finish a match while signed in and it will appear here.")}</p>
@@ -223,7 +226,7 @@
     <section class="card glass">
       <h2>{t("Recent matches")}</h2>
       <MatchList matches={stats.recentMatches.slice(0, 5)} />
-      <a class="link" href="/stats?panel=matches">{t("All matches")}</a>
+      <Button variant="link" href="/stats?panel=matches">{t("All matches")}</Button>
     </section>
   {/if}
 </div>
@@ -256,6 +259,11 @@
   .card h2 {
     font-size: 1.2rem;
     font-weight: 700;
+  }
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
   .muted {
     color: var(--color-muted);
