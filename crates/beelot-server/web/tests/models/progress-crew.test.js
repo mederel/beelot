@@ -47,5 +47,10 @@ test("only waiting or running online tables are listed, with the way back", () =
     ]
   );
   assert.equal(list[0].seated, 2);
+  // US-273: the list also carries the kind and the invite code of a private table.
+  assert.equal(list[0].kind, "PRIVATE");
+  assert.equal(list[1].kind, "PUBLIC");
+  assert.equal(list[0].code, null);
+  assert.equal(openTables([table({ invitationCode: "ABC234" }, "WAITING_FOR_PLAYERS")])[0].code, "ABC234");
   assert.equal(openTables([{ tableId: "t", table: { kind: "PRIVATE", status: "IN_PROGRESS", seats: [] }, match: { complete: true } }]).length, 0);
 });

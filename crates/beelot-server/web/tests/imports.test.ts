@@ -110,7 +110,14 @@ test("the shell, the shared controls and the pages of the first game write no ni
     "lib/features/play/TableSetup.svelte",
     "lib/features/play/PlayHome.svelte",
     "lib/features/play/GameLibrary.svelte",
-    "pages/Public.svelte",
+    "lib/features/tables/Tables.svelte",
+    "lib/features/tables/FindGamePanel.svelte",
+    "lib/features/tables/PrivatePanel.svelte",
+    "lib/features/tables/FriendsPanel.svelte",
+    "lib/features/tables/OpenTablesList.svelte",
+    "lib/features/tables/JoinTable.svelte",
+    "lib/features/tables/AddFriend.svelte",
+    "lib/features/tables/SeatQuestion.svelte",
     "pages/Settings.svelte",
     "App.svelte"
   ];

@@ -61,9 +61,13 @@ const SCREENS: [string, string][] = [
   ["/", "home"],
   ["/play/bot", "the solo setup sheet"],
   ["/play/local", "the pass-and-play setup sheet"],
-  ["/online/private", "the crew page"],
+  ["/online/private", "the private panel"],
+  ["/tables", "the tables page"],
+  ["/tables?panel=friends", "the friends panel"],
+  ["/join/ABC234", "the join confirmation"],
+  ["/friends/add/ABC234", "the friend confirmation"],
   ["/online/private/new", "the private table setup sheet"],
-  ["/online/public", "the public page"],
+  ["/online/public", "the find game panel"],
   ["/tutorial", "the tutorial"],
   ["/rules", "the rules sheet"],
   ["/stats", "the statistics"],
@@ -171,13 +175,13 @@ test("the leaderboard offers its seasons and asks for the one chosen", async () 
   assert.ok(asked[0] && !asked[0].includes("season="), "the first request is the all-time ranking");
 });
 
-// US-268: five destinations, with their pages until each has its own.
+// US-268, US-273: five destinations; Tables has its own page now, the leaderboard is still Daily.
 test("the navigation has five items, and the leaderboard is Daily for now", async () => {
   const target = await show("/leaderboard", "en");
   const items = [...target.querySelectorAll("nav .tab")].map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
   assert.deepEqual(items, [
     ["Play", "/"],
-    ["Tables", "/online/private"],
+    ["Tables", "/tables"],
     ["Daily", "/leaderboard"],
     ["Progress", "/stats"],
     ["Me", "/settings"]
