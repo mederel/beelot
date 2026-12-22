@@ -65,3 +65,16 @@ for (const language of ["fr", "ar"] as const) {
     });
   });
 }
+
+test("the replay keeps its layout at the extra large text size", async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("beelot.text-size", "extra-large");
+    } catch {
+      /* storage is blocked: the default size applies */
+    }
+  });
+  await serveApi(page, { routes: { [`/api/hands/${TOKEN}`]: hand } });
+  await page.goto(`/hand/${TOKEN}`, { waitUntil: "networkidle" });
+  await expectLayout(page, "the replay at the extra large text size");
+});
