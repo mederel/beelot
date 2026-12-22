@@ -1193,7 +1193,24 @@ export const el: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Είστε εκτός σύνδεσης. Τα παιχνίδια χρειάζονται σύνδεση· οι κανόνες παραμένουν διαθέσιμοι.",
   "You are offline": "Είστε εκτός σύνδεσης",
   "This page needs a connection.": "Αυτή η σελίδα χρειάζεται σύνδεση.",
-  "All rules": "Όλοι οι κανόνες"
+  "All rules": "Όλοι οι κανόνες",
+  "Overview": "Επισκόπηση",
+  "Rankings": "Κατατάξεις",
+  "Score sheet": "Φύλλο σκορ",
+  "Loading the score sheet.": "Φόρτωση του φύλλου σκορ.",
+  "Round {0}": "Μοιρασιά {0}",
+  "Taken by: {0}": "Πήρε: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: {1} δηλώθηκαν, {2} πάρθηκαν",
+  "Loading your statistics.": "Φόρτωση των στατιστικών σας.",
+  "You are offline. Your matches and statistics need a connection.": "Είστε εκτός σύνδεσης. Οι παρτίδες και τα στατιστικά σας χρειάζονται σύνδεση.",
+  "See the rankings": "Δείτε τις κατατάξεις",
+  "See the daily deal": "Δείτε τη μοιρασιά της ημέρας",
+  "Your last {0} matches.": "Οι τελευταίες {0} παρτίδες σας.",
+  "Your rating could not be loaded.": "Η βαθμολογία σας δεν φορτώθηκε.",
+  "All matches": "Όλες οι παρτίδες",
+  "You are offline. The rankings need a connection.": "Είστε εκτός σύνδεσης. Οι κατατάξεις χρειάζονται σύνδεση.",
+  "Loading the rankings.": "Φόρτωση των κατατάξεων.",
+  "Differenzler is never rated: it has no ranking.": "Το Differenzler δεν βαθμολογείται ποτέ: δεν έχει κατάταξη."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

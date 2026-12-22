@@ -2,27 +2,44 @@
   // The leaderboard (US-069): the top 50 of a variant with the viewer's own place, and the daily deal's board (US-150).
   import { Crown, CalendarDays } from "@lucide/svelte";
   import { onMount } from "svelte";
-  import { apiJson } from "$lib/api/client";
+  import { apiJson, type ApiError } from "$lib/api/client";
+  import type { Variant } from "$lib/api/types";
+  import { VARIANT_CATALOG } from "$lib/models/variant-catalog";
+  import Button from "$lib/ui/Button.svelte";
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { isMineListed, mineNote } from "$lib/models/small";
   import Segmented from "$lib/ui/Segmented.svelte";
   import ProgressTabs from "./ProgressTabs.svelte";
 
-  let variant = $state<"CLASSIC" | "CONTREE" | "BELA" | "BULGARIAN" | "KLABERJASS" | "KLAVERJAS" | "BAZAR_BLOT" | "PILOTTA" | "SCHIEBER" | "COIFFEUR">("CLASSIC");
+  // Differenzler is played by everyone for themselves and no match of it is rated: it has no ranking.
+  const variants = VARIANT_CATALOG.filter((entry) => entry.variant !== "DIFFERENZLER");
+  let variant = $state<Variant>("CLASSIC");
   // "all" is the all-time ranking; a season's name (`2026-Q4`) is that season's (US-230).
   let ranking = $state("all");
   let board = $state<any>(null);
   let failed = $state(false);
+  let offline = $state(false);
+  let loading = $state(true);
+  // Only the answer to the latest choice is shown: a slower, older one is dropped.
+  let asked = 0;
 
   async function loadBoard() {
+    const request = ++asked;
     failed = false;
+    offline = false;
+    loading = true;
     try {
-      board = await apiJson(`/api/leaderboard?variant=${variant}${ranking === "all" ? "" : `&season=${ranking}`}`);
-    } catch {
-      // The wrapper has shown the connection note when the connection was the cause.
+      const answer = await apiJson(`/api/leaderboard?variant=${variant}${ranking === "all" ? "" : `&season=${ranking}`}`);
+      if (request !== asked) return;
+      board = answer;
+      failed = !answer;
+    } catch (error) {
+      if (request !== asked) return;
       board = null;
+      failed = true;
+      offline = (error as ApiError).network === true;
     }
-    failed = !board;
+    loading = false;
   }
 
   onMount(() => {
@@ -40,10 +57,10 @@
   <header class="head">
     <ProgressTabs current="leaderboard" />
     <p class="eyebrow">{t("Compare yourself")}</p>
-    <h1 class="page-title">{t("Leaderboard")}</h1>
+    <h1 class="page-title">{t("Rankings")}</h1>
   </header>
 
-  <Segmented name="board-variant" label={t("Variant")} bind:value={variant} onchange={loadBoard} options={[{ value: "CLASSIC", label: t("Classic Belote") }, { value: "CONTREE", label: t("Contrée") }, { value: "BELA", label: t("Bela") }, { value: "BULGARIAN", label: t("Bulgarian Belot") }, { value: "KLABERJASS", label: t("Klaberjass") }, { value: "KLAVERJAS", label: t("Klaverjas") }, { value: "BAZAR_BLOT", label: t("Bazar Blot") }, { value: "PILOTTA", label: t("Pilotta") }, { value: "SCHIEBER", label: t("Schieber") }, { value: "COIFFEUR", label: t("Coiffeur") }]} />
+  <Segmented name="board-variant" label={t("Variant")} bind:value={variant} onchange={loadBoard} options={variants.map((entry) => ({ value: entry.variant, label: t(entry.name) }))} />
 
   {#if board?.seasons}
     <Segmented name="board-ranking" label={t("Ranking")} size="sm" bind:value={ranking} onchange={loadBoard} options={rankingOptions} />
@@ -51,7 +68,10 @@
 
   {#if note}<p class="mine" role="status">{t(note.text, ...note.values.map((value) => formatNumber(value)))}</p>{/if}
   {#if failed}
-    <p class="muted">{t("Something went wrong. Please try again.")}</p>
+    <p class="muted" role="alert">{offline ? t("You are offline. The rankings need a connection.") : t("Something went wrong. Please try again.")}</p>
+    <Button variant="secondary" size="sm" onclick={loadBoard}>{t("Retry")}</Button>
+  {:else if loading && !board}
+    <p class="muted" role="status">{t("Loading the rankings.")}</p>
   {:else if board && board.rows.length === 0}
     <p class="muted">{t("Nobody is listed yet. Players appear after ten rated matches in public games.")}</p>
   {:else if board}
@@ -67,6 +87,7 @@
       {/each}
     </ol>
   {/if}
+  <p class="note">{t("Differenzler is never rated: it has no ranking.")}</p>
   <p class="note">{t("The top 50 players of the variant, rated with Glicko-2 from public matches with every seat held by a human (four players, or two in Klaberjass). Players need at least ten rated matches to be listed.")}</p>
   {#if board?.season}<p class="note">{t("A season is a calendar quarter (UTC): ratings start afresh on 1 January, 1 April, 1 July and 1 October, from the matches that ended in it.")}</p>{/if}
 

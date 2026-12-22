@@ -341,7 +341,28 @@ pub async fn played_by_page(
     after: Option<PageStart>,
     limit: usize,
 ) -> sqlx::Result<Vec<StoredMatch>> {
-    crate::traces::db("matches.played_by_page", async move {
+    let read = read(pool, account, None, after, limit);
+    crate::traces::db("matches.played_by_page", read).await
+}
+
+/// The match, when the account held a seat in it.
+pub async fn played(
+    pool: &MySqlPool,
+    account: Uuid,
+    match_id: Uuid,
+) -> sqlx::Result<Option<StoredMatch>> {
+    let read = read(pool, account, Some(match_id), None, 1);
+    Ok(crate::traces::db("matches.played", read).await?.pop())
+}
+
+async fn read(
+    pool: &MySqlPool,
+    account: Uuid,
+    only: Option<Uuid>,
+    after: Option<PageStart>,
+    limit: usize,
+) -> sqlx::Result<Vec<StoredMatch>> {
+    async {
         let mut query = QueryBuilder::<MySql>::new(
             "SELECT m.id, m.ended_at, m.mode, m.variant, m.difficulty, m.north_south_score, \
          m.east_west_score, m.winning_team, m.announcements, m.all_trumps, m.target FROM \
@@ -349,6 +370,9 @@ pub async fn played_by_page(
          WHERE EXISTS (SELECT 1 FROM match_seat s WHERE s.match_id = m.id AND s.account_id = ",
         );
         query.push_bind(id(account)).push(")");
+        if let Some(only) = only {
+            query.push(" AND m.id = ").push_bind(id(only));
+        }
         if let Some((ended_at, last)) = after {
             query
                 .push(" AND (m.ended_at < ")
@@ -457,7 +481,7 @@ pub async fn played_by_page(
                 });
         }
         Ok(matches)
-    })
+    }
     .await
 }
 

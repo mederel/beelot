@@ -25,6 +25,8 @@ pub struct Record {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct RecentMatch {
+    /// The match, to ask for its score sheet (US-276).
+    pub id: String,
     #[serde(with = "time::serde::rfc3339")]
     pub ended_at: OffsetDateTime,
     pub mode: &'static str,
@@ -193,7 +195,7 @@ impl Accumulator {
     }
 
     fn add_team_recent(&mut self, stored: &StoredMatch, position: usize, team: Team, won: bool) {
-        if self.recent.len() >= RECENT_MATCHES || stored.seats.len() != 4 {
+        if self.recent.len() >= RECENT_MATCHES || !matches!(stored.seats.len(), 2 | 4) {
             return;
         }
         let (team_score, opponent_score) = if team == Team::NorthSouth {
@@ -288,6 +290,7 @@ impl Accumulator {
 /// A recent match with nothing about who played with or against the player yet.
 fn recent(stored: &StoredMatch, won: bool) -> RecentMatch {
     RecentMatch {
+        id: stored.id.to_string(),
         ended_at: stored.ended_at,
         mode: mode_code(stored.mode),
         variant: variant_code(stored.variant),
@@ -499,6 +502,23 @@ mod tests {
         let statistics = of(ANA, &matches);
         assert_eq!(statistics.overall.played, 25);
         assert_eq!(statistics.recent_matches.len(), 20);
+    }
+
+    #[test]
+    fn a_two_player_match_is_a_recent_match_without_a_partner() {
+        let mut stored = stored(
+            Mode::Solo,
+            Variant::Klaberjass,
+            Some(Difficulty::Relaxed),
+            Team::EastWest,
+            vec![],
+        );
+        stored.seats.truncate(2);
+        let statistics = of(ANA, &[stored]);
+        let recent = &statistics.recent_matches[0];
+        assert_eq!(recent.variant, "KLABERJASS");
+        assert_eq!(recent.partner, "");
+        assert_eq!(recent.opponents.len(), 1);
     }
 
     #[test]

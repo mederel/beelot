@@ -335,3 +335,18 @@ async fn the_season_queries_use_the_season_index() {
         );
     }
 }
+
+#[tokio::test]
+async fn coiffeur_has_a_ranking_of_its_own() {
+    let pool = db::test_pool().await;
+    let (state, _) = state_with(Config::default());
+    let response = router(state.with_pool(pool))
+        .oneshot(
+            Request::get("/api/leaderboard?variant=COIFFEUR")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+}

@@ -1228,7 +1228,24 @@ export const fr: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Vous êtes hors ligne. Les parties demandent une connexion ; les règles restent disponibles.",
   "You are offline": "Vous êtes hors ligne",
   "This page needs a connection.": "Cette page demande une connexion.",
-  "All rules": "Toutes les règles"
+  "All rules": "Toutes les règles",
+  "Overview": "Aperçu",
+  "Rankings": "Classements",
+  "Score sheet": "Feuille de marque",
+  "Loading the score sheet.": "Chargement de la feuille de marque.",
+  "Round {0}": "Donne {0}",
+  "Taken by: {0}": "Prise par : {0}",
+  "{0}: {1} announced, {2} taken": "{0} : {1} annoncés, {2} pris",
+  "Loading your statistics.": "Chargement de vos statistiques.",
+  "You are offline. Your matches and statistics need a connection.": "Vous êtes hors ligne. Vos parties et statistiques demandent une connexion.",
+  "See the rankings": "Voir les classements",
+  "See the daily deal": "Voir la donne du jour",
+  "Your last {0} matches.": "Vos {0} dernières parties.",
+  "Your rating could not be loaded.": "Votre cote n’a pas pu être chargée.",
+  "All matches": "Toutes les parties",
+  "You are offline. The rankings need a connection.": "Vous êtes hors ligne. Les classements demandent une connexion.",
+  "Loading the rankings.": "Chargement des classements.",
+  "Differenzler is never rated: it has no ranking.": "Le Differenzler n’est jamais coté : il n’a pas de classement."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

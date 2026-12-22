@@ -565,6 +565,39 @@ test.describe("the pages", () => {
     await expectLayout(page, "the statistics as a guest", { exemptions: EXEMPTIONS });
   });
 
+  test("the matches, with a score sheet open (US-276)", async ({ page }) => {
+    const match = (id: string, variant: string) => ({
+      id,
+      endedAt: "2026-11-24T18:00:00Z",
+      mode: "PUBLIC",
+      variant,
+      partner: "Maximilienne-Constance",
+      opponents: ["Camille", "Bartholomew-Fitzgerald"],
+      teamScore: 1020,
+      opponentScore: 870,
+      won: true,
+      target: 1000
+    });
+    await serveApi(page, {
+      account: signedIn,
+      routes: {
+        "/api/statistics": {
+          overall: { played: 2, won: 2, lost: 0, winRate: 100 },
+          contracts: { taken: 0, made: 0, coinchesByTeam: 0, coinchesByTeamWon: 0, coinchesAgainstTeam: 0, coinchesAgainstTeamWon: 0, capots: 0, belotes: 0 },
+          averagePointsPerRound: null,
+          byVariant: [],
+          byDifficulty: [],
+          recentMatches: [match("m1", "CONTREE"), match("m2", "BAZAR_BLOT")]
+        },
+        "/api/matches/m1": { variant: "CONTREE", rounds: [{ taker: "us", trump: "ALL_TRUMPS", contractValue: 160, coinched: true, made: false, us: 0, them: 322 }] }
+      }
+    });
+    await page.goto("/stats?panel=matches", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Score sheet" }).first().click();
+    await expect(page.getByText("Round 1")).toBeVisible();
+    await expectLayout(page, "the matches with a score sheet", { exemptions: EXEMPTIONS });
+  });
+
   test("the leaderboard and the daily deal", async ({ page }) => {
     const rows = Array.from({ length: 8 }, (_, index) => ({
       rank: index + 1,

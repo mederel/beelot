@@ -158,7 +158,7 @@
         </form>
         <div class="links">
           <Button variant="secondary" size="sm" href="/stats"><BarChart3 size={16} aria-hidden="true" />{t("My statistics")}</Button>
-          <Button variant="secondary" size="sm" href="/leaderboard"><Trophy size={16} aria-hidden="true" />{t("Leaderboard")}</Button>
+          <Button variant="secondary" size="sm" href="/leaderboard"><Trophy size={16} aria-hidden="true" />{t("Rankings")}</Button>
           <Button variant="ghost" size="sm" onclick={signOut}><LogOut size={16} aria-hidden="true" />{t("Sign out")}</Button>
         </div>
       {:else}

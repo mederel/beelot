@@ -1218,7 +1218,24 @@ export const bg: Dictionary = {
   "You are offline. Games need a connection; the rules are still here.": "Офлайн сте. Игрите изискват връзка; правилата са тук.",
   "You are offline": "Офлайн сте",
   "This page needs a connection.": "Тази страница изисква връзка.",
-  "All rules": "Всички правила"
+  "All rules": "Всички правила",
+  "Overview": "Преглед",
+  "Rankings": "Класации",
+  "Score sheet": "Лист с точките",
+  "Loading the score sheet.": "Листът с точките се зарежда.",
+  "Round {0}": "Раздаване {0}",
+  "Taken by: {0}": "Взето от: {0}",
+  "{0}: {1} announced, {2} taken": "{0}: {1} обявени, {2} взети",
+  "Loading your statistics.": "Статистиката ви се зарежда.",
+  "You are offline. Your matches and statistics need a connection.": "Офлайн сте. Мачовете и статистиката ви изискват връзка.",
+  "See the rankings": "Вижте класациите",
+  "See the daily deal": "Вижте раздаването на деня",
+  "Your last {0} matches.": "Последните ви {0} мача.",
+  "Your rating could not be loaded.": "Рейтингът ви не можа да се зареди.",
+  "All matches": "Всички мачове",
+  "You are offline. The rankings need a connection.": "Офлайн сте. Класациите изискват връзка.",
+  "Loading the rankings.": "Класациите се зареждат.",
+  "Differenzler is never rated: it has no ranking.": "Диференцлер никога не се оценява: няма класация."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

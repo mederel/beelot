@@ -1,8 +1,9 @@
 //! `GET /api/statistics`: the signed-in player's own statistics; guests are asked to sign in.
 
-use axum::extract::State;
+use axum::extract::{Path, State};
 use axum::routing::get;
 use axum::{Json, Router};
+use beelot_game::Team;
 use serde::Serialize;
 use time::OffsetDateTime;
 
@@ -17,6 +18,7 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route("/api/statistics", get(statistics))
         .route("/api/ratings", get(player_ratings))
+        .route("/api/matches/{id}", get(score_sheet))
 }
 
 /// How far back the mistakes' chart goes.
@@ -111,6 +113,96 @@ async fn statistics(
             }));
         }
         after = page.last().map(|last| (last.ended_at, last.id));
+    }
+}
+
+/// One match round by round (US-276), from the side of the player who asks.
+#[derive(Debug, Serialize)]
+struct ScoreSheet {
+    variant: &'static str,
+    rounds: Vec<SheetRound>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SheetRound {
+    /// "us" or "them"; none in an individual match, which has no team.
+    taker: Option<&'static str>,
+    trump: &'static str,
+    contract_value: Option<i32>,
+    coinched: bool,
+    made: bool,
+    us: i32,
+    them: i32,
+    /// An individual match: every seat's deal, in seat order.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    seats: Vec<SheetSeat>,
+}
+
+#[derive(Debug, Serialize)]
+struct SheetSeat {
+    name: String,
+    prediction: i32,
+    points: i32,
+}
+
+/// `GET /api/matches/{id}`: only for an account that held a seat; anything else is the same `404`.
+async fn score_sheet(
+    State(state): State<AppState>,
+    session: MaybeSession,
+    Path(id): Path<String>,
+) -> Result<Json<ScoreSheet>, AppError> {
+    let account = session.account().ok_or(AppError::Unauthorized {
+        code: "sign-in-required",
+        message: msg::SIGN_IN_STATISTICS,
+    })?;
+    let id = uuid::Uuid::parse_str(&id).map_err(|_| AppError::NotFound)?;
+    let stored = matches::played(&state.pool, account, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    Ok(Json(sheet_of(account, stored)))
+}
+
+fn sheet_of(account: uuid::Uuid, stored: matches::StoredMatch) -> ScoreSheet {
+    let mine = stored
+        .seats
+        .iter()
+        .find(|seat| seat.account == Some(account))
+        .and_then(|seat| seat.team);
+    let rounds = stored
+        .rounds
+        .iter()
+        .map(|round| {
+            let (us, them) = match mine {
+                Some(Team::EastWest) => (round.east_west_points, round.north_south_points),
+                _ => (round.north_south_points, round.east_west_points),
+            };
+            SheetRound {
+                taker: round
+                    .declaring_team
+                    .map(|team| if Some(team) == mine { "us" } else { "them" }),
+                trump: crate::tables::messages::trump_name(round.trump),
+                contract_value: round.contract_value,
+                coinched: round.coinched,
+                made: round.contract_made,
+                us,
+                them,
+                seats: stored
+                    .seats
+                    .iter()
+                    .zip(&round.seats)
+                    .map(|(seat, deal)| SheetSeat {
+                        name: seat.name.clone(),
+                        prediction: deal.prediction,
+                        points: deal.points,
+                    })
+                    .collect(),
+            }
+        })
+        .collect();
+    ScoreSheet {
+        variant: matches::variant_code(stored.variant),
+        rounds,
     }
 }
 

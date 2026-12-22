@@ -102,6 +102,7 @@ async fn leaderboard(
         Some("BAZAR_BLOT") => "BAZAR_BLOT",
         Some("PILOTTA") => "PILOTTA",
         Some("SCHIEBER") => "SCHIEBER",
+        Some("COIFFEUR") => "COIFFEUR",
         Some(_) => return Err(AppError::BadRequest),
     };
     let now = Season::of(state.clock.now());
