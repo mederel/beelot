@@ -1163,16 +1163,16 @@ export const hy: Dictionary = {
   "Add me as a friend on Beelot": "Ավելացրեք ինձ որպես ընկեր Beelot-ում",
   "Loading": "Բեռնում",
   // Daily hub (US-274)
-  "Today's deal": "Օրվա խաղը",
+  "Today's deal": "Օրվա բաժանում",
   "Boards": "Աղյուսակներ",
   "Guests can play it but are not ranked.": "Հյուրերը կարող են խաղալ, բայց չեն դասակարգվում։",
-  "Loading the daily deal.": "Օրվա խաղը բեռնվում է։",
-  "You are offline. The deal and the boards need a connection.": "Դուք անցանց եք։ Խաղը և աղյուսակները կապ են պահանջում։",
+  "Loading the daily deal.": "Օրվա բաժանումը բեռնվում է։",
+  "You are offline. The deal and the boards need a connection.": "Դուք անցանց եք։ Օրվա բաժանումը և աղյուսակները կապ են պահանջում։",
   "The bots play at the Challenging level. The same deal for everyone.": "Բոտերը խաղում են բարդ մակարդակով։ Բոլորի համար նույն բաժանումը։",
-  "Play today's deal": "Խաղալ օրվա խաղը",
+  "Play today's deal": "Խաղալ օրվա բաժանումը",
   "Your first attempt of the day is ranked.": "Օրվա ձեր առաջին փորձը հաշվվում է դասակարգման մեջ։",
-  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Ձեր փորձը բաց է։ Ավարտեք այն կամ սպասեք վաղվա խաղին։",
-  "Daily deal: see today's board": "Օրվա խաղ․ տեսնել այսօրվա աղյուսակը"
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Ձեր փորձը բաց է։ Ավարտեք այն կամ սպասեք վաղվա բաժանմանը։",
+  "Daily deal: see today's board": "Օրվա բաժանում․ տեսնել այսօրվա աղյուսակը"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

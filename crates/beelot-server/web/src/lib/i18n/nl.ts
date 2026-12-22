@@ -1203,16 +1203,16 @@ export const nl: Dictionary = {
   "Add me as a friend on Beelot": "Voeg me toe als vriend op Beelot",
   "Loading": "Laden",
   // Daily hub (US-274)
-  "Today's deal": "Dagdeal",
+  "Today's deal": "Deal van de dag",
   "Boards": "Ranglijsten",
-  "Guests can play it but are not ranked.": "Gasten kunnen het spelen, zonder ranglijst.",
-  "Loading the daily deal.": "Dagdeal wordt geladen.",
-  "You are offline. The deal and the boards need a connection.": "U bent offline. De deal en de ranglijsten hebben een verbinding nodig.",
+  "Guests can play it but are not ranked.": "Gasten kunnen hem spelen, zonder ranglijst.",
+  "Loading the daily deal.": "Deal van de dag wordt geladen.",
+  "You are offline. The deal and the boards need a connection.": "U bent offline. De deal van de dag en de ranglijsten hebben een verbinding nodig.",
   "The bots play at the Challenging level. The same deal for everyone.": "De bots spelen op het uitdagende niveau. Dezelfde deal voor iedereen.",
-  "Play today's deal": "Speel de dagdeal",
+  "Play today's deal": "Speel de deal van de dag",
   "Your first attempt of the day is ranked.": "Uw eerste poging van de dag telt mee voor de ranglijst.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Uw poging staat open. Rond hem af of wacht op de deal van morgen.",
-  "Daily deal: see today's board": "Dagdeal: bekijk de ranglijst van vandaag"
+  "Daily deal: see today's board": "Deal van de dag: bekijk de ranglijst van vandaag"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

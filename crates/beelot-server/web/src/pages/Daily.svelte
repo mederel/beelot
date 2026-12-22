@@ -5,6 +5,7 @@
   import { api, apiJson, type ApiError } from "$lib/api/client";
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
   import { account } from "$lib/stores/account.svelte";
+  import { goals, goalText } from "$lib/stores/goals.svelte";
   import { navigate } from "$lib/stores/router.svelte";
   import { dailyMineNote, dailyStatus, dailyVariantKey, type DailyInfo } from "$lib/models/small";
   import Button from "$lib/ui/Button.svelte";
@@ -60,7 +61,6 @@
 
   const status = $derived(today ? dailyStatus(today, account.signedIn) : null);
   const mine = $derived(today ? dailyMineNote(today.mine) : null);
-  const boardMine = $derived(board ? dailyMineNote(board.mine) : null);
 </script>
 
 <div class="page daily">
@@ -68,6 +68,8 @@
     <p class="eyebrow">{t("Today's deal")}</p>
     <h1 class="page-title">{t("Daily")}</h1>
   </header>
+
+  {#if goals.ledger}<p class="goal">{goalText()}</p>{/if}
 
   {#if loading && !today}
     <p class="muted" role="status">{t("Loading the daily deal.")}</p>
@@ -101,7 +103,6 @@
     <Card>
       <h2>{t("Boards")}</h2>
       <Segmented name="daily-day" label={t("Day")} size="sm" bind:value={day} onchange={load} options={[{ value: "today", label: t("Today") }, { value: "yesterday", label: t("Yesterday") }]} />
-      {#if boardMine && day === "today"}<p class="mine" role="status">{t(boardMine.text, ...boardMine.values.map((value) => formatNumber(value)))}</p>{/if}
 
       {#if loading}
         <p class="muted" role="status">{t("Loading the daily deal.")}</p>

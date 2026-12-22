@@ -1171,16 +1171,16 @@ export const it: Dictionary = {
   "Add me as a friend on Beelot": "Aggiungimi come amico su Beelot",
   "Loading": "Caricamento",
   // Daily hub (US-274)
-  "Today's deal": "Partita del giorno",
+  "Today's deal": "Mano del giorno",
   "Boards": "Classifiche",
   "Guests can play it but are not ranked.": "Gli ospiti possono giocarla, ma senza classifica.",
-  "Loading the daily deal.": "Caricamento della partita del giorno…",
-  "You are offline. The deal and the boards need a connection.": "Sei offline. La partita e le classifiche richiedono una connessione.",
-  "The bots play at the Challenging level. The same deal for everyone.": "I bot giocano al livello Impegnativo. Stessa mano per tutti.",
-  "Play today's deal": "Gioca la partita del giorno",
+  "Loading the daily deal.": "Caricamento della mano del giorno…",
+  "You are offline. The deal and the boards need a connection.": "Sei offline. La mano del giorno e le classifiche richiedono una connessione.",
+  "The bots play at the Challenging level. The same deal for everyone.": "I bot giocano al livello Impegnativo. Stessa mano del giorno per tutti.",
+  "Play today's deal": "Gioca la mano del giorno",
   "Your first attempt of the day is ranked.": "Il primo tentativo della giornata conta per la classifica.",
-  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Il tuo tentativo è aperto. Completalo o aspetta la partita di domani.",
-  "Daily deal: see today's board": "Partita del giorno: vedi la classifica di oggi"
+  "Your attempt is open. Finish it or wait for tomorrow's deal.": "Il tuo tentativo è aperto. Completalo o aspetta la mano di domani.",
+  "Daily deal: see today's board": "Mano del giorno: vedi la classifica di oggi"
 };
 
 export const itMessages: MessageTable = {
