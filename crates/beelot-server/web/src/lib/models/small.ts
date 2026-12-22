@@ -32,9 +32,11 @@ export interface OpenTable {
   variantLabel: string;
   waiting: boolean;
   seated: number;
+  kind: "PRIVATE" | "PUBLIC";
+  code: string | null;
 }
 
-// The tables to list in Crew: waiting or running online tables, in the order given.
+// The tables to list in the Tables panels: waiting or running online tables, in the order given.
 export function openTables(snapshots: (Snapshot | null)[]): OpenTable[] {
   return snapshots
     .filter((snapshot): snapshot is Snapshot => Boolean(snapshot?.table) && (snapshot!.table.kind === "PRIVATE" || snapshot!.table.kind === "PUBLIC"))
@@ -44,7 +46,9 @@ export function openTables(snapshots: (Snapshot | null)[]): OpenTable[] {
       path: `/online/${snapshot.table.kind === "PUBLIC" ? "public" : "private"}/table/${snapshot.tableId}`,
       variantLabel: snapshot.table.variantLabel,
       waiting: snapshot.table.status === "WAITING_FOR_PLAYERS",
-      seated: snapshot.table.seats.length
+      seated: snapshot.table.seats.length,
+      kind: snapshot.table.kind === "PUBLIC" ? "PUBLIC" : "PRIVATE",
+      code: snapshot.table.invitationCode ?? null
     }));
 }
 

@@ -7,7 +7,8 @@
   import { account, defaultPlayerName, loadAccount } from "$lib/stores/account.svelte";
   import { dismissInvite, type Invite } from "$lib/stores/friends.svelte";
   import { live } from "$lib/stores/live.svelte";
-  import { navigate, route, router, startRouter } from "$lib/stores/router.svelte";
+  import { notices } from "$lib/stores/notices.svelte";
+  import { navigate, route, startRouter } from "$lib/stores/router.svelte";
   import { applySettings, settings, startMotionPreference } from "$lib/stores/settings.svelte";
   import { tableController } from "./table/session.svelte";
   import AccountButton from "./shell/AccountButton.svelte";
@@ -22,9 +23,10 @@
   // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
   applySettings();
 
-  const loadCrew = () => import("./pages/Crew.svelte");
+  const loadTables = () => import("$lib/features/tables/Tables.svelte");
+  const loadJoin = () => import("$lib/features/tables/JoinTable.svelte");
+  const loadFriend = () => import("$lib/features/tables/AddFriend.svelte");
   const loadHandReplay = () => import("./pages/HandReplay.svelte");
-  const loadPublic = () => import("./pages/Public.svelte");
   const loadTutorial = () => import("./pages/Tutorial.svelte");
   const loadStats = () => import("./pages/Stats.svelte");
   const loadLeaderboard = () => import("./pages/Leaderboard.svelte");
@@ -37,14 +39,14 @@
   const current = $derived(route());
   // Setting up a game is a task of its own: no navigation, nothing floating (US-268).
   const settingUp = $derived(current.view === "table-setup" || current.sheet === "setup");
-  let crewMessage = $state("");
 
   const titles: Record<string, string> = {
     "not-found": "Page not found",
     "game-library": "Choose game",
     "table-setup": "Set up your table",
-    private: "Bring the crew.",
-    public: "Find a game.",
+    tables: "Tables",
+    join: "Join a table.",
+    friend: "Add a friend.",
     tutorial: "Tutorial",
     stats: "My statistics",
     leaderboard: "Leaderboard",
@@ -83,7 +85,7 @@
       setPrivateSession(access);
       navigate(`/online/private/table/${access.tableId}`);
     } catch (error) {
-      crewMessage = (error as Error).message;
+      notices.set("/online/private", (error as Error).message);
       navigate("/online/private");
     }
   }
@@ -130,17 +132,21 @@
       <ErrorBoundary load={loadGameLibrary}>
         {#snippet children(GameLibrary)}<GameLibrary />{/snippet}
       </ErrorBoundary>
-    {:else if current.view === "private"}
-      <ErrorBoundary load={loadCrew}>
-        {#snippet children(Crew)}<Crew bind:message={crewMessage} friendCode={router.path.startsWith("/friends/add/") ? current.params.id : undefined} joinCode={router.path.startsWith("/join/") ? current.params.id : undefined} />{/snippet}
+    {:else if current.view === "tables"}
+      <ErrorBoundary load={loadTables}>
+        {#snippet children(Tables)}<Tables />{/snippet}
+      </ErrorBoundary>
+    {:else if current.view === "join"}
+      <ErrorBoundary load={loadJoin}>
+        {#snippet children(JoinTable)}<JoinTable code={current.params.id ?? ""} />{/snippet}
+      </ErrorBoundary>
+    {:else if current.view === "friend"}
+      <ErrorBoundary load={loadFriend}>
+        {#snippet children(AddFriend)}<AddFriend code={current.params.id ?? ""} />{/snippet}
       </ErrorBoundary>
     {:else if current.view === "hand"}
       <ErrorBoundary load={loadHandReplay}>
         {#snippet children(HandReplay)}<HandReplay token={current.params.id ?? ""} />{/snippet}
-      </ErrorBoundary>
-    {:else if current.view === "public"}
-      <ErrorBoundary load={loadPublic}>
-        {#snippet children(Public)}<Public />{/snippet}
       </ErrorBoundary>
     {:else if current.view === "tutorial"}
       <ErrorBoundary load={loadTutorial}>

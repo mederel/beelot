@@ -3,7 +3,7 @@
   // older setup addresses. Nothing is remembered before the table exists.
   import { onMount, tick } from "svelte";
   import { ArrowRight, CircleHelp } from "@lucide/svelte";
-  import { api, setPrivateSession } from "$lib/api/client";
+  import { api, forgetTableSession, getPrivateSession, setPrivateSession } from "$lib/api/client";
   import Avatar from "$lib/avatars/Avatar.svelte";
   import { createDealController, type DealState } from "$lib/features/play/deal-controller";
   import { takeFocus } from "$lib/features/play/focus-handoff";
@@ -21,6 +21,7 @@
   import { slide } from "$lib/ui/motion";
   import Button from "$lib/ui/Button.svelte";
   import Segmented from "$lib/ui/Segmented.svelte";
+  import SeatQuestion from "$lib/features/tables/SeatQuestion.svelte";
 
   const opened = route();
   const firstMode: SetupMode = opened.params.mode ?? "solo";
@@ -65,8 +66,22 @@
     setup.multipliers = on;
   }
 
+  // A seat still held at a private table is given up only when the player says so (US-273).
+  let asking = $state(false);
   function submit(event: SubmitEvent) {
     event.preventDefault();
+    if (mode === "crew" && getPrivateSession()) asking = true;
+    else void deal();
+  }
+
+  async function deal() {
+    asking = false;
+    const previous = getPrivateSession();
+    if (mode === "crew" && previous) {
+      await api.act(previous.tableId, { type: "leave" }).catch(() => {});
+      forgetTableSession(previous.tableId);
+      setPrivateSession(null);
+    }
     void controller.deal($state.snapshot(setup), mode, { seats: [...seats], playerName: owner });
   }
 
@@ -245,6 +260,13 @@
     <Button type="submit" size="lg" block busy={dealing.status === "dealing"} busyLabel={t("Dealing")}>{t(submitLabel(mode))} <ArrowRight size={20} strokeWidth={2.6} aria-hidden="true" /></Button>
   </div>
 </form>
+
+<SeatQuestion
+  bind:open={asking}
+  message={t("This gives up your seat at your current table.")}
+  confirmLabel={t("Leave and create a table")}
+  onconfirm={deal}
+/>
 
 <style>
   .chosen {

@@ -4,9 +4,10 @@
     { "path": "/index.html", "class": "spa", "view": "home", "tab": "play", "server": false },
     { "path": "/play/bot", "class": "spa", "view": "home", "tab": "play", "sheet": "setup", "mode": "solo" },
     { "path": "/play/local", "class": "spa", "view": "home", "tab": "play", "sheet": "setup", "mode": "pass" },
-    { "path": "/online/private", "class": "spa", "view": "private", "tab": "tables" },
-    { "path": "/online/private/new", "class": "spa", "view": "private", "tab": "tables", "sheet": "setup", "mode": "crew" },
-    { "path": "/online/public", "class": "spa", "view": "public", "tab": "tables" },
+    { "path": "/online/private", "class": "spa", "view": "tables", "tab": "tables", "panel": "private" },
+    { "path": "/online/private/new", "class": "spa", "view": "tables", "tab": "tables", "sheet": "setup", "mode": "crew", "panel": "private" },
+    { "path": "/online/public", "class": "spa", "view": "tables", "tab": "tables", "panel": "find" },
+    { "path": "/tables", "class": "spa", "view": "tables", "tab": "tables" },
     { "path": "/tutorial", "class": "spa", "view": "tutorial", "tab": "play" },
     { "path": "/rules", "class": "spa", "view": "home", "tab": "play", "sheet": "help" },
     { "path": "/settings", "class": "spa", "view": "settings", "tab": "me" },
@@ -25,8 +26,8 @@
     { "path": "/play/bot/bidding/{id}", "class": "spa", "view": "table", "tab": null, "preload": true, "tablePhase": "auction" },
     { "path": "/online/private/table/{id}", "class": "spa", "view": "table", "tab": null, "preload": true, "tablePhase": "online" },
     { "path": "/online/public/table/{id}", "class": "spa", "view": "table", "tab": null, "preload": true, "tablePhase": "online" },
-    { "path": "/friends/add/{code}", "class": "spa", "view": "private", "tab": "tables" },
-    { "path": "/join/{code}", "class": "invite", "view": "private", "tab": "tables" },
+    { "path": "/friends/add/{code}", "class": "spa", "view": "friend", "tab": "tables" },
+    { "path": "/join/{code}", "class": "invite", "view": "join", "tab": "tables" },
     { "path": "/hand/{token}", "class": "spa", "view": "hand", "tab": null }
   ]
 }
