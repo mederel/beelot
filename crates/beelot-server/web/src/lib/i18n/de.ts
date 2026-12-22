@@ -1152,7 +1152,25 @@ export const de: Dictionary = {
   "You are at a private table": "Du sitzt an einem privaten Tisch",
   "Finding a game gives up your seat there.": "Wenn du eine Partie suchst, gibst du deinen Platz dort auf.",
   "Keep current table": "Tisch behalten",
-  "Leave and find a game": "Verlassen und Partie suchen"
+  "Leave and find a game": "Verlassen und Partie suchen",
+  "Find a game, join your crew or bring your friends.": "Finde ein Spiel, tritt deiner Runde bei oder hol deine Freunde dazu.",
+  "Private": "Privat",
+  "No open tables.": "Keine offenen Tische.",
+  "Forget": "Vergessen",
+  "Open a private table to invite your friends.": "Öffne einen privaten Tisch, um deine Freunde einzuladen.",
+  "Sign in to see your friends.": "Melde dich an, um deine Freunde zu sehen.",
+  "Join a table.": "Tritt einem Tisch bei.",
+  "A friend invites you to this table. Join with your name, or just watch.": "Ein Freund lädt dich an diesen Tisch ein. Tritt mit deinem Namen bei oder schau einfach zu.",
+  "An invitation code is six letters and digits.": "Ein Einladungscode besteht aus sechs Buchstaben und Ziffern.",
+  "Add a friend.": "Freund hinzufügen.",
+  "A friend shared their link with you. Add them to your friends?": "Ein Freund hat seinen Link mit dir geteilt. Fügst du ihn zu deinen Freunden hinzu?",
+  "Add friend": "Freund hinzufügen",
+  "This gives up your seat at your current table.": "Damit gibst du deinen Platz an deinem aktuellen Tisch auf.",
+  "Leave and join this table": "Verlassen und diesem Tisch beitreten",
+  "Leave and create a table": "Verlassen und einen Tisch erstellen",
+  "Private tables, solo games and watching stay open.": "Private Tische, Solospiele und Zuschauen bleiben offen.",
+  "Add me as a friend on Beelot": "Füge mich als Freund auf Beelot hinzu",
+  "Loading": "Laden",
 };
 
 export const deMessages: MessageTable = {

@@ -1181,7 +1181,25 @@ export const bg: Dictionary = {
   "You are at a private table": "Вие сте на частна маса",
   "Finding a game gives up your seat there.": "Търсенето на игра освобождава мястото ви там.",
   "Keep current table": "Запази масата",
-  "Leave and find a game": "Напусни и намери игра"
+  "Leave and find a game": "Напусни и намери игра",
+  "Find a game, join your crew or bring your friends.": "Намерете игра, присъединете се към вашата група или поканете приятелите си.",
+  "Private": "Частна",
+  "No open tables.": "Няма отворени маси.",
+  "Forget": "Забрави",
+  "Open a private table to invite your friends.": "Отворете частна маса, за да поканите приятелите си.",
+  "Sign in to see your friends.": "Влезте, за да видите приятелите си.",
+  "Join a table.": "Присъединете се към маса.",
+  "A friend invites you to this table. Join with your name, or just watch.": "Приятел ви кани на тази маса. Присъединете се с името си или просто гледайте.",
+  "An invitation code is six letters and digits.": "Кодът за покана се състои от шест букви и цифри.",
+  "Add a friend.": "Добавете приятел.",
+  "A friend shared their link with you. Add them to your friends?": "Приятел сподели своя линк с вас. Да го добавим към приятелите ви?",
+  "Add friend": "Добави приятел",
+  "This gives up your seat at your current table.": "Така освобождавате мястото си на текущата маса.",
+  "Leave and join this table": "Напуснете и се присъединете към тази маса",
+  "Leave and create a table": "Напуснете и създайте маса",
+  "Private tables, solo games and watching stay open.": "Частните маси, соло игрите и гледането остават достъпни.",
+  "Add me as a friend on Beelot": "Добавете ме като приятел в Beelot",
+  "Loading": "Зареждане",
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

@@ -1183,7 +1183,25 @@ export const nl: Dictionary = {
   "You are at a private table": "Je zit aan een privétafel",
   "Finding a game gives up your seat there.": "Een spel zoeken geeft je plaats daar op.",
   "Keep current table": "Huidige tafel houden",
-  "Leave and find a game": "Verlaten en spel zoeken"
+  "Leave and find a game": "Verlaten en spel zoeken",
+  "Find a game, join your crew or bring your friends.": "Zoek een spel, doe mee met je ploeg of nodig je vrienden uit.",
+  "Private": "Privé",
+  "No open tables.": "Geen open tafels.",
+  "Forget": "Vergeten",
+  "Open a private table to invite your friends.": "Open een privétafel om je vrienden uit te nodigen.",
+  "Sign in to see your friends.": "Log in om je vrienden te zien.",
+  "Join a table.": "Doe mee aan een tafel.",
+  "A friend invites you to this table. Join with your name, or just watch.": "Een vriend nodigt je uit voor deze tafel. Doe mee met je naam, of kijk gewoon mee.",
+  "An invitation code is six letters and digits.": "Een uitnodigingscode bestaat uit zes letters en cijfers.",
+  "Add a friend.": "Voeg een vriend toe.",
+  "A friend shared their link with you. Add them to your friends?": "Een vriend deelde zijn link met je. Voeg je hem toe aan je vrienden?",
+  "Add friend": "Vriend toevoegen",
+  "This gives up your seat at your current table.": "Hiermee geef je je plaats aan je huidige tafel op.",
+  "Leave and join this table": "Verlaat en doe mee aan deze tafel",
+  "Leave and create a table": "Verlaat en maak een tafel",
+  "Private tables, solo games and watching stay open.": "Privétafels, solospellen en meekijken blijven gewoon beschikbaar.",
+  "Add me as a friend on Beelot": "Voeg me toe als vriend op Beelot",
+  "Loading": "Laden",
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

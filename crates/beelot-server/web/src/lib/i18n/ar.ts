@@ -1170,7 +1170,25 @@ export const ar: Dictionary = {
   "You are at a private table": "أنت على طاولة خاصة",
   "Finding a game gives up your seat there.": "البحث عن لعبة يتخلى عن مقعدك هناك.",
   "Keep current table": "البقاء على الطاولة",
-  "Leave and find a game": "المغادرة والبحث عن لعبة"
+  "Leave and find a game": "المغادرة والبحث عن لعبة",
+  "Find a game, join your crew or bring your friends.": "ابحث عن لعبة، وانضم إلى مجموعتك، أو ادعُ أصدقاءك.",
+  "Private": "خاص",
+  "No open tables.": "لا توجد طاولات مفتوحة.",
+  "Forget": "نسيان",
+  "Open a private table to invite your friends.": "افتح طاولة خاصة لدعوة أصدقائك.",
+  "Sign in to see your friends.": "سجّل الدخول لرؤية أصدقائك.",
+  "Join a table.": "انضم إلى طاولة.",
+  "A friend invites you to this table. Join with your name, or just watch.": "صديق يدعوك إلى هذه الطاولة. انضم باسمك أو شاهد فقط.",
+  "An invitation code is six letters and digits.": "رمز الدعوة يتكون من ستة أحرف وأرقام.",
+  "Add a friend.": "أضف صديقًا.",
+  "A friend shared their link with you. Add them to your friends?": "شارك صديق رابطه معك. هل تضيفه إلى أصدقائك؟",
+  "Add friend": "إضافة صديق",
+  "This gives up your seat at your current table.": "بهذا تتخلى عن مقعدك في طاولتك الحالية.",
+  "Leave and join this table": "غادر وانضم إلى هذه الطاولة",
+  "Leave and create a table": "غادر وأنشئ طاولة",
+  "Private tables, solo games and watching stay open.": "الطاولات الخاصة والألعاب الفردية والمشاهدة تظل متاحة.",
+  "Add me as a friend on Beelot": "أضفني كصديق على Beelot",
+  "Loading": "جارٍ التحميل",
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

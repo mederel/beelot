@@ -1157,7 +1157,25 @@ export const el: Dictionary = {
   "You are at a private table": "Είστε σε ιδιωτικό τραπέζι",
   "Finding a game gives up your seat there.": "Η αναζήτηση παιχνιδιού αφήνει τη θέση σας εκεί.",
   "Keep current table": "Διατήρηση του τραπεζιού",
-  "Leave and find a game": "Αποχώρηση και εύρεση παιχνιδιού"
+  "Leave and find a game": "Αποχώρηση και εύρεση παιχνιδιού",
+  "Find a game, join your crew or bring your friends.": "Βρείτε ένα παιχνίδι, ενωθείτε με την παρέα σας ή καλέστε τους φίλους σας.",
+  "Private": "Ιδιωτικό",
+  "No open tables.": "Δεν υπάρχουν ανοιχτά τραπέζια.",
+  "Forget": "Ξέχασε",
+  "Open a private table to invite your friends.": "Ανοίξτε ένα ιδιωτικό τραπέζι για να καλέσετε τους φίλους σας.",
+  "Sign in to see your friends.": "Συνδεθείτε για να δείτε τους φίλους σας.",
+  "Join a table.": "Ενωθείτε με ένα τραπέζι.",
+  "A friend invites you to this table. Join with your name, or just watch.": "Ένας φίλος σας καλεί σε αυτό το τραπέζι. Ενωθείτε με το όνομά σας ή απλώς παρακολουθήστε.",
+  "An invitation code is six letters and digits.": "Ένας κωδικός πρόσκλησης αποτελείται από έξι γράμματα και ψηφία.",
+  "Add a friend.": "Προσθέστε έναν φίλο.",
+  "A friend shared their link with you. Add them to your friends?": "Ένας φίλος μοιράστηκε τον σύνδεσμό του μαζί σας. Τον προσθέτετε στους φίλους σας;",
+  "Add friend": "Προσθήκη φίλου",
+  "This gives up your seat at your current table.": "Έτσι παραχωρείτε τη θέση σας στο τρέχον τραπέζι σας.",
+  "Leave and join this table": "Φύγετε και ενωθείτε με αυτό το τραπέζι",
+  "Leave and create a table": "Φύγετε και δημιουργήστε ένα τραπέζι",
+  "Private tables, solo games and watching stay open.": "Τα ιδιωτικά τραπέζια, τα σόλο παιχνίδια και η παρακολούθηση παραμένουν ανοιχτά.",
+  "Add me as a friend on Beelot": "Προσθέστε με ως φίλο στο Beelot",
+  "Loading": "Φόρτωση",
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
