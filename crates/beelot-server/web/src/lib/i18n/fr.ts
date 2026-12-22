@@ -1229,7 +1229,7 @@ export const fr: Dictionary = {
   "You are offline": "Vous êtes hors ligne",
   "This page needs a connection.": "Cette page demande une connexion.",
   "All rules": "Toutes les règles",
-  "Overview": "Vue d’ensemble",
+  "Overview": "Aperçu",
   "Rankings": "Classements",
   "Score sheet": "Feuille de marque",
   "Loading the score sheet.": "Chargement de la feuille de marque.",
