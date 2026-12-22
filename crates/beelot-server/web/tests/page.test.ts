@@ -77,6 +77,7 @@ test("an unknown address is not found, and a query or a fragment changes no rout
   assert.deepEqual(routeFor("/join/ABC234?lang=fr#top").params, { id: "ABC234" });
   assert.equal(routeFor("/settings?x=1").view, "settings");
   assert.ok(isKnownRoute("/rules#scoring"));
+  assert.deepEqual(routeFor("/rules?game=schieber"), { view: "rules", tab: "play", sheet: null, phase: null, params: { variant: "schieber" } });
 });
 
 test("the preview image has the size the invite link announces", () => {

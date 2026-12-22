@@ -126,13 +126,11 @@ test("a notice is for one page and is read once", () => {
   assert.equal(notices.take("/online/private"), "");
 });
 
-test("the help sheet opens with the table's hint and close handler, not routed", () => {
+test("the help sheet opens with the table's hint and close handler", () => {
   const hint = () => {};
   const onClose = () => {};
-  help.routed = true;
   openHelp({ hint, onClose });
   assert.equal(help.open, true);
-  assert.equal(help.routed, false);
   assert.equal(help.hint, hint);
   assert.equal(help.onClose, onClose);
   openHelp();

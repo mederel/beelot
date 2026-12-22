@@ -53,6 +53,6 @@ test("the page says when the device is offline", async ({ page, context }) => {
   await serveApi(page, { table: fixture("klaberjass_trick") });
   await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
   await context.setOffline(true);
-  await expect(page.getByText("You are offline. Games need a connection; the rules and the tutorial still work.")).toBeVisible();
+  await expect(page.getByText("You are offline. Games need a connection; the rules are still here.")).toBeVisible();
   await context.setOffline(false);
 });

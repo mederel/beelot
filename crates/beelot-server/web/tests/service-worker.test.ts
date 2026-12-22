@@ -116,3 +116,7 @@ test("no address is redirected now that the library has its page", async () => {
 test("the early colour script is kept with the shell, so that a table is dark offline too", () => {
   assert.match(worker, /"\/scheme\.js"/);
 });
+
+test("Learn and Rules are kept with the shell, so that they open offline (US-275)", () => {
+  for (const name of ["Rules", "Tutorial", "VariantRules"]) assert.match(worker, new RegExp(`"/assets/${name}[^"]*\\.js"`), name);
+});

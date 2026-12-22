@@ -498,7 +498,6 @@ export const nl: Dictionary = {
   "Skip to the content": "Naar de inhoud",
   "{0} played {1}.": "{0} speelde {1}.",
   "{0} wins the trick.": "{0} wint de slag.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.": "Je bent offline. Voor spellen is een verbinding nodig; de regels en de tutorial werken nog.",
   "The connection is slow or lost. Retrying…": "De verbinding is traag of weg. We proberen opnieuw…",
   "The connection is slow or lost.": "De verbinding is traag of weg.",
   "Reconnect now": "Nu opnieuw verbinden",
@@ -708,8 +707,6 @@ export const nl: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Elke speler krijgt vijf kaarten en één kaart wordt opengedraaid. Neem eerst die kleur of pas. Als iedereen past, kies dan een andere kleur; als iedereen een tweede keer past, wordt er opnieuw gedeeld.",
   "Card order": "Rangorde van de kaarten",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "In troef: boer, 9, aas, 10, heer, vrouw, 8, 7. In andere kleuren: aas, 10, heer, vrouw, boer, 9, 8, 7.",
   "Playing a card": "Een kaart spelen",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Bekend de uitgespeelde kleur als dat kan. Heb je die niet en wint een tegenstander, troef dan en overtroef als je kunt. Wint je partner, dan mag je afgooien.",
@@ -1212,7 +1209,18 @@ export const nl: Dictionary = {
   "Play today's deal": "Speel de deal van de dag",
   "Your first attempt of the day is ranked.": "Uw eerste poging van de dag telt mee voor de ranglijst.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Uw poging staat open. Rond hem af of wacht op de deal van morgen.",
-  "Daily deal: see today's board": "Deal van de dag: bekijk de ranglijst van vandaag"
+  "Daily deal: see today's board": "Deal van de dag: bekijk de ranglijst van vandaag",
+  "Lessons": "Lessen",
+  "Rules": "Regels",
+  "Search the rules": "Zoek in de regels",
+  "No rule matches your search.": "Geen regel past bij je zoekopdracht.",
+  "Trump": "Troef",
+  "Other suits": "Andere kleuren",
+  "The lessons need a connection.": "Voor de lessen is een verbinding nodig.",
+  "You are offline. Games need a connection; the rules are still here.": "Je bent offline. Spellen hebben een verbinding nodig; de regels zijn er nog.",
+  "You are offline": "Je bent offline",
+  "This page needs a connection.": "Voor deze pagina is een verbinding nodig.",
+  "All rules": "Alle regels"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

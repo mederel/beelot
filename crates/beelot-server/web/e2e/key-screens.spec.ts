@@ -663,10 +663,13 @@ test.describe("the sheets", () => {
     await expectLayout(page, "the setup sheet, pass and play", { exemptions: EXEMPTIONS });
   });
 
-  test("the rules sheet", async ({ page }) => {
+  test("the rules page, and the variants with the longest rules", async ({ page }) => {
     await serveApi(page);
-    await page.goto("/rules", { waitUntil: "networkidle" });
-    await expectLayout(page, "the rules sheet", { exemptions: EXEMPTIONS });
+    for (const path of ["/rules", "/rules?game=contree", "/rules?game=schieber"]) {
+      await page.goto(path, { waitUntil: "networkidle" });
+      await expect(page.locator("article.rules")).toBeVisible();
+      await expectLayout(page, `the rules page at ${path}`, { exemptions: EXEMPTIONS });
+    }
   });
 
   // US-251: the help of a table. Its link opens the tutorial in a new tab, so the table stays where it is, and a keyboard
@@ -906,7 +909,7 @@ test.describe("the key screens in Arabic", () => {
     await expectLayout(page, "the tutorial in Arabic", { exemptions: EXEMPTIONS });
 
     await page.goto("/rules", { waitUntil: "networkidle" });
-    await expectLayout(page, "the rules sheet in Arabic", { exemptions: EXEMPTIONS });
+    await expectLayout(page, "the rules page in Arabic", { exemptions: EXEMPTIONS });
   });
 });
 

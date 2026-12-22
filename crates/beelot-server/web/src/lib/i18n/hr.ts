@@ -155,7 +155,18 @@ export const hr: Dictionary = {
   "You are at a private table": "Za privatnim ste stolom",
   "Finding a game gives up your seat there.": "Traženjem igre odustajete od svog mjesta.",
   "Keep current table": "Zadrži trenutačni stol",
-  "Leave and find a game": "Izađi i pronađi igru"
+  "Leave and find a game": "Izađi i pronađi igru",
+  "Lessons": "Lekcije",
+  "Rules": "Pravila",
+  "Search the rules": "Pretraži pravila",
+  "No rule matches your search.": "Nijedno pravilo ne odgovara pretrazi.",
+  "Trump": "Adut",
+  "Other suits": "Ostale boje",
+  "The lessons need a connection.": "Za lekcije je potrebna veza.",
+  "You are offline. Games need a connection; the rules are still here.": "Niste na mreži. Za igre je potrebna veza; pravila su i dalje tu.",
+  "You are offline": "Niste na mreži",
+  "This page needs a connection.": "Za ovu stranicu potrebna je veza.",
+  "All rules": "Sva pravila"
 };
 
 export const hrMessages: MessageTable = {

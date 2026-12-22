@@ -1,11 +1,26 @@
 // The routes of the single page and the view each one opens (US-116), and the tab each view belongs to (US-117). `sheet`
-// names the sheet a route opens over its page (the setup sheet, US-118; the help sheet, US-123). The addresses are those of
+// names the sheet a route opens over its page (the setup sheet, US-118). The addresses are those of
 // route-manifest.json, which the server reads too (US-268), and must not change: links, bookmarks and the Android app open
 // them.
 import manifest from "./route-manifest.json" with { type: "json" };
 
 export type View =
-  "home" | "tables" | "join" | "friend" | "daily" | "tutorial" | "settings" | "stats" | "leaderboard" | "privacy" | "table" | "hand" | "game-library" | "table-setup" | "not-found";
+  | "home"
+  | "tables"
+  | "join"
+  | "friend"
+  | "daily"
+  | "tutorial"
+  | "rules"
+  | "settings"
+  | "stats"
+  | "leaderboard"
+  | "privacy"
+  | "table"
+  | "hand"
+  | "game-library"
+  | "table-setup"
+  | "not-found";
 export type TablesPanel = "find" | "private" | "friends";
 export type Tab = "play" | "tables" | "daily" | "progress" | "me";
 export type SetupMode = "solo" | "pass" | "crew";
@@ -15,7 +30,7 @@ interface Entry {
   class: "spa" | "invite" | "redirect" | "server-only";
   view?: View;
   tab?: Tab | null;
-  sheet?: "setup" | "help";
+  sheet?: "setup";
   mode?: SetupMode;
   tablePhase?: "auction" | "online";
   /** The panel of the Tables page this address opens (US-273). */
@@ -42,7 +57,7 @@ export const tabs: { id: Tab; label: string; href: string }[] = [
 export interface Route {
   view: View;
   tab: Tab | null;
-  sheet: "setup" | "help" | null;
+  sheet: "setup" | null;
   phase: "auction" | "online" | null;
   params: { id?: string; mode?: SetupMode; variant?: string };
   /** Only set for the Tables view, so the other views keep their exact shape. */
@@ -70,6 +85,10 @@ export function routeFor(path: string): Route {
     return { view, tab, sheet, phase: tablePhase, params: { variant: found.id, mode: asked === "pass" || asked === "crew" ? asked : "solo" } };
   }
   const route: Route = { view, tab, sheet, phase: tablePhase, params: found.id ? { id: found.id } : mode ? { mode } : {} };
+  if (view === "rules") {
+    const game = new URLSearchParams(path.split("#")[0].split("?")[1] ?? "").get("game");
+    if (game) route.params.variant = game;
+  }
   if (view === "tables") route.panel = panelOf(path, found.entry);
   return route;
 }

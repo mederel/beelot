@@ -338,7 +338,7 @@ for (const language of LANGUAGES) {
         ["/play/bot", "the setup sheet"],
         ["/online/private/new", "the crew setup sheet"],
         ["/play/local", "the pass and play sheet"],
-        ["/rules", "the rules sheet"],
+        ["/rules", "the rules page"],
         ["/tutorial", "the tutorial"],
         ["/privacy", "the privacy policy"]
       ] as const) {
@@ -377,7 +377,7 @@ test.describe("larger text", () => {
     ["/play/bot", "the setup sheet", true],
     ["/settings", "settings", true],
     ["/online/private", "the crew tab", true],
-    ["/rules", "the rules sheet", true]
+    ["/rules", "the rules page", true]
   ];
 
   test("the default font size at 200%, on a laptop", async ({ page }) => {

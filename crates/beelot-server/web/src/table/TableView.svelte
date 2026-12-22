@@ -67,7 +67,7 @@
 
   function openRules() {
     // The tutorial opens in a new tab: this table, and its game, stay as they are (US-251).
-    openHelp({ hint: game.hintAvailable ? () => game.askHint() : null, tutorial: game.tutorial ? "none" : "tab" });
+    openHelp({ variant: game.info?.variant ?? null, rule: game.turnRule(), hint: game.hintAvailable ? () => game.askHint() : null, tutorial: game.tutorial ? "none" : "tab" });
   }
 </script>
 

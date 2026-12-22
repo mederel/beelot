@@ -7,10 +7,10 @@
   import { connection } from "$lib/stores/connection.svelte";
   import { friends, dismissInvite } from "$lib/stores/friends.svelte";
 
-  let { onReconnect, onJoinInvite }: { onReconnect: () => void; onJoinInvite: (invite: { id: string; from: string; code: string }) => void } = $props();
+  let { onReconnect, onJoinInvite, height = $bindable(0) }: { onReconnect: () => void; onJoinInvite: (invite: { id: string; from: string; code: string }) => void; height?: number } = $props();
 </script>
 
-<div class="banners">
+<div class="banners" bind:clientHeight={height}>
   {#if friends.invite}
     {@const invite = friends.invite}
     <div class="banner invite glass" role="status" transition:fly={{ y: -24, duration: 300 }}>
@@ -23,7 +23,7 @@
     </div>
   {/if}
   {#if connection.offline}
-    <p class="banner warn" role="status" transition:fly={{ y: -24, duration: 300 }}><WifiOff size={18} aria-hidden="true" /> {t("You are offline. Games need a connection; the rules and the tutorial still work.")}</p>
+    <p class="banner warn" role="status" transition:fly={{ y: -24, duration: 300 }}><WifiOff size={18} aria-hidden="true" /> {t("You are offline. Games need a connection; the rules are still here.")}</p>
   {:else if connection.trouble}
     <p class="banner warn" role="status" transition:fly={{ y: -24, duration: 300 }}>
       <RefreshCw size={18} class="spin" aria-hidden="true" />

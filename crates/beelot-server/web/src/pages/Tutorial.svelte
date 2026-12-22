@@ -8,6 +8,8 @@
   import { t } from "$lib/i18n/i18n.svelte";
   import { lessonsDone } from "$lib/models/prefs";
   import Button from "$lib/ui/Button.svelte";
+  import LearnTabs from "$lib/features/learn/LearnTabs.svelte";
+  import { connection } from "$lib/stores/connection.svelte";
 
   // Each lesson opens a table where every hand is face up and a coach says which card to play; the player's side wins the
   // round when the coach is followed. Finishing the last lesson counts the tutorial as seen (US-104), in the coach panel.
@@ -38,10 +40,14 @@
 </script>
 
 <div class="page tutorial">
+  <LearnTabs current="tutorial" />
   <header class="head">
     <p class="eyebrow">{t("Learn Belote")}</p>
     <h1 class="page-title">{t("Tutorial")}</h1>
   </header>
+
+  <!-- The course and its progress are in the build; a lesson is a table on the server (US-275). -->
+  {#if connection.offline}<p class="offline" role="status">{t("The lessons need a connection.")}</p>{/if}
 
   <section class="course glass" aria-labelledby="course-title">
     <h2 id="course-title">{t("Coached lessons")}</h2>
@@ -56,7 +62,7 @@
             <strong>{t(lesson.title)}</strong>
             <small>{t(lesson.goal)}</small>
           </span>
-          <Button size="sm" variant={done.includes(lesson.id) ? "secondary" : "primary"} disabled={opening} onclick={() => open(lesson.id)}>
+          <Button size="sm" variant={done.includes(lesson.id) ? "secondary" : "primary"} disabled={opening || connection.offline} onclick={() => open(lesson.id)}>
             {t(done.includes(lesson.id) ? "Replay lesson" : "Start lesson")}<span class="visually-hidden"> — {t(lesson.title)}</span>
           </Button>
         </li>
@@ -67,7 +73,7 @@
         <strong>{t("Free game")}</strong>
         <small>{t("A whole game against three bots, with the coach beside you.")}</small>
       </span>
-      <Button size="sm" variant="secondary" disabled={opening} onclick={() => open()}>{t("Play a free game")}</Button>
+      <Button size="sm" variant="secondary" disabled={opening || connection.offline} onclick={() => open()}>{t("Play a free game")}</Button>
     </div>
   </section>
 
@@ -85,7 +91,7 @@
               <strong>{t(lesson.title)}</strong>
               <small>{t(lesson.goal)}</small>
             </span>
-            <Button size="sm" variant={done.includes(lesson.id) ? "secondary" : "primary"} disabled={opening} onclick={() => open(lesson.id)}>
+            <Button size="sm" variant={done.includes(lesson.id) ? "secondary" : "primary"} disabled={opening || connection.offline} onclick={() => open(lesson.id)}>
               {t(done.includes(lesson.id) ? "Replay lesson" : "Start lesson")}<span class="visually-hidden"> — {t(lesson.title)}</span>
             </Button>
           </li>
@@ -155,6 +161,10 @@
     font-size: 0.8rem;
   }
   .failure {
+    color: var(--text-honey);
+    font-weight: 600;
+  }
+  .offline {
     color: var(--text-honey);
     font-weight: 600;
   }

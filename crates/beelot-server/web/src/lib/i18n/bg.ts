@@ -487,7 +487,6 @@ export const bg: Dictionary = {
   "Skip to the content": "Към съдържанието",
   "{0} played {1}.": "{0} изигра {1}.",
   "{0} wins the trick.": "{0} взима ръката.",
-  "You are offline. Games need a connection; the rules and the tutorial still work.": "Нямате връзка. Игрите се нуждаят от връзка; правилата и урокът продължават да работят.",
   "The connection is slow or lost. Retrying…": "Връзката е бавна или прекъсната. Опитваме отново…",
   "The connection is slow or lost.": "Връзката е бавна или прекъсната.",
   "Reconnect now": "Свържи отново",
@@ -695,8 +694,6 @@ export const bg: Dictionary = {
   "Each player receives five cards and one card is turned face up. First, accept that suit or pass. After all pass, choose another suit; a second all-pass redeals.":
     "Всеки играч получава пет карти и една карта се обръща. Първо вземете този цвят или пасувайте. Ако всички пасуват, изберете друг цвят; втори кръг, в който всички пасуват, води до ново раздаване.",
   "Card order": "Ред на картите",
-  "At trump: jack, 9, ace, 10, king, queen, 8, 7. In other suits: ace, 10, king, queen, jack, 9, 8, 7.":
-    "В коз: вале, 9, асо, 10, поп, дама, 8, 7. В другите цветове: асо, 10, поп, дама, вале, 9, 8, 7.",
   "Playing a card": "Игра на карта",
   "Follow the lead suit when possible. If void and an opponent wins, trump and overtrump when able. If your partner wins, you may discard.":
     "Следвайте поисканата боя, когато е възможно. Ако нямате и противник печели, бийте с коз и надбийте, когато можете. Ако партньорът ви печели, можете да се освободите от карта.",
@@ -1210,7 +1207,18 @@ export const bg: Dictionary = {
   "Play today's deal": "Играйте раздаването на деня",
   "Your first attempt of the day is ranked.": "Първият ви опит за деня се класира.",
   "Your attempt is open. Finish it or wait for tomorrow's deal.": "Опитът ви е отворен. Завършете го или изчакайте утрешното раздаване.",
-  "Daily deal: see today's board": "Раздаване на деня: вижте днешната класация"
+  "Daily deal: see today's board": "Раздаване на деня: вижте днешната класация",
+  "Lessons": "Уроци",
+  "Rules": "Правила",
+  "Search the rules": "Търсене в правилата",
+  "No rule matches your search.": "Няма правило, което да отговаря на търсенето.",
+  "Trump": "Коз",
+  "Other suits": "Други бои",
+  "The lessons need a connection.": "Уроците изискват връзка.",
+  "You are offline. Games need a connection; the rules are still here.": "Офлайн сте. Игрите изискват връзка; правилата са тук.",
+  "You are offline": "Офлайн сте",
+  "This page needs a connection.": "Тази страница изисква връзка.",
+  "All rules": "Всички правила"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

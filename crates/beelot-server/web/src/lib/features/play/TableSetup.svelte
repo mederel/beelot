@@ -244,7 +244,7 @@
       </details>
     {/if}
 
-    <button class="what" type="button" bind:this={rules} onclick={() => openHelp({ onClose: () => rules?.focus() })}><CircleHelp size={16} aria-hidden="true" />{t("Open the rules and card order")}</button>
+    <button class="what" type="button" bind:this={rules} onclick={() => openHelp({ variant: setup.variant, onClose: () => rules?.focus() })}><CircleHelp size={16} aria-hidden="true" />{t("Open the rules and card order")}</button>
 
   <div class="footer">
     {#if dealing.status === "failed" || dealing.status === "invalid"}

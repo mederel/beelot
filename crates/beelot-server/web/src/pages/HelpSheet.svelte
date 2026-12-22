@@ -1,26 +1,16 @@
 <script lang="ts">
-  // The help sheet (US-123): the hint when the table has one, the card order and the rules, a link to the tutorial.
+  // The help sheet (US-123, US-275): the rule of the turn and the hint when the table has them, the rules of the variant being
+  // played, links to all the rules and to the tutorial.
   import { Lightbulb, GraduationCap } from "@lucide/svelte";
   import { t } from "$lib/i18n/i18n.svelte";
   import { LESSONS } from "$lib/models/coach";
   import { lessonsDone } from "$lib/models/prefs";
-  import { navigate, route } from "$lib/stores/router.svelte";
   import { local } from "$lib/storage";
+  import { catalogOf } from "$lib/models/variant-catalog";
+  import ErrorBoundary from "$lib/features/play/ErrorBoundary.svelte";
   import { help } from "$lib/stores/sheets.svelte";
   import Sheet from "$lib/ui/Sheet.svelte";
   import Button from "$lib/ui/Button.svelte";
-  import Rules from "./Rules.svelte";
-
-  // /rules opens the sheet over home; closing it leaves the address.
-  $effect(() => {
-    if (route().sheet === "help" && !help.open) {
-      help.routed = true;
-      help.hint = null;
-      help.tutorial = "here";
-      help.onClose = null;
-      help.open = true;
-    }
-  });
 
   // How far the player is in the course, read each time the sheet opens: the lessons are finished in another tab.
   const finished = $derived(help.open ? LESSONS.filter((lesson) => lessonsDone(local).includes(lesson.id)).length : 0);
@@ -28,22 +18,33 @@
   function closed(reason: string) {
     const after = help.onClose;
     help.onClose = null;
-    if (help.routed && reason === "closed") navigate("/", { replace: true });
-    help.routed = false;
     after?.(reason);
   }
+
+  // The rules are a chunk of their own: they load when the sheet opens, and are kept by the service worker for offline.
+  const loadRules = () => import("$lib/features/learn/VariantRules.svelte");
+  const slug = $derived(help.variant ? catalogOf(help.variant).slug : null);
 </script>
 
-<Sheet bind:open={help.open} labelledby="help-title" backCloses={!help.routed} onclose={closed} wide>
+<Sheet bind:open={help.open} labelledby="help-title" backCloses onclose={closed} wide>
   <header class="head">
     <p class="eyebrow">{t("Help")}</p>
     <h2 id="help-title">{t("Rules reference")}</h2>
   </header>
+  {#if help.rule}<p class="rule">{help.rule}</p>{/if}
   {#if help.hint}
     {@const hint = help.hint}
     <Button block onclick={() => { help.open = false; hint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Ask for a hint")}</Button>
   {/if}
-  <div class="body"><Rules /></div>
+  <div class="body">
+    {#if help.open && help.variant}
+      {@const variant = help.variant}
+      <ErrorBoundary load={loadRules}>
+        {#snippet children(VariantRules)}<VariantRules {variant} playFirst />{/snippet}
+      </ErrorBoundary>
+    {/if}
+    <Button variant="link" href={slug ? `/rules?game=${slug}` : "/rules"} target={help.tutorial !== "here" ? "_blank" : undefined} rel={help.tutorial !== "here" ? "noopener" : undefined}>{t("All rules")}</Button>
+  </div>
   {#if help.tutorial !== "none"}
     {@const newTab = help.tutorial === "tab"}
     <Button variant="secondary" block href="/tutorial" target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
@@ -63,6 +64,11 @@
   }
   .body {
     margin: 1.25rem 0;
+  }
+  .rule {
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    color: var(--text-honey);
   }
   .note {
     margin: 0.5rem 0 0;
