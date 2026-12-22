@@ -189,6 +189,7 @@ async fn play(
                 seat(east_west[1], "W"),
             ],
             rounds: Vec::new(),
+            hands: Vec::new(),
             announcements: false,
             all_trumps: false,
             target: 1_000,

@@ -589,13 +589,26 @@ test.describe("the pages", () => {
           byDifficulty: [],
           recentMatches: [match("m1", "CONTREE"), match("m2", "BAZAR_BLOT")]
         },
-        "/api/matches/m1": { variant: "CONTREE", rounds: [{ taker: "us", trump: "ALL_TRUMPS", contractValue: 160, coinched: true, made: false, us: 0, them: 322 }] }
+        "/api/matches/m1/rounds/0": {
+          variant: "SCHIEBER",
+          players: ["You", "Camille", "Maximilienne-Constance", "Bartholomew-Fitzgerald"],
+          trump: "HEARTS",
+          declarer: 0,
+          direction: "COUNTER_CLOCKWISE",
+          whatIf: false,
+          tricks: ["6", "7", "8", "9", "10", "J", "Q", "K", "A"].map((rank) => ({ winner: 0, cards: ["H", "D", "C", "S"].map((suit, seat) => ({ seat, card: `${rank}${suit}` })) }))
+        },
+        "/api/matches/m1": { variant: "CONTREE", rounds: [{ taker: "us", trump: "ALL_TRUMPS", contractValue: 160, coinched: true, made: false, us: 0, them: 322, replay: true }] }
       }
     });
     await page.goto("/stats?panel=matches", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Score sheet" }).first().click();
     await expect(page.getByText("Round 1")).toBeVisible();
     await expectLayout(page, "the matches with a score sheet", { exemptions: EXEMPTIONS });
+    // The widest round to replay: nine cards in each of four hands.
+    await page.getByRole("button", { name: /^Replay/ }).click();
+    await expect(page.getByRole("dialog").getByRole("button", { name: "Next" })).toBeVisible();
+    await expectLayout(page, "the replay of a match's round", { exemptions: EXEMPTIONS });
   });
 
   test("the leaderboard and the daily deal", async ({ page }) => {

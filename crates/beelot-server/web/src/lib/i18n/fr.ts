@@ -1245,7 +1245,10 @@ export const fr: Dictionary = {
   "All matches": "Toutes les parties",
   "You are offline. The rankings need a connection.": "Vous êtes hors ligne. Les classements demandent une connexion.",
   "Loading the rankings.": "Chargement des classements.",
-  "Differenzler is never rated: it has no ranking.": "Le Differenzler n’est jamais coté : il n’a pas de classement."
+  "Differenzler is never rated: it has no ranking.": "Le Differenzler n’est jamais coté : il n’a pas de classement.",
+  "Replay": "Revoir",
+  "The cards of this round are no longer kept.": "Les cartes de cette donne ne sont plus conservées.",
+  "Loading the round.": "Chargement de la donne."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

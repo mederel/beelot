@@ -11,9 +11,11 @@ use std::sync::Arc;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::board::SeatCard;
+use beelot_game::bot::replay::ReplayedTrick;
 use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
-use beelot_game::{Team, Trump, Variant};
+use beelot_game::{Direction, Team, Trump, Variant};
 use beelot_server::app::{AppState, router};
 use beelot_server::auth::sessions;
 use beelot_server::clock::{Clock, FakeClock};
@@ -23,8 +25,8 @@ use beelot_server::db::mistakes::{self, NewCard, NewRound};
 use beelot_server::db::{matches, passkeys};
 use beelot_server::history::HistoryRecorder;
 use beelot_server::privacy::events::{EventType, Outcome, SecurityEvents};
-use beelot_server::privacy::retention;
-use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode};
+use beelot_server::privacy::{deletion, retention};
+use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode, RoundHand};
 use common::{body_json, state_with};
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
@@ -189,6 +191,7 @@ fn private_match(account: Uuid, other: Uuid, at: OffsetDateTime) -> FinishedMatc
             seat(None, "Luc", true),
         ],
         rounds: vec![round()],
+        hands: Vec::new(),
         announcements: false,
         all_trumps: false,
         target: 1_000,
@@ -1030,4 +1033,74 @@ async fn unset_policy_values_are_left_out() {
             "BEELOT_BACKUP_RETENTION_DAYS"
         ]
     );
+}
+
+/// A private match with the cards of its one round (US-276).
+fn match_with_cards(account: Uuid, other: Uuid, at: OffsetDateTime) -> FinishedMatch {
+    let card = |text: &str| serde_json::from_value(serde_json::json!(text)).unwrap();
+    FinishedMatch {
+        hands: vec![RoundHand {
+            trump: Trump::Hearts,
+            declarer: 0,
+            direction: Direction::default(),
+            tricks: vec![ReplayedTrick {
+                cards: vec![SeatCard {
+                    seat: 0,
+                    card: card("JH"),
+                }],
+                winner: 0,
+            }],
+        }],
+        ..private_match(account, other, at)
+    }
+}
+
+async fn kept_rounds(pool: &MySqlPool) -> i64 {
+    sqlx::query_scalar("SELECT COUNT(*) FROM match_hand")
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn the_cards_of_a_match_are_exported_and_go_with_its_last_account() {
+    let world = world().await;
+    let (account, session) = world.signed_in("Lucky Otter 42").await;
+    let other = world.account("Other Otter 7").await;
+    HistoryRecorder::new(world.pool.clone())
+        .record(match_with_cards(account, other, world.clock.now()))
+        .await;
+    assert_eq!(kept_rounds(&world.pool).await, 1);
+    let export = body_json(
+        world
+            .send("GET", "/api/account/export", Some(&session), None)
+            .await,
+    )
+    .await;
+    assert_eq!(
+        export["matches"][0]["rounds"][0]["cards"]["tricks"][0]["cards"][0]["card"],
+        "JH"
+    );
+    // Another player of the match still has an account: the cards stay.
+    deletion::delete(&world.state, account, None).await.unwrap();
+    assert_eq!(kept_rounds(&world.pool).await, 1);
+    deletion::delete(&world.state, other, None).await.unwrap();
+    assert_eq!(kept_rounds(&world.pool).await, 0);
+}
+
+#[tokio::test]
+async fn the_cards_of_a_match_are_purged_after_ninety_days() {
+    let world = world().await;
+    let account = world.account("Lucky Otter 42").await;
+    let other = world.account("Other Otter 7").await;
+    let now = world.clock.now();
+    let recorder = HistoryRecorder::new(world.pool.clone());
+    for age in [89, 91] {
+        recorder
+            .record(match_with_cards(account, other, now - Duration::days(age)))
+            .await;
+    }
+    retention::run(&world.state, now).await;
+    assert_eq!(kept_rounds(&world.pool).await, 1);
+    assert_eq!(world.all("SELECT COUNT(*) FROM match_record").await, 2);
 }

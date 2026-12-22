@@ -9,7 +9,10 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::Direction;
+use beelot_game::board::SeatCard;
 use beelot_game::bot::hints::CardReason;
+use beelot_game::bot::replay::ReplayedTrick;
 use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
 use beelot_game::{Difficulty, Team, Trump, Variant};
@@ -20,7 +23,7 @@ use beelot_server::db::accounts::{self, Account};
 use beelot_server::db::matches;
 use beelot_server::db::mistakes::{self, NewCard, NewRound};
 use beelot_server::history::HistoryRecorder;
-use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode};
+use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode, RoundHand};
 use common::{body_json, test_state_with_clock};
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
@@ -108,6 +111,7 @@ fn finished(
             seat(None, "Manon", true),
         ],
         rounds,
+        hands: Vec::new(),
         announcements,
         all_trumps: false,
         target: 1_000,
@@ -487,6 +491,61 @@ async fn a_match_s_score_sheet_is_read_by_its_players_alone() {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     let (status, _) = get(Some(&finns), "/api/matches/nonsense".into()).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_round_s_cards_are_shown_to_the_match_s_players_for_ninety_days() {
+    let pool = db::test_pool().await;
+    let (state, clock) = test_state_with_clock();
+    let app = router(state.with_pool(pool.clone()));
+    let finn = account(&pool, "Finn").await;
+    let gail = account(&pool, "Gail").await;
+    let mut played = finished(
+        Some(finn),
+        vec![round(Team::NorthSouth, 100, false, true, None, 150, 12)],
+        false,
+    );
+    played.ended_at = clock.now();
+    played.hands = vec![RoundHand {
+        trump: Trump::Hearts,
+        declarer: 1,
+        direction: Direction::default(),
+        tricks: vec![ReplayedTrick {
+            cards: vec![SeatCard {
+                seat: 1,
+                card: serde_json::from_value(json!("JH")).unwrap(),
+            }],
+            winner: 1,
+        }],
+    }];
+    HistoryRecorder::new(pool.clone())
+        .record(played.clone())
+        .await;
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    let gails = sessions::start(&pool, gail, clock.now()).await.unwrap();
+    let get = async |token: &str, path: String| {
+        let request = Request::get(path)
+            .header(header::COOKIE, format!("BEELOT_SESSION={token}"))
+            .body(Body::empty())
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        (response.status(), body_json(response).await)
+    };
+    let path = format!("/api/matches/{}/rounds/0", played.id);
+    let (status, cards) = get(&finns, path.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cards["tricks"][0]["cards"][0]["card"], "JH");
+    assert_eq!(cards["players"].as_array().unwrap().len(), 4);
+    // One card is not a whole round: nothing else can be tried.
+    assert_eq!(cards["whatIf"], false);
+    let (_, sheet) = get(&finns, format!("/api/matches/{}", played.id)).await;
+    assert_eq!(sheet["rounds"][0]["replay"], true);
+    assert_eq!(get(&gails, path.clone()).await.0, StatusCode::NOT_FOUND);
+    let missing = format!("/api/matches/{}/rounds/1", played.id);
+    assert_eq!(get(&finns, missing).await.0, StatusCode::NOT_FOUND);
+    clock.advance(time::Duration::days(91));
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    assert_eq!(get(&finns, path).await.0, StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]

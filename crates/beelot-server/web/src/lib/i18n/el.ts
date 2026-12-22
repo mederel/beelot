@@ -1210,7 +1210,10 @@ export const el: Dictionary = {
   "All matches": "Όλες οι παρτίδες",
   "You are offline. The rankings need a connection.": "Είστε εκτός σύνδεσης. Οι κατατάξεις χρειάζονται σύνδεση.",
   "Loading the rankings.": "Φόρτωση των κατατάξεων.",
-  "Differenzler is never rated: it has no ranking.": "Το Differenzler δεν βαθμολογείται ποτέ: δεν έχει κατάταξη."
+  "Differenzler is never rated: it has no ranking.": "Το Differenzler δεν βαθμολογείται ποτέ: δεν έχει κατάταξη.",
+  "Replay": "Επανάληψη",
+  "The cards of this round are no longer kept.": "Τα φύλλα αυτής της μοιρασιάς δεν φυλάσσονται πια.",
+  "Loading the round.": "Φόρτωση της μοιρασιάς."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

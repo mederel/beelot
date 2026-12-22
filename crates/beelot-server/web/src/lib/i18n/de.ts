@@ -1205,7 +1205,10 @@ export const de: Dictionary = {
   "All matches": "Alle Partien",
   "You are offline. The rankings need a connection.": "Du bist offline. Die Ranglisten brauchen eine Verbindung.",
   "Loading the rankings.": "Die Ranglisten werden geladen.",
-  "Differenzler is never rated: it has no ranking.": "Differenzler wird nie gewertet: Es gibt keine Rangliste."
+  "Differenzler is never rated: it has no ranking.": "Differenzler wird nie gewertet: Es gibt keine Rangliste.",
+  "Replay": "Ansehen",
+  "The cards of this round are no longer kept.": "Die Karten dieser Runde werden nicht mehr aufbewahrt.",
+  "Loading the round.": "Die Runde wird geladen."
 };
 
 export const deMessages: MessageTable = {

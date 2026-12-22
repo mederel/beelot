@@ -10,6 +10,8 @@ use crate::privacy::deletion;
 
 pub const EVENT_RETENTION: Duration = Duration::days(365);
 pub const ACCOUNT_RETENTION_YEARS: i32 = 3;
+/// The cards of a finished match are kept this long, to replay it (US-276); its score sheet stays.
+pub const HAND_RETENTION: Duration = Duration::days(90);
 /// A saved table is deleted this long after its last activity (US-169).
 pub const TABLE_RETENTION: Duration = Duration::hours(2);
 const RUNS_AT: Time = match Time::from_hms(3, 30, 0) {
@@ -54,6 +56,11 @@ pub async fn run(state: &AppState, now: OffsetDateTime) {
         Ok(purged) if purged > 0 => tracing::info!(purged, "purged expired shared hands"),
         Ok(_) => {}
         Err(error) => tracing::warn!(%error, "could not purge the expired shared hands"),
+    }
+    match crate::db::match_hands::purge_before(&state.pool, now - HAND_RETENTION).await {
+        Ok(purged) if purged > 0 => tracing::info!(purged, "purged the cards of old matches"),
+        Ok(_) => {}
+        Err(error) => tracing::warn!(%error, "could not purge the cards of old matches"),
     }
     let due =
         match accounts::inactive_since(&state.pool, years_before(now, ACCOUNT_RETENTION_YEARS))

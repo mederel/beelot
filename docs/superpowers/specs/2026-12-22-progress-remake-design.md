@@ -41,7 +41,7 @@ from what is public.
 
 ## Hands and replay (pull request 2)
 - **What is kept:** for each round of a match with at least one signed-in player: the tricks in play order with the seat of
-  each card and the trick's winner, the trump (the mode of each trick in Coiffeur), the taker and the direction of play. No
+  each card and the trick's winner, the trump, the taker and the direction of play. No
   names, accounts or addresses: the seats are those of the match already stored.
 - **All eleven variants** replay: the stepper shows stored cards and winners, so it needs no rules engine. **What if?** stays
   on the four variants the engine can replay (Classic, Contrée, Bela, Bulgarian).

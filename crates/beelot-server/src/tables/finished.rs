@@ -2,7 +2,7 @@
 
 use futures_util::future::BoxFuture;
 
-pub use beelot_table::finished::{DELETED_PLAYER, FinishedMatch, FinishedSeat, Mode};
+pub use beelot_table::finished::{DELETED_PLAYER, FinishedMatch, FinishedSeat, Mode, RoundHand};
 
 /// Where finished matches go: the history, once it exists.
 pub trait MatchSink: Send + Sync {

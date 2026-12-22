@@ -17,6 +17,7 @@ use beelot_game::bot::hints::{
     explain_card, legal_calls,
 };
 use beelot_game::bot::mistake::{Draw, Mistake};
+use beelot_game::bot::replay::ReplayedTrick;
 use beelot_game::bot::review::{PlayReason, play_reasons};
 use beelot_game::bot::style::Style;
 use beelot_game::bot::{BotStrategy, strategies};
@@ -28,7 +29,7 @@ use uuid::Uuid;
 use super::actions::Action;
 use super::daily::DailyResult;
 use super::event::{Entry, Event, Origin};
-use super::finished::{DELETED_PLAYER, FinishedMatch, FinishedSeat, Mode};
+use super::finished::{DELETED_PLAYER, FinishedMatch, FinishedSeat, Mode, RoundHand};
 use super::hints::CardView;
 use super::hints::{BidHint, Hint};
 use super::messages::{self as msg, Message};
@@ -250,6 +251,8 @@ struct MatchState {
     /// What an undo returns to, and how many undos the match has used (US-146).
     undo: Option<UndoPoint>,
     undos_used: u32,
+    /// The cards of the finished rounds, for the history (US-276).
+    hands: Vec<RoundHand>,
 }
 
 impl MatchState {
@@ -262,6 +265,7 @@ impl MatchState {
             rematch_votes: Vec::new(),
             round_recorded: false,
             undo: None,
+            hands: Vec::new(),
             undos_used: 0,
         }
     }
@@ -2052,6 +2056,19 @@ impl Table {
             return;
         };
         game.round_recorded = true;
+        game.hands.push(RoundHand {
+            trump: round.trump,
+            declarer: board.declarer(),
+            direction: board.direction(),
+            tricks: board
+                .review()
+                .into_iter()
+                .map(|trick| ReplayedTrick {
+                    cards: trick.cards,
+                    winner: trick.winner,
+                })
+                .collect(),
+        });
         let points = round.result.north_south_awarded;
         let complete = game.score.record_summary(round);
         if let (Some(day), Some(account)) = (self.daily, account) {
@@ -2094,6 +2111,7 @@ impl Table {
                 })
                 .collect(),
             rounds: score.rounds().to_vec(),
+            hands: game.hands.clone(),
             announcements: self.lobby.announcements(),
             all_trumps: self.lobby.all_trumps(),
             target: score.target(),

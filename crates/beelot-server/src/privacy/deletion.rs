@@ -16,6 +16,7 @@ use crate::tables::finished::DELETED_PLAYER;
 /// Deletes the account; `ip` is the client's when a player asks, none for the retention job.
 pub async fn delete(state: &AppState, account: Uuid, ip: Option<IpAddr>) -> sqlx::Result<()> {
     let mut transaction = state.pool.begin().await?;
+    crate::db::match_hands::forget_last_of(&mut transaction, account).await?;
     matches::anonymize_seats(&mut *transaction, account, DELETED_PLAYER).await?;
     // The saved tables keep the seat, not whose it was (US-169).
     crate::db::tables::forget_account(&mut transaction, account).await?;

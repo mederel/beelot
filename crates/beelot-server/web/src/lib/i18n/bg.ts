@@ -1235,7 +1235,10 @@ export const bg: Dictionary = {
   "All matches": "Всички мачове",
   "You are offline. The rankings need a connection.": "Офлайн сте. Класациите изискват връзка.",
   "Loading the rankings.": "Класациите се зареждат.",
-  "Differenzler is never rated: it has no ranking.": "Диференцлер никога не се оценява: няма класация."
+  "Differenzler is never rated: it has no ranking.": "Диференцлер никога не се оценява: няма класация.",
+  "Replay": "Преглед на раздаването",
+  "The cards of this round are no longer kept.": "Картите от това раздаване вече не се пазят.",
+  "Loading the round.": "Раздаването се зарежда."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

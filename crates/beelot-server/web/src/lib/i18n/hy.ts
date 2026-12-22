@@ -1197,7 +1197,10 @@ export const hy: Dictionary = {
   "All matches": "Բոլոր խաղերը",
   "You are offline. The rankings need a connection.": "Դուք ցանցից դուրս եք։ Վարկանիշների համար կապ է պետք։",
   "Loading the rankings.": "Վարկանիշները բեռնվում են։",
-  "Differenzler is never rated: it has no ranking.": "Differenzler-ը երբեք չի գնահատվում. վարկանիշային աղյուսակ չունի։"
+  "Differenzler is never rated: it has no ranking.": "Differenzler-ը երբեք չի գնահատվում. վարկանիշային աղյուսակ չունի։",
+  "Replay": "Դիտել կրկին",
+  "The cards of this round are no longer kept.": "Այս բաժանման խաղաթղթերն այլևս չեն պահվում։",
+  "Loading the round.": "Բաժանումը բեռնվում է։"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

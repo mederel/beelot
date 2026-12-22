@@ -1237,7 +1237,10 @@ export const nl: Dictionary = {
   "All matches": "Alle partijen",
   "You are offline. The rankings need a connection.": "Je bent offline. Voor de klassementen is een verbinding nodig.",
   "Loading the rankings.": "De klassementen worden geladen.",
-  "Differenzler is never rated: it has no ranking.": "Differenzler telt nooit voor de rating: er is geen klassement."
+  "Differenzler is never rated: it has no ranking.": "Differenzler telt nooit voor de rating: er is geen klassement.",
+  "Replay": "Terugkijken",
+  "The cards of this round are no longer kept.": "De kaarten van deze deling worden niet meer bewaard.",
+  "Loading the round.": "De deling wordt geladen."
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

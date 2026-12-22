@@ -128,3 +128,35 @@ test("Rankings lists every rated variant, and drops the answer to an older choic
 test("without a connection the rankings say so", { timeout: 30_000 }, async () => {
   await shows(Leaderboard, "/leaderboard", /The rankings need a connection/);
 });
+
+test("a round whose cards are kept is replayed, with every player's hand", async () => {
+  answers["/api/statistics"] = json(statistics(1, [match("m1")]));
+  answers["/api/ratings"] = json({ ratings: [] });
+  answers["/api/matches/m1/rounds/0"] = json({
+    variant: "KLABERJASS",
+    players: ["You", "Ben"],
+    trump: "HEARTS",
+    declarer: 0,
+    direction: "CLOCKWISE",
+    whatIf: false,
+    tricks: [
+      {
+        winner: 0,
+        cards: [
+          { seat: 0, card: "JH" },
+          { seat: 1, card: "7H" }
+        ]
+      }
+    ]
+  });
+  answers["/api/matches/m1"] = json({
+    variant: "KLABERJASS",
+    rounds: [{ taker: "us", trump: "HEARTS", contractValue: null, coinched: false, made: true, us: 20, them: 0, replay: true }]
+  });
+  await shows(Stats, "/stats?panel=matches", /Klaberjass/);
+  button("Score sheet")!.click();
+  await vi.waitFor(() => assert.match(text(), /Round 1/));
+  [...document.querySelectorAll("button")].find((found) => found.textContent?.startsWith("Replay"))!.click();
+  await vi.waitFor(() => assert.match(text(), /Ben/));
+  await vi.waitFor(() => assert.ok(button("Next")));
+});

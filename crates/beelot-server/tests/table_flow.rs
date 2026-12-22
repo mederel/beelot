@@ -427,6 +427,11 @@ fn a_won_match_is_handed_over_once_with_the_account_on_the_human_seat() {
         .find_map(|outcome| outcome.finished)
         .unwrap();
     let score = table.match_score().unwrap();
+    // The cards of every round (US-276): each a complete round played by the rules.
+    assert_eq!(finished.hands.len(), finished.rounds.len());
+    for hand in &finished.hands {
+        hand.record(finished.variant).validate().unwrap();
+    }
     assert_eq!(finished.mode, Mode::Solo);
     assert_eq!(finished.variant, Variant::Contree);
     assert_eq!(finished.difficulty, Some(Difficulty::Relaxed));
