@@ -6,11 +6,11 @@ import { serveApi } from "./mock";
 const THEMES = {
   comic: ["#0b352c", "#f2b84b", "#12604f"],
   "classic-green": ["#13704f", "#e3b45c", "#8a1c2c"],
-  midnight: ["#0c1a33", "#22e5ff", "#3b0a5c"],
+  midnight: ["#1e1a3c", "#8b6cff", "#2a1f5e"],
   sunset: ["#7b2e63", "#ff9a6b", "#ff7a59"],
   forest: ["#2b4a2a", "#e7b355", "#3f6b2f"],
-  ruby: ["#6e0f2a", "#f4b6a8", "#a3173d"],
-  gilded: ["#1c1a16", "#d4af37", "#1a1712"]
+  ruby: ["#3a1a4a", "#ff5c7a", "#5a1a5c"],
+  gilded: ["#1e1a3c", "#ffc22e", "#2a2052"]
 };
 
 for (const [theme, tokens] of Object.entries(THEMES)) {
