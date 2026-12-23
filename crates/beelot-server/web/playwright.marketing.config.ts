@@ -21,6 +21,8 @@ export default defineConfig({
     { name: "desktop", use: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 } },
     { name: "phone", use: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
     // 360x640 at 3x is 1080x1920, the Google Play phone screenshot size.
-    { name: "store", use: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } }
+    { name: "store", use: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } },
+    { name: "store-fr", use: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "fr-FR", language: "fr" } },
+    { name: "store-nl", use: { viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, locale: "nl-NL", language: "nl" } }
   ]
 });

@@ -34,6 +34,8 @@ Unchanged: the scriptless rule (no `<script>`, no inline style), the CSP, the li
 ## Tests
 
 - Unit tests in `routes/landing.rs`: every page has the game list (one item per game), the host band with its absolute hosting-guide link, and the footer's source and releases links; the links are absolute `https://github.com/mederel/beelot…` or the Pages origin; still no script and no inline style.
+- `e2e/landings.spec.ts`, on every Chromium device size of the matrix and in all ten languages: no sideways scroll at the normal text and at 200%, the play link and the game list in view, the page direction (`ar` is right to left), and a long unbroken word that wraps (`overflow-wrap` in `landing.css`).
+- `tests/landing_pages.rs`: a refresh of `/fr` twice returns the same page and opens no table (`TableRegistry::counts` unchanged).
 - The existing tests (hreflang completeness and reciprocity, sitemap, robots, CSP, play link) keep passing.
 - `frontend-tests/site.test.cjs` keeps passing: the new Pages links use targets it already allows.
 
@@ -45,4 +47,4 @@ Unchanged: the scriptless rule (no `<script>`, no inline style), the CSP, the li
 ## Not done here
 
 - Lighthouse and the layout device matrix on the landings: not run in this container.
-- Store listings in fr-FR and nl-NL: only en-US has phone screenshots.
+- Lighthouse on the landing pages runs only in CI.

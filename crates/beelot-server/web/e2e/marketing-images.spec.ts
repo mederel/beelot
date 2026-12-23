@@ -25,6 +25,19 @@ const IMAGES: Record<string, [string, keyof typeof SHOW][]> = {
     ["auction", "auction"],
     ["review", "round-result"]
   ],
+  // The same four store screens in French and in Dutch, the app in that language (the fixture's language option).
+  "store-fr": [
+    ["home", "home"],
+    ["play", "mid-trick"],
+    ["auction", "auction"],
+    ["review", "round-result"]
+  ],
+  "store-nl": [
+    ["home", "home"],
+    ["play", "mid-trick"],
+    ["auction", "auction"],
+    ["review", "round-result"]
+  ],
   phone: [
     ["phone-home", "home"],
     ["phone-play", "mid-trick"],

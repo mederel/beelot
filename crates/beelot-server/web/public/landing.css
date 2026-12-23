@@ -145,3 +145,12 @@ footer a {
 section a {
   color: var(--honey-light);
 }
+
+/* Long words, such as a long name or a long translation, wrap rather than push the page wider than the screen (US-282). */
+h1,
+h2,
+p,
+li,
+a {
+  overflow-wrap: anywhere;
+}
