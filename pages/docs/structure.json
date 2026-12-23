@@ -1,0 +1,54 @@
+{
+  "groups": [
+    {
+      "title": "Get started",
+      "pages": [
+        { "file": "index.html", "label": "Overview" },
+        { "file": "install.html", "label": "Install" },
+        { "file": "configuration.html", "label": "Configuration" },
+        { "file": "https.html", "label": "HTTPS" }
+      ]
+    },
+    {
+      "title": "Operate",
+      "pages": [
+        { "file": "opentelemetry.html", "label": "OpenTelemetry" },
+        { "file": "openobserve.html", "label": "OpenObserve" },
+        { "file": "backup.html", "label": "Back up and restore" },
+        { "file": "release.html", "label": "Release build" }
+      ]
+    },
+    {
+      "title": "Games and rules",
+      "pages": [
+        { "file": "music.html", "label": "Table music" },
+        { "file": "bela.html", "label": "Bela" },
+        { "file": "bazar-blot.html", "label": "Bazar Blot" },
+        { "file": "bulgarian-belot.html", "label": "Bulgarian Belot" },
+        { "file": "klaberjass.html", "label": "Klaberjass" },
+        { "file": "klaverjas.html", "label": "Klaverjas" },
+        { "file": "pilotta.html", "label": "Pilotta" },
+        { "file": "schieber.html", "label": "Schieber" },
+        { "file": "coiffeur.html", "label": "Coiffeur" },
+        { "file": "differenzler.html", "label": "Differenzler" },
+        { "file": "moroccan-belote.html", "label": "Moroccan Belote" }
+      ]
+    },
+    {
+      "title": "Build and verify",
+      "pages": [
+        { "file": "android.html", "label": "The Android app" },
+        { "file": "develop.html", "label": "Develop and verify" },
+        { "file": "layout-tests.html", "label": "Layout tests" },
+        { "file": "debug-file.html", "label": "Game debug file" }
+      ]
+    },
+    {
+      "title": "Tools and benchmarks",
+      "pages": [
+        { "file": "arena.html", "label": "Bot arena" },
+        { "file": "benchmark.html", "label": "Solver benchmark" }
+      ]
+    }
+  ]
+}

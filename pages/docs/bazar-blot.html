@@ -7,6 +7,7 @@
 <meta name="description" content="How Bazar Blot, the Armenian Belote, is implemented and which rules it follows.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
       <li><a href="index.html">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
       <li><a href="openobserve.html">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html" aria-current="page">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html" aria-current="page">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,19 +60,35 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
-  <main id="main" class="doc-main">
+  </div>
+</nav><!--/docs:nav-->
+  <main id="main" class="doc">
+    <!--docs:crumbs--><nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="index.html">Docs</a></li>
+  <li>Games and rules</li>
+  <li aria-current="page">Bazar Blot</li>
+</ol></nav><!--/docs:crumbs-->
     <h1>Bazar Blot</h1>
     <p>Bazar Blot (&laquo;&#1330;&#1377;&#1382;&#1377;&#1408; &#1378;&#1388;&#1400;&#1407;&raquo;, US-216) is the Belote of Armenia, played by four in two teams. Armenian (<code>hy</code>) is a language
 of the interface with it. The design, with the sources of every rule, is in <code>docs/superpowers/specs/2026-11-27-bazar-blot-design.md</code>.</p>
-    <h2>The rules</h2>
+    <h2 id="the-rules">The rules</h2>
     <ul>
       <li>Eight cards are dealt to each player (3, 2, 3); there is no upturned card.</li>
       <li>The auction (the <em>bazar</em>) starts left of the dealer. Each player passes or bids a number of tens, 8 to 24, in a suit or in no trumps
@@ -73,19 +107,28 @@ A failed bid gives the bid, the deal and every declaration to the opponents; the
     <p>Armenian sources disagree on details, and the ones named in the story could not be fetched; these rules follow reblot.am, bazarblot.am and
 belote.club, and must be checked with an Armenian player before release. Not delivered yet: the Armenian privacy policy and invitation page (they
 stay in English), and the two- and three-player games.</p>
-    <h2>In the code</h2>
+    <h2 id="in-the-code">In the code</h2>
     <p><code>Variant::BazarBlot</code> (<code>BAZAR_BLOT</code> in JSON and in the database) reuses the Contr&eacute;e auction with bids in tens; contra is
 the coinche call and <code>CallType::Recontra</code> answers it. <code>board::BazarContract</code> holds the contract and <code>scoring::score_bazar_blot</code>
 the score in tens (<code>scoring::sai</code>). The bots bid their Contr&eacute;e estimate divided by ten, never kaput, say contra when they expect to defeat the
 bid and recontra when their estimate is well above it. Recorded deals are in <code>fixtures/deals-bazar-blot.jsonl</code> and are replayed by
 <code>crates/beelot-game/tests/bazar_blot.rs</code>; the arena plays it with <code>--variant bazar-blot</code>.</p>
-    <h2>The Armenian interface</h2>
+    <h2 id="the-armenian-interface">The Armenian interface</h2>
     <p><code>web/src/lib/i18n/hy.ts</code> translates every text in Eastern Armenian; the language is chosen in Settings (<code>&#1344;&#1377;&#1397;&#1381;&#1408;&#1381;&#1398;</code>).
 Geist and Bricolage have no Armenian letters, so both font stacks fall back to Noto Sans Armenian (SIL OFL, <code>@fontsource-variable/noto-sans-armenian</code>),
 served by the site and downloaded only for Armenian characters (its <code>unicode-range</code>). <code>tests/i18n/armenian.test.ts</code> fails when a
 character of <code>hy.ts</code> is in no declared font range. The worst-case layout checks run in Armenian, whose words are the longest of the languages,
 and the home screen is photographed in Armenian.</p>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><a class="pager-prev" href="bela.html"><span>Previous</span>Bela</a><a class="pager-next" href="bulgarian-belot.html"><span>Next</span>Bulgarian Belot</a></nav><!--/docs:pager-->
   </main>
+<!--docs:toc--><nav class="toc" aria-labelledby="toc-title">
+  <p id="toc-title">On this page</p>
+  <ul>
+    <li><a href="#the-rules">The rules</a></li>
+    <li><a href="#in-the-code">In the code</a></li>
+    <li><a href="#the-armenian-interface">The Armenian interface</a></li>
+  </ul>
+</nav><!--/docs:toc-->
 </div>
 <footer>
   <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>

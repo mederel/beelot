@@ -7,6 +7,7 @@
 <meta name="description" content="How Pilotta, the Cypriot Belote, and its Greek cousin Vida are implemented and which rules they follow.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
       <li><a href="index.html">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
       <li><a href="openobserve.html">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,20 +60,36 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
-  <main id="main" class="doc-main">
+  </div>
+</nav><!--/docs:nav-->
+  <main id="main" class="doc">
+    <!--docs:crumbs--><nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="index.html">Docs</a></li>
+  <li>Games and rules</li>
+  <li aria-current="page">Pilotta</li>
+</ol></nav><!--/docs:crumbs-->
     <h1>Pilotta</h1>
     <p>Pilotta (&laquo;&Pi;&iota;&lambda;&#972;&tau;&tau;&alpha;&raquo;, US-217) is the Belote of Cyprus, played by four in two teams; Vida (&laquo;&Beta;&#943;&delta;&alpha;&raquo;) is
 its Greek cousin, offered as the table's <em>Vida rules</em>. Greek (<code>el</code>) is a language of the interface with them. The design, with the
 sources of every rule, is in <code>docs/superpowers/specs/2026-11-28-pilotta-design.md</code>.</p>
-    <h2>The rules</h2>
+    <h2 id="the-rules">The rules</h2>
     <ul>
       <li>Eight cards are dealt to each player (3, 2, 3) before the auction; there is no upturned card. The cards and their points are Belote's.</li>
       <li>The auction starts after the dealer. Each player passes or bids a number of tens, 8 to 25, in a suit (no no-trumps, no all-trumps); each bid needs
@@ -77,7 +111,7 @@ declaration. When the defence takes every trick (reverse capot) it wins the matc
     <p>The rules follow pilotta.com.cy, the English and Greek Wikipedia and a Thessaloniki rule set, and must be checked with a Cypriot or Greek player
 before release. Not delivered yet: Vida's clockwise play, its &laquo;bid only&raquo; house rule, &laquo;open vida&raquo; and its match of two wins to
 3550 points; the hints and the analysis of a round; the Greek privacy policy and invitation page (they stay in English).</p>
-    <h2>In the code</h2>
+    <h2 id="in-the-code">In the code</h2>
     <p><code>Variant::Pilotta</code> (<code>PILOTTA</code> in JSON and in the database) and <code>PilottaRules</code> (<code>PILOTTA</code> or <code>VIDA</code>, a table
 setting like the Klaverjas rules) reuse the Contr&eacute;e auction with bids in tens: the double is the coinche call and <code>CallType::Recontra</code> climbs
 the ladder, counted by <code>doublings</code> in the auction and the round summary. <code>board::PilottaContract</code> holds the contract, played with the
@@ -85,13 +119,22 @@ Rotterdam trumping rule; <code>scoring::pilotta_tens</code> rounds and <code>sco
 lists the targets. The bots bid their Bazar Blot estimate over the four suits, double when the Contr&eacute;e coinche test holds and climb the ladder when
 their estimate is well above the bid. Recorded deals are in <code>fixtures/deals-pilotta.jsonl</code> and are replayed by
 <code>crates/beelot-game/tests/pilotta.rs</code>; the arena plays it with <code>--variant pilotta</code>.</p>
-    <h2>The Greek interface</h2>
+    <h2 id="the-greek-interface">The Greek interface</h2>
     <p><code>web/src/lib/i18n/el.ts</code> translates every text in monotonic Greek; the language is chosen in Settings (<code>&Rho;&upsilon;&theta;&mu;&#943;&sigma;&epsilon;&iota;&sigmaf;</code>).
 Geist and Bricolage have no Greek letters, so both font stacks fall back to the Greek subset of Noto Sans (SIL OFL, <code>@fontsource-variable/noto-sans</code>),
 served by the site and downloaded only for Greek characters (its <code>unicode-range</code>). <code>tests/i18n/greek.test.ts</code> fails when a
 character of <code>el.ts</code> is in no declared font range. The worst-case layout checks run in Greek, with a Pilotta auction at the Vida ladder's
 third step, the setup sheet with Pilotta chosen joins the key screens, and the home is photographed in Greek.</p>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><a class="pager-prev" href="klaverjas.html"><span>Previous</span>Klaverjas</a><a class="pager-next" href="schieber.html"><span>Next</span>Schieber</a></nav><!--/docs:pager-->
   </main>
+<!--docs:toc--><nav class="toc" aria-labelledby="toc-title">
+  <p id="toc-title">On this page</p>
+  <ul>
+    <li><a href="#the-rules">The rules</a></li>
+    <li><a href="#in-the-code">In the code</a></li>
+    <li><a href="#the-greek-interface">The Greek interface</a></li>
+  </ul>
+</nav><!--/docs:toc-->
 </div>
 <footer>
   <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>

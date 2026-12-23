@@ -7,6 +7,7 @@
 <meta name="description" content="How Differenzler, the individual Swiss Jass, is implemented and which rules it follows.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
       <li><a href="index.html">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
       <li><a href="openobserve.html">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,20 +60,36 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html" aria-current="page">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
-  <main id="main" class="doc-main">
+  </div>
+</nav><!--/docs:nav-->
+  <main id="main" class="doc">
+    <!--docs:crumbs--><nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="index.html">Docs</a></li>
+  <li>Games and rules</li>
+  <li aria-current="page">Differenzler</li>
+</ol></nav><!--/docs:crumbs-->
     <h1>Differenzler</h1>
     <p>Differenzler (US-222) is the individual Swiss Jass: each player predicts the card points they will take, and pays the difference between that
 prediction and what they took. It uses Schieber's cards and ranks. The design, with the source of every rule, is in
 <code>docs/superpowers/specs/2026-11-29-differenzler-design.md</code>.</p>
-    <h2>The rules</h2>
+    <h2 id="the-rules">The rules</h2>
     <ul>
       <li>Three or four players, each for themselves (four unless the table chooses three), with 36 cards: nine each for four, twelve each for three. The
 first dealer is drawn, then the deal passes to the next player.</li>
@@ -72,7 +106,7 @@ first after the last dealer.</li>
 which every variant uses. A match is saved in a signed-in player's history with each player's points and place; it is never rated. Not delivered: Pagat's
 variants (hidden predictions, the bonus for an exact one, St&ouml;ck, the dealer's deduction), hints, the round review and a Challenging bot of its
 own (Challenging plays as the rule-based bot).</p>
-    <h2>In the code</h2>
+    <h2 id="in-the-code">In the code</h2>
     <p><code>Variant::Differenzler</code> (<code>DIFFERENZLER</code> in JSON and in the database) is a Jass variant (<code>Variant::is_jass</code>) whose
 seat count is a table setting (<code>differenzlerPlayers</code>, 3 or 4). <code>beelot_game::differenzler</code> holds a deal's record
 (<code>DifferenzlerRound</code>, in <code>RoundSummary.differenzler</code>) and the places (<code>standings</code>). The prediction is
@@ -82,12 +116,21 @@ in <code>match_seat</code> and each deal's predictions and points in <code>match
 (<code>bot/differenzler.rs</code>) estimates what its hand will take, then wins tricks while short of its prediction and ducks once it has enough.
 Recorded deals are in <code>fixtures/deals-differenzler.jsonl</code>; the arena plays it with <code>--variant differenzler</code> and compares mean
 penalties with a bot that predicts an equal share and plays at random.</p>
-    <h2>The page</h2>
+    <h2 id="the-page">The page</h2>
     <p>The setup offers three or four players. The prediction panel keeps the hand and the trump card in view; the number is typed or stepped by one or
 ten. During play each seat shows its points taken and predicted, and the header each player's total, the deal of twelve and the trump suit. Each deal and
 the match end list every player's prediction, points, penalty and total. The texts are in every language of the interface; they still need a native
 speaker's review.</p>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><a class="pager-prev" href="coiffeur.html"><span>Previous</span>Coiffeur</a><a class="pager-next" href="moroccan-belote.html"><span>Next</span>Moroccan Belote</a></nav><!--/docs:pager-->
   </main>
+<!--docs:toc--><nav class="toc" aria-labelledby="toc-title">
+  <p id="toc-title">On this page</p>
+  <ul>
+    <li><a href="#the-rules">The rules</a></li>
+    <li><a href="#in-the-code">In the code</a></li>
+    <li><a href="#the-page">The page</a></li>
+  </ul>
+</nav><!--/docs:toc-->
 </div>
 <footer>
   <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
