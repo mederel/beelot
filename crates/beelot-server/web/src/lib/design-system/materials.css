@@ -13,3 +13,23 @@
   --clay: #c0432f;
   --clay-edge: #83291c;
 }
+
+/* The Hive expression (US-279): Neon, Ruby and Gold share its materials. Primary honey glows, card stock is lavender glass
+   by day and indigo glass by night, and the corners are 20-26px. Button.svelte reads these through --btn-radius. */
+:root[data-theme="midnight"],
+:root[data-theme="ruby"],
+:root[data-theme="gilded"] {
+  --btn-radius: 1.5rem;
+  --primary-top: #ffe9a6;
+  --primary-mid: #ffc22e;
+  --primary-bottom: #ff9f1c;
+  --primary-edge: #b46f0a;
+  --primary-glow: 0 0 26px -4px rgb(255 194 46 / 0.8);
+  --stock-top: rgb(255 255 255 / 0.07);
+  --stock-bottom: rgb(255 255 255 / 0.05);
+  --stock-edge: rgb(139 108 255 / 0.45);
+  --hive-spring: 300ms;
+  --deal-time: 340ms;
+  --deal-card: #8b6cff;
+  --deal-edge: #1e1a3c;
+}

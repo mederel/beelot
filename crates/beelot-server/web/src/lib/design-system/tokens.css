@@ -317,15 +317,15 @@
   --table-accent: #f2c66d;
 }
 [data-theme="midnight"] {
-  --felt-a: #0c1a33;
-  --felt-b: #04060f;
+  --felt-a: #1e1a3c;
+  --felt-b: #0c0a1f;
   --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M40 0H0v40' fill='none' stroke='%2322e5ff' stroke-opacity='.06'/%3E%3C/svg%3E");
-  --ring: #22e5ff;
-  --ring-soft: rgb(34 229 255 / 0.16);
-  --back-a: #3b0a5c;
-  --back-b: #10031c;
-  --back-line: rgb(255 77 196 / 0.6);
-  --table-accent: #22e5ff;
+  --ring: #8b6cff;
+  --ring-soft: rgb(139 108 255 / 0.18);
+  --back-a: #2a1f5e;
+  --back-b: #0c0a1f;
+  --back-line: rgb(255 194 46 / 0.55);
+  --table-accent: #ffc22e;
 }
 [data-theme="sunset"] {
   --felt-a: #7b2e63;
@@ -350,26 +350,26 @@
   --table-accent: #e7b355;
 }
 [data-theme="ruby"] {
-  --felt-a: #6e0f2a;
-  --felt-b: #2a030f;
+  --felt-a: #3a1a4a;
+  --felt-b: #180a26;
   --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='none' stroke='%23ffc0cb' stroke-opacity='.06'/%3E%3C/svg%3E");
-  --ring: #f4b6a8;
-  --ring-soft: rgb(244 182 168 / 0.18);
-  --back-a: #a3173d;
-  --back-b: #4a0618;
-  --back-line: rgb(244 182 168 / 0.65);
-  --table-accent: #f4b6a8;
+  --ring: #ff5c7a;
+  --ring-soft: rgb(255 92 122 / 0.18);
+  --back-a: #5a1a5c;
+  --back-b: #1a0a24;
+  --back-line: rgb(255 92 122 / 0.6);
+  --table-accent: #ff5c7a;
 }
 [data-theme="gilded"] {
-  --felt-a: #1c1a16;
-  --felt-b: #050504;
+  --felt-a: #1e1a3c;
+  --felt-b: #0a0818;
   --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M18 0v36M0 18h36M0 0l36 36M36 0L0 36' stroke='%23d4af37' stroke-opacity='.05'/%3E%3C/svg%3E");
-  --ring: #d4af37;
-  --ring-soft: rgb(212 175 55 / 0.2);
-  --back-a: #1a1712;
-  --back-b: #000;
-  --back-line: rgb(212 175 55 / 0.75);
-  --table-accent: #e8c96a;
+  --ring: #ffc22e;
+  --ring-soft: rgb(255 194 46 / 0.2);
+  --back-a: #2a2052;
+  --back-b: #0a0818;
+  --back-line: rgb(255 194 46 / 0.75);
+  --table-accent: #ffc22e;
 }
 
 /* Club Honey's own felt, darker by night. */
@@ -412,3 +412,75 @@
 :root[data-scheme="light"][data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
 :root[data-scheme="light"][data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
 :root[data-scheme="light"][data-theme="gilded"] { --felt-a: #24221d; --felt-b: #070705; }
+/* ---------------------------------------------------------------- the Hive themes by day (US-279): lavender glass for Neon,
+   Ruby and Gold. The table felt stays dark, so these never reach a table. Night is the indigo of the defaults above. */
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="midnight"], [data-theme="ruby"], [data-theme="gilded"]):not([data-scheme]):not([data-view="table"]) {
+    color-scheme: light;
+    --color-night-950: #ece8fb;
+    --color-night-900: #f6f3ff;
+    --color-night-850: #f3f0ff;
+    --color-night-800: #ffffff;
+    --color-night-700: #ece6ff;
+    --color-night-600: #ddd5fb;
+    --color-night-500: #c4b8f2;
+    --color-ink: #1c1640;
+    --color-muted: #4b4478;
+    --color-faint: #5a5490;
+    --tint: 28 22 64;
+    --surface-sheet-top: #ffffff;
+    --surface-sheet-bottom: #f6f3ff;
+    --surface-nav-top: 255 255 255;
+    --surface-nav-bottom: 240 236 255;
+    --surface-rail-bottom: 232 226 252;
+    --field-rgb: 255 255 255;
+    --focus-ring: #1c1640;
+    --mark-a: #4a2fbf;
+    --mark-b: #5a3ad0;
+    --mark-c: #6d4dff;
+    --stock-top: #ffffff;
+    --stock-bottom: #f1edff;
+    --stock-edge: #d6ccff;
+    --text-honey-pale: #5c3a00;
+    --text-honey-soft: #5c3a00;
+    --text-honey: #6b4400;
+    --text-violet-soft: #3d2a9e;
+    --text-violet: #4a2fbf;
+    --text-mint: #07573f;
+    --text-coral: #9a0f27;
+  }
+}
+:root[data-scheme="light"]:is([data-theme="midnight"], [data-theme="ruby"], [data-theme="gilded"]):not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #ece8fb;
+  --color-night-900: #f6f3ff;
+  --color-night-850: #f3f0ff;
+  --color-night-800: #ffffff;
+  --color-night-700: #ece6ff;
+  --color-night-600: #ddd5fb;
+  --color-night-500: #c4b8f2;
+  --color-ink: #1c1640;
+  --color-muted: #4b4478;
+  --color-faint: #5a5490;
+  --tint: 28 22 64;
+  --surface-sheet-top: #ffffff;
+  --surface-sheet-bottom: #f6f3ff;
+  --surface-nav-top: 255 255 255;
+  --surface-nav-bottom: 240 236 255;
+  --surface-rail-bottom: 232 226 252;
+  --field-rgb: 255 255 255;
+  --focus-ring: #1c1640;
+  --mark-a: #4a2fbf;
+  --mark-b: #5a3ad0;
+  --mark-c: #6d4dff;
+  --stock-top: #ffffff;
+  --stock-bottom: #f1edff;
+  --stock-edge: #d6ccff;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #3d2a9e;
+  --text-violet: #4a2fbf;
+  --text-mint: #07573f;
+  --text-coral: #9a0f27;
+}

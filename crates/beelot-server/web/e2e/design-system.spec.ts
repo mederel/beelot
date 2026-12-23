@@ -6,11 +6,11 @@ import { serveApi } from "./mock";
 const THEMES = {
   comic: { night: ["#0b352c", "#f2b84b", "#12604f"], day: ["#0e4f41", "#f2b84b", "#12604f"] },
   "classic-green": { night: ["#13704f", "#e3b45c", "#8a1c2c"], day: ["#157b57", "#e3b45c", "#8a1c2c"] },
-  midnight: { night: ["#0c1a33", "#22e5ff", "#3b0a5c"], day: ["#102242", "#22e5ff", "#3b0a5c"] },
+  midnight: { night: ["#1e1a3c", "#8b6cff", "#2a1f5e"], day: ["#102242", "#8b6cff", "#2a1f5e"] },
   sunset: { night: ["#7b2e63", "#ff9a6b", "#ff7a59"], day: ["#a03c81", "#ff9a6b", "#ff7a59"] },
   forest: { night: ["#2b4a2a", "#e7b355", "#3f6b2f"], day: ["#386037", "#e7b355", "#3f6b2f"] },
-  ruby: { night: ["#6e0f2a", "#f4b6a8", "#a3173d"], day: ["#8f1437", "#f4b6a8", "#a3173d"] },
-  gilded: { night: ["#1c1a16", "#d4af37", "#1a1712"], day: ["#24221d", "#d4af37", "#1a1712"] }
+  ruby: { night: ["#3a1a4a", "#ff5c7a", "#5a1a5c"], day: ["#8f1437", "#ff5c7a", "#5a1a5c"] },
+  gilded: { night: ["#1e1a3c", "#ffc22e", "#2a2052"], day: ["#24221d", "#ffc22e", "#2a2052"] }
 };
 
 for (const [theme, schemes] of Object.entries(THEMES)) {
