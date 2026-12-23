@@ -121,7 +121,9 @@ export function burst(kind: BurstKind, x = window.innerWidth / 2, y = window.inn
       size: shape === "spark" ? 2 + Math.random() * 2.5 : 4 + Math.random() * 5,
       rotation: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 0.3,
-      colour: (kind === "sparks" || kind === "stars" ? sparkPalette() : COLOURS)[Math.floor(Math.random() * (kind === "sparks" || kind === "stars" ? sparkPalette().length : COLOURS.length))],
+      colour: (kind === "sparks" || kind === "stars" ? sparkPalette() : COLOURS)[
+        Math.floor(Math.random() * (kind === "sparks" || kind === "stars" ? sparkPalette().length : COLOURS.length))
+      ],
       shape,
       life: 0,
       max: 70 + Math.random() * 60

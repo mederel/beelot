@@ -14,7 +14,7 @@ function systemAsks(reduces: boolean) {
     addListener() {},
     removeListener() {},
     onchange: null,
-    dispatchEvent: () => false,
+    dispatchEvent: () => false
   }));
 }
 

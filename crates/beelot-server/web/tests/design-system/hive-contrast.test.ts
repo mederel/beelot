@@ -10,7 +10,7 @@ const button = readFileSync(resolve(root, "ui/Button.svelte"), "utf8");
 const HIVE: Record<string, { felt: string; ink: string }> = {
   midnight: { felt: "#1e1a3c", ink: "#f6f3ff" },
   ruby: { felt: "#3a1a4a", ink: "#f6f3ff" },
-  gilded: { felt: "#1e1a3c", ink: "#f6f3ff" },
+  gilded: { felt: "#1e1a3c", ink: "#f6f3ff" }
 };
 
 function luminance(hex: string): number {
