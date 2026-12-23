@@ -18,6 +18,12 @@ interface Particle {
 
 const COLOURS = ["#ffc22e", "#ffe08a", "#ff9f1c", "#a48bff", "#4ff0bd", "#ff8098", "#ffffff"];
 const HONEY = ["#ffc22e", "#ffe08a", "#ff9f1c", "#fff0c2"];
+// The Hive themes (US-279) add the violet of their glass to the honey sparks.
+const HIVE_THEMES = ["midnight", "ruby", "gilded"];
+const HIVE_SPARKS = [...HONEY, "#8b6cff", "#c7b8ff"];
+function sparkPalette(): string[] {
+  return HIVE_THEMES.includes(document.documentElement.dataset.theme ?? "") ? HIVE_SPARKS : HONEY;
+}
 
 let canvas: HTMLCanvasElement | null = null;
 let particles: Particle[] = [];
@@ -115,7 +121,7 @@ export function burst(kind: BurstKind, x = window.innerWidth / 2, y = window.inn
       size: shape === "spark" ? 2 + Math.random() * 2.5 : 4 + Math.random() * 5,
       rotation: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 0.3,
-      colour: (kind === "sparks" || kind === "stars" ? HONEY : COLOURS)[Math.floor(Math.random() * (kind === "sparks" || kind === "stars" ? HONEY.length : COLOURS.length))],
+      colour: (kind === "sparks" || kind === "stars" ? sparkPalette() : COLOURS)[Math.floor(Math.random() * (kind === "sparks" || kind === "stars" ? sparkPalette().length : COLOURS.length))],
       shape,
       life: 0,
       max: 70 + Math.random() * 60
