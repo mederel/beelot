@@ -63,7 +63,7 @@ export const UNLOCKED_KEY = KEYS.unlockedThemes;
 // The names the redesign gives the themes (US-198); the keys stay, so stored choices, unlocks and music still match.
 export const THEME_NAMES: Record<string, string> = {
   comic: "Club Honey",
-  "classic-green": "Club",
+  "classic-green": "Club Green",
   midnight: "Neon",
   sunset: "Dusk",
   forest: "Grove",

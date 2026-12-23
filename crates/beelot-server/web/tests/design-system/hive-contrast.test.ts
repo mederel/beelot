@@ -31,6 +31,23 @@ describe("Hive contrast and motion (US-279)", () => {
     });
   }
 
+  // US-279 and the remake: each Hive key has its own Day felt, lighter than its Night felt in both colours (US-279).
+  const HIVE_DAY: Record<string, [string, string]> = {
+    midnight: ["#102242", "#0a1029"],
+    ruby: ["#8f1437", "#370414"],
+    gilded: ["#24221d", "#0f0f0b"]
+  };
+  const NIGHT_FELT: Record<string, [string, string]> = {
+    midnight: ["#1e1a3c", "#0c0a1f"],
+    ruby: ["#3a1a4a", "#180a26"],
+    gilded: ["#1e1a3c", "#0a0818"]
+  };
+  for (const key of Object.keys(HIVE_DAY)) {
+    test(`${key}: the Day felt is lighter than the Night felt in both colours`, () => {
+      HIVE_DAY[key].forEach((day, index) => expect(luminance(day)).toBeGreaterThan(luminance(NIGHT_FELT[key][index])));
+    });
+  }
+
   test("the dealt cards animate only with full effects", () => {
     expect(button).toContain(':global([data-effects="full"]) .deal i');
     expect(button).toMatch(/animation: dealt var\(--deal-time/);

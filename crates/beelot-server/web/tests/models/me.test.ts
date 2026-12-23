@@ -23,10 +23,10 @@ test("the families are Club, Hive and Café, in that order", () => {
   assert.deepEqual(themesByFamily()[0].themes, ["comic", "classic-green"]);
 });
 
-test("only Club Honey has a Day version for now", () => {
-  assert.deepEqual(DAY_NIGHT_THEMES, ["comic"]);
-  assert.equal(hasDayNight("comic"), true);
-  for (const theme of ALL_THEMES.filter((theme) => theme !== "comic")) assert.equal(hasDayNight(theme), false);
+test("every theme has a Day version and a Night one", () => {
+  assert.equal(ALL_THEMES.length, 7);
+  assert.deepEqual(DAY_NIGHT_THEMES, ALL_THEMES);
+  for (const theme of ALL_THEMES) assert.equal(hasDayNight(theme), true);
 });
 
 test("the export keeps the file name the server gives", () => {
