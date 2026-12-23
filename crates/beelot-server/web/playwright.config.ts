@@ -37,6 +37,7 @@ export default defineConfig({
     // The accessibility checks (US-207) run on the four sizes that say so, and the layout shift of the table (US-208) on two.
     testIgnore: [
       /screenshots\.spec/,
+      /marketing-images\.spec/,
       ...(device.longRound || device.only ? [] : [/solo-round\.spec/]),
       ...(device.accessibility ? [] : [/accessibility\.spec/]),
       ...(device.layoutShift ? [] : [/layout-shift\.spec/])

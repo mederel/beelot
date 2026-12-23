@@ -27,7 +27,7 @@ Unchanged: the scriptless rule (no `<script>`, no inline style), the CSP, the li
 
 ## Decisions
 
-- The landing CSS stays Honey Night, not the Club palette. The Club colours come from US-281 (#750), which is not merged yet. Once it is, the marketing pages can take them in a follow-up. This story does not change the palette.
+- The marketing pages take the Club tokens of US-281 (#750): paper `#f5f0e6`, club green `#0e4f41`, honey `#f2b84b`, ink `#17231f`. The landings and the Pages site use them, and their `theme-color` is club green, as in the app's manifest. The app's own screens already show the Club look.
 - No new tracking, no new cookie, no third party. The footer links are plain GitHub links.
 - The game list is a static list, not a choice that changes the deal. The deal stays with `/play/bot?lang=…`.
 
@@ -37,7 +37,12 @@ Unchanged: the scriptless rule (no `<script>`, no inline style), the CSP, the li
 - The existing tests (hreflang completeness and reciprocity, sitemap, robots, CSP, play link) keep passing.
 - `frontend-tests/site.test.cjs` keeps passing: the new Pages links use targets it already allows.
 
+## Images
+
+- The Pages images (`docs/images/*.webp`) and the Google Play phone screenshots (`android/store/en-US/images/phoneScreenshots`, 1080×1920) are photographed from the built frontend by `e2e/marketing-images.spec.ts` with `playwright.marketing.config.ts`. Run `npx vite preview --port 4173` in `crates/beelot-server/web` after `npm run build`, then `BEELOT_MARKETING_OUT=/tmp/marketing npx playwright test -c playwright.marketing.config.ts`. The WebP files are made from the PNGs (desktop 1280×800, phones 600 wide) and the store PNGs are copied as they are.
+- The screenshots use the recorded snapshots of the e2e suite (no server needed), not the pinned test baselines, so they are not compared in CI.
+
 ## Not done here
 
-- Screenshots for the store and the marketing pages from the real app: they need the CI screenshot artifacts, which this container can download only for the hosts the network policy allows.
 - Lighthouse and the layout device matrix on the landings: not run in this container.
+- Store listings in fr-FR and nl-NL: only en-US has phone screenshots.

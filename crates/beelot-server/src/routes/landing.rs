@@ -514,7 +514,7 @@ fn page(landing: &Landing, public_url: &str) -> String {
          <meta name=\"twitter:description\" content=\"{description}\">\n    \
          <link rel=\"icon\" href=\"/favicon.svg\" type=\"image/svg+xml\">\n    \
          <link rel=\"stylesheet\" href=\"/landing.css\">\n    \
-         <meta name=\"theme-color\" content=\"#0b0a14\">\n    \
+         <meta name=\"theme-color\" content=\"#0e4f41\">\n    \
          <meta name=\"color-scheme\" content=\"dark\">\n</head>\n<body>\n<main>\n    \
          <img class=\"logo\" src=\"/favicon.svg\" alt=\"\" width=\"72\" height=\"72\">\n    \
          <p class=\"brand\">Beelot</p>\n    <h1>{heading}</h1>\n    <p class=\"intro\">{intro}</p>\n    \
