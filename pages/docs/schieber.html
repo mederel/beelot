@@ -7,6 +7,7 @@
 <meta name="description" content="How Schieber, the Swiss Jass, is implemented, which rules it follows, and the German and Italian interfaces.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
       <li><a href="index.html">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
       <li><a href="openobserve.html">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,20 +60,36 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
-  <main id="main" class="doc-main">
+  </div>
+</nav><!--/docs:nav-->
+  <main id="main" class="doc">
+    <!--docs:crumbs--><nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="index.html">Docs</a></li>
+  <li>Games and rules</li>
+  <li aria-current="page">Schieber</li>
+</ol></nav><!--/docs:crumbs-->
     <h1>Schieber</h1>
     <p>Schieber (US-220) is the Swiss Jass, played by four in two teams with a 36-card deck. It is Beelot's first Jass game: the cards run from 6 to
 the ace, the 10 ranks below the queen, and there is no auction. German (<code>de</code>, as written in Switzerland) and Italian (<code>it</code>) are
 languages of the interface with it. The design, with the source of every rule, is in <code>docs/superpowers/specs/2026-11-29-schieber-design.md</code>.</p>
-    <h2>The rules</h2>
+    <h2 id="the-rules">The rules</h2>
     <ul>
       <li>Nine cards are dealt to each player, three at a time. In the first deal the holder of the 7 of clubs (the 7 of roses) is forehand; later, the player
 after the dealer is. Forehand always leads the first trick.</li>
@@ -76,7 +110,7 @@ deal, St&ouml;ck counts first, then Weis, then the tricks.</li>
     <p>The rules follow Pagat's Schieber and Swiss Jass pages. Not delivered yet: claiming mid-deal, pushing back (<em>Zur&uuml;ckschieben</em>), the large
 Weis, four nines, the Undenufe ace and six swap and the anticlockwise play; the hints, the analysis of a round and a Challenging bot of its own
 (the solver counts 32 cards, so both bot levels play the same heuristic); Slalom, Gusti, Mis&egrave;re and Differenzler (<a href="coiffeur.html">Coiffeur</a> has a page of its own).</p>
-    <h2>In the code</h2>
+    <h2 id="in-the-code">In the code</h2>
     <p><code>Variant::Schieber</code> (<code>SCHIEBER</code> in JSON and in the database) is dealt from the 36-card deck (<code>DeckKind::Jass</code>, with
 <code>Rank::Six</code>) and played by <code>beelot_game::jass</code>, which holds the card order, the points and the play rules. <code>Trump::BottomUp</code> is
 Undenufe; Obenabe is <code>Trump::NoTrumps</code>. <code>SchieberRules</code> (<code>{ multipliers }</code>, a table setting like the Klaverjas rules) picks the
@@ -85,16 +119,26 @@ targets (<code>match_score::targets_for</code>). The choice is <code>AuctionDeci
 (<code>bot/schieber.rs</code>) estimate each of the six modes, weigh the margin by its multiplier and push when nothing is worth enough. Recorded deals are
 in <code>fixtures/deals-schieber.jsonl</code> and are replayed by <code>crates/beelot-game/tests/schieber.rs</code>; the arena plays it with
 <code>--variant schieber</code>.</p>
-    <h2>Swiss cards</h2>
+    <h2 id="swiss-cards">Swiss cards</h2>
     <p>In Settings, &laquo;Card suits&raquo; shows the cards with the French suits, the Belgian or Spanish ones, or the Swiss ones: bells for hearts, shields for diamonds,
 acorns for spades and roses for clubs, with the Under, Ober and Banner where the jack, queen and 10 stand. The choice is kept in the browser
 (<code>beelot.card-faces</code>) and with the account of a signed-in player; the Swiss suits never apply to a Belote game, which then shows the French ones.</p>
-    <h2>The German and Italian interfaces</h2>
+    <h2 id="the-german-and-italian-interfaces">The German and Italian interfaces</h2>
     <p><code>web/src/lib/i18n/de.ts</code> and <code>it.ts</code> translate every text and server message. The German has no sharp s and uses the words of the
 Swiss tables (Trumpf, Stich, schieben, Weis, St&ouml;ck, Match); the Italian keeps the Swiss names of the Jass terms. <code>tests/i18n/german.test.ts</code>
 and <code>italian.test.ts</code> check that every text exists, the spelling and the card names. The worst-case layout checks run in both, and a
 Schieber trick with Swiss cards is photographed in German. Both translations still need a native speaker's review.</p>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><a class="pager-prev" href="pilotta.html"><span>Previous</span>Pilotta</a><a class="pager-next" href="coiffeur.html"><span>Next</span>Coiffeur</a></nav><!--/docs:pager-->
   </main>
+<!--docs:toc--><nav class="toc" aria-labelledby="toc-title">
+  <p id="toc-title">On this page</p>
+  <ul>
+    <li><a href="#the-rules">The rules</a></li>
+    <li><a href="#in-the-code">In the code</a></li>
+    <li><a href="#swiss-cards">Swiss cards</a></li>
+    <li><a href="#the-german-and-italian-interfaces">The German and Italian interfaces</a></li>
+  </ul>
+</nav><!--/docs:toc-->
 </div>
 <footer>
   <div class="wrap"><a href="../">Beelot</a> is free software, AGPL-3.0-or-later. These pages are served by GitHub Pages next to the apt and dnf repositories.</div>
