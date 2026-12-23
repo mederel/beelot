@@ -899,6 +899,7 @@ export const hy: Dictionary = {
   "Night": "Գիշեր",
   "Dealing": "Խաղաքարտերը բաժանվում են",
   "Club Green": "Ակումբ",
+  "Club": "Ակումբ",
   "Neon": "Նեոն",
   "Dusk": "Մթնշաղ",
   "Grove": "Պուրակ",
@@ -1199,7 +1200,15 @@ export const hy: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Differenzler-ը երբեք չի գնահատվում. վարկանիշային աղյուսակ չունի։",
   "Replay": "Դիտել կրկին",
   "The cards of this round are no longer kept.": "Այս բաժանման խաղաթղթերն այլևս չեն պահվում։",
-  "Loading the round.": "Բաժանումը բեռնվում է։"
+  "Loading the round.": "Բաժանումը բեռնվում է։",
+  // Me and Privacy (US-277)
+  "About": "Մասին",
+  "Version": "Տարբերակ",
+  "Effective date: {0}": "Ուժի մեջ մտնելու ամսաթիվ՝ {0}",
+  "Shown in English until it is reviewed in your language.": "Ցուցադրվում է անգլերեն, մինչև այն չստուգվի ձեր լեզվով։",
+  "Download or delete your data": "Ներբեռնել կամ ջնջել ձեր տվյալները",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

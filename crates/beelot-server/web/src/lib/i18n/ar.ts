@@ -927,6 +927,7 @@ export const ar: Dictionary = {
   "Night": "ليلي",
   "Dealing": "جارٍ توزيع الأوراق",
   "Club Green": "النادي",
+  "Club": "النادي",
   "Neon": "النيون",
   "Dusk": "العتمة",
   "Grove": "البستان",
@@ -1226,7 +1227,15 @@ export const ar: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "لا يُحتسب Differenzler في التصنيف أبدًا، فلا ترتيب له.",
   "Replay": "إعادة العرض",
   "The cards of this round are no longer kept.": "لم تعد أوراق هذه الجولة محفوظة.",
-  "Loading the round.": "جارٍ تحميل الجولة."
+  "Loading the round.": "جارٍ تحميل الجولة.",
+  // Me and Privacy (US-277)
+  "About": "حول",
+  "Version": "الإصدار",
+  "Effective date: {0}": "تاريخ السريان: {0}",
+  "Shown in English until it is reviewed in your language.": "يُعرض بالإنجليزية إلى أن تتم مراجعته بلغتك.",
+  "Download or delete your data": "تنزيل بياناتك أو حذفها",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.

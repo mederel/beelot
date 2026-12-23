@@ -941,6 +941,7 @@ export const nl: Dictionary = {
   "Night": "Nacht",
   "Dealing": "Kaarten worden gedeeld",
   "Club Green": "Club Green",
+  "Club": "Club",
   "Neon": "Neon",
   "Dusk": "Schemering",
   "Grove": "Woud",
@@ -1239,7 +1240,15 @@ export const nl: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Differenzler telt nooit voor de rating: er is geen klassement.",
   "Replay": "Terugkijken",
   "The cards of this round are no longer kept.": "De kaarten van deze deling worden niet meer bewaard.",
-  "Loading the round.": "De deling wordt geladen."
+  "Loading the round.": "De deling wordt geladen.",
+  // Me and Privacy (US-277)
+  "About": "Over",
+  "Version": "Versie",
+  "Effective date: {0}": "Ingangsdatum: {0}",
+  "Shown in English until it is reviewed in your language.": "In het Engels getoond tot het in jouw taal is nagekeken.",
+  "Download or delete your data": "Je gegevens downloaden of verwijderen",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
