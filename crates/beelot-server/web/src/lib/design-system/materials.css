@@ -33,3 +33,33 @@
   --deal-card: #8b6cff;
   --deal-edge: #1e1a3c;
 }
+
+/* The Café expression (US-280): Dusk and Grove share it. The primary is burgundy lacquer with no sheen and no glow, the
+   corners are 6-10px, and the fade and the deal run in 150-160ms with no bounce. Card stock is cream by day, warm glass by night. */
+:root[data-theme="sunset"],
+:root[data-theme="forest"] {
+  --btn-radius: 0.5rem;
+  --primary-top: #8f3a4e;
+  --primary-mid: #7a2638;
+  --primary-bottom: #641e2d;
+  --primary-edge: #3e1019;
+  --primary-glow: 0 0 0 0 transparent;
+  --stock-top: rgb(255 255 255 / 0.06);
+  --stock-bottom: rgb(255 255 255 / 0.04);
+  --stock-edge: rgb(0 0 0 / 0.4);
+  --deal-time: 160ms;
+  --deal-card: #f2e8d5;
+  --deal-edge: #302521;
+}
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="sunset"], [data-theme="forest"]):not([data-scheme]) {
+    --stock-top: #fbf6ec;
+    --stock-bottom: #f4ecdc;
+    --stock-edge: #d6c6a6;
+  }
+}
+:root[data-scheme="light"]:is([data-theme="sunset"], [data-theme="forest"]) {
+  --stock-top: #fbf6ec;
+  --stock-bottom: #f4ecdc;
+  --stock-edge: #d6c6a6;
+}

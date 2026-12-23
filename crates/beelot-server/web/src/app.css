@@ -154,7 +154,7 @@
     animation: aurora 24s ease-in-out infinite;
   }
   h1, h2, h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     letter-spacing: -0.02em;
     text-wrap: balance;
   }
@@ -292,7 +292,7 @@
     }
   }
   .page-title {
-    font-family: var(--font-display);
+    font-family: var(--font-heading);
     font-size: clamp(2rem, 6vw, 3.25rem);
     font-weight: 750;
     line-height: 1;

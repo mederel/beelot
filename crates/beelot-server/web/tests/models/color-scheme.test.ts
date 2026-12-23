@@ -108,8 +108,8 @@ test("every theme's Day felt keeps card faces readable", () => {
     comic: ["#0e4f41", "#072a22"],
     "classic-green": ["#157b57", "#073829"],
     midnight: ["#102242", "#0a1029"],
-    sunset: ["#a03c81", "#37144b"],
-    forest: ["#386037", "#142415"],
+    sunset: ["#8a3a4c", "#4f1d2a"],
+    forest: ["#3f6b52", "#1e3d2b"],
     ruby: ["#8f1437", "#370414"],
     gilded: ["#24221d", "#0f0f0b"]
   };

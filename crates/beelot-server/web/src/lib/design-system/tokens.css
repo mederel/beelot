@@ -4,6 +4,8 @@
 @theme {
   --font-sans: "Geist", "Noto Sans Armenian", "Noto Sans Greek", "Noto Sans Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Bricolage", "Geist", "Noto Sans Armenian", "Noto Sans Greek", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  /* Headings only; a Café theme sets it to Fraunces (US-280). */
+  --font-heading: var(--font-display);
 
   --color-night-950: #07060f;
   --color-night-900: #0b0a14;
@@ -328,26 +330,28 @@
   --table-accent: #ffc22e;
 }
 [data-theme="sunset"] {
-  --felt-a: #7b2e63;
-  --felt-b: #2a0f3a;
-  --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 23h48' stroke='%23ffb38a' stroke-opacity='.08'/%3E%3C/svg%3E");
-  --ring: #ff9a6b;
-  --ring-soft: rgb(255 154 107 / 0.2);
-  --back-a: #ff7a59;
-  --back-b: #8f2a6e;
-  --back-line: rgb(255 240 210 / 0.6);
-  --table-accent: #ffb38a;
+  /* Café Dusk (US-280): burgundy felt, cream-rose ring, burgundy card back. */
+  --felt-a: #4a1a26;
+  --felt-b: #1f0a10;
+  --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24'%3E%3Cpath d='M0 23h48' stroke='%23f2e8d5' stroke-opacity='.07'/%3E%3C/svg%3E");
+  --ring: #e0a58c;
+  --ring-soft: rgb(224 165 140 / 0.2);
+  --back-a: #7a2638;
+  --back-b: #3a1019;
+  --back-line: rgb(242 232 213 / 0.6);
+  --table-accent: #e9c7b6;
 }
 [data-theme="forest"] {
-  --felt-a: #2b4a2a;
-  --felt-b: #0f1c10;
-  --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3c4 5 4 11 0 16-4-5-4-11 0-16z' fill='%23c8e6a0' fill-opacity='.05'/%3E%3C/svg%3E");
-  --ring: #e7b355;
-  --ring-soft: rgb(231 179 85 / 0.18);
-  --back-a: #3f6b2f;
-  --back-b: #17280f;
-  --back-line: rgb(231 179 85 / 0.6);
-  --table-accent: #e7b355;
+  /* Café Grove (US-280): forest felt, cream ring, forest card back. */
+  --felt-a: #244d3a;
+  --felt-b: #0f2419;
+  --felt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3c4 5 4 11 0 16-4-5-4-11 0-16z' fill='%23f2e8d5' fill-opacity='.05'/%3E%3C/svg%3E");
+  --ring: #f2e8d5;
+  --ring-soft: rgb(242 232 213 / 0.18);
+  --back-a: #2f5f46;
+  --back-b: #0f2419;
+  --back-line: rgb(242 232 213 / 0.55);
+  --table-accent: #f2e8d5;
 }
 [data-theme="ruby"] {
   --felt-a: #3a1a4a;
@@ -401,15 +405,15 @@
 @media (prefers-color-scheme: light) {
   :root:not([data-scheme])[data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
   :root:not([data-scheme])[data-theme="midnight"] { --felt-a: #102242; --felt-b: #0a1029; }
-  :root:not([data-scheme])[data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
-  :root:not([data-scheme])[data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
+  :root:not([data-scheme])[data-theme="sunset"] { --felt-a: #8a3a4c; --felt-b: #4f1d2a; }
+  :root:not([data-scheme])[data-theme="forest"] { --felt-a: #3f6b52; --felt-b: #1e3d2b; }
   :root:not([data-scheme])[data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
   :root:not([data-scheme])[data-theme="gilded"] { --felt-a: #24221d; --felt-b: #0f0f0b; }
 }
 :root[data-scheme="light"][data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
 :root[data-scheme="light"][data-theme="midnight"] { --felt-a: #102242; --felt-b: #0a1029; }
-:root[data-scheme="light"][data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
-:root[data-scheme="light"][data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
+:root[data-scheme="light"][data-theme="sunset"] { --felt-a: #8a3a4c; --felt-b: #4f1d2a; }
+:root[data-scheme="light"][data-theme="forest"] { --felt-a: #3f6b52; --felt-b: #1e3d2b; }
 :root[data-scheme="light"][data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
 :root[data-scheme="light"][data-theme="gilded"] { --felt-a: #24221d; --felt-b: #0f0f0b; }
 /* ---------------------------------------------------------------- the Hive themes by day (US-279): lavender glass for Neon,
@@ -483,4 +487,105 @@
   --text-violet: #4a2fbf;
   --text-mint: #07573f;
   --text-coral: #9a0f27;
+}
+
+/* ---------------------------------------------------------------- the Café themes (US-280): editorial paper for Dusk and
+   Grove. Night is espresso on dark paper; by day the chrome is cream with burgundy ink. The table felt stays dark, so these
+   never reach a table. Fraunces is for headings only (--font-heading, loaded by cafe-font.ts). */
+:root:is([data-theme="sunset"], [data-theme="forest"]) {
+  --font-heading: "Fraunces", var(--font-display);
+  --cafe-fade: 150ms;
+  --cafe-slide: 160ms;
+  --color-night-950: #1c1412;
+  --color-night-900: #241a17;
+  --color-night-850: #2a1e1a;
+  --color-night-800: #32241f;
+  --color-night-700: #3d2d27;
+  --color-night-600: #4d3a33;
+  --color-night-500: #6b5349;
+  --color-ink: #f2e8d5;
+  --color-muted: #cdbfa8;
+  --color-faint: #b5a58e;
+  --tint: 255 255 255;
+  --surface-sheet-top: #32241f;
+  --surface-sheet-bottom: #241a17;
+  --surface-nav-top: 50 36 31;
+  --surface-nav-bottom: 28 20 18;
+  --surface-rail-bottom: 22 16 14;
+  --field-rgb: 28 20 18;
+  --focus-ring: #e9d9b8;
+  --mark-a: #f2e8d5;
+  --mark-b: #e9d9b8;
+  --mark-c: #d9a08a;
+  --text-honey-pale: #f2e8d5;
+  --text-honey-soft: #e9d9b8;
+  --text-honey: #e9d9b8;
+  --text-violet-soft: #d9c7ff;
+  --text-violet: #c7b8ff;
+  --text-mint: #9fd4b4;
+  --text-coral: #f0a6a6;
+}
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="sunset"], [data-theme="forest"]):not([data-scheme]):not([data-view="table"]) {
+    color-scheme: light;
+    --color-night-950: #e9dfcb;
+    --color-night-900: #f2e8d5;
+    --color-night-850: #f5ede0;
+    --color-night-800: #fbf6ec;
+    --color-night-700: #ebe0cc;
+    --color-night-600: #ddcfb2;
+    --color-night-500: #c7b48f;
+    --color-ink: #302521;
+    --color-muted: #5a4a40;
+    --color-faint: #6a5a4e;
+    --tint: 48 37 33;
+    --surface-sheet-top: #fbf6ec;
+    --surface-sheet-bottom: #f4ecdc;
+    --surface-nav-top: 251 246 236;
+    --surface-nav-bottom: 242 232 213;
+    --surface-rail-bottom: 233 223 203;
+    --field-rgb: 255 255 255;
+    --focus-ring: #7a2638;
+    --mark-a: #7a2638;
+    --mark-b: #7a2638;
+    --mark-c: #9c3349;
+    --text-honey-pale: #5c3a00;
+    --text-honey-soft: #5c3a00;
+    --text-honey: #6b4400;
+    --text-violet-soft: #5a3a4a;
+    --text-violet: #7a2638;
+    --text-mint: #1d5a3f;
+    --text-coral: #8c1d2e;
+  }
+}
+:root[data-scheme="light"]:is([data-theme="sunset"], [data-theme="forest"]):not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #e9dfcb;
+  --color-night-900: #f2e8d5;
+  --color-night-850: #f5ede0;
+  --color-night-800: #fbf6ec;
+  --color-night-700: #ebe0cc;
+  --color-night-600: #ddcfb2;
+  --color-night-500: #c7b48f;
+  --color-ink: #302521;
+  --color-muted: #5a4a40;
+  --color-faint: #6a5a4e;
+  --tint: 48 37 33;
+  --surface-sheet-top: #fbf6ec;
+  --surface-sheet-bottom: #f4ecdc;
+  --surface-nav-top: 251 246 236;
+  --surface-nav-bottom: 242 232 213;
+  --surface-rail-bottom: 233 223 203;
+  --field-rgb: 255 255 255;
+  --focus-ring: #7a2638;
+  --mark-a: #7a2638;
+  --mark-b: #7a2638;
+  --mark-c: #9c3349;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #5a3a4a;
+  --text-violet: #7a2638;
+  --text-mint: #1d5a3f;
+  --text-coral: #8c1d2e;
 }
