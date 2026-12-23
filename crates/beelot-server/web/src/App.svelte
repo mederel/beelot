@@ -37,6 +37,7 @@
   const loadPrivacy = () => import("./pages/Privacy.svelte");
   const loadGameLibrary = () => import("$lib/features/play/GameLibrary.svelte");
   const loadTableSetup = () => import("$lib/features/play/TableSetup.svelte");
+  const loadDirectDeal = () => import("$lib/features/play/DirectDeal.svelte");
   const loadTableView = () => import("./table/TableView.svelte");
 
   const current = $derived(route());
@@ -148,6 +149,10 @@
       <Home />
     {:else if current.view === "not-found"}
       <NotFound />
+    {:else if current.view === "direct-deal"}
+      <ErrorBoundary load={loadDirectDeal}>
+        {#snippet children(DirectDeal)}<DirectDeal />{/snippet}
+      </ErrorBoundary>
     {:else if current.view === "game-library"}
       <ErrorBoundary load={loadGameLibrary}>
         {#snippet children(GameLibrary)}<GameLibrary />{/snippet}

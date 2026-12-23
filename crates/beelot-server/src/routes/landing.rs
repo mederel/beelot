@@ -31,7 +31,40 @@ struct Landing {
     play: &'static str,
     /// The description of the preview's image.
     image_alt: &'static str,
+    /// The heading of the list of game choices.
+    games_heading: &'static str,
+    /// The heading and sentence of the band about running one's own table.
+    host_heading: &'static str,
+    host_text: &'static str,
+    /// The link of that band to the hosting guide, on the Pages site.
+    host_link: &'static str,
+    /// The footer's links: the source code and the releases, on GitHub.
+    source_link: &'static str,
+    releases_link: &'static str,
 }
+
+/// The game choices: proper names, the same in every language.
+const GAMES: [&str; 13] = [
+    "Belote",
+    "Contrée",
+    "Belote marocaine",
+    "Bela",
+    "Belot bulgare",
+    "Bazar blot",
+    "Pilotta",
+    "Vida",
+    "Klaverjas",
+    "Klaberjass",
+    "Schieber",
+    "Coiffeur",
+    "Differenzler",
+];
+
+/// The source code and the releases, on GitHub.
+const REPOSITORY: &str = "https://github.com/mederel/beelot";
+
+/// The hosting guide, on the Pages site.
+const HOSTING_GUIDE: &str = "https://mederel.github.io/beelot/#host";
 
 /// The page `hreflang="x-default"` points to: for a language that has no page.
 const DEFAULT_CODE: &str = "en";
@@ -67,6 +100,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Jouer maintenant",
         image_alt: "Beelot, la belote en ligne",
+        games_heading: "Choisissez votre jeu",
+        host_heading: "Hébergez votre propre table",
+        host_text: "Beelot est un logiciel libre (AGPL-3.0) : installez-le sur votre serveur et jouez entre amis, chez vous.",
+        host_link: "Guide d'hébergement",
+        source_link: "Code source",
+        releases_link: "Versions",
     },
     Landing {
         code: "en",
@@ -96,6 +135,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Play now",
         image_alt: "Beelot, belote online",
+        games_heading: "Choose your game",
+        host_heading: "Run your own table",
+        host_text: "Beelot is free software (AGPL-3.0): install it on your own server and play with friends at home.",
+        host_link: "Hosting guide",
+        source_link: "Source code",
+        releases_link: "Releases",
     },
     Landing {
         code: "de",
@@ -126,6 +171,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Jetzt spielen",
         image_alt: "Beelot, Jass und Belote online",
+        games_heading: "Wähle dein Spiel",
+        host_heading: "Eigenen Tisch hosten",
+        host_text: "Beelot ist freie Software (AGPL-3.0): Installiere es auf deinem eigenen Server und spiele zu Hause mit Freunden.",
+        host_link: "Hosting-Anleitung",
+        source_link: "Quellcode",
+        releases_link: "Versionen",
     },
     Landing {
         code: "it",
@@ -156,6 +207,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Gioca ora",
         image_alt: "Beelot, Jass e Belote online",
+        games_heading: "Scegli il tuo gioco",
+        host_heading: "Ospita il tuo tavolo",
+        host_text: "Beelot è software libero (AGPL-3.0): installalo sul tuo server e gioca con gli amici, a casa.",
+        host_link: "Guida all'hosting",
+        source_link: "Codice sorgente",
+        releases_link: "Versioni",
     },
     Landing {
         code: "nl",
@@ -186,6 +243,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Nu spelen",
         image_alt: "Beelot, belote online",
+        games_heading: "Kies je spel",
+        host_heading: "Host je eigen tafel",
+        host_text: "Beelot is vrije software (AGPL-3.0): installeer het op je eigen server en speel thuis met vrienden.",
+        host_link: "Hostinggids",
+        source_link: "Broncode",
+        releases_link: "Versies",
     },
     Landing {
         code: "hr",
@@ -216,6 +279,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Igraj odmah",
         image_alt: "Beelot, bela online",
+        games_heading: "Odaberi igru",
+        host_heading: "Pokreni vlastiti stol",
+        host_text: "Beelot je slobodan softver (AGPL-3.0): instaliraj ga na svoj poslužitelj i igraj s prijateljima kod kuće.",
+        host_link: "Vodič za poslužitelj",
+        source_link: "Izvorni kod",
+        releases_link: "Izdanja",
     },
     Landing {
         code: "bg",
@@ -246,6 +315,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Играйте сега",
         image_alt: "Beelot, белот онлайн",
+        games_heading: "Изберете игра",
+        host_heading: "Хоствайте собствена маса",
+        host_text: "Beelot е свободен софтуер (AGPL-3.0): инсталирайте го на собствен сървър и играйте с приятели у дома.",
+        host_link: "Ръководство за хостинг",
+        source_link: "Изходен код",
+        releases_link: "Версии",
     },
     Landing {
         code: "hy",
@@ -275,6 +350,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Խաղալ հիմա",
         image_alt: "Beelot, բլոտ առցանց",
+        games_heading: "Ընտրեք խաղը",
+        host_heading: "Հոսթացրեք ձեր սեղանը",
+        host_text: "Beelot-ը ազատ ծրագիր է (AGPL-3.0)։ Տեղադրեք այն ձեր սերվերին և խաղացեք ընկերների հետ տանը։",
+        host_link: "Հոսթինգի ուղեցույց",
+        source_link: "Նախնական կոդ",
+        releases_link: "Թողարկումներ",
     },
     Landing {
         code: "el",
@@ -305,6 +386,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "Παίξε τώρα",
         image_alt: "Beelot, Πιλόττα και Βίδα online",
+        games_heading: "Επίλεξε το παιχνίδι σου",
+        host_heading: "Φιλοξένησε το δικό σου τραπέζι",
+        host_text: "Το Beelot είναι ελεύθερο λογισμικό (AGPL-3.0): εγκατάστησέ το στον δικό σου server και παίξε με φίλους στο σπίτι.",
+        host_link: "Οδηγός φιλοξενίας",
+        source_link: "Πηγαίος κώδικας",
+        releases_link: "Εκδόσεις",
     },
     Landing {
         code: "ar",
@@ -333,6 +420,12 @@ static LANDINGS: [Landing; 10] = [
         ],
         play: "العب الآن",
         image_alt: "Beelot، البلوت أونلاين",
+        games_heading: "اختر لعبتك",
+        host_heading: "استضف طاولتك الخاصة",
+        host_text: "Beelot برنامج حر (AGPL-3.0): ثبّته على خادمك والعب مع أصدقائك في المنزل.",
+        host_link: "دليل الاستضافة",
+        source_link: "الشيفرة المصدرية",
+        releases_link: "الإصدارات",
     },
 ];
 
@@ -437,6 +530,21 @@ fn page(landing: &Landing, public_url: &str) -> String {
             escape(text)
         ));
     }
+    html.push_str(&format!(
+        "    <section>\n        <h2>{}</h2>\n        <ul class=\"games\">\n",
+        escape(landing.games_heading)
+    ));
+    for game in GAMES {
+        html.push_str(&format!("            <li>{}</li>\n", escape(game)));
+    }
+    html.push_str(&format!(
+        "        </ul>\n    </section>\n    <section>\n        <h2>{heading}</h2>\n        <p>{text}</p>\n        \
+         <p><a href=\"{guide}\">{link}</a></p>\n    </section>\n",
+        heading = escape(landing.host_heading),
+        text = escape(landing.host_text),
+        guide = HOSTING_GUIDE,
+        link = escape(landing.host_link),
+    ));
     html.push_str("</main>\n<footer>\n    <nav>\n");
     for other in &LANDINGS {
         html.push_str(&format!(
@@ -445,6 +553,11 @@ fn page(landing: &Landing, public_url: &str) -> String {
             name = escape(other.name),
         ));
     }
+    html.push_str(&format!(
+        "        <a href=\"{REPOSITORY}\">{source}</a>\n        <a href=\"{REPOSITORY}/releases\">{releases}</a>\n",
+        source = escape(landing.source_link),
+        releases = escape(landing.releases_link),
+    ));
     html.push_str("    </nav>\n</footer>\n</body>\n</html>\n");
     html
 }
@@ -617,7 +730,11 @@ mod tests {
         ] {
             assert!(html.contains(expected), "{expected}");
         }
-        assert_eq!(html.matches("<h2>").count(), 3);
+        assert_eq!(
+            html.matches("<h2>").count(),
+            5,
+            "three sections, the games and the hosting band"
+        );
         assert!(page(landing("ar"), ORIGIN).contains("<html lang=\"ar\" dir=\"rtl\">"));
     }
 
@@ -677,6 +794,35 @@ mod tests {
             robots_txt("https://beelot.example/"),
             "User-agent: *\nDisallow: /api/\n\nSitemap: https://beelot.example/sitemap.xml\n"
         );
+    }
+
+    #[test]
+    fn every_page_lists_the_games_and_the_hosting_band() {
+        for landing in &LANDINGS {
+            let html = page(landing, ORIGIN);
+            let items = html.matches("<li>").count();
+            assert_eq!(items, GAMES.len(), "{}", landing.code);
+            for game in GAMES {
+                assert!(html.contains(&format!("<li>{game}</li>")), "{game}");
+            }
+            assert!(html.contains(&format!("<h2>{}</h2>", escape(landing.games_heading))));
+            assert!(
+                html.contains(&format!("<a href=\"{HOSTING_GUIDE}\">")),
+                "{}",
+                landing.code
+            );
+        }
+    }
+
+    #[test]
+    fn the_footer_links_the_source_and_the_releases() {
+        for landing in &LANDINGS {
+            let html = page(landing, ORIGIN);
+            assert!(html.contains(&format!("<a href=\"{REPOSITORY}\">")));
+            assert!(html.contains(&format!("<a href=\"{REPOSITORY}/releases\">")));
+            assert!(!html.contains("<script"), "{}", landing.code);
+            assert!(!html.contains("style=\""), "{}", landing.code);
+        }
     }
 
     #[test]

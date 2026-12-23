@@ -1150,6 +1150,7 @@ export const bg: Dictionary = {
   "This part of the page could not be loaded.": "Тази част от страницата не можа да се зареди.",
   "Deal now": "Раздай сега",
   "Choose game": "Избор на игра",
+  "The game could not be dealt.": "Играта не можа да бъде раздадена.",
   "Change": "Промяна",
   "Recent games": "Скорошни игри",
   "Picked for your language": "Избрана според езика ви",
