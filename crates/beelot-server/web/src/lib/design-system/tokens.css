@@ -400,18 +400,18 @@
    from #0b352c to #0e4f41. Card faces stay paper-white in both schemes. */
 @media (prefers-color-scheme: light) {
   :root:not([data-scheme])[data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
-  :root:not([data-scheme])[data-theme="midnight"] { --felt-a: #102242; --felt-b: #050814; }
+  :root:not([data-scheme])[data-theme="midnight"] { --felt-a: #102242; --felt-b: #0a1029; }
   :root:not([data-scheme])[data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
   :root:not([data-scheme])[data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
   :root:not([data-scheme])[data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
-  :root:not([data-scheme])[data-theme="gilded"] { --felt-a: #24221d; --felt-b: #070705; }
+  :root:not([data-scheme])[data-theme="gilded"] { --felt-a: #24221d; --felt-b: #0f0f0b; }
 }
 :root[data-scheme="light"][data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
-:root[data-scheme="light"][data-theme="midnight"] { --felt-a: #102242; --felt-b: #050814; }
+:root[data-scheme="light"][data-theme="midnight"] { --felt-a: #102242; --felt-b: #0a1029; }
 :root[data-scheme="light"][data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
 :root[data-scheme="light"][data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
 :root[data-scheme="light"][data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
-:root[data-scheme="light"][data-theme="gilded"] { --felt-a: #24221d; --felt-b: #070705; }
+:root[data-scheme="light"][data-theme="gilded"] { --felt-a: #24221d; --felt-b: #0f0f0b; }
 /* ---------------------------------------------------------------- the Hive themes by day (US-279): lavender glass for Neon,
    Ruby and Gold. The table felt stays dark, so these never reach a table. Night is the indigo of the defaults above. */
 @media (prefers-color-scheme: light) {

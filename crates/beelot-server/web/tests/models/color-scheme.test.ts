@@ -107,11 +107,11 @@ test("every theme's Day felt keeps card faces readable", () => {
   const dayFelts: Record<string, [string, string]> = {
     comic: ["#0e4f41", "#072a22"],
     "classic-green": ["#157b57", "#073829"],
-    midnight: ["#102242", "#050814"],
+    midnight: ["#102242", "#0a1029"],
     sunset: ["#a03c81", "#37144b"],
     forest: ["#386037", "#142415"],
     ruby: ["#8f1437", "#370414"],
-    gilded: ["#24221d", "#070705"]
+    gilded: ["#24221d", "#0f0f0b"]
   };
   for (const [theme, [feltA, feltB]] of Object.entries(dayFelts)) {
     for (const felt of [feltA, feltB]) {
