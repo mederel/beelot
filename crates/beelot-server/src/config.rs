@@ -121,6 +121,9 @@ pub struct Config {
     pub trust_forwarded_headers: bool,
     /// `BEELOT_BROWSER_TRACES` (US-158): the web client's spans are accepted and forwarded, when traces are exported.
     pub browser_traces: bool,
+    /// `BEELOT_PRODUCT_COUNTERS` (US-286): the aggregate landing-view counters, off unless the operator turns them on
+    /// after the privacy review (`docs/superpowers/specs/2026-12-23-privacy-counters-review.md`).
+    pub product_counters: bool,
     /// The frontend's files: `BEELOT_STATIC_DIR`, by default the crate's `static/` folder.
     pub static_dir: PathBuf,
     /// The cores the bots may use (`BEELOT_BOT_CORES`, US-242): beyond this many searches at once, each takes fewer
@@ -146,6 +149,7 @@ impl Default for Config {
             privacy: PrivacyConfig::default(),
             trust_forwarded_headers: false,
             browser_traces: false,
+            product_counters: false,
             static_dir: PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/static")),
             bot_cores: 0,
             limits: Limits::default(),
@@ -189,6 +193,7 @@ impl Config {
         };
         let trust_forwarded_headers = flag("BEELOT_TRUST_FORWARDED_HEADERS")?;
         let browser_traces = flag("BEELOT_BROWSER_TRACES")?;
+        let product_counters = flag("BEELOT_PRODUCT_COUNTERS")?;
         let bot_cores = match var("BEELOT_BOT_CORES") {
             Some(value) => value.trim().parse().map_err(|_| ConfigError::Invalid {
                 name: "BEELOT_BOT_CORES",
@@ -240,6 +245,7 @@ impl Config {
             },
             trust_forwarded_headers,
             browser_traces,
+            product_counters,
             static_dir: var("BEELOT_STATIC_DIR")
                 .map(PathBuf::from)
                 .unwrap_or(defaults.static_dir),
@@ -270,6 +276,18 @@ mod tests {
 
     /// Google Play registered the app as `fr.beelot` and refuses a bundle with any other package; the app's
     /// application id and the package the links file names by default must both be that one.
+    #[test]
+    fn the_product_counters_are_off_unless_the_operator_turns_them_on() {
+        assert!(!Config::default().product_counters);
+        assert!(!from(&[]).unwrap().product_counters);
+        assert!(
+            from(&[("BEELOT_PRODUCT_COUNTERS", "true")])
+                .unwrap()
+                .product_counters
+        );
+        assert!(from(&[("BEELOT_PRODUCT_COUNTERS", "maybe")]).is_err());
+    }
+
     #[test]
     fn the_default_android_package_is_the_apps_application_id_on_play() {
         let properties = include_str!("../../../android/gradle.properties");

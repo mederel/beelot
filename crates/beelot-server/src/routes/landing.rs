@@ -6,7 +6,7 @@
 
 use axum::Router;
 use axum::extract::State;
-use axum::http::header;
+use axum::http::{HeaderMap, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 
@@ -436,9 +436,15 @@ pub fn routes() -> Router<AppState> {
     for landing in &LANDINGS {
         router = router.route(
             &format!("/{}", landing.code),
-            get(move |State(state): State<AppState>| async move {
-                html_response(page(landing, &state.config.public_url))
-            }),
+            get(
+                move |State(state): State<AppState>, headers: HeaderMap| async move {
+                    state.measurement.record_landing_view(
+                        crate::measurement::landing_label(landing.code),
+                        &headers,
+                    );
+                    html_response(page(landing, &state.config.public_url))
+                },
+            ),
         );
     }
     router

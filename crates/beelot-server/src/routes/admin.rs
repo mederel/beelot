@@ -115,6 +115,8 @@ struct Report {
     tables: [(TableKind, usize); 3],
     players: usize,
     reconnections: crate::metrics::ReconnectionReport,
+    counters: Vec<(&'static str, u64)>,
+    counters_on: bool,
     errors: Vec<LogEntry>,
 }
 
@@ -126,6 +128,8 @@ async fn report(state: &AppState) -> Report {
         tables: state.registry.kind_counts(),
         players: state.registry.connected_players(),
         reconnections: crate::metrics::reconnection_report(),
+        counters: state.measurement.totals(),
+        counters_on: state.measurement.enabled(),
         errors: state.errors.recent(),
     }
 }
@@ -200,13 +204,28 @@ fn render(report: &Report) -> String {
          <h2>Open tables</h2><ul>{tables}</ul>\
          <p>Connected players: {players}</p>\
          <h2>Reconnections since the server started</h2>{reconnections}\
+         <h2>Landing views since the server started</h2>{counters}\
          <h2>Recent warnings and errors</h2>{errors}\
          </main></body></html>",
         version = escape(report.version),
         uptime = uptime_text(report.uptime),
         players = report.players,
         reconnections = reconnections_text(&report.reconnections),
+        counters = counters_text(report),
     )
+}
+
+/// The landing-view totals (US-286), or that they are off.
+fn counters_text(report: &Report) -> String {
+    if !report.counters_on {
+        return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
+    }
+    let items: String = report
+        .counters
+        .iter()
+        .map(|(label, total)| format!("<li>{}: {total}</li>", escape(label)))
+        .collect();
+    format!("<ul>{items}</ul>")
 }
 
 /// The reconnections of the seats (US-233): how long a player is away, and how many matches the humans left.
