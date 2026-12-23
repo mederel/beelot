@@ -106,6 +106,28 @@ test("the manifest makes the app installable, with icons that exist", () => {
   assert.match(read("src/App.svelte"), /serviceWorker\.register\("\/sw.js"\)/);
 });
 
+test("the Club artwork: splash and theme colours, icon sizes, and no theme in the brand assets (US-281)", () => {
+  const manifest = JSON.parse(read("public/manifest.webmanifest"));
+  assert.equal(manifest.background_color, "#f5f0e6", "the splash is Club paper");
+  assert.equal(manifest.theme_color, "#0e4f41", "the theme colour is Club green");
+  assert.match(read("index.html"), /<meta name="theme-color" content="#0e4f41">/);
+  assert.match(read("../src/routes/landing.rs"), /theme-color\\" content=\\"#0e4f41\\"/);
+  assert.match(read("../../../android/app/src/main/res/values/colors.xml"), /name="background">#f5f0e6</);
+  assert.doesNotMatch(read("public/manifest.webmanifest"), /prefers-color-scheme|night|day/i, "the brand assets never follow the player's theme");
+  for (const [file, size] of [
+    ["public/icon-192.png", 192],
+    ["public/icon-512.png", 512],
+    ["public/icon-maskable-512.png", 512],
+    ["public/apple-touch-icon.png", 180],
+    ["../../../android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png", 192]
+  ] as const) {
+    const png = readFileSync(file);
+    assert.equal(png.subarray(1, 4).toString(), "PNG", file);
+    assert.equal(png.readUInt32BE(16), size, `${file} width`);
+    assert.equal(png.readUInt32BE(20), size, `${file} height`);
+  }
+});
+
 test("the offline shell keeps every built file but the music, and never the API", () => {
   assert.deepEqual(shellFiles(["assets/app.js", "index.html", "sw.js", "music/comic.ogg", "og-image.png", "assets/a.woff2"]), ["/", "/assets/a.woff2", "/assets/app.js"]);
   const worker = read(join(staticDir, "sw.js"));
