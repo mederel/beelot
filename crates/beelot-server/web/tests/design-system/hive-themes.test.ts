@@ -36,6 +36,6 @@ describe("Hive themes (US-279)", () => {
 
   test("the Hive primary glows in both schemes", () => {
     expect(materials).toContain("--primary-glow");
-    expect(materials).toMatch(/\[data-theme="midnight"\]\[data-scheme="light"\]/);
+    expect(tokens).toContain('[data-scheme="light"]:is([data-theme="midnight"], [data-theme="ruby"], [data-theme="gilded"])');
   });
 });

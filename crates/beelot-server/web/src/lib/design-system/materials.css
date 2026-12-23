@@ -33,10 +33,3 @@
   --deal-card: #8b6cff;
   --deal-edge: #1e1a3c;
 }
-:root[data-theme="midnight"][data-scheme="light"],
-:root[data-theme="ruby"][data-scheme="light"],
-:root[data-theme="gilded"][data-scheme="light"] {
-  --stock-top: #ffffff;
-  --stock-bottom: #f1edff;
-  --stock-edge: #d6ccff;
-}
