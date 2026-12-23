@@ -29,6 +29,15 @@ describe("Café contrast (US-280)", () => {
     });
   }
 
+  // US-278: each Café key's Day felt is lighter than its Night felt in both colours.
+  const CAFE_DAY: Record<string, [string, string]> = { sunset: ["#8a3a4c", "#4f1d2a"], forest: ["#3f6b52", "#1e3d2b"] };
+  const CAFE_NIGHT: Record<string, [string, string]> = { sunset: ["#4a1a26", "#1f0a10"], forest: ["#244d3a", "#0f2419"] };
+  for (const key of Object.keys(CAFE_DAY)) {
+    test(`${key}: the Day felt is lighter than the Night felt in both colours`, () => {
+      CAFE_DAY[key].forEach((day, index) => expect(luminance(day)).toBeGreaterThan(luminance(CAFE_NIGHT[key][index])));
+    });
+  }
+
   test("Day ink on the cream paper meets WCAG AA", () => {
     expect(tokens).toContain("--color-ink: #302521");
     expect(contrast(DAY_INK, DAY_PAPER)).toBeGreaterThanOrEqual(4.5);

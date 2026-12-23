@@ -10,8 +10,8 @@ export const THEME_FAMILIES: { family: ThemeFamily; themes: string[] }[] = [
   { family: "cafe", themes: ["sunset", "forest"] }
 ];
 
-// The themes that have a Day version as well as a Night one. Until US-278 to US-280 add the others, only Club Honey.
-export const DAY_NIGHT_THEMES: readonly string[] = ["comic"];
+// The themes that have a Day version as well as a Night one: all of them since US-278.
+export const DAY_NIGHT_THEMES: readonly string[] = ALL_THEMES;
 
 export function hasDayNight(theme: string): boolean {
   return DAY_NIGHT_THEMES.includes(theme);

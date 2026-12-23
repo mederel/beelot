@@ -421,7 +421,7 @@
     --color-violet-400: #cdbfff;
     --color-violet-500: #bfb0ff;
   }
-  /* Club Honey's quiet texts, by night and by day. */
+  /* Every theme's quiet texts, by night and by day (US-278). */
   :root:is(:not([data-theme]), [data-theme="comic"]) {
     --color-muted: #d3e0da;
     --color-faint: #c2d2cb;
@@ -429,7 +429,14 @@
     --text-mint: #8cf7d4;
     --text-coral: #ffc0cc;
   }
-  :root:is(:not([data-theme]), [data-theme="comic"])[data-scheme="light"]:not([data-view="table"]) {
+  :root:is([data-theme="classic-green"], [data-theme="midnight"], [data-theme="sunset"], [data-theme="forest"], [data-theme="ruby"], [data-theme="gilded"]) {
+    --color-muted: #d6d2ec;
+    --color-faint: #c4bfe3;
+    --text-violet: #d6ccff;
+    --text-mint: #8cf7d4;
+    --text-coral: #ffc0cc;
+  }
+  :root:is(:not([data-theme]), [data-theme="comic"], [data-theme="classic-green"], [data-theme="midnight"], [data-theme="sunset"], [data-theme="forest"], [data-theme="ruby"], [data-theme="gilded"])[data-scheme="light"]:not([data-view="table"]) {
     --color-muted: #22302b;
     --color-faint: #2a3833;
     --text-honey-pale: #3f2800;
@@ -441,7 +448,7 @@
     --text-coral: #6e0819;
   }
   @media (prefers-color-scheme: light) {
-    :root:is(:not([data-theme]), [data-theme="comic"]):not([data-scheme]):not([data-view="table"]) {
+    :root:is(:not([data-theme]), [data-theme="comic"], [data-theme="classic-green"], [data-theme="midnight"], [data-theme="sunset"], [data-theme="forest"], [data-theme="ruby"], [data-theme="gilded"]):not([data-scheme]):not([data-view="table"]) {
       --color-muted: #22302b;
       --color-faint: #2a3833;
       --text-honey-pale: #3f2800;

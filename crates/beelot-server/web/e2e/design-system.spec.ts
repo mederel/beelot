@@ -1,36 +1,41 @@
-// US-268: the looks, as a browser computes them: each theme's felt, ring and card back, the night behind them, and how a
-// stored motion choice and the system's request combine.
+// US-268, US-278: the looks, as a browser computes them: each theme's felt, ring and card back in both Day and Night,
+// the chrome behind them, and how a stored motion choice and the system's request combine.
 import { expect, test } from "./fixtures";
 import { serveApi } from "./mock";
 
 const THEMES = {
-  comic: ["#0b352c", "#f2b84b", "#12604f"],
-  "classic-green": ["#13704f", "#e3b45c", "#8a1c2c"],
-  midnight: ["#1e1a3c", "#8b6cff", "#2a1f5e"],
-  sunset: ["#7b2e63", "#ff9a6b", "#ff7a59"],
-  forest: ["#2b4a2a", "#e7b355", "#3f6b2f"],
-  ruby: ["#3a1a4a", "#ff5c7a", "#5a1a5c"],
-  gilded: ["#1e1a3c", "#ffc22e", "#2a2052"]
+  comic: { night: ["#0b352c", "#f2b84b", "#12604f"], day: ["#0e4f41", "#f2b84b", "#12604f"] },
+  "classic-green": { night: ["#13704f", "#e3b45c", "#8a1c2c"], day: ["#157b57", "#e3b45c", "#8a1c2c"] },
+  midnight: { night: ["#1e1a3c", "#8b6cff", "#2a1f5e"], day: ["#102242", "#8b6cff", "#2a1f5e"] },
+  sunset: { night: ["#7b2e63", "#ff9a6b", "#ff7a59"], day: ["#a03c81", "#ff9a6b", "#ff7a59"] },
+  forest: { night: ["#2b4a2a", "#e7b355", "#3f6b2f"], day: ["#386037", "#e7b355", "#3f6b2f"] },
+  ruby: { night: ["#3a1a4a", "#ff5c7a", "#5a1a5c"], day: ["#8f1437", "#ff5c7a", "#5a1a5c"] },
+  gilded: { night: ["#1e1a3c", "#ffc22e", "#2a2052"], day: ["#24221d", "#ffc22e", "#2a2052"] }
 };
 
-for (const [theme, tokens] of Object.entries(THEMES)) {
-  test(`the ${theme} theme keeps its felt, ring and card back`, async ({ page }) => {
-    await serveApi(page);
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.addInitScript((theme) => {
-      localStorage.setItem("beelot.theme", theme);
-      localStorage.setItem("beelot.unlocked-themes", '["forest","ruby","gilded"]');
-    }, theme);
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    const computed = await page.evaluate(() => {
-      const style = getComputedStyle(document.documentElement);
-      return ["--felt-a", "--ring", "--back-a"].map((name) => style.getPropertyValue(name).trim());
+for (const [theme, schemes] of Object.entries(THEMES)) {
+  for (const [schemeName, tokens] of Object.entries(schemes)) {
+    test(`the ${theme} theme keeps its felt, ring and card back by ${schemeName}`, async ({ page }) => {
+      await serveApi(page);
+      await page.emulateMedia({ colorScheme: schemeName === "day" ? "light" : "dark" });
+      await page.addInitScript((theme) => {
+        localStorage.setItem("beelot.theme", theme);
+        localStorage.setItem("beelot.unlocked-themes", '["forest","ruby","gilded"]');
+      }, theme);
+      await page.goto("/");
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+      const computed = await page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        return ["--felt-a", "--ring", "--back-a"].map((name) => style.getPropertyValue(name).trim());
+      });
+      expect(computed).toEqual(tokens);
+      // US-278: every theme now follows the scheme. Day paints the light chrome, Night the dark. US-279: the Hive keys
+      // paint their lavender glass by day, not the Club paper.
+      const hive = ["midnight", "ruby", "gilded"].includes(theme);
+      const bg = schemeName === "day" ? (hive ? "rgb(246, 243, 255)" : "rgb(245, 240, 230)") : theme === "comic" ? "rgb(13, 21, 18)" : "rgb(11, 10, 20)";
+      await expect(page.locator("html")).toHaveCSS("background-color", bg);
     });
-    expect(computed).toEqual(tokens);
-    // Night, as asked below: Club Honey's own, and for the others the night they had before the two schemes.
-    await expect(page.locator("html")).toHaveCSS("background-color", theme === "comic" ? "rgb(13, 21, 18)" : "rgb(11, 10, 20)");
-  });
+  }
 }
 
 const DAY = "rgb(245, 240, 230)";

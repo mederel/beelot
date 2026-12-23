@@ -83,6 +83,44 @@ test("Club Honey's text reads at 4.5:1 by day and by night", () => {
   }
 });
 
+// US-278: every theme key has both schemes. The six non-comic keys share the Club Day chrome tokens,
+// so the same contrast matrix covers them; their own felt tokens are checked below.
+test("every theme key's Day chrome reads at 4.5:1", () => {
+  const css = readFileSync("src/lib/design-system/tokens.css", "utf8");
+  const marker = "Day for every other theme key";
+  const start = css.indexOf(marker);
+  assert.ok(start >= 0, marker);
+  const blockStart = css.indexOf("{", css.indexOf(":root:is(", start));
+  const blockEnd = css.indexOf("\n}", blockStart);
+  const block = css.slice(blockStart, blockEnd);
+  const t = Object.fromEntries([...block.matchAll(/--([a-z0-9-]+): (#[0-9a-f]{6});/g)].map((found) => [found[1], found[2]]));
+  for (const background of ["color-night-900", "color-night-800", "color-night-700"])
+    for (const text of ["color-ink", "color-muted", "color-faint", "text-honey-soft", "text-honey", "text-violet-soft", "text-violet", "text-mint", "text-coral"]) {
+      const value = contrast(t[text], t[background]);
+      assert.ok(value >= 4.5, `shared day: ${text} on ${background} is ${value.toFixed(2)}`);
+    }
+});
+
+// US-278: each non-comic theme's Day felt keeps paper-white cards readable (4.5:1 against the card face).
+test("every theme's Day felt keeps card faces readable", () => {
+  const cardFace = "#fffaf0";
+  const dayFelts: Record<string, [string, string]> = {
+    comic: ["#0e4f41", "#072a22"],
+    "classic-green": ["#157b57", "#073829"],
+    midnight: ["#102242", "#0a1029"],
+    sunset: ["#8a3a4c", "#4f1d2a"],
+    forest: ["#3f6b52", "#1e3d2b"],
+    ruby: ["#8f1437", "#370414"],
+    gilded: ["#24221d", "#0f0f0b"]
+  };
+  for (const [theme, [feltA, feltB]] of Object.entries(dayFelts)) {
+    for (const felt of [feltA, feltB]) {
+      const value = contrast(cardFace, felt);
+      assert.ok(value >= 4.5, `${theme}: card on felt ${felt} is ${value.toFixed(2)}`);
+    }
+  }
+});
+
 // A table is dark in both schemes, so the early script marks it before the first paint, from the address alone.
 test("the early script marks the table addresses of the route manifest, and no other", () => {
   const view = (pathname: string) => {
