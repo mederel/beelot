@@ -1,0 +1,231 @@
+/* The operator's status page and sign-in (US-285): the Club palette, mobile first, with no external font or request. */
+
+:root {
+  color-scheme: light;
+  --paper: #f5f0e6;
+  --card: #fffdf7;
+  --edge: #e3d9c2;
+  --green: #0e4f41;
+  --green-deep: #0a3930;
+  --honey: #f2b84b;
+  --ink: #17231f;
+  --muted: #56655f;
+  --warn: #8a4b00;
+  --error: #9b1c1c;
+  --radius: 16px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  color: var(--green-deep);
+  border-bottom: 4px solid var(--honey);
+  display: inline-block;
+  padding-bottom: 0.25rem;
+}
+
+h2 {
+  margin: 2rem 0 0.75rem;
+  font-size: 1.125rem;
+  color: var(--green);
+}
+
+p {
+  margin: 0.5rem 0;
+}
+
+dl.health {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+dl.health > div,
+.card {
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+dl.health dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+dl.health dd {
+  margin: 0.125rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--green-deep);
+  overflow-wrap: anywhere;
+}
+
+dd.ok {
+  color: var(--green);
+}
+
+dd.unavailable {
+  color: var(--error);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.cards li .figure {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--green-deep);
+}
+
+.cards li .label {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 28rem;
+}
+
+th,
+td {
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--edge);
+}
+
+th {
+  font-size: 0.8125rem;
+  color: var(--green);
+  background: #f3ead2;
+}
+
+td:last-child,
+th:last-child {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+td.warning {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+td.error {
+  color: var(--error);
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+form.sign-in {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 24rem;
+  margin-top: 1rem;
+  background: var(--card);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: 0 4px 0 var(--edge);
+}
+
+form.sign-in label {
+  font-weight: 600;
+  color: var(--green);
+}
+
+form.sign-in input {
+  font: inherit;
+  padding: 0.625rem 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  min-height: 2.75rem;
+}
+
+form.sign-in input:focus-visible,
+form.sign-in button:focus-visible {
+  outline: 3px solid var(--honey);
+  outline-offset: 2px;
+}
+
+form.sign-in button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+}
+
+.notice {
+  color: var(--error);
+  font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  dl.health {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  form.sign-in button {
+    transition: transform 160ms ease-out;
+  }
+
+  form.sign-in button:active {
+    transform: translateY(2px);
+  }
+}
