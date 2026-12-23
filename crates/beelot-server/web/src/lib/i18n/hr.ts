@@ -113,7 +113,6 @@ export const hr: Dictionary = {
   "System": "Sustav",
   "Night": "Noć",
   "Day": "Dan",
-  "The Day version of this theme arrives later.": "Dnevna inačica ove teme stiže kasnije.",
   "Dealing": "Dijele se karte",
   "Tables": "Stolovi",
   "Daily": "Dnevno",
