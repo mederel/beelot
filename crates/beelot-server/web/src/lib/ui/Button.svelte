@@ -69,7 +69,7 @@
     justify-content: center;
     gap: 0.5rem;
     border: 0;
-    border-radius: 1rem;
+    border-radius: var(--btn-radius, 1rem);
     font-weight: 650;
     letter-spacing: -0.01em;
     /* a long label (Dutch, or a larger font) wraps to a second line rather than push the button off the screen (US-204) */
@@ -126,7 +126,8 @@
     box-shadow:
       inset 0 1px 0 rgb(var(--gleam) / 0.65),
       0 4px 0 var(--primary-edge),
-      0 12px 24px -12px rgb(233 152 27 / 0.8);
+      0 12px 24px -12px rgb(233 152 27 / 0.8),
+      var(--primary-glow, 0 0 0 transparent);
   }
   .primary:active:not(:disabled) {
     translate: 0 3px;
@@ -213,11 +214,11 @@
     width: 0.8rem;
     height: 1.15rem;
     border-radius: 0.15rem;
-    background: #12604f;
-    box-shadow: 0 0 0 2px #fffaf0, 0 2px 4px rgb(0 0 0 / 0.4);
+    background: var(--deal-card, #12604f);
+    box-shadow: 0 0 0 2px var(--deal-edge, #fffaf0), 0 2px 4px rgb(0 0 0 / 0.4);
   }
   :global([data-effects="full"]) .deal i {
-    animation: dealt 0.9s var(--ease-out-back) infinite;
+    animation: dealt var(--deal-time, 0.9s) var(--ease-out-back) infinite;
   }
   :global([data-effects="full"]) .deal i:nth-child(2) {
     animation-delay: 0.12s;
