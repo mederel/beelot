@@ -221,11 +221,13 @@ fn render(report: &Report) -> String {
     )
 }
 
-/// The direct deals and their first cards per source (US-286), or that the counters are off.
+/// The direct deals and their first cards per source (US-286), or that the counters are off. The north-star conversion
+/// stays unavailable until the privacy review is approved (docs/superpowers/specs/2026-12-23-privacy-counters-review.md).
 fn funnel_text(report: &Report) -> String {
     if !report.counters_on {
         return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
     }
+    let note = "<p>North-star conversion: unavailable until the privacy review is approved.</p>";
     let rows: String = report
         .deals
         .iter()
@@ -237,7 +239,7 @@ fn funnel_text(report: &Report) -> String {
             )
         })
         .collect();
-    format!("<ul>{rows}</ul>")
+    format!("{note}<ul>{rows}</ul>")
 }
 
 /// The landing-view totals (US-286), or that they are off.
