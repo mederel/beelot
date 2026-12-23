@@ -180,7 +180,6 @@
     <h2>{t("Look and feel")}</h2>
     <Segmented name="language" label={t("Language")} value={language()} onchange={(value) => setLanguage(value as Language)} options={LANGUAGES.map((lang) => ({ value: lang, label: languageNames[lang] }))} />
     <Segmented name="scheme" label={t("Appearance")} value={settings.scheme} onchange={setColorScheme} options={[{ value: "system", label: t("System") }, { value: "light", label: t("Day") }, { value: "dark", label: t("Night") }]} />
-    {#if settings.theme !== "comic"}<small class="hint">{t("The Day version of this theme arrives later.")}</small>{/if}
     <div class="themes">
       <span class="label" id="theme-label">{t("Table theme")}</span>
       <small class="hint">{t("Choose the colours of the table and the card back.")}</small>

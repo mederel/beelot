@@ -71,5 +71,5 @@ test("unlocks are remembered in the browser and blocked storage changes nothing"
 import { THEME_NAMES } from "$lib/models/prefs";
 test("the default theme is Club Honey, under the same key (US-268)", () => {
   assert.equal(THEME_NAMES.comic, "Club Honey");
-  assert.equal(THEME_NAMES["classic-green"], "Club");
+  assert.equal(THEME_NAMES["classic-green"], "Club Green");
 });

@@ -104,7 +104,7 @@
 }
 
 /* ---------------------------------------------------------------- Club Honey, the default theme (comic), by night and by day
-   (US-268, US-255). The other themes keep the night above until they get both. */
+   (US-268, US-255, US-278). Every theme key has both schemes; the Legacy Night compatibility expression is retired. */
 /* club night */
 :root:is(:not([data-theme]), [data-theme="comic"]) {
   color-scheme: dark;
@@ -179,6 +179,82 @@
 }
 /* club day */
 :root:is(:not([data-theme]), [data-theme="comic"])[data-scheme="light"]:not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #ece5d8;
+  --color-night-900: #f5f0e6;
+  --color-night-850: #f7f1e5;
+  --color-night-800: #fffaf0;
+  --color-night-700: #ece4d4;
+  --color-night-600: #e3d6bd;
+  --color-night-500: #cdbd9c;
+  --color-ink: #17231f;
+  --color-muted: #42524b;
+  --color-faint: #4f5d57;
+  --tint: 23 35 31;
+  --violet-rgb: 19 160 138;
+  --surface-sheet-top: #fffaf0;
+  --surface-sheet-bottom: #f5f0e6;
+  --surface-nav-top: 255 250 240;
+  --surface-nav-bottom: 247 241 229;
+  --surface-rail-bottom: 236 229 216;
+  --field-rgb: 255 255 255;
+  --focus-ring: #17231f;
+  --mark-a: #7a4e00;
+  --mark-b: #8a5300;
+  --mark-c: #a85d00;
+  --stock-top: #fffaf0;
+  --stock-bottom: #f7f1e5;
+  --stock-edge: #d6c6a4;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #3d2a9e;
+  --text-violet: #4a2fbf;
+  --text-mint: #07573f;
+  --text-coral: #9a0f27;
+}
+
+/* ---------------------------------------------------------------- Day for every other theme key (US-278).
+   The six non-comic keys share the Club Day chrome above; their own felt, ring and card back (below) keep each key
+   distinct. The Hive and Café family Day expressions are refined in US-279 and US-280. */
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="classic-green"], [data-theme="midnight"], [data-theme="sunset"], [data-theme="forest"], [data-theme="ruby"], [data-theme="gilded"]):not([data-scheme]):not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #ece5d8;
+  --color-night-900: #f5f0e6;
+  --color-night-850: #f7f1e5;
+  --color-night-800: #fffaf0;
+  --color-night-700: #ece4d4;
+  --color-night-600: #e3d6bd;
+  --color-night-500: #cdbd9c;
+  --color-ink: #17231f;
+  --color-muted: #42524b;
+  --color-faint: #4f5d57;
+  --tint: 23 35 31;
+  --violet-rgb: 19 160 138;
+  --surface-sheet-top: #fffaf0;
+  --surface-sheet-bottom: #f5f0e6;
+  --surface-nav-top: 255 250 240;
+  --surface-nav-bottom: 247 241 229;
+  --surface-rail-bottom: 236 229 216;
+  --field-rgb: 255 255 255;
+  --focus-ring: #17231f;
+  --mark-a: #7a4e00;
+  --mark-b: #8a5300;
+  --mark-c: #a85d00;
+  --stock-top: #fffaf0;
+  --stock-bottom: #f7f1e5;
+  --stock-edge: #d6c6a4;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #3d2a9e;
+  --text-violet: #4a2fbf;
+  --text-mint: #07573f;
+  --text-coral: #9a0f27;
+  }
+}
+:root:is([data-theme="classic-green"], [data-theme="midnight"], [data-theme="sunset"], [data-theme="forest"], [data-theme="ruby"], [data-theme="gilded"])[data-scheme="light"]:not([data-view="table"]) {
   color-scheme: light;
   --color-night-950: #ece5d8;
   --color-night-900: #f5f0e6;
@@ -317,3 +393,22 @@
   --felt-a: #0e4f41;
   --felt-b: #072a22;
 }
+
+
+/* ---------------------------------------------------------------- Day felt for every other theme key (US-278).
+   The Night felt above stays as each key's default; Day lifts it brighter, the same way Club Honey's Day felt lifts
+   from #0b352c to #0e4f41. Card faces stay paper-white in both schemes. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-scheme])[data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
+  :root:not([data-scheme])[data-theme="midnight"] { --felt-a: #102242; --felt-b: #050814; }
+  :root:not([data-scheme])[data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
+  :root:not([data-scheme])[data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
+  :root:not([data-scheme])[data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
+  :root:not([data-scheme])[data-theme="gilded"] { --felt-a: #24221d; --felt-b: #070705; }
+}
+:root[data-scheme="light"][data-theme="classic-green"] { --felt-a: #157b57; --felt-b: #073829; }
+:root[data-scheme="light"][data-theme="midnight"] { --felt-a: #102242; --felt-b: #050814; }
+:root[data-scheme="light"][data-theme="sunset"] { --felt-a: #a03c81; --felt-b: #37144b; }
+:root[data-scheme="light"][data-theme="forest"] { --felt-a: #386037; --felt-b: #142415; }
+:root[data-scheme="light"][data-theme="ruby"] { --felt-a: #8f1437; --felt-b: #370414; }
+:root[data-scheme="light"][data-theme="gilded"] { --felt-a: #24221d; --felt-b: #070705; }
