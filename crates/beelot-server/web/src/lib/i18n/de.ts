@@ -1208,7 +1208,15 @@ export const de: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Differenzler wird nie gewertet: Es gibt keine Rangliste.",
   "Replay": "Ansehen",
   "The cards of this round are no longer kept.": "Die Karten dieser Runde werden nicht mehr aufbewahrt.",
-  "Loading the round.": "Die Runde wird geladen."
+  "Loading the round.": "Die Runde wird geladen.",
+  // Me and Privacy (US-277)
+  "About": "Über",
+  "Version": "Version",
+  "Effective date: {0}": "Gültig ab: {0}",
+  "Shown in English until it is reviewed in your language.": "Bis zur Prüfung in Ihrer Sprache wird der Text auf Englisch angezeigt.",
+  "Download or delete your data": "Daten herunterladen oder löschen",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 export const deMessages: MessageTable = {

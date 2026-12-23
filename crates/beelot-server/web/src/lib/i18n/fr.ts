@@ -1248,7 +1248,15 @@ export const fr: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Le Differenzler n’est jamais coté : il n’a pas de classement.",
   "Replay": "Revoir",
   "The cards of this round are no longer kept.": "Les cartes de cette donne ne sont plus conservées.",
-  "Loading the round.": "Chargement de la donne."
+  "Loading the round.": "Chargement de la donne.",
+  // Me and Privacy (US-277)
+  "About": "À propos",
+  "Version": "Version",
+  "Effective date: {0}": "Date d'entrée en vigueur : {0}",
+  "Shown in English until it is reviewed in your language.": "Affiché en anglais jusqu'à sa relecture dans votre langue.",
+  "Download or delete your data": "Télécharger ou supprimer vos données",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
