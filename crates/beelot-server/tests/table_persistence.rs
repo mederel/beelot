@@ -223,6 +223,7 @@ fn finished(account: Uuid) -> FinishedMatch {
             })
             .collect(),
         rounds: Vec::new(),
+        hands: Vec::new(),
     }
 }
 

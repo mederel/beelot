@@ -5,13 +5,23 @@
   import { formatNumber, language, playerName, suitName, t } from "$lib/i18n/i18n.svelte";
   import { individualRecent } from "$lib/models/differenzler";
   import Button from "$lib/ui/Button.svelte";
+  import Sheet from "$lib/ui/Sheet.svelte";
+  import RoundReplay from "$lib/features/replay/RoundReplay.svelte";
   import { labelKey } from "./labels";
 
   let { matches }: { matches: any[] } = $props();
 
-  type Sheet = { state: "loading" } | { state: "failed"; offline: boolean } | { state: "ready"; rounds: any[] };
+  type Scores = { state: "loading" } | { state: "failed"; offline: boolean } | { state: "ready"; rounds: any[] };
   let open = $state<Record<string, boolean>>({});
-  let sheets = $state<Record<string, Sheet>>({});
+  let sheets = $state<Record<string, Scores>>({});
+
+  // The round being replayed, over the page.
+  let replaying = $state<{ matchId: string; round: number } | null>(null);
+  let replayOpen = $state(false);
+  function replay(matchId: string, round: number) {
+    replaying = { matchId, round };
+    replayOpen = true;
+  }
 
   const dateFormat = $derived(new Intl.DateTimeFormat(language(), { dateStyle: "medium", timeStyle: "short" }));
   const label = (code: string) => t(labelKey(code));
@@ -70,6 +80,9 @@
                     <span class="facts">{t("Taken by: {0}", t(round.taker === "us" ? "Us" : "Them"))} · {t(round.made ? "Contract made" : "Contract failed")}</span>
                     <span class="tabular">{t("Us")} {formatNumber(round.us)} – {formatNumber(round.them)} {t("Them")}</span>
                   {/if}
+                  {#if round.replay}
+                    <Button variant="link" size="sm" onclick={() => replay(match.id, number)}>{t("Replay")}<span class="visually-hidden"> — {t("Round {0}", formatNumber(number + 1))}</span></Button>
+                  {/if}
                 </li>
               {/each}
             </ol>
@@ -79,6 +92,15 @@
     </li>
   {/each}
 </ul>
+
+<Sheet bind:open={replayOpen} labelledby="replay-title" wide>
+  {#if replaying}
+    <h2 id="replay-title">{t("Round {0}", formatNumber(replaying.round + 1))}</h2>
+    {#if replayOpen}
+      {#key `${replaying.matchId}/${replaying.round}`}<RoundReplay matchId={replaying.matchId} round={replaying.round} />{/key}
+    {/if}
+  {/if}
+</Sheet>
 
 <style>
   .matches,

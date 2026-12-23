@@ -7,6 +7,7 @@ pub mod events;
 pub mod feedback;
 pub mod friends;
 pub mod leaves;
+pub mod match_hands;
 pub mod matches;
 pub mod mistakes;
 pub mod passkeys;

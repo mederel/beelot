@@ -16,8 +16,8 @@
   stale-answer guard. Component tests; e2e and layout checks updated.
 
 ## Pull request 2 (`Closes #721`, auto-merge off)
-- [ ] `beelot-table`: finished rounds keep their tricks (`serde(default)`).
-- [ ] Migration `0021_match_hand.sql` (one row per round, cascade); stored with the match; `GET
-  /api/matches/{id}/rounds/{round}`; deleted with the last account; purged after 90 days; in the export.
-- [ ] Replay page reusing the shared-hand stepper for 2, 3 and 4 seats; "What if?" not offered there.
-- [ ] Privacy policy in en, fr, nl with a new version; texts for the user's review in the pull request.
+- [x] `beelot-table`: finished rounds keep their tricks (`serde(default)`).
+- [x] Migration `0021_match_hand.sql` (one row per round, cascade); stored with the match; `GET
+  /api/matches/{id}/rounds/{round}` and its `what-if`; deleted with the last account; purged after 90 days; in the export.
+- [x] Replay in a sheet, reusing the shared-hand stepper for 2, 3 and 4 seats; "What if?" where the engine can replay.
+- [x] Privacy policy in en, fr, nl with a new version; texts for the user's review in the pull request.

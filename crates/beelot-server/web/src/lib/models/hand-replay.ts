@@ -11,7 +11,10 @@ export interface SharedHand {
   trump: string;
   declarer: number;
   tricks: HandTrick[];
-  points: { northSouth: number; eastWest: number };
+  /** The card points of the two teams; a match's own replay has none (US-276). */
+  points?: { northSouth: number; eastWest: number };
+  /** How many seats play, four unless said (US-276: Klaberjass has two, Differenzler may have three). */
+  players?: number;
 }
 
 const SUITS: Record<string, Suit> = { C: "CLUBS", D: "DIAMONDS", H: "HEARTS", S: "SPADES" };
@@ -20,10 +23,11 @@ export function parseCard(text: string): Card {
   return { rank: text.slice(0, -1), suit: SUITS[text.slice(-1)] };
 }
 
-export const SEATS = 4;
+/** The cards of a trick: every trick of a round has one from each seat. */
+export const trickSize = (hand: SharedHand) => hand.tricks[0]?.cards.length ?? 4;
 
 /** The cards played in all, from 0 (the deal) to the number of cards of the round. */
-export const stepCount = (hand: SharedHand) => hand.tricks.length * SEATS;
+export const stepCount = (hand: SharedHand) => hand.tricks.length * trickSize(hand);
 
 export interface HandStep {
   /** Each seat's cards still in hand. */
@@ -41,15 +45,16 @@ export interface HandStep {
 export function stepOf(hand: SharedHand, step: number): HandStep {
   const total = stepCount(hand);
   const played = Math.min(Math.max(step, 0), total);
-  const hands: Card[][] = Array.from({ length: SEATS }, () => []);
+  const size = trickSize(hand);
+  const hands: Card[][] = Array.from({ length: hand.players ?? 4 }, () => []);
   const flat = hand.tricks.flatMap((trick) => trick.cards);
   flat.forEach((entry, index) => {
     if (index >= played) hands[entry.seat].push(parseCard(entry.card));
   });
-  const trickIndex = Math.min(Math.floor(played / SEATS), hand.tricks.length - 1);
-  const into = played - trickIndex * SEATS;
+  const trickIndex = Math.min(Math.floor(played / size), hand.tricks.length - 1);
+  const into = played - trickIndex * size;
   // A complete trick stays on the table until the next card.
-  const shownCount = played > 0 && into === 0 ? SEATS : into;
+  const shownCount = played > 0 && into === 0 ? size : into;
   const shownTrick = played > 0 && into === 0 ? trickIndex - 1 : trickIndex;
   const trick = played === 0 ? [] : hand.tricks[shownTrick].cards.slice(0, shownCount).map((entry) => ({ seat: entry.seat, card: parseCard(entry.card) }));
   const done = played === total;

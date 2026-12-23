@@ -87,3 +87,52 @@ test("a finished trick says who led it and who won it; the deal and unknown tric
   assert.equal(trickExplanation(hand, 0), null);
   assert.equal(trickExplanation(hand, 3), null);
 });
+
+test("a two-seat round steps through its own trick size (US-276)", () => {
+  const two: SharedHand = {
+    trump: "HEARTS",
+    declarer: 0,
+    players: 2,
+    tricks: [
+      {
+        winner: 1,
+        cards: [
+          { seat: 0, card: "7H" },
+          { seat: 1, card: "AH" }
+        ]
+      },
+      {
+        winner: 1,
+        cards: [
+          { seat: 1, card: "10S" },
+          { seat: 0, card: "7S" }
+        ]
+      }
+    ]
+  };
+  assert.equal(stepCount(two), 4);
+  assert.equal(stepOf(two, 0).hands.length, 2);
+  assert.equal(stepOf(two, 2).trick.length, 2);
+  assert.equal(stepOf(two, 3).trickNumber, 2);
+  assert.equal(stepOf(two, 4).next, null);
+});
+
+test("a three-seat round holds three hands (US-276)", () => {
+  const three: SharedHand = {
+    trump: "HEARTS",
+    declarer: 0,
+    players: 3,
+    tricks: [
+      {
+        winner: 2,
+        cards: [
+          { seat: 0, card: "6H" },
+          { seat: 1, card: "7H" },
+          { seat: 2, card: "JH" }
+        ]
+      }
+    ]
+  };
+  assert.equal(stepCount(three), 3);
+  assert.equal(stepOf(three, 0).hands.length, 3);
+});

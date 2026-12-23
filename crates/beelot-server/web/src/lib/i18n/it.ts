@@ -1204,7 +1204,10 @@ export const it: Dictionary = {
   "All matches": "Tutte le partite",
   "You are offline. The rankings need a connection.": "Sei offline. Le classifiche richiedono una connessione.",
   "Loading the rankings.": "Caricamento delle classifiche.",
-  "Differenzler is never rated: it has no ranking.": "Il Differenzler non è mai valutato: non ha classifica."
+  "Differenzler is never rated: it has no ranking.": "Il Differenzler non è mai valutato: non ha classifica.",
+  "Replay": "Rivedi",
+  "The cards of this round are no longer kept.": "Le carte di questa smazzata non sono più conservate.",
+  "Loading the round.": "Caricamento della smazzata."
 };
 
 export const itMessages: MessageTable = {

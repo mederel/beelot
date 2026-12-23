@@ -4,6 +4,7 @@ use futures_util::future::BoxFuture;
 use sqlx::MySqlPool;
 
 use crate::db::accounts;
+use crate::db::match_hands;
 use crate::db::matches::{self, StoredMatch, StoredRound, StoredRoundSeat, StoredSeat};
 use crate::db::tournaments;
 use crate::history::rated;
@@ -102,6 +103,8 @@ impl HistoryRecorder {
                 }
             })
             .collect();
+        // The cards are kept only when a player of the match can still ask for them (US-276).
+        let replayable = seats.iter().any(|seat| seat.account.is_some());
         let stored = StoredMatch {
             id: finished.id,
             ended_at: finished.ended_at,
@@ -118,6 +121,9 @@ impl HistoryRecorder {
             rounds,
         };
         matches::insert(transaction, &stored).await?;
+        if replayable {
+            match_hands::insert(transaction, stored.id, &finished.hands).await?;
+        }
         rated::apply(transaction, &stored).await?;
         Self::decide_tournament_match(transaction, &stored).await;
         Ok(())

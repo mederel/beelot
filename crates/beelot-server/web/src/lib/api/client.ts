@@ -186,6 +186,10 @@ export const api = {
   shareHand: (tableId: string) => apiJson<{ token: string; path: string }>(`/api/tables/${tableId}/share-hand`, tableRequest("POST", {}, tableId)),
   sharedHand: (token: string) => apiJson<any>(`/api/hands/${token}`),
   whatIf: (token: string, body: { trick: number; position: number; card: string }) => apiJson<any>(`/api/hands/${token}/what-if`, tableRequest("POST", body)),
+  // The cards of a round of one's own finished match (US-276), and another card tried in it.
+  matchRound: (matchId: string, round: number) => apiJson<any>(`/api/matches/${matchId}/rounds/${round}`),
+  matchWhatIf: (matchId: string, round: number, body: { trick: number; position: number; card: string }) =>
+    apiJson<any>(`/api/matches/${matchId}/rounds/${round}/what-if`, tableRequest("POST", body)),
   // Everything about a table as one file, for debugging it offline (US-262): the file and the name the server gives it.
   async debugFile(tableId: string): Promise<{ blob: Blob; name: string }> {
     const response = await apiResponse(`/api/tables/${tableId}/debug-file`, tableRequest("GET", undefined, tableId));

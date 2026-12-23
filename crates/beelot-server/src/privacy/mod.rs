@@ -65,6 +65,10 @@ mod tests {
         );
         assert_eq!(stated["accountYears"], retention::ACCOUNT_RETENTION_YEARS);
         assert_eq!(
+            stated["matchCardDays"],
+            retention::HAND_RETENTION.whole_days()
+        );
+        assert_eq!(
             stated["tableHours"],
             retention::TABLE_RETENTION.whole_hours()
         );

@@ -47,7 +47,7 @@ fn hash(token: &str) -> String {
 }
 
 /// Answers of a hand are never kept by a cache nor listed by a search engine.
-fn private(response: impl IntoResponse) -> Response {
+pub(super) fn private(response: impl IntoResponse) -> Response {
     let mut response = response.into_response();
     let headers = response.headers_mut();
     headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
@@ -140,7 +140,7 @@ async fn show(
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct WhatIfRequest {
+pub(super) struct WhatIfRequest {
     trick: usize,
     position: usize,
     card: Card,
@@ -153,6 +153,15 @@ async fn what_if(
     ApiJson(request): ApiJson<WhatIfRequest>,
 ) -> Result<Response, AppError> {
     let record = record_of(&state, &token).await?;
+    answer_what_if(&state, record, request).await
+}
+
+/// The bots play on from another card of a finished round's record.
+pub(super) async fn answer_what_if(
+    state: &AppState,
+    record: HandRecord,
+    request: WhatIfRequest,
+) -> Result<Response, AppError> {
     let _solving = state.solvers.enter()?;
     let answer = blocking(move || {
         record.what_if(request.trick, request.position, request.card, for_tables())

@@ -9,9 +9,12 @@ use std::sync::Arc;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_game::board::SeatCard;
 use beelot_game::bot::hints::CardReason;
+use beelot_game::bot::replay::ReplayedTrick;
 use beelot_game::differenzler::{DifferenzlerRound, Standing};
 use beelot_game::scoring::{RoundResult, RoundSummary};
+use beelot_game::{Card, Direction, Rank, Suit, rules};
 use beelot_game::{Difficulty, Team, Trump, Variant};
 use beelot_server::app::router;
 use beelot_server::auth::sessions;
@@ -20,7 +23,7 @@ use beelot_server::db::accounts::{self, Account};
 use beelot_server::db::matches;
 use beelot_server::db::mistakes::{self, NewCard, NewRound};
 use beelot_server::history::HistoryRecorder;
-use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode};
+use beelot_server::tables::finished::{FinishedMatch, FinishedSeat, MatchSink, Mode, RoundHand};
 use common::{body_json, test_state_with_clock};
 use serde_json::{Value, json};
 use sqlx::MySqlPool;
@@ -108,6 +111,7 @@ fn finished(
             seat(None, "Manon", true),
         ],
         rounds,
+        hands: Vec::new(),
         announcements,
         all_trumps: false,
         target: 1_000,
@@ -486,6 +490,145 @@ async fn a_match_s_score_sheet_is_read_by_its_players_alone() {
     let (status, _) = get(None, format!("/api/matches/{id}")).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
     let (status, _) = get(Some(&finns), "/api/matches/nonsense".into()).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn a_round_s_cards_are_shown_to_the_match_s_players_for_ninety_days() {
+    let pool = db::test_pool().await;
+    let (state, clock) = test_state_with_clock();
+    let app = router(state.with_pool(pool.clone()));
+    let finn = account(&pool, "Finn").await;
+    let gail = account(&pool, "Gail").await;
+    let mut played = finished(
+        Some(finn),
+        vec![round(Team::NorthSouth, 100, false, true, None, 150, 12)],
+        false,
+    );
+    played.ended_at = clock.now();
+    played.hands = vec![RoundHand {
+        modes: Vec::new(),
+        trump: Trump::Hearts,
+        declarer: 1,
+        direction: Direction::default(),
+        tricks: vec![ReplayedTrick {
+            cards: vec![SeatCard {
+                seat: 1,
+                card: serde_json::from_value(json!("JH")).unwrap(),
+            }],
+            winner: 1,
+        }],
+    }];
+    HistoryRecorder::new(pool.clone())
+        .record(played.clone())
+        .await;
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    let gails = sessions::start(&pool, gail, clock.now()).await.unwrap();
+    let get = async |token: &str, path: String| {
+        let request = Request::get(path)
+            .header(header::COOKIE, format!("BEELOT_SESSION={token}"))
+            .body(Body::empty())
+            .unwrap();
+        let response = app.clone().oneshot(request).await.unwrap();
+        (response.status(), body_json(response).await)
+    };
+    let path = format!("/api/matches/{}/rounds/0", played.id);
+    let (status, cards) = get(&finns, path.clone()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cards["tricks"][0]["cards"][0]["card"], "JH");
+    assert_eq!(cards["players"].as_array().unwrap().len(), 4);
+    // One card is not a whole round: nothing else can be tried.
+    assert_eq!(cards["whatIf"], false);
+    let (_, sheet) = get(&finns, format!("/api/matches/{}", played.id)).await;
+    assert_eq!(sheet["rounds"][0]["replay"], true);
+    assert_eq!(get(&gails, path.clone()).await.0, StatusCode::NOT_FOUND);
+    let missing = format!("/api/matches/{}/rounds/1", played.id);
+    assert_eq!(get(&finns, missing).await.0, StatusCode::NOT_FOUND);
+    clock.advance(time::Duration::days(91));
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    assert_eq!(get(&finns, path).await.0, StatusCode::NOT_FOUND);
+}
+
+/// A whole round played by the rules, hearts as trumps: each seat plays the first card it may.
+fn played_round() -> RoundHand {
+    let cards: Vec<Card> = Suit::ALL
+        .into_iter()
+        .flat_map(|suit| Rank::ALL.into_iter().map(move |rank| Card::new(rank, suit)))
+        .collect();
+    let mut hands: Vec<Vec<Card>> = cards.chunks(8).map(<[Card]>::to_vec).collect();
+    let (mut tricks, mut leader) = (Vec::new(), 0);
+    for _ in 0..8 {
+        let mut on_table = Vec::new();
+        let mut played = Vec::new();
+        for offset in 0..4 {
+            let seat = Direction::default().next((leader + offset + 3) % 4, 4);
+            let card = rules::legal_cards(&hands[seat], &on_table, Trump::Hearts)[0];
+            hands[seat].retain(|held| *held != card);
+            on_table.push(card);
+            played.push(SeatCard { seat, card });
+        }
+        leader = played[rules::winning_index(&on_table, Trump::Hearts)].seat;
+        tricks.push(ReplayedTrick {
+            cards: played,
+            winner: leader,
+        });
+    }
+    RoundHand {
+        trump: Trump::Hearts,
+        declarer: 0,
+        direction: Direction::default(),
+        tricks,
+        modes: Vec::new(),
+    }
+}
+
+#[tokio::test]
+async fn another_card_can_be_tried_in_a_round_of_one_s_own_match() {
+    let pool = db::test_pool().await;
+    let (state, clock) = test_state_with_clock();
+    let app = router(state.with_pool(pool.clone()));
+    let finn = account(&pool, "Finn").await;
+    let gail = account(&pool, "Gail").await;
+    let mut played = finished(
+        Some(finn),
+        vec![round(Team::NorthSouth, 100, false, true, None, 150, 12)],
+        false,
+    );
+    played.ended_at = clock.now();
+    let hand = played_round();
+    let first = hand.tricks[0].cards[0];
+    played.hands = vec![hand];
+    HistoryRecorder::new(pool.clone())
+        .record(played.clone())
+        .await;
+    let finns = sessions::start(&pool, finn, clock.now()).await.unwrap();
+    let gails = sessions::start(&pool, gail, clock.now()).await.unwrap();
+    let send = async |token: &str, method: &str, path: String, body: Body| {
+        let request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(
+                header::COOKIE,
+                format!("BEELOT_SESSION={token}; XSRF-TOKEN=test"),
+            )
+            .header("X-XSRF-TOKEN", "test")
+            .header(header::CONTENT_TYPE, "application/json")
+            .body(body)
+            .unwrap();
+        app.clone().oneshot(request).await.unwrap().status()
+    };
+    let path = format!("/api/matches/{}/rounds/0", played.id);
+    let request = Request::get(&path)
+        .header(header::COOKIE, format!("BEELOT_SESSION={finns}"))
+        .body(Body::empty())
+        .unwrap();
+    let cards = body_json(app.clone().oneshot(request).await.unwrap()).await;
+    assert_eq!(cards["whatIf"], true);
+    let tried = json!({"trick": 0, "position": 0, "card": first.card}).to_string();
+    let what_if = format!("{path}/what-if");
+    let status = send(&finns, "POST", what_if.clone(), Body::from(tried.clone())).await;
+    assert_eq!(status, StatusCode::OK);
+    let status = send(&gails, "POST", what_if, Body::from(tried)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
 }
 

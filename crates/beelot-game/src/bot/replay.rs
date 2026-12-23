@@ -40,7 +40,7 @@ pub enum ReplayError {
 }
 
 /// One trick of a replay, with its winner.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ReplayedTrick {
     pub cards: Vec<SeatCard>,

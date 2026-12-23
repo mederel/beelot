@@ -5,11 +5,15 @@
 
 use std::net::IpAddr;
 
+use crate::tables::finished::RoundHand;
 use serde::Serialize;
 use sqlx::MySqlPool;
+use std::collections::HashMap;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use super::retention::HAND_RETENTION;
+use crate::db::match_hands;
 use crate::db::matches::{self, difficulty_code, mode_code, team_code, variant_code};
 use crate::db::{accounts, events as events_db, mistakes as mistakes_db, passkeys};
 use crate::privacy::events::{EventType, Outcome, SecurityEvents};
@@ -187,6 +191,9 @@ pub struct Round {
     /// Coiffeur (US-221): the cell of the slate the round filled; absent in the other variants.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coiffeur_cell: Option<&'static str>,
+    /// The round's cards, while they are kept (US-276).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cards: Option<RoundHand>,
 }
 
 /// The export, or the minutes left before the next one.
@@ -222,6 +229,15 @@ pub async fn export(
     let mistake_rounds = mistakes_db::rounds_of(pool, account_id)
         .await
         .map_err(|error| sqlx::Error::Protocol(error.to_string()))?;
+    let mut cards = HashMap::new();
+    for stored in played
+        .iter()
+        .filter(|stored| stored.ended_at >= now - HAND_RETENTION)
+    {
+        for (round, hand) in match_hands::of_match(pool, stored.id).await? {
+            cards.insert((stored.id, round), hand);
+        }
+    }
     let export = DataExport {
         format: FORMAT,
         exported_at: now,
@@ -311,7 +327,9 @@ pub async fn export(
                     rounds: stored
                         .rounds
                         .iter()
-                        .map(|round| Round {
+                        .enumerate()
+                        .map(|(number, round)| Round {
+                            cards: cards.remove(&(stored.id, number as i32)),
                             declaring_team: round.declaring_team.map(team_code),
                             seats: round
                                 .seats

@@ -184,7 +184,10 @@ export const hr: Dictionary = {
   "You are offline. The rankings need a connection.": "Niste na mreži. Za ljestvice je potrebna veza.",
   "Loading the rankings.": "Učitavanje ljestvica.",
   "Differenzler is never rated: it has no ranking.": "Differenzler se nikad ne boduje za rejting: nema ljestvicu.",
-  "Partner": "Partner"
+  "Partner": "Partner",
+  "Replay": "Pogledaj ponovno",
+  "The cards of this round are no longer kept.": "Karte ovog dijeljenja više se ne čuvaju.",
+  "Loading the round.": "Učitavanje dijeljenja."
 };
 
 export const hrMessages: MessageTable = {

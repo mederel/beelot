@@ -1224,7 +1224,10 @@ export const ar: Dictionary = {
   "All matches": "كل المباريات",
   "You are offline. The rankings need a connection.": "أنت غير متصل. يحتاج الترتيب إلى اتصال.",
   "Loading the rankings.": "جارٍ تحميل الترتيب.",
-  "Differenzler is never rated: it has no ranking.": "لا يُحتسب Differenzler في التصنيف أبدًا، فلا ترتيب له."
+  "Differenzler is never rated: it has no ranking.": "لا يُحتسب Differenzler في التصنيف أبدًا، فلا ترتيب له.",
+  "Replay": "إعادة العرض",
+  "The cards of this round are no longer kept.": "لم تعد أوراق هذه الجولة محفوظة.",
+  "Loading the round.": "جارٍ تحميل الجولة."
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.
