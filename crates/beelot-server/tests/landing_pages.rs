@@ -70,3 +70,29 @@ async fn the_app_files_of_one_segment_are_still_served() {
     let (status, _, _, _) = get("/favicon.svg").await;
     assert_eq!(status, StatusCode::OK);
 }
+
+/// A refresh of a landing page, through a state the test can read: the status and the body.
+async fn refresh(state: &beelot_server::app::AppState, path: &str) -> (StatusCode, String) {
+    let response = router(state.clone())
+        .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+    let status = response.status();
+    (
+        status,
+        String::from_utf8(body_bytes(response).await).unwrap(),
+    )
+}
+
+#[tokio::test]
+async fn a_refresh_of_a_landing_holds_no_table() {
+    // A landing is a page of text: loading it, and loading it again, opens no table, so the refresh never deals a second game.
+    let state = test_state();
+    let before = state.registry.counts();
+    let (first_status, first) = refresh(&state, "/fr").await;
+    let (second_status, second) = refresh(&state, "/fr").await;
+    assert_eq!(first_status, StatusCode::OK);
+    assert_eq!(second_status, StatusCode::OK);
+    assert_eq!(first, second, "the refresh shows the same page");
+    assert_eq!(state.registry.counts(), before, "no table opens");
+}

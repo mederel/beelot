@@ -1,18 +1,18 @@
-/* Honey Night, the look of the game (US-198): dark glass, honey gold, a bee. Fonts are served from this site. */
+/* The Club look of the marketing site (US-198, Club colours from US-282): club green, honey gold, paper ink. Fonts are served from this site. */
 @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   color-scheme: dark;
-  --bg: #0b0a14;
-  --panel: #161330;
+  --bg: #0e4f41;
+  --panel: #135d4d;
   --glass: rgb(255 255 255 / 0.06);
   --line: rgb(255 255 255 / 0.12);
-  --ink: #f6f3ff;
-  --muted: #b9b3d9;
-  --gold: #ffc22e;
-  --amber: #ff9f1c;
-  --honey: #ffe08a;
+  --ink: #f5f0e6;
+  --muted: #cfe2db;
+  --gold: #f2b84b;
+  --amber: #e0962a;
+  --honey: #f8d98a;
   --violet: #8b6cff;
   --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --text: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -175,3 +175,6 @@ footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--m
   .btn { transition: none; }
   .btn:hover { transform: none; }
 }
+
+.games { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; margin: 1.25rem 0 0; }
+.games li { padding: .3rem .8rem; border: 1px solid var(--line); border-radius: 999px; background: var(--glass); color: var(--ink); font-size: .9rem; }
