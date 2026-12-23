@@ -67,6 +67,12 @@
   .links {
     text-align: center;
   }
+  /* A link is a touch target of 44px at least (the layout checks). */
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
   .intro {
     color: var(--color-muted);
   }
