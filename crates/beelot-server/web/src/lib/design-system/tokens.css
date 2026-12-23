@@ -317,3 +317,76 @@
   --felt-a: #0e4f41;
   --felt-b: #072a22;
 }
+
+/* ---------------------------------------------------------------- the Hive themes by day (US-279): lavender glass for Neon,
+   Ruby and Gold. The table felt stays dark, so these never reach a table. Night is the indigo of the defaults above. */
+@media (prefers-color-scheme: light) {
+  :root:is([data-theme="midnight"], [data-theme="ruby"], [data-theme="gilded"]):not([data-scheme]):not([data-view="table"]) {
+    color-scheme: light;
+    --color-night-950: #ece8fb;
+    --color-night-900: #f6f3ff;
+    --color-night-850: #f3f0ff;
+    --color-night-800: #ffffff;
+    --color-night-700: #ece6ff;
+    --color-night-600: #ddd5fb;
+    --color-night-500: #c4b8f2;
+    --color-ink: #1c1640;
+    --color-muted: #4b4478;
+    --color-faint: #5a5490;
+    --tint: 28 22 64;
+    --surface-sheet-top: #ffffff;
+    --surface-sheet-bottom: #f6f3ff;
+    --surface-nav-top: 255 255 255;
+    --surface-nav-bottom: 240 236 255;
+    --surface-rail-bottom: 232 226 252;
+    --field-rgb: 255 255 255;
+    --focus-ring: #1c1640;
+    --mark-a: #4a2fbf;
+    --mark-b: #5a3ad0;
+    --mark-c: #6d4dff;
+    --stock-top: #ffffff;
+    --stock-bottom: #f1edff;
+    --stock-edge: #d6ccff;
+    --text-honey-pale: #5c3a00;
+    --text-honey-soft: #5c3a00;
+    --text-honey: #6b4400;
+    --text-violet-soft: #3d2a9e;
+    --text-violet: #4a2fbf;
+    --text-mint: #07573f;
+    --text-coral: #9a0f27;
+  }
+}
+:root[data-scheme="light"]:is([data-theme="midnight"], [data-theme="ruby"], [data-theme="gilded"]):not([data-view="table"]) {
+  color-scheme: light;
+  --color-night-950: #ece8fb;
+  --color-night-900: #f6f3ff;
+  --color-night-850: #f3f0ff;
+  --color-night-800: #ffffff;
+  --color-night-700: #ece6ff;
+  --color-night-600: #ddd5fb;
+  --color-night-500: #c4b8f2;
+  --color-ink: #1c1640;
+  --color-muted: #4b4478;
+  --color-faint: #5a5490;
+  --tint: 28 22 64;
+  --surface-sheet-top: #ffffff;
+  --surface-sheet-bottom: #f6f3ff;
+  --surface-nav-top: 255 255 255;
+  --surface-nav-bottom: 240 236 255;
+  --surface-rail-bottom: 232 226 252;
+  --field-rgb: 255 255 255;
+  --focus-ring: #1c1640;
+  --mark-a: #4a2fbf;
+  --mark-b: #5a3ad0;
+  --mark-c: #6d4dff;
+  --stock-top: #ffffff;
+  --stock-bottom: #f1edff;
+  --stock-edge: #d6ccff;
+  --text-honey-pale: #5c3a00;
+  --text-honey-soft: #5c3a00;
+  --text-honey: #6b4400;
+  --text-violet-soft: #3d2a9e;
+  --text-violet: #4a2fbf;
+  --text-mint: #07573f;
+  --text-coral: #9a0f27;
+}
