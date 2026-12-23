@@ -1,13 +1,17 @@
 <script lang="ts">
   // Me (US-117): the account and its passkey (US-084), the display name (US-072), every setting of the device, the
   // leaderboard visibility, and "Your data": download it or delete the account (US-081, US-082).
+  import { onMount } from "svelte";
   import { BarChart3, Download, LogOut, Trash2, Trophy, UserRound, Lock } from "@lucide/svelte";
   import { slide } from "$lib/ui/motion";
-  import { apiResponse } from "$lib/api/client";
+  import { apiJson, apiResponse } from "$lib/api/client";
   import { sfx } from "$lib/audio/sfx";
   import { vibrationSupported } from "$lib/fx/haptics";
   import { LANGUAGES, language, setLanguage, t, type Language } from "$lib/i18n/i18n.svelte";
   import { checkDisplayName } from "$lib/models/small";
+  import { attachmentName, canConfirmDelete, hasDayNight, themesByFamily } from "$lib/models/me";
+  import { versionView } from "$lib/models/version";
+  import ReportLink from "$lib/ui/ReportLink.svelte";
   import { requestNotifications } from "$lib/notifications";
   import { ALL_THEMES, LOCKED_THEMES, THEME_NAMES } from "$lib/models/prefs";
   import { account, loadAccount, saveDisplayName, saveLook, setBoardVisible, signInRequest, signInWithPasskey, ceremonyFailure, signOut } from "$lib/stores/account.svelte";
@@ -24,6 +28,8 @@
   import SignInPanel from "./SignInPanel.svelte";
 
   const faceLabels: Record<FaceSet, string> = $derived({ french: t("French suits"), belgian: t("Belgian suits"), spanish: t("Spanish suits"), swiss: t("Swiss suits") });
+  const familyLabels = $derived({ club: t("Club"), hive: t("Hive"), cafe: t("Café") });
+  let version = $state<{ text: string; href: string | null } | null>(null);
   const avatarNames = { bee: "Bee", fox: "Fox", owl: "Owl", cat: "Cat", bear: "Bear", frog: "Frog", penguin: "Penguin", crown: "Crown" } as const;
 
   let signInOpen = $state(signInRequest.open);
@@ -60,11 +66,6 @@
     }
   }
 
-  function attachmentName(response: Response): string {
-    const match = /filename="([^"]+)"/.exec(response.headers.get("Content-Disposition") ?? "");
-    return match ? match[1] : "beelot-data.json";
-  }
-
   async function exportData(event: MouseEvent) {
     event.preventDefault();
     exportMessage = "";
@@ -79,7 +80,7 @@
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = url;
-      link.download = attachmentName(response);
+      link.download = attachmentName(response.headers.get("Content-Disposition"));
       document.body.append(link);
       link.click();
       link.remove();
@@ -128,6 +129,15 @@
       return { value: theme, label: t(THEME_NAMES[theme]), disabled: locked, hint: locked ? t("Locked: {0}", t(LOCKED_THEMES[theme].hint)) : undefined };
     })
   );
+  const themeFamilies = $derived(
+    themesByFamily().map(({ family, themes }) => ({ family, options: themes.map((theme) => themeOptions.find((option) => option.value === theme)).filter((option) => option !== undefined) }))
+  );
+
+  onMount(() => {
+    apiJson("/api/version")
+      .then((info) => (version = versionView(info)))
+      .catch(() => {});
+  });
 </script>
 
 <div class="page settings">
@@ -180,20 +190,25 @@
     <h2>{t("Look and feel")}</h2>
     <Segmented name="language" label={t("Language")} value={language()} onchange={(value) => setLanguage(value as Language)} options={LANGUAGES.map((lang) => ({ value: lang, label: languageNames[lang] }))} />
     <Segmented name="scheme" label={t("Appearance")} value={settings.scheme} onchange={setColorScheme} options={[{ value: "system", label: t("System") }, { value: "light", label: t("Day") }, { value: "dark", label: t("Night") }]} />
-    {#if settings.theme !== "comic"}<small class="hint">{t("The Day version of this theme arrives later.")}</small>{/if}
+    {#if !hasDayNight(settings.theme)}<small class="hint" role="status">{t("The Day version of this theme arrives later.")}</small>{/if}
     <div class="themes">
       <span class="label" id="theme-label">{t("Table theme")}</span>
       <small class="hint">{t("Choose the colours of the table and the card back.")}</small>
-      <div class="theme-grid" role="radiogroup" aria-labelledby="theme-label">
-        {#each themeOptions as option (option.value)}
-          <label class="theme" class:checked={settings.theme === option.value} class:locked={option.disabled} data-theme={option.value}>
-            <input type="radio" name="theme" value={option.value} checked={settings.theme === option.value} disabled={option.disabled} onchange={() => { setTheme(option.value); sfx.play("tap"); }} />
-            <span class="swatch"><CardBack /></span>
-            <strong>{option.label}</strong>
-            {#if option.hint}<small><Lock size={12} aria-hidden="true" /> {option.hint}</small>{/if}
-          </label>
-        {/each}
-      </div>
+      {#each themeFamilies as group (group.family)}
+        <div class="family" data-family={group.family}>
+          <span class="family-name">{familyLabels[group.family]}</span>
+          <div class="theme-grid" role="radiogroup" aria-labelledby="theme-label">
+            {#each group.options as option (option.value)}
+              <label class="theme" class:checked={settings.theme === option.value} class:locked={option.disabled} data-theme={option.value}>
+                <input type="radio" name="theme" value={option.value} checked={settings.theme === option.value} disabled={option.disabled} onchange={() => { setTheme(option.value); sfx.play("tap"); }} />
+                <span class="swatch"><CardBack /></span>
+                <strong>{option.label}</strong>
+                {#if option.hint}<small><Lock size={12} aria-hidden="true" /> {option.hint}</small>{/if}
+              </label>
+            {/each}
+          </div>
+        </div>
+      {/each}
     </div>
     <Segmented name="effects" label={t("Effects")} value={settings.effects} onchange={setEffects} options={[{ value: "full", label: t("Full") }, { value: "reduced", label: t("Reduced") }, { value: "off", label: t("No effects") }]} />
     <Segmented name="pace" label={t("Pace")} value={settings.pace} onchange={setPace} options={[{ value: "relaxed", label: t("Relaxed") }, { value: "normal", label: t("Normal") }, { value: "quick", label: t("Quick") }]} />
@@ -238,7 +253,7 @@
   </section>
 
   {#if account.signedIn}
-    <section class="card glass">
+    <section class="card glass" id="your-data">
       <h2>{t("Your data")}</h2>
       <p class="hint">{t("Download a copy of what Beelot keeps about you, or delete your account.")}</p>
       <div class="links">
@@ -254,7 +269,7 @@
             <input class="field" autocapitalize="characters" autocomplete="off" spellcheck="false" bind:value={deleteWord} />
           </label>
           <div class="links">
-            <Button variant="danger" disabled={deleteWord.trim().toLocaleUpperCase() !== t("DELETE")} busy={deleteBusy} onclick={deleteAccount}>{t("Delete my account for good")}</Button>
+            <Button variant="danger" disabled={!canConfirmDelete(deleteWord, t("DELETE"))} busy={deleteBusy} onclick={deleteAccount}>{t("Delete my account for good")}</Button>
             <Button variant="ghost" onclick={() => (deleting = false)}>{t("Cancel")}</Button>
           </div>
         </div>
@@ -262,6 +277,17 @@
       <p class="message" role="alert">{deleteMessage}</p>
     </section>
   {/if}
+
+  <section class="card glass about">
+    <h2>{t("About")}</h2>
+    {#if version}
+      <p class="hint">{#if version.href}<a class="link" href={version.href} target="_blank" rel="noopener noreferrer">{version.text}</a>{:else}{version.text}{/if}</p>
+    {/if}
+    <div class="links">
+      <Button variant="secondary" size="sm" href="/tutorial">{t("Help")}</Button>
+      <ReportLink class="link" />
+    </div>
+  </section>
 
   <p class="footer"><a class="link" href="/privacy">{t("Privacy policy")}</a></p>
 </div>
@@ -341,6 +367,17 @@
     flex-wrap: wrap;
     gap: 0.5rem;
   }
+  .family {
+    display: grid;
+    gap: 0.4rem;
+  }
+  .family-name {
+    color: var(--color-faint);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
   .theme-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
@@ -419,6 +456,12 @@
   }
   .footer {
     text-align: center;
+  }
+  /* The links of About are touch targets of 44px at least (the layout checks). */
+  .about .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .footer .link {
     display: inline-flex;

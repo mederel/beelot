@@ -4,6 +4,7 @@
   import { apiJson } from "$lib/api/client";
   import { language, t } from "$lib/i18n/i18n.svelte";
   import { policyView } from "$lib/models/privacy";
+  import { isReviewedLanguage } from "$lib/models/me";
 
   let policy = $state<any>(null);
   let info = $state<any>({});
@@ -16,6 +17,8 @@
   });
 
   const view = $derived(policy ? policyView(policy, info, language(), t("not configured")) : null);
+  // The date the policy took effect is its version (YYYY-MM-DD).
+  const effective = $derived(typeof policy?.version === "string" ? policy.version : "");
 </script>
 
 <div class="page privacy">
@@ -26,6 +29,8 @@
   {#if view}
     <article class="glass doc">
       <p class="intro">{view.intro}</p>
+      {#if effective}<p class="effective">{t("Effective date: {0}", effective)}</p>{/if}
+      {#if !isReviewedLanguage(language())}<p class="effective" role="status">{t("Shown in English until it is reviewed in your language.")}</p>{/if}
       {#each view.sections as section (section.id)}
         <section id="privacy-{section.id}">
           <h2>{section.heading}</h2>
@@ -34,6 +39,7 @@
         </section>
       {/each}
     </article>
+    <p class="links"><a class="link" href="/settings#your-data">{t("Download or delete your data")}</a></p>
   {/if}
 </div>
 
@@ -53,6 +59,19 @@
     padding: 1.5rem 1.25rem;
     border-radius: 1.5rem;
     line-height: 1.6;
+  }
+  .effective {
+    color: var(--color-faint);
+    font-size: 0.88rem;
+  }
+  .links {
+    text-align: center;
+  }
+  /* A link is a touch target of 44px at least (the layout checks). */
+  .links .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
   }
   .intro {
     color: var(--color-muted);

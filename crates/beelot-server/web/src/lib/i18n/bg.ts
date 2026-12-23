@@ -1238,7 +1238,15 @@ export const bg: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Диференцлер никога не се оценява: няма класация.",
   "Replay": "Преглед на раздаването",
   "The cards of this round are no longer kept.": "Картите от това раздаване вече не се пазят.",
-  "Loading the round.": "Раздаването се зарежда."
+  "Loading the round.": "Раздаването се зарежда.",
+  // Me and Privacy (US-277)
+  "About": "Относно",
+  "Version": "Версия",
+  "Effective date: {0}": "Дата на влизане в сила: {0}",
+  "Shown in English until it is reviewed in your language.": "Показва се на английски, докато не бъде проверен на вашия език.",
+  "Download or delete your data": "Изтегляне или изтриване на данните ви",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

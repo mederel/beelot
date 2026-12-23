@@ -1213,7 +1213,15 @@ export const el: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Το Differenzler δεν βαθμολογείται ποτέ: δεν έχει κατάταξη.",
   "Replay": "Επανάληψη",
   "The cards of this round are no longer kept.": "Τα φύλλα αυτής της μοιρασιάς δεν φυλάσσονται πια.",
-  "Loading the round.": "Φόρτωση της μοιρασιάς."
+  "Loading the round.": "Φόρτωση της μοιρασιάς.",
+  // Me and Privacy (US-277)
+  "About": "Σχετικά",
+  "Version": "Έκδοση",
+  "Effective date: {0}": "Ημερομηνία ισχύος: {0}",
+  "Shown in English until it is reviewed in your language.": "Εμφανίζεται στα αγγλικά μέχρι να ελεγχθεί στη γλώσσα σας.",
+  "Download or delete your data": "Λήψη ή διαγραφή των δεδομένων σας",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.
