@@ -221,25 +221,48 @@ fn render(report: &Report) -> String {
     )
 }
 
-/// The direct deals and their first cards per source (US-286), or that the counters are off. The north-star conversion
-/// stays unavailable until the privacy review is approved (docs/superpowers/specs/2026-12-23-privacy-counters-review.md).
+/// The direct deals, their first cards and the north-star conversion per source (US-286), or that the counters are off.
+/// The conversion is first cards over eligible landing views of the same source. GitHub Pages has no view count, so it
+/// is not measured. It is shown only once the operator has switched the counters on, which follows the privacy review
+/// (docs/superpowers/specs/2026-12-23-privacy-counters-review.md).
 fn funnel_text(report: &Report) -> String {
     if !report.counters_on {
         return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
     }
-    let note = "<p>North-star conversion: unavailable until the privacy review is approved.</p>";
+    let total = |list: &[(&str, u64)], label: &str| {
+        list.iter()
+            .find(|(name, _)| *name == label)
+            .map_or(0, |(_, n)| *n)
+    };
     let rows: String = report
         .deals
         .iter()
-        .zip(report.first_cards.iter())
-        .map(|((source, dealt), (_, started))| {
-            format!(
-                "<li>{}: {dealt} dealt, {started} first cards</li>",
-                escape(source)
-            )
+        .map(|(source, dealt)| {
+            let started = total(&report.first_cards, source);
+            match *source {
+                "pages" => format!(
+                    "<li>{}: {dealt} dealt, {started} first cards; conversion not measured (no view count)</li>",
+                    escape(source)
+                ),
+                "landing-en" | "landing-fr" | "landing-nl" => {
+                    let views = total(&report.counters, source);
+                    let conversion = if views == 0 {
+                        "no landing views yet".to_string()
+                    } else {
+                        format!("{started} of {views} landing views, {:.1}%", 100.0 * started as f64 / views as f64)
+                    };
+                    format!(
+                        "<li>{}: {dealt} dealt, {started} first cards; conversion {conversion}</li>",
+                        escape(source)
+                    )
+                }
+                _ => format!("<li>{}: {dealt} dealt, {started} first cards</li>", escape(source)),
+            }
         })
         .collect();
-    format!("{note}<ul>{rows}</ul>")
+    format!(
+        "<p>North-star conversion: first cards over eligible landing views, per source.</p><ul>{rows}</ul>"
+    )
 }
 
 /// The landing-view totals (US-286), or that they are off.

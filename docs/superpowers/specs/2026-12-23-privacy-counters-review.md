@@ -4,6 +4,15 @@
 (`BEELOT_PRODUCT_COUNTERS` unset or `false`) and the north-star conversion stays reported as **unavailable**. Nothing
 in this file approves itself: the status changes only when E writes the approval below.
 
+## The north-star conversion shown
+
+- Shown only when the operator has switched the counters on, which follows this review's approval. While the counters are
+  off, the status page shows no ratio.
+- Per source (`landing-en`, `landing-fr`, `landing-nl`): first cards over eligible landing views of the same source, with
+  the counts and a percentage. `pages` (GitHub Pages) has no view count, so it is shown as **not measured**. `other` has
+  no ratio.
+- The ratio is computed from the in-memory totals above and nothing else. No individual's path is reconstructed.
+
 ## What is counted
 
 - **Eligible landing views** per landing page: a successful `GET /{code}` of a server-rendered landing page whose
