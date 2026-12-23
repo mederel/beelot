@@ -29,8 +29,10 @@ for (const [theme, schemes] of Object.entries(THEMES)) {
         return ["--felt-a", "--ring", "--back-a"].map((name) => style.getPropertyValue(name).trim());
       });
       expect(computed).toEqual(tokens);
-      // US-278: every theme now follows the scheme. Day paints the light chrome, Night the dark.
-      const bg = schemeName === "day" ? "rgb(245, 240, 230)" : theme === "comic" ? "rgb(13, 21, 18)" : "rgb(11, 10, 20)";
+      // US-278: every theme now follows the scheme. Day paints the light chrome, Night the dark. US-279: the Hive keys
+      // paint their lavender glass by day, not the Club paper.
+      const hive = ["midnight", "ruby", "gilded"].includes(theme);
+      const bg = schemeName === "day" ? (hive ? "rgb(246, 243, 255)" : "rgb(245, 240, 230)") : theme === "comic" ? "rgb(13, 21, 18)" : "rgb(11, 10, 20)";
       await expect(page.locator("html")).toHaveCSS("background-color", bg);
     });
   }
