@@ -1112,6 +1112,7 @@ export const hy: Dictionary = {
   "This part of the page could not be loaded.": "Էջի այս մասը չհաջողվեց բեռնել։",
   "Deal now": "Բաժանել հիմա",
   "Choose game": "Ընտրել խաղը",
+  "The game could not be dealt.": "Խաղը չհաջողվեց բաժանել։",
   "Change": "Փոխել",
   "Recent games": "Վերջին խաղերը",
   "Picked for your language": "Ընտրված է ըստ ձեր լեզվի",

@@ -342,6 +342,17 @@ fn request_span(request: &Request<Body>) -> tracing::Span {
         .get(&REQUEST_ID)
         .and_then(|value| value.to_str().ok())
         .unwrap_or("");
+    if request.uri().path() == "/play/now" {
+        // The direct-deal link's source label (US-283): an allowlisted word, never the raw query.
+        let source = crate::direct_deal::source_label(request.uri().query());
+        return tracing::info_span!(
+            "request",
+            method = %request.method(),
+            path = %request.uri().path(),
+            request_id = %request_id,
+            source = %source,
+        );
+    }
     tracing::info_span!(
         "request",
         method = %request.method(),

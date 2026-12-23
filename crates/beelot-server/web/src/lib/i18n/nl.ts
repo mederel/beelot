@@ -1154,6 +1154,7 @@ export const nl: Dictionary = {
   "This part of the page could not be loaded.": "Dit deel van de pagina kon niet worden geladen.",
   "Deal now": "Nu delen",
   "Choose game": "Spel kiezen",
+  "The game could not be dealt.": "Het spel kon niet worden geschud.",
   "Change": "Wijzigen",
   "Recent games": "Recente spellen",
   "Picked for your language": "Gekozen voor je taal",

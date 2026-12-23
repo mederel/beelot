@@ -4,6 +4,7 @@
     { "path": "/index.html", "class": "spa", "view": "home", "tab": "play", "server": false },
     { "path": "/play/bot", "class": "spa", "view": "home", "tab": "play", "sheet": "setup", "mode": "solo" },
     { "path": "/play/local", "class": "spa", "view": "home", "tab": "play", "sheet": "setup", "mode": "pass" },
+    { "path": "/play/now", "class": "spa", "view": "direct-deal", "tab": null },
     { "path": "/online/private", "class": "spa", "view": "tables", "tab": "tables", "panel": "private" },
     { "path": "/online/private/new", "class": "spa", "view": "tables", "tab": "tables", "sheet": "setup", "mode": "crew", "panel": "private" },
     { "path": "/online/public", "class": "spa", "view": "tables", "tab": "tables", "panel": "find" },

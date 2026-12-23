@@ -7,6 +7,7 @@ pub mod browser_traces;
 pub mod clock;
 pub mod config;
 pub mod db;
+pub mod direct_deal;
 pub mod error;
 pub mod etags;
 pub mod history;

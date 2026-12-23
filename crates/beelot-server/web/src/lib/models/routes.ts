@@ -19,6 +19,7 @@ export type View =
   | "table"
   | "hand"
   | "game-library"
+  | "direct-deal"
   | "table-setup"
   | "not-found";
 export type TablesPanel = "find" | "private" | "friends";
