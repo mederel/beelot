@@ -21,9 +21,12 @@ Each key gets its own table felt, ring, card back and table accent, written in
 - Ruby: deep wine felt with a rose ring, violet-shaded back.
 - Gold: near-black indigo felt with a honey ring and gilt back line.
 
-The table felt is a table surface. The remake rule that the table stays dark
-applies, so the Day values for the three keys reuse the Night felt. Day changes
-the chrome around the table, not the felt.
+The table felt is a table surface, so it stays dark in Day too. Each of the three
+keys has its own Day felt, lighter than its Night felt in both colours, as the
+remake design gives every key. Day changes the felt and the chrome around it.
+The Day felts are `#102242` and `#0a1029` for Neon, `#8f1437` and `#370414` for
+Ruby, and `#24221d` and `#0f0f0b` for Gold. Neon's and Gold's lower felts were
+lifted from `#050814` and `#070705` so that they are lighter than the Night felt.
 
 Radii are 20-26px and the spring is 240-360ms. Glow and particles honour the
 effects setting.
