@@ -97,4 +97,7 @@ for page in "$pages/index.html" "$pages/docs/"*.html; do
   fi
 done
 
+# The docs search reads the index that tools/docs-site.mjs renders with the pages.
+cp "$pages/docs/search-index.json" "$out/docs/"
+
 echo "build-apt-repo: ${#packages[@]} package(s) in $out"

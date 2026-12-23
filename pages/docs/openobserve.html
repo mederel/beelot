@@ -7,6 +7,7 @@
 <meta name="description" content="A ready observability stack: OpenObserve, a collector, dashboards and alerts.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
-      <li><a href="index.html" aria-current="page">Overview</a></li>
+      <li><a href="index.html">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
-      <li><a href="openobserve.html">OpenObserve</a></li>
+      <li><a href="openobserve.html" aria-current="page">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,15 +60,31 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
+  </div>
+</nav><!--/docs:nav-->
   <main id="main" class="doc">
+    <!--docs:crumbs--><nav class="crumbs" aria-label="Breadcrumb"><ol>
+  <li><a href="index.html">Docs</a></li>
+  <li>Operate</li>
+  <li aria-current="page">OpenObserve</li>
+</ol></nav><!--/docs:crumbs-->
     <h1 id="the-openobserve-stack">The OpenObserve stack</h1>
 <p><code>packaging/container/compose.yaml</code> has a profile <code>observability</code> that starts <a href="https://openobserve.ai">OpenObserve</a> next to
 Beelot: one container that stores and searches the logs, metrics and traces, with a web interface and an OTLP/HTTP receiver,
@@ -123,6 +157,7 @@ that the dashboard exists and that all six alerts (three, and their recovery mes
 the step "Test the observability stack". Those figures are not quoted here until they have been read.</p>
 <p>To use another backend (OpenObserve Cloud, Grafana Cloud, SigNoz, Honeycomb or any OTLP endpoint), leave the profile off and
 set <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> and <code>OTEL_EXPORTER_OTLP_HEADERS</code> to what it gives you.</p>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><a class="pager-prev" href="opentelemetry.html"><span>Previous</span>OpenTelemetry</a><a class="pager-next" href="backup.html"><span>Next</span>Back up and restore</a></nav><!--/docs:pager-->
   </main>
 </div>
 <footer>

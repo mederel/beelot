@@ -7,6 +7,7 @@
 <meta name="description" content="How to install, configure, run, observe, back up and develop Beelot.">
 <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
 </head>
 <body class="doc-page">
 <a class="skip" href="#main">Skip to the content</a>
@@ -21,19 +22,36 @@
   </div>
 </header>
 <div class="wrap doc-layout">
-  <nav class="doc-nav" aria-label="Documentation">
+  <!--docs:nav--><nav class="doc-nav" aria-label="Documentation">
+  <div class="doc-search" hidden>
+    <label for="doc-search">Search the docs</label>
+    <input id="doc-search" type="search" autocomplete="off" aria-controls="doc-search-results">
+    <ul id="doc-search-results" class="doc-search-results" aria-live="polite"></ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Get started</p>
     <ul>
       <li><a href="index.html" aria-current="page">Overview</a></li>
       <li><a href="install.html">Install</a></li>
       <li><a href="configuration.html">Configuration</a></li>
       <li><a href="https.html">HTTPS</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Operate</p>
+    <ul>
       <li><a href="opentelemetry.html">OpenTelemetry</a></li>
       <li><a href="openobserve.html">OpenObserve</a></li>
       <li><a href="backup.html">Back up and restore</a></li>
-      <li><a href="android.html">Android app</a></li>
+      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Games and rules</p>
+    <ul>
       <li><a href="music.html">Table music</a></li>
-      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bela.html">Bela</a></li>
+      <li><a href="bazar-blot.html">Bazar Blot</a></li>
       <li><a href="bulgarian-belot.html">Bulgarian Belot</a></li>
       <li><a href="klaberjass.html">Klaberjass</a></li>
       <li><a href="klaverjas.html">Klaverjas</a></li>
@@ -42,14 +60,25 @@
       <li><a href="coiffeur.html">Coiffeur</a></li>
       <li><a href="differenzler.html">Differenzler</a></li>
       <li><a href="moroccan-belote.html">Moroccan Belote</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Build and verify</p>
+    <ul>
+      <li><a href="android.html">The Android app</a></li>
       <li><a href="develop.html">Develop and verify</a></li>
       <li><a href="layout-tests.html">Layout tests</a></li>
       <li><a href="debug-file.html">Game debug file</a></li>
-      <li><a href="release.html">Release build</a></li>
+    </ul>
+  </div>
+  <div class="doc-nav-group">
+    <p class="doc-nav-title">Tools and benchmarks</p>
+    <ul>
       <li><a href="arena.html">Bot arena</a></li>
       <li><a href="benchmark.html">Solver benchmark</a></li>
     </ul>
-  </nav>
+  </div>
+</nav><!--/docs:nav-->
   <main id="main" class="doc">
     <h1>Documentation</h1>
     <p>Beelot is one Rust server and a MariaDB database; it serves its own frontend. These pages are for the people who run it and the people who work on it. Players need none of this: <a href="../">the home page</a> has the game.</p>
@@ -79,6 +108,7 @@
     <li><a href="klaverjas.html"><strong>Klaverjas</strong><span>The Amsterdam and Rotterdam rules: the auction, the trumping rules, roem, nat and pit.</span></a></li>
     <li><a href="moroccan-belote.html"><strong>Moroccan Belote</strong><span>The Belote of Morocco's cafés as options of Classic Belote: counter-clockwise, capot 252, the forced jack.</span></a></li>
     </ul>
+      <!--docs:pager--><nav class="pager" aria-label="Previous and next pages"><span></span><a class="pager-next" href="install.html"><span>Next</span>Install</a></nav><!--/docs:pager-->
   </main>
 </div>
 <footer>
