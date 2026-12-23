@@ -457,6 +457,12 @@
   .footer {
     text-align: center;
   }
+  /* The links of About are touch targets of 44px at least (the layout checks). */
+  .about .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
   .footer .link {
     display: inline-flex;
     align-items: center;
