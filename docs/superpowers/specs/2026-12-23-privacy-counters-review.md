@@ -19,13 +19,13 @@ in this file approves itself: the status changes only when E writes the approval
   Only a per-label total is kept, in memory, from the server's start.
 - No third party, pixel or vendor. Nothing is written to the database.
 - Counts reset when the server restarts; nothing is exported.
-- **Planned, not in this PR** (they ship in a follow-up PR, off by default, and are covered by this same review once it is written):
-  - *First-card counter*: per source, the number of tables where a human seat plays its first card. Counted once per table,
-    with no seat or player identity kept.
-  - *Deal counter*: per source, the number of tables dealt from a `/play/now?source=` link. The source label is the
-    allowlisted word from US-283 (`landing-en`, `landing-fr`, `landing-nl`, `pages`, or `other`), kept as memory-only table
-    metadata until the first card or the table is removed; it is never saved, exported or joined to a visitor.
-  - Both reuse the same allowlist and `other` bucket, the same no-identifier and no-logging rules, and the same operator switch.
+- Memory-only table sources are forgotten when the table's first card is counted, or when the server restarts.
+- **Direct-deal counters** (built in this PR, off by default): per source, the number of tables dealt from a
+  `/play/now?source=` link, and the number of those tables where a player plays its first card. A source is the allowlisted
+  word from US-283 (`landing-en`, `landing-fr`, `landing-nl`, `pages`) or `other`; a deal without a source is not counted.
+  The source is sent by the `/play/now` page with the table request and kept in memory only, until the table's first card
+  is counted (at most 4096 such tables are remembered; beyond that a table is dealt but its first card is not counted).
+  Nothing about the table or player is stored with the count, and the first card is counted once per table, whoever plays it.
 
 ## Data subject impact
 

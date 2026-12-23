@@ -88,3 +88,49 @@ async fn the_status_page_shows_the_totals_or_that_they_are_off() {
     let body = String::from_utf8(common::body_bytes(response).await).unwrap();
     assert!(body.contains("landing-nl: 1"), "{body}");
 }
+
+fn create(source: Option<&str>, first: &str, second: &str) -> Request<Body> {
+    let mut body = serde_json::json!({"kind": "LOCAL", "variant": "CLASSIC", "seats": [first, second, "", ""]});
+    if let Some(source) = source {
+        body["source"] = serde_json::Value::String(source.to_owned());
+    }
+    Request::builder()
+        .method("POST")
+        .uri("/api/tables")
+        .header(header::CONTENT_TYPE, "application/json")
+        .body(Body::from(body.to_string()))
+        .unwrap()
+}
+
+fn dealt(state: &AppState, label: &str) -> u64 {
+    state
+        .measurement
+        .deal_totals()
+        .into_iter()
+        .find(|(name, _)| *name == label)
+        .map(|(_, n)| n)
+        .unwrap_or(0)
+}
+
+#[tokio::test]
+async fn a_table_dealt_from_a_source_counts_one_deal_for_it() {
+    let config = Config {
+        product_counters: true,
+        ..Config::default()
+    };
+    let (state, _) = state_with(config);
+    let response = router(state.clone())
+        .oneshot(create(Some("landing-nl"), "Alice", "Bob"))
+        .await
+        .unwrap();
+    let status = response.status();
+    let text = String::from_utf8(common::body_bytes(response).await).unwrap();
+    assert_eq!(status, StatusCode::CREATED, "{text}");
+    let response = router(state.clone())
+        .oneshot(create(None, "Carol", "Dan"))
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::CREATED);
+    assert_eq!(dealt(&state, "landing-nl"), 1);
+    assert_eq!(dealt(&state, "pages"), 0);
+}

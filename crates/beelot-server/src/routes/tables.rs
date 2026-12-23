@@ -55,6 +55,8 @@ enum Kind {
 #[serde(rename_all = "camelCase")]
 struct CreateRequest {
     kind: Kind,
+    /// The `/play/now` link's source (US-283), sent only by a direct deal: it counts the deal per source (US-286).
+    source: Option<String>,
     variant: Option<Variant>,
     difficulty: Option<Difficulty>,
     announcements: Option<bool>,
@@ -148,6 +150,9 @@ async fn create(
         ),
         Kind::Private => registry.create_private(&request.player_name, variant, account),
     }?;
+    if let Some(source) = request.source.as_deref() {
+        state.measurement.record_deal(source, access.table_id);
+    }
     Ok(created(access))
 }
 
@@ -270,7 +275,12 @@ async fn act(
         .to_owned();
     let id = table_id(&id)?;
     let (handle, actor) = state.registry.authorize(id, &token)?;
+    let plays_a_card = matches!(action, Action::Card { .. });
     let (outcome, view) = state.registry.act(&handle, actor, action).await?;
+    if plays_a_card {
+        // Only a signed-in or guest player's own action reaches here, so a card played through it is a human's (US-286).
+        state.measurement.record_first_card(id);
+    }
     state.hand_over([outcome]);
     Ok(Json(view))
 }

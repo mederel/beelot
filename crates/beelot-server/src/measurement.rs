@@ -5,11 +5,15 @@
 //! Nothing identifies a visitor: a label comes from the landing page's own code, never from the request, and the only
 //! request data read is whether the request is a plain browser's page view. Nothing is logged or stored per visitor.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use axum::http::HeaderMap;
 use axum::http::header::{ACCEPT, USER_AGENT};
+use uuid::Uuid;
+
+use crate::direct_deal::{SOURCES, allowed_source};
 
 /// The landing pages' language codes (`routes::landing`), each counted under its own label.
 pub const LANDING_CODES: [&str; 10] = ["fr", "en", "de", "it", "nl", "hr", "bg", "hy", "el", "ar"];
@@ -17,21 +21,41 @@ pub const LANDING_CODES: [&str; 10] = ["fr", "en", "de", "it", "nl", "hr", "bg",
 /// The label of anything outside the allowlist.
 pub const OTHER: &str = "other";
 
-/// The counters: one total per allowlisted label, counting nothing when disabled.
+/// Most tables remembered for their first card at once. Beyond it a new direct-deal table is still counted as dealt,
+/// but its first card is not counted: the memory stays bounded.
+pub const MAX_REMEMBERED_TABLES: usize = 4096;
+
+fn totals_for(labels: impl Iterator<Item = &'static str>) -> BTreeMap<&'static str, AtomicU64> {
+    labels.map(|label| (label, AtomicU64::new(0))).collect()
+}
+
+/// The counters, counting nothing when disabled. Landing views are counted per landing page; deals and first cards per
+/// allowlisted source (US-283's labels, and `other`).
 pub struct Measurement {
     enabled: bool,
-    totals: BTreeMap<&'static str, AtomicU64>,
+    landing_views: BTreeMap<&'static str, AtomicU64>,
+    deals: BTreeMap<&'static str, AtomicU64>,
+    first_cards: BTreeMap<&'static str, AtomicU64>,
+    /// The source of each direct-deal table whose first card is not yet counted. Memory only.
+    remembered: Mutex<HashMap<Uuid, &'static str>>,
 }
 
 impl Measurement {
-    /// Counters for the ten landing pages and `other`, enabled or not.
+    /// Counters for the ten landing pages, the sources and `other`, enabled or not.
     pub fn new(enabled: bool) -> Self {
-        let totals = LANDING_CODES
-            .iter()
-            .map(|code| (landing_label(code), AtomicU64::new(0)))
-            .chain(std::iter::once((OTHER, AtomicU64::new(0))))
-            .collect();
-        Self { enabled, totals }
+        let sources = SOURCES.iter().copied().chain(std::iter::once(OTHER));
+        Self {
+            enabled,
+            landing_views: totals_for(
+                LANDING_CODES
+                    .iter()
+                    .map(|code| landing_label(code))
+                    .chain(std::iter::once(OTHER)),
+            ),
+            deals: totals_for(sources.clone()),
+            first_cards: totals_for(sources),
+            remembered: Mutex::new(HashMap::new()),
+        }
     }
 
     /// Whether the counters count at all (`BEELOT_PRODUCT_COUNTERS`).
@@ -45,23 +69,71 @@ impl Measurement {
         if !self.enabled || !is_eligible_view(headers) {
             return;
         }
-        let key = self
-            .totals
-            .get_key_value(label)
-            .map_or(OTHER, |(key, _)| *key);
-        self.totals[key].fetch_add(1, Ordering::Relaxed);
+        bump(&self.landing_views, label);
     }
 
-    /// The totals per label, in label order. Empty when the counters are off.
-    pub fn totals(&self) -> Vec<(&'static str, u64)> {
+    /// Counts one direct-deal table, dealt from the `/play/now` link of `source`, and remembers its source until its
+    /// first card. Nothing happens when the counters are off.
+    pub fn record_deal(&self, source: &str, table: Uuid) {
         if !self.enabled {
-            return Vec::new();
+            return;
         }
-        self.totals
-            .iter()
-            .map(|(label, total)| (*label, total.load(Ordering::Relaxed)))
-            .collect()
+        let label = allowed_source(source);
+        bump(&self.deals, label);
+        let mut remembered = self
+            .remembered
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner());
+        if remembered.len() < MAX_REMEMBERED_TABLES {
+            remembered.insert(table, label);
+        }
     }
+
+    /// Counts the first card of a table, once, if it was dealt from a direct-deal link. Nothing happens when the
+    /// counters are off or the table was not dealt that way.
+    pub fn record_first_card(&self, table: Uuid) {
+        if !self.enabled {
+            return;
+        }
+        let forgotten = self
+            .remembered
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+            .remove(&table);
+        if let Some(label) = forgotten {
+            bump(&self.first_cards, label);
+        }
+    }
+
+    /// The landing-view totals per label, in label order. Empty when the counters are off.
+    pub fn totals(&self) -> Vec<(&'static str, u64)> {
+        read(&self.landing_views, self.enabled)
+    }
+
+    /// The direct-deal table totals per source, in label order. Empty when the counters are off.
+    pub fn deal_totals(&self) -> Vec<(&'static str, u64)> {
+        read(&self.deals, self.enabled)
+    }
+
+    /// The first-card totals per source, in label order. Empty when the counters are off.
+    pub fn first_card_totals(&self) -> Vec<(&'static str, u64)> {
+        read(&self.first_cards, self.enabled)
+    }
+}
+
+fn bump(counters: &BTreeMap<&'static str, AtomicU64>, label: &str) {
+    let key = counters.get_key_value(label).map_or(OTHER, |(key, _)| *key);
+    counters[key].fetch_add(1, Ordering::Relaxed);
+}
+
+fn read(counters: &BTreeMap<&'static str, AtomicU64>, enabled: bool) -> Vec<(&'static str, u64)> {
+    if !enabled {
+        return Vec::new();
+    }
+    counters
+        .iter()
+        .map(|(label, total)| (*label, total.load(Ordering::Relaxed)))
+        .collect()
 }
 
 /// The label of a landing page: `landing-<code>`, or `other` for a code outside the landing pages.
@@ -151,6 +223,53 @@ mod tests {
         assert_eq!(total(&measurement, "landing-de"), 0);
         assert_eq!(total(&measurement, OTHER), 1);
         assert_eq!(measurement.totals().len(), 11);
+    }
+
+    #[test]
+    fn a_direct_deal_counts_per_source_and_its_first_card_once() {
+        let measurement = Measurement::new(true);
+        let dealt = Uuid::new_v4();
+        measurement.record_deal("landing-en", dealt);
+        measurement.record_deal("unknown-source", Uuid::new_v4());
+        measurement.record_first_card(dealt);
+        measurement.record_first_card(dealt);
+        measurement.record_first_card(Uuid::new_v4());
+        let count = |totals: Vec<(&str, u64)>, label: &str| {
+            totals
+                .into_iter()
+                .find(|(name, _)| *name == label)
+                .map(|(_, n)| n)
+                .unwrap_or(0)
+        };
+        assert_eq!(count(measurement.deal_totals(), "landing-en"), 1);
+        assert_eq!(count(measurement.deal_totals(), OTHER), 1);
+        assert_eq!(count(measurement.first_card_totals(), "landing-en"), 1);
+        assert_eq!(count(measurement.first_card_totals(), OTHER), 0);
+    }
+
+    #[test]
+    fn the_deal_and_first_card_counters_are_off_by_default() {
+        let measurement = Measurement::new(false);
+        let dealt = Uuid::new_v4();
+        measurement.record_deal("pages", dealt);
+        measurement.record_first_card(dealt);
+        assert!(measurement.deal_totals().is_empty());
+        assert!(measurement.first_card_totals().is_empty());
+    }
+
+    #[test]
+    fn a_table_beyond_the_memory_bound_is_dealt_but_its_first_card_is_not_counted() {
+        let measurement = Measurement::new(true);
+        for _ in 0..MAX_REMEMBERED_TABLES {
+            measurement.record_deal("pages", Uuid::new_v4());
+        }
+        let overflow = Uuid::new_v4();
+        measurement.record_deal("pages", overflow);
+        measurement.record_first_card(overflow);
+        let deals: u64 = measurement.deal_totals().iter().map(|(_, n)| n).sum();
+        let first: u64 = measurement.first_card_totals().iter().map(|(_, n)| n).sum();
+        assert_eq!(deals, MAX_REMEMBERED_TABLES as u64 + 1);
+        assert_eq!(first, 0);
     }
 
     #[test]

@@ -116,6 +116,8 @@ struct Report {
     players: usize,
     reconnections: crate::metrics::ReconnectionReport,
     counters: Vec<(&'static str, u64)>,
+    deals: Vec<(&'static str, u64)>,
+    first_cards: Vec<(&'static str, u64)>,
     counters_on: bool,
     errors: Vec<LogEntry>,
 }
@@ -129,6 +131,8 @@ async fn report(state: &AppState) -> Report {
         players: state.registry.connected_players(),
         reconnections: crate::metrics::reconnection_report(),
         counters: state.measurement.totals(),
+        deals: state.measurement.deal_totals(),
+        first_cards: state.measurement.first_card_totals(),
         counters_on: state.measurement.enabled(),
         errors: state.errors.recent(),
     }
@@ -205,6 +209,7 @@ fn render(report: &Report) -> String {
          <p>Connected players: {players}</p>\
          <h2>Reconnections since the server started</h2>{reconnections}\
          <h2>Landing views since the server started</h2>{counters}\
+         <h2>Direct deals and first cards since the server started</h2>{funnel}\
          <h2>Recent warnings and errors</h2>{errors}\
          </main></body></html>",
         version = escape(report.version),
@@ -212,7 +217,27 @@ fn render(report: &Report) -> String {
         players = report.players,
         reconnections = reconnections_text(&report.reconnections),
         counters = counters_text(report),
+        funnel = funnel_text(report),
     )
+}
+
+/// The direct deals and their first cards per source (US-286), or that the counters are off.
+fn funnel_text(report: &Report) -> String {
+    if !report.counters_on {
+        return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
+    }
+    let rows: String = report
+        .deals
+        .iter()
+        .zip(report.first_cards.iter())
+        .map(|((source, dealt), (_, started))| {
+            format!(
+                "<li>{}: {dealt} dealt, {started} first cards</li>",
+                escape(source)
+            )
+        })
+        .collect();
+    format!("<ul>{rows}</ul>")
 }
 
 /// The landing-view totals (US-286), or that they are off.

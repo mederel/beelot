@@ -18,9 +18,13 @@ In:
   not a crawler.
 - Totals shown on `/admin/status` (operator token), or "off".
 
+Also in this slice (added after the first review):
+- Deal counter per source: `/api/tables` with a `source` (sent only by `/play/now`) counts the deal and remembers the
+  table's source in memory, up to 4096 tables.
+- First-card counter per source: the first `Card` action at such a table counts once. The action path is the `act`
+  handler in `routes/tables.rs`, which only authenticated players reach.
+
 Out (each needs its own review and story):
-- First-card and deal counters. The first-card event lives in the table engine and is not wired here.
-- `/play/now?source=` memory-only metadata. The source allowlist from US-283 is untouched.
 - GitHub Pages conversion, which stays **not measured**.
 - Any change to `request_span`: no query or header value enters the tracing.
 
@@ -44,6 +48,7 @@ Out (each needs its own review and story):
 | GitHub Pages marked not measured | Stated here and in the review; no Pages code changed |
 | Off by default and no raw values in logs | Tests; nothing logged |
 | Text through `t()` | No new user-facing text in the frontend; the status page is operator-only English |
+| First-card and deal counters, per source | `record_deal`, `record_first_card`, the deal counter in `create`, the first-card hook in `act` |
 
-Open: the first-card counter and the deal counters, required for the north-star ratio, remain to be built in a later
-slice after the review of those counters is approved.
+Open: the north-star ratio needs eligible-landing views per source and first cards per source. Both now exist behind the
+same switch; the ratio itself is not reported on the status page yet and stays unavailable until the review is approved.
