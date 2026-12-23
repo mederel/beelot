@@ -1207,7 +1207,15 @@ export const it: Dictionary = {
   "Differenzler is never rated: it has no ranking.": "Il Differenzler non è mai valutato: non ha classifica.",
   "Replay": "Rivedi",
   "The cards of this round are no longer kept.": "Le carte di questa smazzata non sono più conservate.",
-  "Loading the round.": "Caricamento della smazzata."
+  "Loading the round.": "Caricamento della smazzata.",
+  // Me and Privacy (US-277)
+  "About": "Informazioni",
+  "Version": "Versione",
+  "Effective date: {0}": "In vigore dal: {0}",
+  "Shown in English until it is reviewed in your language.": "Mostrato in inglese finché non sarà verificato nella tua lingua.",
+  "Download or delete your data": "Scarica o elimina i tuoi dati",
+  "Hive": "Hive",
+  "Café": "Café"
 };
 
 export const itMessages: MessageTable = {
