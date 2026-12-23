@@ -31,6 +31,9 @@ pub const MIN_TOKEN_CHARS: usize = 16;
 
 const PAGE: &str = "/admin/status";
 const LOGIN: &str = "/admin/login";
+/// The page's stylesheet (US-285): bundled in the binary, with no figure or secret in it, so it is public.
+const STYLESHEET: &str = "/operator.css";
+const CSS: &str = include_str!("operator.css");
 /// Half an hour: a short sign-in for the operator's screen, not a session.
 const COOKIE_MAX_AGE: u32 = 1800;
 /// What the cookie's HMAC signs, with the expiry: the cookie reveals nothing of the token.
@@ -40,6 +43,19 @@ pub fn routes() -> Router<AppState> {
     Router::new()
         .route(PAGE, get(status))
         .route(LOGIN, post(login))
+        .route(STYLESHEET, get(stylesheet))
+}
+
+/// The operator's stylesheet, cached for an hour: it holds no figure, so a shared cache may keep it.
+async fn stylesheet() -> Response {
+    (
+        [
+            (header::CONTENT_TYPE, "text/css; charset=utf-8"),
+            (header::CACHE_CONTROL, "public, max-age=3600"),
+        ],
+        CSS,
+    )
+        .into_response()
 }
 
 /// The operator's token, or `None` when the page is off.
@@ -97,11 +113,12 @@ fn sign_in(status: StatusCode, notice: &str) -> Response {
     let body = format!(
         "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-         <meta name=\"robots\" content=\"noindex\"><title>Beelot status: sign in</title></head>\
-         <body><main><h1>Beelot status</h1><p>{notice}</p>\
-         <form method=\"post\" action=\"{LOGIN}\">\
-         <label for=\"token\">Operator token</label> \
-         <input id=\"token\" name=\"token\" type=\"password\" autocomplete=\"off\" required> \
+         <meta name=\"robots\" content=\"noindex\"><title>Beelot status: sign in</title>\
+         <link rel=\"stylesheet\" href=\"{STYLESHEET}\"></head>\
+         <body><main><h1>Beelot status</h1><p class=\"notice\">{notice}</p>\
+         <form class=\"sign-in\" method=\"post\" action=\"{LOGIN}\">\
+         <label for=\"token\">Operator token</label>\
+         <input id=\"token\" name=\"token\" type=\"password\" autocomplete=\"off\" required>\
          <button type=\"submit\">Sign in</button></form></main></body></html>"
     );
     no_store((status, axum::response::Html(body)).into_response())
@@ -170,54 +187,85 @@ fn uptime_text(uptime: Duration) -> String {
     )
 }
 
-fn render(report: &Report) -> String {
-    let database = if report.database { "ok" } else { "unavailable" };
-    let tables: String = report
-        .tables
+/// The cards of the health figures: version, running time, database and the players connected now.
+fn health_text(report: &Report) -> String {
+    let (database, class) = if report.database {
+        ("ok", "ok")
+    } else {
+        ("unavailable", "unavailable")
+    };
+    format!(
+        "<dl class=\"health\"><div><dt>Version</dt><dd>{version}</dd></div>\
+         <div><dt>Running for</dt><dd>{uptime}</dd></div>\
+         <div><dt>Database</dt><dd class=\"{class}\">{database}</dd></div>\
+         <div><dt>Connected players</dt><dd>{players}</dd></div></dl>",
+        version = escape(report.version),
+        uptime = uptime_text(report.uptime),
+        players = report.players,
+    )
+}
+
+/// The open tables of each kind, in a table that scrolls on a narrow screen.
+fn tables_text(tables: &[(TableKind, usize); 3]) -> String {
+    let rows: String = tables
         .iter()
-        .map(|(kind, count)| format!("<li>{}: {count}</li>", kind_label(*kind)))
+        .map(|(kind, count)| format!("<tr><td>{}</td><td>{count}</td></tr>", kind_label(*kind)))
         .collect();
-    let errors: String = report
-        .errors
+    format!(
+        "<div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Kind</th>\
+         <th scope=\"col\">Open</th></tr></thead><tbody>{rows}</tbody></table></div>"
+    )
+}
+
+/// The recent warnings and errors, escaped, with the level styled and the time in UTC.
+fn errors_text(errors: &[LogEntry]) -> String {
+    if errors.is_empty() {
+        return "<p class=\"empty\">No warnings or errors recorded since the server started.</p>"
+            .to_owned();
+    }
+    let rows: String = errors
         .iter()
         .map(|entry| {
+            let level = entry.level.as_str();
+            let class = if level.eq_ignore_ascii_case("error") {
+                "error"
+            } else {
+                "warning"
+            };
             format!(
-                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr><td>{}</td><td class=\"{class}\">{}</td><td>{}</td></tr>",
                 entry.at.format(&Rfc3339).unwrap_or_default(),
-                entry.level.as_str(),
+                escape(level),
                 escape(&entry.message)
             )
         })
         .collect();
-    let errors = if errors.is_empty() {
-        "<p>No warnings or errors recorded since the server started.</p>".to_owned()
-    } else {
-        format!(
-            "<table><thead><tr><th scope=\"col\">Time (UTC)</th><th scope=\"col\">Level</th>\
-             <th scope=\"col\">Message</th></tr></thead><tbody>{errors}</tbody></table>"
-        )
-    };
+    format!(
+        "<div class=\"table-wrap\"><table><thead><tr><th scope=\"col\">Time (UTC)</th><th scope=\"col\">Level</th>\
+         <th scope=\"col\">Message</th></tr></thead><tbody>{rows}</tbody></table></div>"
+    )
+}
+
+fn render(report: &Report) -> String {
     format!(
         "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">\
          <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\
-         <meta name=\"robots\" content=\"noindex\"><title>Beelot status</title></head>\
+         <meta name=\"robots\" content=\"noindex\"><title>Beelot status</title>\
+         <link rel=\"stylesheet\" href=\"{STYLESHEET}\"></head>\
          <body><main><h1>Beelot status</h1>\
-         <dl><dt>Version</dt><dd>{version}</dd>\
-         <dt>Running for</dt><dd>{uptime}</dd>\
-         <dt>Database</dt><dd>{database}</dd></dl>\
-         <h2>Open tables</h2><ul>{tables}</ul>\
-         <p>Connected players: {players}</p>\
+         {health}\
+         <h2>Open tables</h2>{tables}\
          <h2>Reconnections since the server started</h2>{reconnections}\
          <h2>Landing views since the server started</h2>{counters}\
          <h2>Direct deals and first cards since the server started</h2>{funnel}\
          <h2>Recent warnings and errors</h2>{errors}\
          </main></body></html>",
-        version = escape(report.version),
-        uptime = uptime_text(report.uptime),
-        players = report.players,
+        health = health_text(report),
+        tables = tables_text(&report.tables),
         reconnections = reconnections_text(&report.reconnections),
         counters = counters_text(report),
         funnel = funnel_text(report),
+        errors = errors_text(&report.errors),
     )
 }
 
@@ -285,9 +333,11 @@ fn reconnections_text(report: &crate::metrics::ReconnectionReport) -> String {
         |share| format!("{share:.1} %"),
     );
     format!(
-        "<ul><li>Seats that came back: {back}, after {mean:.1} s on average</li>\
-         <li>Seats a bot took over: {over}; taken back by their player: {taken}</li>\
-         <li>Matches abandoned after a disconnection: {left} of {started} begun ({abandoned})</li></ul>",
+        "<ul class=\"cards\">\
+         <li class=\"card\"><span class=\"figure\">{back}</span> <span class=\"label\">Seats that came back, after {mean:.1} s on average</span></li>\
+         <li class=\"card\"><span class=\"figure\">{over} / {taken}</span> <span class=\"label\">Seats a bot took over / taken back by their player</span></li>\
+         <li class=\"card\"><span class=\"figure\">{left} of {started}</span> <span class=\"label\">Matches abandoned after a disconnection ({abandoned})</span></li>\
+         </ul>",
         back = report.reconnections,
         mean = report.mean_reconnect.as_secs_f64(),
         over = report.taken_over,
@@ -483,7 +533,9 @@ mod router_tests {
         let (status, _, body) = send(&app, get_page(Some(TOKEN))).await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains("Running for"));
-        assert!(body.contains("Connected players: 0"));
+        assert!(body.contains("<dt>Connected players</dt><dd>0</dd>"));
+        assert!(body.contains("href=\"/operator.css\""));
+        assert!(body.contains("noindex"));
         assert!(body.contains("Seats that came back"));
         assert!(body.contains("Matches abandoned after a disconnection"));
         assert!(!body.contains(TOKEN));
@@ -593,5 +645,32 @@ mod router_tests {
         let (status, _, body) = send(&app, get_page(Some(TOKEN))).await;
         assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
         assert!(!body.contains("Running for"));
+    }
+
+    #[tokio::test]
+    async fn the_stylesheet_is_served_public_and_self_contained() {
+        let app = app(Some(TOKEN));
+        let request = Request::builder()
+            .method(Method::GET)
+            .uri(STYLESHEET)
+            .body(Body::empty())
+            .expect("a request");
+        let (status, headers, body) = send(&app, request).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers[header::CONTENT_TYPE], "text/css; charset=utf-8");
+        assert_eq!(headers[header::CACHE_CONTROL], "public, max-age=3600");
+        assert!(body.contains("--green: #0e4f41"));
+        assert!(!body.contains("@import"));
+        assert!(!body.contains("url(http"));
+    }
+
+    #[tokio::test]
+    async fn the_sign_in_page_loads_the_stylesheet_and_keeps_its_headers() {
+        let app = app(Some(TOKEN));
+        let (_, headers, body) = send(&app, get_page(None)).await;
+        assert!(body.contains("href=\"/operator.css\""));
+        assert!(body.contains("class=\"sign-in\""));
+        assert!(body.contains("noindex"));
+        assert_eq!(headers[header::CACHE_CONTROL], "no-store");
     }
 }
