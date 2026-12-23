@@ -101,3 +101,45 @@ async fn the_preview_image_is_served_with_its_size() {
     assert_eq!(u32::from_be_bytes(bytes[16..20].try_into().unwrap()), 1200);
     assert_eq!(u32::from_be_bytes(bytes[20..24].try_into().unwrap()), 630);
 }
+
+#[tokio::test]
+async fn a_crawler_card_is_generic_in_each_language_and_never_indexed() {
+    for (language, title, locale) in [
+        ("fr-FR", "Rejoignez ma table de belote sur Beelot", "fr_FR"),
+        ("nl", "Kom aan mijn belote-tafel op Beelot", "nl_NL"),
+    ] {
+        let page = html("/join/ABC234", Some(language)).await;
+        assert!(page.contains(&format!(r#"<meta property="og:title" content="{title}">"#)));
+        assert!(page.contains(&format!(
+            r#"<meta property="og:locale" content="{locale}">"#
+        )));
+        assert!(page.contains(r#"<meta name="robots" content="noindex">"#));
+    }
+}
+
+#[tokio::test]
+async fn the_preview_of_a_code_holds_no_table_state() {
+    // The preview is built from the link alone: two codes differ only in the address, never in what a table holds.
+    let one = html("/join/ABC234", None).await;
+    let two = html("/join/KLM789", None).await;
+    assert_eq!(one.replace("ABC234", "X"), two.replace("KLM789", "X"));
+}
+
+#[tokio::test]
+async fn a_bad_code_gets_the_app_without_a_preview() {
+    let page = html("/join/not-a-code", None).await;
+    assert!(!page.contains("og:title"));
+    assert!(page.contains("<div id=\"app\"></div>"));
+}
+
+#[tokio::test]
+async fn a_direct_deal_link_with_any_source_is_the_app() {
+    for path in [
+        "/play/now",
+        "/play/now?source=pages",
+        "/play/now?source=landing-de&x=1",
+    ] {
+        let response = get(path, None).await;
+        assert_eq!(response.status(), StatusCode::OK, "{path}");
+    }
+}

@@ -1127,6 +1127,7 @@ export const el: Dictionary = {
   "This part of the page could not be loaded.": "Δεν ήταν δυνατή η φόρτωση αυτού του τμήματος της σελίδας.",
   "Deal now": "Μοίρασμα τώρα",
   "Choose game": "Επιλογή παιχνιδιού",
+  "The game could not be dealt.": "Το παιχνίδι δεν μπόρεσε να μοιραστεί.",
   "Change": "Αλλαγή",
   "Recent games": "Πρόσφατα παιχνίδια",
   "Picked for your language": "Επιλέχθηκε για τη γλώσσα σας",

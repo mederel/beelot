@@ -1141,6 +1141,7 @@ export const ar: Dictionary = {
   "This part of the page could not be loaded.": "تعذّر تحميل هذا الجزء من الصفحة.",
   "Deal now": "وزّع الآن",
   "Choose game": "اختر اللعبة",
+  "The game could not be dealt.": "تعذّر توزيع اللعبة.",
   "Change": "تغيير",
   "Recent games": "الألعاب الأخيرة",
   "Picked for your language": "اختيرت حسب لغتك",

@@ -1162,6 +1162,7 @@ export const fr: Dictionary = {
   "This part of the page could not be loaded.": "Cette partie de la page n’a pas pu être chargée.",
   "Deal now": "Distribuer",
   "Choose game": "Choisir un jeu",
+  "The game could not be dealt.": "La partie n’a pas pu être distribuée.",
   "Change": "Changer",
   "Recent games": "Jeux récents",
   "Picked for your language": "Choisi pour votre langue",
