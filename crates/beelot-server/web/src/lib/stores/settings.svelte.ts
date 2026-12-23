@@ -20,6 +20,7 @@ import {
 import { paceDelay, type DelayName } from "$lib/models/prefs";
 import { resolveFaceSet, type FaceSet } from "$lib/cards/faces.svelte";
 import { resolveAvatar, type AvatarId } from "$lib/avatars/avatars";
+import { loadCafeFont } from "$lib/design-system/cafe-font";
 
 const read = (key: string): string | null => local.getItem(key);
 const write = (key: string, value: string): void => void local.setItem(key, value);
@@ -59,6 +60,8 @@ export function applySettings(): void {
   root.dataset.effects = settings.effects;
   root.dataset.pace = settings.pace;
   root.dataset.theme = settings.theme;
+  // Café (US-280): Fraunces is fetched only for Dusk and Grove.
+  void loadCafeFont(settings.theme);
   root.dataset.textSize = settings.textSize;
   // With System, the stylesheet's media query alone decides.
   if (settings.scheme === "system") delete root.dataset.scheme;
