@@ -29,6 +29,9 @@
   --stock-bottom: rgb(255 255 255 / 0.05);
   --stock-edge: rgb(139 108 255 / 0.45);
   --hive-spring: 300ms;
+  --deal-time: 340ms;
+  --deal-card: #8b6cff;
+  --deal-edge: #1e1a3c;
 }
 :root[data-theme="midnight"][data-scheme="light"],
 :root[data-theme="ruby"][data-scheme="light"],

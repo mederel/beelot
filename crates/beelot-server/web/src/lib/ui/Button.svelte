@@ -214,11 +214,11 @@
     width: 0.8rem;
     height: 1.15rem;
     border-radius: 0.15rem;
-    background: #12604f;
-    box-shadow: 0 0 0 2px #fffaf0, 0 2px 4px rgb(0 0 0 / 0.4);
+    background: var(--deal-card, #12604f);
+    box-shadow: 0 0 0 2px var(--deal-edge, #fffaf0), 0 2px 4px rgb(0 0 0 / 0.4);
   }
   :global([data-effects="full"]) .deal i {
-    animation: dealt 0.9s var(--ease-out-back) infinite;
+    animation: dealt var(--deal-time, 0.9s) var(--ease-out-back) infinite;
   }
   :global([data-effects="full"]) .deal i:nth-child(2) {
     animation-delay: 0.12s;
