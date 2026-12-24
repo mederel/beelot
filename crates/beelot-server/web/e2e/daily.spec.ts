@@ -73,6 +73,19 @@ test("a failed load shows the error with its Retry button clear of the text", as
   await expectLayout(page, "the Daily hub after a failed load");
 });
 
+test("a refused request shows the server's message, not the generic text", async ({ page }) => {
+  // The server answers 404 when the deal is not configured (BEELOT_DAILY_DEAL_SECRET); the page says what was refused.
+  await page.route(
+    (url) => url.pathname === "/api/daily",
+    (route) => route.fulfill({ status: 404, json: { error: "not-found", message: "Not found.", code: "not-found", params: {} } })
+  );
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  const message = page.getByRole("alert").first();
+  await expect(message).toBeVisible();
+  await expect(message).not.toHaveText("Something went wrong. Please try again.");
+  await expectLayout(page, "the Daily hub after a refused request");
+});
+
 test("the hub in Arabic, with the largest text, the longest names and the largest score, has no layout fault", async ({ page, context }) => {
   await context.addInitScript(() => {
     localStorage.setItem("beelot.language", "ar");

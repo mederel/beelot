@@ -117,6 +117,11 @@ fn retry_after(mut response: Response, seconds: u64) -> Response {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let status = self.status();
+        // A refusal writes no other log line, and only a 500 marks its span as failed: so every 4xx is logged here, at info
+        // (the default filter keeps it), inside the request's span, which says the route.
+        if status.is_client_error() {
+            tracing::info!(status = status.as_u16(), "the request was refused");
+        }
         match self {
             AppError::NotFound => {
                 (status, Json(body("not-found", &msg::NOT_FOUND))).into_response()
@@ -188,6 +193,57 @@ mod tests {
             .map(|v| v.to_str().unwrap().to_owned());
         let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         (status, retry, serde_json::from_slice(&bytes).unwrap())
+    }
+
+    /// Records the events of one thread, so a test can read what was logged.
+    #[derive(Clone, Default)]
+    struct Recorded(std::sync::Arc<std::sync::Mutex<Vec<(tracing::Level, String)>>>);
+
+    impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Recorded {
+        fn on_event(
+            &self,
+            event: &tracing::Event<'_>,
+            _context: tracing_subscriber::layer::Context<'_, S>,
+        ) {
+            struct Fields(String);
+            impl tracing::field::Visit for Fields {
+                fn record_debug(
+                    &mut self,
+                    field: &tracing::field::Field,
+                    value: &dyn std::fmt::Debug,
+                ) {
+                    self.0.push_str(&format!("{}={:?} ", field.name(), value));
+                }
+            }
+            let mut fields = Fields(String::new());
+            event.record(&mut fields);
+            self.0
+                .lock()
+                .unwrap()
+                .push((*event.metadata().level(), fields.0));
+        }
+    }
+
+    /// A refusal is logged with its status, so an operator sees a 404 that the page shows only as a generic error.
+    #[tokio::test]
+    async fn a_refused_request_is_logged_with_its_status() {
+        use tracing_subscriber::layer::SubscriberExt;
+
+        let recorded = Recorded::default();
+        let subscriber = tracing_subscriber::registry().with(recorded.clone());
+        let _guard = tracing::subscriber::set_default(subscriber);
+
+        let (status, _, _) = parts(AppError::NotFound).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let events = recorded.0.lock().unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|(level, fields)| *level == tracing::Level::INFO
+                    && fields.contains("status=404")),
+            "{events:?}"
+        );
     }
 
     /// A table's refusals answer what the table's `AppError`s answered before the rules moved to `beelot-table`.

@@ -190,7 +190,12 @@ the directory it runs from:</p>
 <tr>
 <td><code>BEELOT_DAILY_DEAL_SECRET</code></td>
 <td>unset</td>
-<td>the key of the daily deal (US-150); without it there is no daily deal, the Daily page shows an error, and the server logs a warning at start-up</td>
+<td>the key of the daily deal (US-150): the same deal for everyone, derived from this key and the date. Use 32 random bytes or more, for example <code>openssl rand -hex 32</code>. Without it there is no daily deal: the Daily page reports the refusal, and the server logs a warning at start-up and on each Daily request. Set it once: a new key gives a different deal for every day, including today, and past scores no longer match the deal they were played on</td>
+</tr>
+<tr>
+<td><code>BEELOT_BROWSER_TRACES</code></td>
+<td>unset</td>
+<td>the web client sends its spans too, when traces are exported to an OpenTelemetry collector (US-158, US-162); <code>true</code> turns it on</td>
 </tr>
 <tr>
 <td><code>BEELOT_ADMIN_TOKEN</code></td>
