@@ -231,6 +231,15 @@ impl Telemetry {
         self.metrics.is_some()
     }
 
+    /// Whether the logs, the metrics and the spans are exported, in that order (US-289).
+    pub fn exported(&self) -> [bool; 3] {
+        [
+            self.logs.is_some(),
+            self.metrics.is_some(),
+            self.traces.is_some(),
+        ]
+    }
+
     /// Sends the pending records, metrics and spans, for at most five seconds each. It blocks: call it off the async
     /// threads.
     pub fn shutdown(&self) {

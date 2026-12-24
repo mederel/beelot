@@ -133,6 +133,14 @@ pub async fn ping(pool: &MySqlPool) -> sqlx::Result<()> {
     .await
 }
 
+/// The database's version, as it reports it (for the start-up line, US-289).
+pub async fn version(pool: &MySqlPool) -> sqlx::Result<String> {
+    crate::traces::db("db.version", async move {
+        sqlx::query_scalar("SELECT VERSION()").fetch_one(pool).await
+    })
+    .await
+}
+
 /// A time as the database keeps it: `DATETIME(6)` in UTC.
 pub fn utc(time: OffsetDateTime) -> PrimitiveDateTime {
     let time = time.to_offset(UtcOffset::UTC);

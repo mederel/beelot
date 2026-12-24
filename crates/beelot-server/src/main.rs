@@ -65,6 +65,25 @@ async fn main() -> anyhow::Result<()> {
         .with_sink(history)
         .with_error_log(errors);
     // The tables are saved as they change, and those active in the last two hours come back (US-169).
+    // The start-up line says which optional features are on or off, with the versions (US-289). It goes after the
+    // database answers and before the listener binds.
+    let database_version = beelot_server::db::version(&state.pool)
+        .await
+        .unwrap_or_else(|error| {
+            tracing::warn!(%error, "cannot read the database version");
+            "unknown".to_owned()
+        });
+    let features = beelot_server::startup::Features::new(
+        &state.config,
+        beelot_server::browser_traces::active(&state.config),
+        telemetry
+            .as_ref()
+            .map_or([false; 3], beelot_server::telemetry::Telemetry::exported),
+    );
+    tracing::info!(
+        "{}",
+        features.line(&database_version, beelot_server::routes::version::VERSION)
+    );
     let restored = state
         .registry
         .keep_in(Arc::new(beelot_server::db::tables::DbTableStore::new(
