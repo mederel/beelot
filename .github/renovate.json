@@ -30,6 +30,13 @@
   ],
   "packageRules": [
     {
+      "description": "Svelte stays at 5.61 until the 5.63 deprecations are migrated (issue #779). Renovate does not propose Svelte updates meanwhile; remove this rule with that migration.",
+      "matchPackageNames": [
+        "svelte"
+      ],
+      "enabled": false
+    },
+    {
       "description": "The AndroidX, Android Gradle plugin and Android Browser Helper artifacts are published on Google's Maven repository only: Renovate does not ask Maven Central or the Gradle plugin portal for them (fewer requests, fewer 429s).",
       "matchDatasources": [
         "maven"
