@@ -192,6 +192,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: gh release upload "v$VERSION" "$BUNDLE"
+      # Uploads the signed bundle to the Google Play track named by the repository variable BEELOT_PLAY_TRACK (for example
+      # internal), with the service account key of the secret ANDROID_PLAY_SERVICE_ACCOUNT_JSON. It is skipped with a
+      # warning until both exist, and for an unsigned bundle, which Play refuses. Promoting to production stays a manual step
+      # in Play Console (pages/docs/android.html, "Publishing on Google Play").
+      - name: Upload the bundle to Google Play
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.ANDROID_PLAY_SERVICE_ACCOUNT_JSON }}
+          PLAY_TRACK: ${{ vars.BEELOT_PLAY_TRACK }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$PLAY_TRACK" ] || [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::BEELOT_PLAY_TRACK or ANDROID_PLAY_SERVICE_ACCOUNT_JSON is not set: the bundle is not uploaded to Google Play."
+            exit 0
+          fi
+          if [ "$BUNDLE" != "beelot-$VERSION.aab" ]; then
+            echo "::warning::the bundle is unsigned ($BUNDLE): it is not uploaded to Google Play."
+            exit 0
+          fi
+          python3 -m venv "$RUNNER_TEMP/play"
+          "$RUNNER_TEMP/play/bin/pip" install --quiet "google-auth==2.*" "requests==2.*"
+          "$RUNNER_TEMP/play/bin/python" -I .github/scripts/play-upload.py "$BUNDLE" "$(sed -n 's/^beeloApplicationId=//p' android/gradle.properties)" "$PLAY_TRACK" "$VERSION" \
+            "$(.github/scripts/android-version.sh "$VERSION")"
 
   # Rebuilds the signed apt and dnf repositories from the packages of the last ten releases (Pages serves at most 1 GB) and
   # deploys them to GitHub Pages. It needs the secrets APT_GPG_PRIVATE_KEY and APT_GPG_PASSPHRASE and Pages set to deploy
