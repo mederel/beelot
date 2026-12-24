@@ -38,6 +38,17 @@ else
   echo "the Beelot dashboard is loaded"
 fi
 
+# The saved query of the daily deal's requests (US-293): created when absent. Best effort: a refusal is said in the log and the
+# setup goes on, since the alerts do not depend on it.
+view=beelot-daily-deal-requests
+if api "$base/savedviews" | jq -e --arg n "$view" '[.. | objects | select(.view_name? == $n)] | length > 0' >/dev/null 2>&1; then
+  echo "the saved query $view is already there"
+elif post "$base/savedviews" "$dir/beelot-daily-deal-query.json" 2>/tmp/view.err; then
+  echo "the saved query $view is loaded"
+else
+  echo "the saved query $view is not loaded: $(cat /tmp/view.err 2>/dev/null)" >&2
+fi
+
 # The link of the messages: the dashboard itself when its identifier is known, the list of dashboards otherwise.
 dashboard_id=$(api "$base/dashboards" | jq -r '[.dashboards[]? | select(.title == "Beelot" or .v5.title == "Beelot" or .v3.title == "Beelot" or .v1.title == "Beelot") | (.v5.dashboardId // .v3.dashboardId // .v1.dashboardId // .dashboardId // .dashboard_id // empty)][0] // empty')
 if [ -n "$dashboard_id" ]; then

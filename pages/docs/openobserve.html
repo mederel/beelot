@@ -98,7 +98,8 @@ machine.</p>
     TLS reverse proxy in front to reach it from elsewhere).</li>
 </ol>
 <p>The service <code>openobserve-setup</code> loads a "Beelot" dashboard (request rate, 95th percentile of the duration and share of 5xx by route, open
-tables, connected players, completed matches, database up, and the recent warnings and errors) and three alerts. Running it
+tables, connected players, completed matches, database up, and the recent warnings and errors) and four alerts, and it saves
+a query, "beelot-daily-deal-requests", that lists the daily deal's requests with their status (in the Traces search). Running it
 again changes nothing. An alert needs the metric it watches to exist in OpenObserve, and the request metric only appears with
 the first request, which may come minutes or days after a fresh install: the service stays up, says in its log which alerts it
 waits for, looks again every 30 seconds (<code>OPENOBSERVE_SETUP_INTERVAL</code>) and loads each alert as its metric appears. It stops by
@@ -127,6 +128,11 @@ itself after "all the alerts are loaded" (<code>docker compose logs openobserve-
 <td>Beelot sent nothing for 10 minutes: the server or its export is down</td>
 <td><code>beelot-no-telemetry-resolved</code></td>
 </tr>
+<tr>
+<td><code>beelot-misconfiguration</code></td>
+<td>a request was answered a misconfiguration in the last 5 minutes (a setting the server needs is missing: its span is in error, a 4xx marked as failed, so a client fault never fires it)</td>
+<td>none: the traces have no recovery companion</td>
+</tr>
 </tbody>
 </table></div>
 <p>OpenObserve sends nothing when an alert clears, so each recovery message comes from a companion alert that is true for a
@@ -153,7 +159,7 @@ OPENOBSERVE_ALERT_WEBHOOK_URL=https://hooks.slack.com/services/T000/B000/XXXX</c
 <p>To use a destination OpenObserve offers that these variables do not, add it by hand in the web interface (Alerts,
 Destinations), then attach it to the alerts there. Without the profile and without the <code>OTEL_*</code> lines, nothing changes.</p>
 <p>The CI starts this stack and the setup service before any traffic, sends traffic, checks that the log line, the request's span and the request metric are searchable,
-that the dashboard exists and that all six alerts (three, and their recovery messages) are loaded and the setup has ended, stops the database and waits for the alert to reach a webhook (a small listener container), and prints the memory of the container and the size of its image in the log of
+that the dashboard exists and that all seven alerts (four, and the recovery messages of three) are loaded and the setup has ended, stops the database and waits for the alert to reach a webhook (a small listener container), and prints the memory of the container and the size of its image in the log of
 the step "Test the observability stack". Those figures are not quoted here until they have been read.</p>
 <p>To use another backend (OpenObserve Cloud, Grafana Cloud, SigNoz, Honeycomb or any OTLP endpoint), leave the profile off and
 set <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> and <code>OTEL_EXPORTER_OTLP_HEADERS</code> to what it gives you.</p>
