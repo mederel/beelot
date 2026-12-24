@@ -41,6 +41,8 @@ A missing secret is a server fault answered with a client status. Options:
 - **B: answer 503 with a message.** The status tells the truth, and the page can show the setting's name. It changes what
   a client sees, so the Daily page and any test on the 404 move with it.
 
+**Decision (2026-12-24, option A):** keep the 404 and mark the span. The alternative, a 503 with a message, is kept on record here in case the API contract changes later.
+
 ### Attributes
 
 Spans keep the attribute list written in `traces.rs`. This story adds no new attribute. The error status carries a fixed
