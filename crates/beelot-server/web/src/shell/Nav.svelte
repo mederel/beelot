@@ -43,7 +43,7 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0.4rem;
     border-radius: 1.6rem;
-    background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.78), rgb(var(--surface-nav-bottom) / 0.86));
+    background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.98), rgb(var(--surface-nav-bottom) / 0.99));
     border: 1px solid rgb(var(--tint) / 0.1);
     box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.85), inset 0 1px 0 rgb(var(--tint) / 0.08);
     backdrop-filter: blur(22px) saturate(160%);
