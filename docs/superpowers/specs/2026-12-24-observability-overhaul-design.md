@@ -57,8 +57,9 @@ description (`server error` or `misconfigured`), never the error's text.
 ### Privacy
 
 No log line or span gets a player, a table, a token, an address or a query string. `Misconfigured` carries a setting name
-(a `&'static str`), not a value. The privacy policy has no paragraph on traces in `main` today, so nothing there changes
-with this story; if one is added, it must describe the spans as listed in `pages/docs/opentelemetry.html`.
+(a `&'static str`), not a value. The privacy policy already has a trilingual paragraph on traces (`crates/beelot-server/web/public/privacy-policy.json`,
+added in PR #755 and in version 2026-12-24). This story keeps it true: it must be updated if a span gets a new attribute
+or a log line carries a new field.
 
 ### Out of scope
 
