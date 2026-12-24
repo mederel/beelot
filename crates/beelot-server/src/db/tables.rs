@@ -381,11 +381,8 @@ impl TableStore for DbTableStore {
     // the table's store is known, and the table carries on in memory.
     fn save(&self, change: Change) -> BoxFuture<'_, ()> {
         Box::pin(async move {
-            let saved = crate::traces::db(
-                "tables.save",
-                retrying(RETRY_WAIT, "save", || self.write(&change)),
-            )
-            .await;
+            let write = retrying(RETRY_WAIT, "save", || self.write(&change));
+            let saved = crate::traces::db("tables.save", write).await;
             if let Err(error) = saved {
                 tracing::warn!(%error, table = %change.table, "could not save a table");
             }
@@ -395,13 +392,10 @@ impl TableStore for DbTableStore {
     fn remove(&self, table: Uuid) -> BoxFuture<'_, ()> {
         Box::pin(async move {
             self.known().remove(&table);
-            let removed = crate::traces::db(
-                "tables.remove",
-                sqlx::query("DELETE FROM saved_table WHERE table_id = ?")
-                    .bind(id(table))
-                    .execute(&self.pool),
-            )
-            .await;
+            let delete = sqlx::query("DELETE FROM saved_table WHERE table_id = ?")
+                .bind(id(table))
+                .execute(&self.pool);
+            let removed = crate::traces::db("tables.remove", delete).await;
             if let Err(error) = removed {
                 tracing::warn!(%error, %table, "could not delete a saved table");
             }
@@ -410,11 +404,8 @@ impl TableStore for DbTableStore {
 
     fn load_active(&self, since: OffsetDateTime) -> BoxFuture<'_, Vec<Stored>> {
         Box::pin(async move {
-            let read = crate::traces::db(
-                "tables.load_active",
-                retrying(RETRY_WAIT, "load", || self.read(since)),
-            )
-            .await;
+            let load = retrying(RETRY_WAIT, "load", || self.read(since));
+            let read = crate::traces::db("tables.load_active", load).await;
             read.unwrap_or_else(|error| {
                 tracing::warn!(%error, "could not read the saved tables, so none is restored");
                 Vec::new()
