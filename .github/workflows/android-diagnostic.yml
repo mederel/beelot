@@ -3,6 +3,8 @@ name: android-diagnostic
 # Builds the diagnostic APK (not for publishing): the release build, shrunk the same way, under the package fr.beelot.diag,
 # which records a crash and shows it on screen. Signed with a throwaway key made for the run. Run it by hand.
 on:
+  push:
+    branches: [claude/android-diagnostic]
   workflow_dispatch:
 
 permissions:
