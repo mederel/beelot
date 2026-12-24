@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   // The trick in the middle of the table: each card arrives from where it was played (the tapped card of the hand, or a
   // player's seat, turning from its back to its face on the way), rests at a slight angle, the winning card glows with its
   // points, and the trick is gathered to its winner before the next one (US-089, US-119).
@@ -58,20 +59,21 @@
   }
 </script>
 
-<div class="trick" class:empty={!game.trick.length}>
+<div class={["trick", { empty: (!game.trick.length) }]} >
   {#if game.collecting}
     {#key game.collecting.key}
+      {const to = $derived(game.collecting.to)}
       {#each game.collecting.cards as item (item.key)}
         <div class="slot {game.placement(item.seat)}" style:--rest="{restAngle(item.card)}deg" aria-hidden="true">
-          <div class="card" use:gather={game.collecting.to}><PlayingCard card={item.card} label={false} /></div>
+          <div class="card" {@attach (node) => untrack(() => gather(node, to))}><PlayingCard card={item.card} label={false} /></div>
         </div>
       {/each}
     {/key}
   {/if}
   {#each game.trick as item (item.key)}
-    {@const placement = game.placement(item.seat)}
-    <div class="slot {placement}" class:winner={game.trickWinner === item.seat} style:--rest="{restAngle(item.card)}deg">
-      <div class="card" use:arrive={item}>
+    {const placement = $derived(game.placement(item.seat))}
+    <div class={[`slot ${placement}`, { winner: (game.trickWinner === item.seat) }]}  style:--rest="{restAngle(item.card)}deg">
+      <div class="card" {@attach (node) => untrack(() => arrive(node, item))}>
         <div class="flip">
           <div class="side face"><PlayingCard card={item.card} /></div>
           <div class="side back"><CardBack /></div>

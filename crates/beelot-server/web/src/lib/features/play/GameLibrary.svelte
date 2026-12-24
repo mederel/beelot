@@ -51,7 +51,7 @@
   {#if games.length}
     <ul class="games" aria-label={t("Game variant")}>
       {#each games as entry (entry.slug)}
-        <li class="tile" class:checked={selected === entry.slug} data-variant={entry.slug}>
+        <li class={["tile", { checked: (selected === entry.slug) }]}  data-variant={entry.slug}>
           <label>
             <input class="visually-hidden" type="radio" name="game" value={entry.slug} bind:group={selected} />
             <span class="back {entry.slug}" aria-hidden="true">

@@ -139,7 +139,7 @@
     <Segmented name="stats-view" label={t("Record")} bind:value={panel} options={[{ value: "overall", label: t("Overall") }, { value: "variant", label: t("By variant") }, { value: "difficulty", label: t("By bot difficulty") }]} />
 
     {#if statsPanel(panel) !== "overall"}
-      {@const rows = panel === "variant" ? stats.byVariant : stats.byDifficulty}
+      {const rows = $derived(panel === "variant" ? stats.byVariant : stats.byDifficulty)}
       <section class="card glass" in:fly={{ y: 8, duration: 250 }}>
         <h2>{t(panel === "variant" ? "By variant" : "Solo games by difficulty")}</h2>
         <div class="scroll">

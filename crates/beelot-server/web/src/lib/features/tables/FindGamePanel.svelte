@@ -118,7 +118,7 @@
     </dl>
   {/if}
 
-  <form class="card glass" onsubmit={submit} use:keepInView>
+  <form class="card glass" onsubmit={submit} {@attach keepInView}>
     <div class="radar" aria-hidden="true"><span></span><span></span><span></span><Radar size={34} /></div>
     <h2>{t("Quick match")}</h2>
     <label>

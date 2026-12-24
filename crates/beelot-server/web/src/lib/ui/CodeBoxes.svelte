@@ -51,8 +51,8 @@
   {#each boxes as box, index (index)}
     <input
       bind:this={inputs[index]}
-      class="box"
-      class:filled={box !== ""}
+      class={["box", { filled: (box !== "") }]}
+      
       type="text"
       maxlength={CODE_LENGTH}
       required

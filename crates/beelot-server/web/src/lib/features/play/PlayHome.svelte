@@ -193,7 +193,7 @@
     {/if}
     {#each online as card, index (card.tableId)}
       <div class="status-row" in:fly={{ y: 16, duration: 320 }}>
-        <a class="status-card resume" class:primary-action={!resume && index === 0} href={card.path}>
+        <a class={["status-card resume", { "primary-action": (!resume && index === 0) }]}  href={card.path}>
           <span class="icon"><Globe size={20} aria-hidden="true" /></span>
           <span class="copy">
             <strong>{t("Resume your match")}</strong>
@@ -254,7 +254,7 @@
 
   <nav class="shortcuts" aria-label={t("Game modes")}>
     {#each shortcuts as item (item.href)}
-      {@const Icon = item.icon}
+      {const Icon = $derived(item.icon)}
       <a class="shortcut {item.tone}" href={item.href}>
         <span class="mode-icon"><Icon size={22} strokeWidth={2.2} aria-hidden="true" /></span>
         <strong>{t(item.title)}</strong>
@@ -264,7 +264,7 @@
 
   <div class="status-cards">
     {#if daily}
-      <a class="status-card daily" class:done={!daily.canStart} href="/daily" in:fly={{ y: 16, duration: 320 }}>
+      <a class={["status-card daily", { done: (!daily.canStart) }]}  href="/daily" in:fly={{ y: 16, duration: 320 }}>
         <span class="icon"><CalendarDays size={20} aria-hidden="true" /></span>
         <span class="copy"><strong>{t("Daily deal")}</strong><small>{t("{0} · {1}", t(daily.variantKey), t(daily.detail, ...daily.values.map((value) => formatNumber(value))))}</small></span>
         <ArrowRight size={20} aria-hidden="true" />
@@ -280,7 +280,7 @@
       <h2 id="recent-title">{t("Recent games")}</h2>
       <ul>
         {#each recent as game (`${game.variant} ${game.mode}`)}
-          {@const entry = catalogOf(game.variant)}
+          {const entry = $derived(catalogOf(game.variant))}
           <li><a class="link" href="/games/{entry.slug}?mode={game.mode}">{t(entry.name)} · {t(modeNames[game.mode])}</a></li>
         {/each}
       </ul>

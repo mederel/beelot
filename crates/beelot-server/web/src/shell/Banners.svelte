@@ -12,7 +12,7 @@
 
 <div class="banners" bind:clientHeight={height}>
   {#if friends.invite}
-    {@const invite = friends.invite}
+    {const invite = $derived(friends.invite)}
     <div class="banner invite glass" role="status" transition:fly={{ y: -24, duration: 300 }}>
       <Mail size={18} aria-hidden="true" />
       <span>{t("{0} invites you to a table.", invite.from)}</span>

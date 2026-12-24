@@ -39,7 +39,7 @@
   </header>
   {#if help.rule}<p class="rule">{help.rule}</p>{/if}
   {#if help.hint}
-    {@const hint = help.hint}
+    {const hint = $derived(help.hint)}
     <Button block onclick={() => { help.open = false; hint(); }}><Lightbulb size={18} aria-hidden="true" />{t("Ask for a hint")}</Button>
   {/if}
   <div class="body">
@@ -49,7 +49,7 @@
     <Button variant="link" href={slug ? `/rules?game=${slug}` : "/rules"} target={help.tutorial !== "here" ? "_blank" : undefined} rel={help.tutorial !== "here" ? "noopener" : undefined}>{t("All rules")}</Button>
   </div>
   {#if help.tutorial !== "none"}
-    {@const newTab = help.tutorial === "tab"}
+    {const newTab = $derived(help.tutorial === "tab")}
     <Button variant="secondary" block href="/tutorial" target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}>
       <GraduationCap size={18} aria-hidden="true" />{finished === 0 ? t("Start the 3-minute tutorial") : finished < LESSONS.length ? t("Resume the tutorial: {0} of {1} lessons done", finished, LESSONS.length) : t("Replay the tutorial")}
     </Button>

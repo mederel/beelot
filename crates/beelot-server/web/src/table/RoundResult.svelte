@@ -41,7 +41,7 @@
   });
 </script>
 
-<section class="result glass" class:plain={!game.coiffeurSlate} class:made={round.made} class:coiffeur={Boolean(game.coiffeurSlate)} aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
+<section class={["result glass", { plain: (!game.coiffeurSlate), made: (round.made), coiffeur: (Boolean(game.coiffeurSlate)) }]}    aria-labelledby="round-title" in:fly={{ y: settings.effects === "full" ? 60 : 0, duration: 420 }}>
   <h2 id="round-title">{round.title}</h2>
   {#if round.sealed}
     <!-- A made contract is stamped like a seal (US-271): the mark is for the eye, the title says it to a screen reader. -->
@@ -54,13 +54,13 @@
     <DifferenzlerResult rows={round.rows} />
   {:else}
   <div class="teams">
-    <div class="team" class:mine={myTeam === 0}><small>{t(myTeam === 0 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(Math.round(points[0].current))}</strong></div>
-    <div class="team" class:mine={myTeam === 1}><small>{t(myTeam === 1 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(Math.round(points[1].current))}</strong></div>
+    <div class={["team", { mine: (myTeam === 0) }]} ><small>{t(myTeam === 0 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(Math.round(points[0].current))}</strong></div>
+    <div class={["team", { mine: (myTeam === 1) }]} ><small>{t(myTeam === 1 ? "Us" : "Them")}</small><strong class="tabular">+{formatNumber(Math.round(points[1].current))}</strong></div>
   </div>
   {#if round.score}
     <div class="bars" aria-hidden="true">
-      <span class="bar-row" class:mine={myTeam === 0}><span class="track"><i style:--progress={barFill(bars[0].current, round.score.target)}></i></span></span>
-      <span class="bar-row" class:mine={myTeam === 1}><span class="track"><i style:--progress={barFill(bars[1].current, round.score.target)}></i></span></span>
+      <span class={["bar-row", { mine: (myTeam === 0) }]} ><span class="track"><i style:--progress={barFill(bars[0].current, round.score.target)}></i></span></span>
+      <span class={["bar-row", { mine: (myTeam === 1) }]} ><span class="track"><i style:--progress={barFill(bars[1].current, round.score.target)}></i></span></span>
     </div>
   {/if}
   {/if}

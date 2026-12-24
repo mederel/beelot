@@ -13,7 +13,7 @@
   const side = $derived(seat.team === null ? (seat.you ? 0 : 1) : seat.position % 2);
 </script>
 
-<div class="seat" class:empty={seat.empty} class:you={seat.you} data-team={side} data-position={seat.position}>
+<div class={["seat", { empty: (seat.empty), you: (seat.you) }]}   data-team={side} data-position={seat.position}>
   <small class="team">{seat.team === null ? t("Player {0}", seat.position + 1) : t(seat.team)}</small>
   {#if seat.empty}
     {#if !seat.canSit}<span class="placeholder" aria-hidden="true">?</span>{/if}
@@ -24,7 +24,7 @@
   {:else}
     <Avatar name={seat.name} avatar={seat.avatar ?? (seat.you ? settings.avatar : null)} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
     <strong>{seat.you ? t("{0} (you)", playerName(seat.name)) : playerName(seat.name)}</strong>
-    <span class="state" class:ready={seat.ready || seat.type === "BOT"}>
+    <span class={["state", { ready: (seat.ready || seat.type === "BOT") }]} >
       {#if seat.type === "BOT"}<Bot size={12} aria-hidden="true" />{t("Ready")}{:else}
         {#if seat.connection === "connected"}<Wifi size={12} aria-hidden="true" />{:else}<WifiOff size={12} aria-hidden="true" />{/if}
         {t(seat.ready ? "Ready" : "Waiting")}<span class="visually-hidden"> · {t(seat.connection === "bot" ? "Bot takeover" : seat.connection === "disconnected" ? "Disconnected" : "Connected")}</span>

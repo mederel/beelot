@@ -14,7 +14,7 @@
     <strong>{label}</strong>
     {#if hint}<small>{hint}</small>{/if}
   </span>
-  <button {id} type="button" role="switch" aria-checked={checked} aria-label={label} class="switch" class:on={checked} onclick={toggle}><span class="knob"></span></button>
+  <button {id} type="button" role="switch" aria-checked={checked} aria-label={label} class={["switch", { on: (checked) }]}  onclick={toggle}><span class="knob"></span></button>
 </div>
 
 <style>

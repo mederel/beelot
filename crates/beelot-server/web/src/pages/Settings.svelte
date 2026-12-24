@@ -155,7 +155,7 @@
           <span class="avatar"><UserRound size={24} aria-hidden="true" /></span>
           <div><strong>{t("Signed in as {0}", account.name ?? "")}</strong></div>
         </div>
-        <form class="name-form" onsubmit={saveName} use:keepInView>
+        <form class="name-form" onsubmit={saveName} {@attach keepInView}>
           <label>
             <span class="label">{t("Display name")}</span>
             <small class="hint">{t("The name other players see at tables, in your history and on the leaderboard.")}</small>
@@ -198,7 +198,7 @@
           <span class="family-name">{familyLabels[group.family]}</span>
           <div class="theme-grid" role="radiogroup" aria-labelledby="theme-label">
             {#each group.options as option (option.value)}
-              <label class="theme" class:checked={settings.theme === option.value} class:locked={option.disabled} data-theme={option.value}>
+              <label class={["theme", { checked: (settings.theme === option.value), locked: (option.disabled) }]}   data-theme={option.value}>
                 <input type="radio" name="theme" value={option.value} checked={settings.theme === option.value} disabled={option.disabled} onchange={() => { setTheme(option.value); sfx.play("tap"); }} />
                 <span class="swatch"><CardBack /></span>
                 <strong>{option.label}</strong>

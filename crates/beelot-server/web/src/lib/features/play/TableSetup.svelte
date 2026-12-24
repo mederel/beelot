@@ -185,7 +185,7 @@
         <span class="label">{t("Bots")}</span>
         <div class="bot-choices">
           {#each BOT_LEVELS as level (level.value)}
-            <label class="bot" class:checked={setup.difficulty === level.value}>
+            <label class={["bot", { checked: (setup.difficulty === level.value) }]} >
               <input type="radio" name="setup-difficulty" value={level.value} checked={setup.difficulty === level.value} onchange={() => (setup.difficulty = level.value as Setup["difficulty"])} />
               <span class="faces">{#each level.faces as face (face)}<Avatar name={face} size="2rem" expression={setup.difficulty === level.value ? "pleased" : "neutral"} />{/each}</span>
               <strong>{t(level.title)}</strong>

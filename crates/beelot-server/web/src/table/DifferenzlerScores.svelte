@@ -15,7 +15,7 @@
   <p class="deal tabular">{t("Deal {0} of {1}", deal, deals)}{#if suit}&nbsp;· <span class="trump"><SuitText text={suitName(suit)} /></span>{/if}</p>
   <ul>
     {#each rows as row (row.seat)}
-      <li data-player class:mine={row.mine} aria-label={t("{0}: {1} taken, {2} predicted, {3} penalty points", playerName(row.name), row.taken, row.prediction ?? "—", row.total)}>
+      <li data-player class={[{ mine: (row.mine) }]} aria-label={t("{0}: {1} taken, {2} predicted, {3} penalty points", playerName(row.name), row.taken, row.prediction ?? "—", row.total)}>
         <span class="name" data-name>{playerName(row.name)}</span>
         <span class="taken tabular" data-taken>{shown(row.taken)} / {shown(row.prediction)}</span>
         <strong class="tabular" data-total>{formatNumber(row.total)}</strong>
