@@ -84,6 +84,71 @@ impl<S: Subscriber> Layer<S> for ErrorLogLayer {
     }
 }
 
+/// A field kept with an exported log record: a number, or one of the fixed texts of [`ERROR_TYPES`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Detail {
+    Number(i64),
+    Text(&'static str),
+}
+
+/// The numeric fields a log record may carry: the response status, a count and a duration in milliseconds (US-288).
+pub const NUMBER_FIELDS: &[&str] = &[
+    "http.response.status_code",
+    "beelot.count",
+    "beelot.duration_ms",
+];
+/// The text field a log record may carry: the kind of the error, and only one of [`ERROR_TYPES`].
+pub const TEXT_FIELD: &str = "error.type";
+/// The kinds of error a record may name. Any other text is dropped, so a message or a name never reaches the export.
+pub const ERROR_TYPES: &[&str] = &["database", "internal"];
+
+/// Reads the `message` field and the fields of [`NUMBER_FIELDS`] and [`TEXT_FIELD`]. Every other field is dropped.
+#[derive(Debug, Default)]
+pub(crate) struct DetailVisitor {
+    pub(crate) message: Option<String>,
+    pub(crate) details: Vec<(&'static str, Detail)>,
+}
+
+impl DetailVisitor {
+    fn number(&mut self, field: &Field, value: i64) {
+        if let Some(name) = NUMBER_FIELDS
+            .iter()
+            .copied()
+            .find(|name| *name == field.name())
+        {
+            self.details.push((name, Detail::Number(value)));
+        }
+    }
+}
+
+impl Visit for DetailVisitor {
+    fn record_str(&mut self, field: &Field, value: &str) {
+        if field.name() == "message" {
+            self.message = Some(value.to_owned());
+        } else if field.name() == TEXT_FIELD
+            && let Some(kind) = ERROR_TYPES.iter().copied().find(|kind| *kind == value)
+        {
+            self.details.push((TEXT_FIELD, Detail::Text(kind)));
+        }
+    }
+
+    fn record_i64(&mut self, field: &Field, value: i64) {
+        self.number(field, value);
+    }
+
+    fn record_u64(&mut self, field: &Field, value: u64) {
+        if let Ok(value) = i64::try_from(value) {
+            self.number(field, value);
+        }
+    }
+
+    fn record_debug(&mut self, field: &Field, value: &dyn Debug) {
+        if field.name() == "message" {
+            self.message = Some(format!("{value:?}"));
+        }
+    }
+}
+
 /// Reads the `message` field only.
 pub(crate) struct MessageVisitor(pub(crate) Option<String>);
 

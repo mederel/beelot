@@ -196,7 +196,18 @@ impl IntoResponse for AppError {
                 )
             }
             AppError::Internal(error) => {
-                tracing::error!(error = %format!("{error:#}"), "request failed");
+                // The kind and the status are exported (US-288); the error's text stays in the local log only.
+                let kind = if error.downcast_ref::<sqlx::Error>().is_some() {
+                    "database"
+                } else {
+                    "internal"
+                };
+                tracing::error!(
+                    error = %format!("{error:#}"),
+                    "error.type" = kind,
+                    "http.response.status_code" = status.as_u16(),
+                    "request failed"
+                );
                 (status, Json(body("internal", &msg::INTERNAL))).into_response()
             }
         }

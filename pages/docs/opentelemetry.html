@@ -246,7 +246,9 @@ asked for) with <code>http.request.method</code>, <code>http.route</code> and <c
 of the repository functions is a span <code>beelot.db {module}.{function}</code> (<code>beelot.db sessions.insert</code>) with <code>db.system.name=mariadb</code> and no statement, and each table
 action is a span <code>beelot.table act</code> with <code>beelot.table.kind</code>. Nothing else is traced, and no span holds more attributes than
 these: no query string, address, name, token or identifier. The log records written while a request is answered carry its
-<code>trace_id</code> and <code>span_id</code>, so a log line leads to its trace and back.</p>
+<code>trace_id</code> and <code>span_id</code>, so a log line leads to its trace and back. A log record also carries a fixed set of
+fields, and no other: <code>error.type</code> (<code>database</code> or <code>internal</code>, never the error's text), <code>http.response.status_code</code>, <code>beelot.count</code> and
+<code>beelot.duration_ms</code>. A field with another name, or a value of another kind, is dropped, so no name, token or identifier reaches the collector.</p>
 <p><strong>Traces from the browser (US-158).</strong> With <code>BEELOT_BROWSER_TRACES=true</code> (and the traces exported), the web client makes a span
 per call to <code>/api/</code> and per WebSocket, puts a <code>traceparent</code> header on its calls, so the server's span is the child of the
 browser's, and sends the finished spans to <code>POST /api/telemetry/spans</code>, which forwards them to the collector as the service
