@@ -44,9 +44,13 @@ in this file approves itself: the status changes only when E writes the approval
 
 ## Data subject impact
 
-The counts are sums over all visitors of a page. They cannot be joined to a person, a session or another count, so no
-individual's path can be rebuilt from them. The existing "no analytics" promise in the README and the privacy policy
-stays true while the counters are disabled. Before enabling them in production, the privacy policy text must be
+The landing-page totals are sums over all visitors of a page. They cannot be joined to a person, a session or another
+count. The deal and first-card counts are also sums, but they are computed from a memory-only link between a landing
+source and a table's pseudonymous identifier, kept for up to six hours (see "Known limitation" above). Within that window
+the link can place one table, and through the database's saved-table records possibly one signed-in account, under a
+source. So the deal and first-card counts are not "aggregate only" in the sense this section used to claim; they are
+pseudonymous personal data in memory, and the review must weigh them as such. The existing "no analytics" promise in the
+README and the privacy policy stays true while the counters are disabled. Before enabling them in production, the privacy policy text must be
 updated and reviewed in each of its languages (see the spec's section 10).
 
 ## Operator control
