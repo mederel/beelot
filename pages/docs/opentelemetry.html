@@ -152,6 +152,14 @@ the target of the event as the instrumentation scope, the message as the body, a
 it picks what is printed; the standard output and the status page work as before. The records leave on their own thread
 through a queue of 2048: a collector that does not answer drops records and never slows a match, and the pending records
 are sent when the server stops (five seconds at most).</p>
+<p>Normal activity is logged at info, one line per event, and carries only a fixed text and, where it counts something, the number in
+<code>beelot.count</code>: a table opened (<code>a table opened</code>) or closed, a game started or finished, a live stream connected or
+dropped, a background job run that did work (expired rate windows and sessions, tournaments started, the nightly purges, deleted inactive
+accounts), each migration applied at start-up, and one start-up line that says which optional features are on or off, with the database
+and server versions (US-289). That line shows no value: no secret, address or token. A failed request logs <code>request failed</code> with
+its kind and status, and a server failure that the server ignores (giving back a daily attempt, joining a public table, releasing the seats
+of a deleted account) logs a warning with its <code>error.type</code> (US-290). The number of open tables, games and streams is the count at
+that moment, not an identifier. No line of these holds a name, an identifier or the text of an error.</p>
 <p>The metrics (all names start with <code>beelot.</code> except the standard HTTP one; the temporality is cumulative):</p>
 <div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>
 <thead>
@@ -241,7 +249,7 @@ are sent when the server stops (five seconds at most).</p>
 is bounded by the routes, the methods, the status codes and the three table kinds. There is no <code>/metrics</code> route: to chart
 them in Prometheus, send them through a collector with a <code>prometheus</code> exporter, or to Prometheus's own OTLP receiver.</p>
 <p>The traces: every request has a server span named <code>{method} {route}</code> (<code>GET /api/tables/{id}</code>; the template, never the path
-asked for) with <code>http.request.method</code>, <code>http.route</code> and <code>http.response.status_code</code>, and the status <code>error</code> for a 5xx, and for a misconfiguration the server cannot serve (a missing setting answered as a 404, logged as a warning with the setting's name only). A server fault answers its page with a support code of eight characters, the first eight characters of the request's trace identifier (US-292): the same code is written in the warning of the request, so the operator finds the failing span from the code, and the trace identifier in the log line leads to it. A client fault (a 4xx such as a wrong code or a rate limit) is logged at info and never marks its span. A
+asked for) with <code>http.request.method</code>, <code>http.route</code> and <code>http.response.status_code</code>, and the status <code>error</code> for a 5xx, and for a misconfiguration the server cannot serve (a missing setting answered as a 404, logged as a warning with the setting's name only). A database call that returns an error marks its span as failed too, with the text <code>database error</code> and never the error's text (US-290). A server fault answers its page with a support code of eight characters, the first eight characters of the request's trace identifier (US-292): the same code is written in the warning of the request, so the operator finds the failing span from the code, and the trace identifier in the log line leads to it. A client fault (a 4xx such as a wrong code or a rate limit) is logged at info and never marks its span. A
 <code>traceparent</code> header makes it a child of the caller's trace (W3C Trace Context), but only when the header is trusted: with <code>BEELOT_TRUST_FORWARDED_HEADERS=true</code> (a proxy is the only way in and forwards it), or, with <code>BEELOT_BROWSER_TRACES=true</code>, on the calls the browser says come from its own page (<code>Sec-Fetch-Site: same-origin</code>). From any other caller the header is ignored: the request starts its own trace and the sampler decides, so a client cannot force sampling or choose a trace id. Under it, each database call
 of the repository functions is a span <code>beelot.db {module}.{function}</code> (<code>beelot.db sessions.insert</code>) with <code>db.system.name=mariadb</code> and no statement, and each table
 action is a span <code>beelot.table act</code> with <code>beelot.table.kind</code>. Nothing else is traced, and no span holds more attributes than
