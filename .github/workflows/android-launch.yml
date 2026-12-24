@@ -10,6 +10,11 @@ on:
       - "android/**"
       - ".github/workflows/android-launch.yml"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "A released version's tag, such as v9.11.3, to test that bundle instead of building this commit (empty builds this commit)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -30,12 +35,23 @@ jobs:
           keytool -genkeypair -keystore "$RUNNER_TEMP/launch.jks" -storepass launch-test -keypass launch-test \
             -alias launch -keyalg RSA -keysize 2048 -validity 2 -dname "CN=beelot launch test"
       - name: Build the release bundle as shipped
+        if: inputs.release_tag == ''
         env:
           BEELOT_UPLOAD_KEYSTORE: ${{ runner.temp }}/launch.jks
           BEELOT_UPLOAD_KEYSTORE_PASSWORD: launch-test
           BEELOT_UPLOAD_KEY_ALIAS: launch
           BEELOT_UPLOAD_KEY_PASSWORD: launch-test
         run: android/build.sh bundleRelease -PbeeloVersionName=0.0.0-launch -PbeeloVersionCode=1
+      - name: Fetch a released bundle instead
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq ".assets[] | select(.name == \"beelot-${TAG#v}.aab\") | .id")
+          test -n "$id"
+          mkdir -p android/app/build/outputs/bundle/release
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > android/app/build/outputs/bundle/release/app-release.aab
       - name: Make a universal APK from the bundle
         run: |
           curl -fsSL -o bundletool.jar https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar
@@ -45,7 +61,7 @@ jobs:
           unzip -p "$RUNNER_TEMP/launch.apks" universal.apk > "$RUNNER_TEMP/universal.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: universal-apk
+          name: universal-apk-${{ inputs.release_tag || 'commit' }}
           path: ${{ runner.temp }}/universal.apk
           retention-days: 3
 
@@ -74,7 +90,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: universal-apk
+          name: universal-apk-${{ inputs.release_tag || 'commit' }}
           path: apk
       - name: Enable KVM
         run: |
