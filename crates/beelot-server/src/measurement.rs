@@ -8,6 +8,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 
 use axum::http::HeaderMap;
 use axum::http::header::{ACCEPT, USER_AGENT};
@@ -25,6 +26,10 @@ pub const OTHER: &str = "other";
 /// but its first card is not counted: the memory stays bounded.
 pub const MAX_REMEMBERED_TABLES: usize = 4096;
 
+/// How long a direct-deal table is remembered for its first card. A table whose first card comes later is not counted,
+/// and its entry is dropped: retention is bounded in time as well as in number.
+pub const REMEMBERED_FOR: Duration = Duration::from_secs(6 * 60 * 60);
+
 fn totals_for(labels: impl Iterator<Item = &'static str>) -> BTreeMap<&'static str, AtomicU64> {
     labels.map(|label| (label, AtomicU64::new(0))).collect()
 }
@@ -36,8 +41,8 @@ pub struct Measurement {
     landing_views: BTreeMap<&'static str, AtomicU64>,
     deals: BTreeMap<&'static str, AtomicU64>,
     first_cards: BTreeMap<&'static str, AtomicU64>,
-    /// The source of each direct-deal table whose first card is not yet counted. Memory only.
-    remembered: Mutex<HashMap<Uuid, &'static str>>,
+    /// The source and the deal time of each direct-deal table whose first card is not yet counted. Memory only.
+    remembered: Mutex<HashMap<Uuid, (&'static str, Instant)>>,
 }
 
 impl Measurement {
@@ -73,8 +78,12 @@ impl Measurement {
     }
 
     /// Counts one direct-deal table, dealt from the `/play/now` link of `source`, and remembers its source until its
-    /// first card. Nothing happens when the counters are off.
+    /// first card or `REMEMBERED_FOR`. Nothing happens when the counters are off.
     pub fn record_deal(&self, source: &str, table: Uuid) {
+        self.record_deal_at(source, table, Instant::now());
+    }
+
+    fn record_deal_at(&self, source: &str, table: Uuid, now: Instant) {
         if !self.enabled {
             return;
         }
@@ -84,14 +93,19 @@ impl Measurement {
             .remembered
             .lock()
             .unwrap_or_else(|poison| poison.into_inner());
+        remembered.retain(|_, (_, dealt)| now.saturating_duration_since(*dealt) < REMEMBERED_FOR);
         if remembered.len() < MAX_REMEMBERED_TABLES {
-            remembered.insert(table, label);
+            remembered.insert(table, (label, now));
         }
     }
 
-    /// Counts the first card of a table, once, if it was dealt from a direct-deal link. Nothing happens when the
-    /// counters are off or the table was not dealt that way.
+    /// Counts the first card of a table, once, if it was dealt from a direct-deal link within `REMEMBERED_FOR`. Nothing
+    /// happens when the counters are off or the table was not dealt that way.
     pub fn record_first_card(&self, table: Uuid) {
+        self.record_first_card_at(table, Instant::now());
+    }
+
+    fn record_first_card_at(&self, table: Uuid, now: Instant) {
         if !self.enabled {
             return;
         }
@@ -100,7 +114,9 @@ impl Measurement {
             .lock()
             .unwrap_or_else(|poison| poison.into_inner())
             .remove(&table);
-        if let Some(label) = forgotten {
+        if let Some((label, dealt)) = forgotten
+            && now.saturating_duration_since(dealt) < REMEMBERED_FOR
+        {
             bump(&self.first_cards, label);
         }
     }
@@ -255,6 +271,34 @@ mod tests {
         measurement.record_first_card(dealt);
         assert!(measurement.deal_totals().is_empty());
         assert!(measurement.first_card_totals().is_empty());
+    }
+
+    #[test]
+    fn a_first_card_after_the_memory_window_is_not_counted() {
+        let measurement = Measurement::new(true);
+        let (early, late) = (Uuid::new_v4(), Uuid::new_v4());
+        let dealt = Instant::now();
+        measurement.record_deal_at("landing-en", early, dealt);
+        measurement.record_deal_at("landing-en", late, dealt);
+        measurement.record_first_card_at(early, dealt + Duration::from_secs(60));
+        measurement.record_first_card_at(late, dealt + REMEMBERED_FOR + Duration::from_secs(1));
+        let first: u64 = measurement.first_card_totals().iter().map(|(_, n)| n).sum();
+        assert_eq!(first, 1);
+    }
+
+    #[test]
+    fn an_expired_table_is_dropped_when_a_new_deal_comes() {
+        let measurement = Measurement::new(true);
+        let dealt = Instant::now();
+        let old = Uuid::new_v4();
+        measurement.record_deal_at("pages", old, dealt);
+        measurement.record_deal_at(
+            "pages",
+            Uuid::new_v4(),
+            dealt + REMEMBERED_FOR + Duration::from_secs(1),
+        );
+        assert_eq!(measurement.remembered.lock().unwrap().len(), 1);
+        assert!(!measurement.remembered.lock().unwrap().contains_key(&old));
     }
 
     #[test]

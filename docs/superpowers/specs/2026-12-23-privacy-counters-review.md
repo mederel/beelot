@@ -11,7 +11,8 @@ in this file approves itself: the status changes only when E writes the approval
 - Per source (`landing-en`, `landing-fr`, `landing-nl`): first cards over eligible landing views of the same source, with
   the counts and a percentage. `pages` (GitHub Pages) has no view count, so it is shown as **not measured**. `other` has
   no ratio.
-- The ratio is computed from the in-memory totals above and nothing else. No individual's path is reconstructed.
+- The ratio is computed from the in-memory totals above. It is not shown for a source with fewer than 20 eligible landing
+  views ("not enough data yet"), so single visits cannot be inferred from a tiny count.
 
 ## What is counted
 
@@ -32,9 +33,14 @@ in this file approves itself: the status changes only when E writes the approval
 - **Direct-deal counters** (built in this PR, off by default): per source, the number of tables dealt from a
   `/play/now?source=` link, and the number of those tables where a player plays its first card. A source is the allowlisted
   word from US-283 (`landing-en`, `landing-fr`, `landing-nl`, `pages`) or `other`; a deal without a source is not counted.
-  The source is sent by the `/play/now` page with the table request and kept in memory only, until the table's first card
-  is counted (at most 4096 such tables are remembered; beyond that a table is dealt but its first card is not counted).
-  Nothing about the table or player is stored with the count, and the first card is counted once per table, whoever plays it.
+  The source is sent by the `/play/now` page with the table request and kept in memory only, with the table's id and
+  deal time. An entry is dropped when its first card is counted, when it is six hours old, or when the server restarts;
+  at most 4096 are remembered, and beyond that a table is dealt but its first card is not counted. The first card is
+  counted once per table, whoever plays it.
+- **Known limitation, under review:** the table id is a pseudonymous identifier (it is the registry's table id), and for up
+  to six hours it links a deal from a source to a first card. The aggregate totals do not carry it, but the in-memory link
+  is personal data under GDPR (Art. 4(5)). The reviewer asked for either a redesign that keeps no per-table identifier, or a
+  documented legal basis. This decision is open; see the checklist below.
 
 ## Data subject impact
 
@@ -47,6 +53,12 @@ updated and reviewed in each of its languages (see the spec's section 10).
 
 - `BEELOT_PRODUCT_COUNTERS=true` turns them on; the default is off.
 - The operator's status page (`/admin/status`, `BEELOT_ADMIN_TOKEN`) shows the totals, and says "off" when disabled.
+
+## Blocking before enabling in production
+
+- [ ] The per-table link is redesigned away, or its legal basis (legitimate-interest assessment or consent) is written here.
+- [ ] The privacy policy text is updated and reviewed in EN, FR and NL, and shipped, saying what is counted and why.
+- [ ] The privacy review is approved (below).
 
 ## Decision
 

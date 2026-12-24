@@ -87,7 +87,10 @@ async fn the_status_page_shows_the_totals_or_that_they_are_off() {
     assert_eq!(response.status(), StatusCode::OK);
     let body = String::from_utf8(common::body_bytes(response).await).unwrap();
     assert!(body.contains("landing-nl: 1"), "{body}");
-    assert!(body.contains("conversion 0 of 1 landing views"), "{body}");
+    assert!(
+        body.contains("not enough data yet (1 of 20 landing views)"),
+        "{body}"
+    );
     assert!(body.contains("conversion not measured"), "{body}");
 }
 

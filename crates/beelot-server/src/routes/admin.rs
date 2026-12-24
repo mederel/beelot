@@ -269,6 +269,10 @@ fn render(report: &Report) -> String {
     )
 }
 
+/// Below this many eligible landing views a source's conversion is not shown: a ratio of tiny counts can make single
+/// visits inferable.
+const MIN_VIEWS_FOR_RATIO: u64 = 20;
+
 /// The direct deals, their first cards and the north-star conversion per source (US-286), or that the counters are off.
 /// The conversion is first cards over eligible landing views of the same source. GitHub Pages has no view count, so it
 /// is not measured. It is shown only once the operator has switched the counters on, which follows the privacy review
@@ -294,8 +298,8 @@ fn funnel_text(report: &Report) -> String {
                 ),
                 "landing-en" | "landing-fr" | "landing-nl" => {
                     let views = total(&report.counters, source);
-                    let conversion = if views == 0 {
-                        "no landing views yet".to_string()
+                    let conversion = if views < MIN_VIEWS_FOR_RATIO {
+                        format!("not enough data yet ({views} of {MIN_VIEWS_FOR_RATIO} landing views)")
                     } else {
                         format!("{started} of {views} landing views, {:.1}%", 100.0 * started as f64 / views as f64)
                     };
