@@ -108,7 +108,19 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             set -u
+            # The emulator's adb connection can drop for a while ("device offline") on these runners. Retry an adb call
+            # after waiting for the device, so that a drop is not taken for the app's failure.
+            retry() {
+              local n=0
+              until "$@"; do
+                n=$((n + 1))
+                [ "$n" -ge 6 ] && return 1
+                sleep 5
+                adb wait-for-device
+              done
+            }
             echo "API ${{ matrix.api }}, ${{ matrix.browser }}"
+            adb wait-for-device
             adb logcat -c
             # The package service can still be starting after boot, and an install then fails with a broken pipe: wait for
             # it, and retry the install a few times before calling it a failure of the app.
@@ -125,11 +137,12 @@ jobs:
             [ "$installed" = 1 ] || { echo "::error::the APK did not install"; exit 1; }
             adb shell pm list packages fr.beelot
             # First start, then a second start after a pause, like the two attempts that show the crash dialog.
-            adb shell am start -W -n fr.beelot/com.google.androidbrowserhelper.trusted.LauncherActivity
+            retry adb shell am start -W -n fr.beelot/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 45
-            adb shell am start -W -n fr.beelot/com.google.androidbrowserhelper.trusted.LauncherActivity
+            retry adb shell am start -W -n fr.beelot/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 45
-            pid=$(adb shell pidof fr.beelot | tr -d '\r')
+            adb wait-for-device
+            pid=$(adb shell pidof fr.beelot 2>/dev/null | tr -d '\r' || true)
             echo "pid after 90 s: ${pid:-none}"
             echo "--- crash buffer ---"
             adb logcat -b crash -d || true
