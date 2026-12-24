@@ -4,9 +4,20 @@ mod common;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
+use beelot_server::app::AppState;
 use beelot_server::app::router;
-use common::{body_json, test_state};
+use beelot_server::config::Config;
+use common::{body_json, state_with};
 use tower::ServiceExt;
+
+/// The state with the browser's spans turned off, which the operator can still do (US-292 made them on by default).
+fn state_without_traces() -> AppState {
+    state_with(Config {
+        browser_traces: false,
+        ..Config::default()
+    })
+    .0
+}
 
 fn spans(body: &'static str) -> Request<Body> {
     Request::builder()
@@ -19,14 +30,14 @@ fn spans(body: &'static str) -> Request<Body> {
 
 #[tokio::test]
 async fn the_route_does_not_exist_while_the_browser_traces_are_off() {
-    let app = router(test_state());
+    let app = router(state_without_traces());
     let response = app.oneshot(spans(r#"{"spans":[]}"#)).await.unwrap();
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
 async fn the_client_is_told_not_to_load_its_tracing_script() {
-    let app = router(test_state());
+    let app = router(state_without_traces());
     let response = app
         .oneshot(
             Request::builder()
@@ -42,7 +53,7 @@ async fn the_client_is_told_not_to_load_its_tracing_script() {
 
 #[tokio::test]
 async fn a_body_over_sixty_four_kib_is_refused() {
-    let app = router(test_state());
+    let app = router(state_without_traces());
     let big = format!(r#"{{"spans":[],"padding":"{}"}}"#, "x".repeat(70_000));
     let response = app
         .oneshot(

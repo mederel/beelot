@@ -8,6 +8,8 @@ use axum::Json;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use beelot_table::messages::{self as msg, Message};
+use opentelemetry::trace::TraceContextExt as _;
+use opentelemetry_sdk::trace::{IdGenerator as _, RandomIdGenerator};
 use serde_json::json;
 
 #[derive(Debug, thiserror::Error)]
@@ -125,6 +127,26 @@ fn body(code: &str, message: &Message) -> serde_json::Value {
     json!({ "error": code, "message": message.english(), "code": message.code, "params": message.params })
 }
 
+/// The support code of a server fault (US-292): the first eight characters of the request's trace identifier, so the code
+/// links to the request's span and to the log lines that carry the same trace. Without a trace (the spans are not exported)
+/// it is random. It holds nothing about the request.
+pub fn support_code() -> String {
+    let context = opentelemetry::Context::current();
+    let span_context = context.span().span_context().clone();
+    let trace_id = if span_context.is_valid() {
+        span_context.trace_id()
+    } else {
+        RandomIdGenerator::default().new_trace_id()
+    };
+    trace_id.to_string()[..8].to_owned()
+}
+
+/// The body of a server fault, with its support code (US-292).
+fn with_support(mut value: serde_json::Value, support: &str) -> serde_json::Value {
+    value["support"] = support.into();
+    value
+}
+
 fn retry_after(mut response: Response, seconds: u64) -> Response {
     response
         .headers_mut()
@@ -191,29 +213,57 @@ impl IntoResponse for AppError {
             ),
             AppError::CapacityExceeded => {
                 // A saturated server is logged, so an overload shows in OpenObserve (US-287).
-                tracing::warn!(status = status.as_u16(), "the server is at capacity");
+                let support = support_code();
+                tracing::warn!(
+                    status = status.as_u16(),
+                    "the server is at capacity, support code {support}"
+                );
                 retry_after(
-                    (status, Json(body("capacity-exceeded", &msg::BUSY))).into_response(),
+                    (
+                        status,
+                        Json(with_support(
+                            body("capacity-exceeded", &msg::BUSY),
+                            &support,
+                        )),
+                    )
+                        .into_response(),
                     60,
                 )
             }
             AppError::SolverBusy => {
-                tracing::warn!(status = status.as_u16(), "every solver is busy");
+                let support = support_code();
+                tracing::warn!(
+                    status = status.as_u16(),
+                    "every solver is busy, support code {support}"
+                );
                 retry_after(
-                    (status, Json(body("solver-busy", &msg::SOLVER_BUSY))).into_response(),
+                    (
+                        status,
+                        Json(with_support(
+                            body("solver-busy", &msg::SOLVER_BUSY),
+                            &support,
+                        )),
+                    )
+                        .into_response(),
                     5,
                 )
             }
             AppError::Internal(error) => {
                 // The kind and the status are exported (US-288); the error's text stays in the local log only.
                 let kind = error_kind(&error);
-                tracing::error!(
+                // The support code is the one the page shows, so the operator finds the request from it (US-292).
+                let support = support_code();
+                tracing::warn!(
                     error = %format!("{error:#}"),
                     "error.type" = kind,
                     "http.response.status_code" = status.as_u16(),
-                    "request failed"
+                    "request failed, support code {support}"
                 );
-                (status, Json(body("internal", &msg::INTERNAL))).into_response()
+                (
+                    status,
+                    Json(with_support(body("internal", &msg::INTERNAL), &support)),
+                )
+                    .into_response()
             }
         }
     }
@@ -446,6 +496,19 @@ mod tests {
                     && fields.contains("status=503")),
             "{events:?}"
         );
+    }
+
+    #[tokio::test]
+    async fn a_server_fault_carries_a_support_code_of_eight_hex_characters() {
+        let (status, _, body) = parts(AppError::Internal(anyhow::anyhow!("boom"))).await;
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        let support = body["support"].as_str().expect("a support code");
+        assert_eq!(support.len(), 8);
+        assert!(support.bytes().all(|b| b.is_ascii_hexdigit()), "{support}");
+
+        // A client fault has none.
+        let (_, _, body) = parts(AppError::NotFound).await;
+        assert!(body.get("support").is_none());
     }
 
     #[tokio::test]

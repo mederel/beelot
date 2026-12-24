@@ -574,6 +574,7 @@ export const bg: Dictionary = {
   "That table is no longer available.": "Тази маса вече не е налична.",
   "No upturned card in Contrée.": "В контрето няма обърната карта.",
   "Something went wrong. Please try again.": "Нещо се обърка. Опитайте отново.",
+  "Support code": "Код за поддръжка",
 
   // Tutorial
   "Learn Belote": "Научете белот",

@@ -589,6 +589,7 @@ export const fr: Dictionary = {
   "That table is no longer available.": "Cette table n'est plus disponible.",
   "No upturned card in Contrée.": "Pas de carte retournée en Contrée.",
   "Something went wrong. Please try again.": "Une erreur est survenue. Veuillez réessayer.",
+  "Support code": "Code d’assistance",
 
   // Tutorial
   "Learn Belote": "Apprendre la belote",

@@ -59,7 +59,9 @@ async function send<T>(url: string, options: RequestInit, read: (response: Respo
 async function once<T>(url: string, options: RequestInit): Promise<T> {
   const { response, body } = await send<any>(url, options, (answer) => answer.json().catch(() => ({})));
   if (!response.ok) {
-    const message = body.code ? localized(body, body.message) : t("Something went wrong. Please try again.");
+    // A server fault carries its support code (US-292): the operator finds the request in the logs from it.
+    const support = typeof body.support === "string" ? ` ${t("Support code")}: ${body.support}` : "";
+    const message = (body.code ? localized(body, body.message) : t("Something went wrong. Please try again.")) + support;
     // A gateway or a restarting server answering for the game is a connection problem too.
     const retryAfter = Number(response.headers.get("Retry-After")) || undefined;
     throw new ApiError(message, { status: response.status, network: [502, 503, 504].includes(response.status), body, retryAfter });

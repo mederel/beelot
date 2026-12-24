@@ -648,7 +648,11 @@ mod tests {
             let _ = crate::error::AppError::from(sqlx::Error::RowNotFound).into_response();
         });
         assert_eq!(records.len(), 1);
-        assert_eq!(records[0].body, "request failed");
+        assert!(
+            records[0].body.starts_with("request failed, support code "),
+            "{}",
+            records[0].body
+        );
         assert_eq!(
             records[0].details,
             [

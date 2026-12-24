@@ -577,6 +577,7 @@ export const de: Dictionary = {
   "That table is no longer available.": "Dieser Tisch ist nicht mehr verfügbar.",
   "No upturned card in Contrée.": "In der Contrée gibt es keine aufgedeckte Karte.",
   "Something went wrong. Please try again.": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal.",
+  "Support code": "Support-Code",
   "Learn Belote": "Belote lernen",
   "Tutorial": "Anleitung",
   "Next lesson": "Nächste Lektion",
