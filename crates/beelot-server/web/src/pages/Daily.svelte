@@ -75,8 +75,12 @@
     <p class="muted" role="status">{t("Loading the daily deal.")}</p>
   {:else if failed && !today}
     <Card>
-      <p class="muted" role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
-      <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
+      <div class="failure">
+        <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
+        <div class="retry">
+          <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
+        </div>
+      </div>
     </Card>
   {:else if today}
     <Card class="deal">
@@ -107,8 +111,12 @@
       {#if loading}
         <p class="muted" role="status">{t("Loading the daily deal.")}</p>
       {:else if failed}
-        <p class="muted">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
-        <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
+        <div class="failure">
+          <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
+          <div class="retry">
+            <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
+          </div>
+        </div>
       {:else if board && board.rows.length === 0}
         <p class="muted">{t("No score yet for this day.")}</p>
       {:else if board}
@@ -137,6 +145,19 @@
   }
   .muted {
     color: var(--color-muted);
+  }
+  .failure {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+  }
+  .failure p {
+    margin: 0;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .retry {
+    margin-top: 0.25rem;
   }
   .note {
     color: var(--color-faint);
