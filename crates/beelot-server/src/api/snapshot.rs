@@ -238,6 +238,8 @@ pub struct TableView {
     pub announcements: bool,
     /// Whether Contrée bids may name tout-atout and sans-atout.
     pub all_trumps: bool,
+    /// Whether this table plays the day's daily deal (US-150): one round, whose score goes to the day's board.
+    pub daily: bool,
     /// The points the match is played to.
     pub target: i32,
     /// The rule set of a Klaverjas table (US-214); absent at any other table.
@@ -730,6 +732,7 @@ fn table_view(table: &Table, you: Option<usize>) -> TableView {
             .filter(|_| lobby.status() == Status::WaitingForPlayers),
         announcements: lobby.announcements(),
         all_trumps: lobby.all_trumps(),
+        daily: table.origin().daily.is_some(),
         target: lobby.target(),
         klaverjas_rules: (lobby.variant() == Variant::Klaverjas).then(|| lobby.klaverjas_rules()),
         pilotta_rules: (lobby.variant() == Variant::Pilotta).then(|| lobby.pilotta_rules()),
@@ -1076,5 +1079,23 @@ mod tests {
         .unwrap();
         assert_eq!(json["illegalCards"], serde_json::json!([]));
         assert_eq!(json["legalCards"], serde_json::json!([]));
+    }
+
+    #[test]
+    fn a_daily_table_says_it_is_daily() {
+        // The client hides "Deal next round" at a daily table, which is one round (US-150): the snapshot must say so.
+        let day = time::macros::date!(2026 - 12 - 24);
+        let now = OffsetDateTime::UNIX_EPOCH;
+        let daily = Table::daily(
+            Uuid::nil(),
+            day,
+            beelot_game::Variant::Classic,
+            1,
+            2,
+            None,
+            now,
+        );
+        let json = serde_json::to_value(snapshot(&daily, Viewer::Device, now)).unwrap();
+        assert_eq!(json["table"]["daily"], serde_json::json!(true));
     }
 }
