@@ -18,5 +18,6 @@
     "allowImportingTsExtensions": true,
     "paths": { "$lib/*": ["./src/lib/*"] }
   },
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
   "include": ["src/**/*.ts", "src/**/*.svelte", "tests/**/*.ts", "build/**/*.ts", "vite.config.ts"]
 }

@@ -29,6 +29,7 @@
     "@fontsource-variable/noto-sans-armenian": "5.3.1",
     "@lucide/svelte": "1.96.0",
     "@playwright/test": "1.66.1",
+    "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
