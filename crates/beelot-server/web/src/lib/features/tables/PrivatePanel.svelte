@@ -93,7 +93,7 @@
       >
     </section>
 
-    <form class="card glass" onsubmit={submit} use:keepInView>
+    <form class="card glass" onsubmit={submit} {@attach keepInView}>
       <h2>{t("Join friends")}</h2>
       <label>
         <span class="label">{t("Your name")}</span>

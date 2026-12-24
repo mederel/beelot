@@ -132,7 +132,7 @@
   <AccountButton />
 {/if}
 
-<div class="shell" class:at-table={current.view === "table" && !offline} class:bare={settingUp}>
+<div class={["shell", { "at-table": (current.view === "table" && !offline), bare: (settingUp) }]}  >
   {#if current.tab && !settingUp}
     <Nav current={current.tab} />
   {/if}

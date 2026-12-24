@@ -57,7 +57,7 @@
     <ol class="lessons">
       {#each LESSONS as lesson, index (lesson.id)}
         <li>
-          <span class="number" class:finished={done.includes(lesson.id)} aria-hidden="true">{#if done.includes(lesson.id)}<Check size={16} />{:else}{index + 1}{/if}</span>
+          <span class={["number", { finished: (done.includes(lesson.id)) }]}  aria-hidden="true">{#if done.includes(lesson.id)}<Check size={16} />{:else}{index + 1}{/if}</span>
           <span class="what">
             <strong>{t(lesson.title)}</strong>
             <small>{t(lesson.goal)}</small>
@@ -86,7 +86,7 @@
       <ol class="lessons">
         {#each BID_LESSONS.filter((lesson) => lesson.variant === group.variant) as lesson (lesson.id)}
           <li>
-            <span class="number" class:finished={done.includes(lesson.id)} aria-hidden="true">{#if done.includes(lesson.id)}<Check size={16} />{:else}{BID_LESSONS.indexOf(lesson) + 1}{/if}</span>
+            <span class={["number", { finished: (done.includes(lesson.id)) }]}  aria-hidden="true">{#if done.includes(lesson.id)}<Check size={16} />{:else}{BID_LESSONS.indexOf(lesson) + 1}{/if}</span>
             <span class="what">
               <strong>{t(lesson.title)}</strong>
               <small>{t(lesson.goal)}</small>

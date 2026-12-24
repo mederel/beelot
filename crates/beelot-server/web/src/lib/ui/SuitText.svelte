@@ -9,7 +9,7 @@
   const parts = $derived(splitSuitText(text, suitWordMap()));
 </script>
 
-{#each parts as part, index (index)}{#if typeof part === "string"}{part}{:else}<span class="suit-word" class:red={part.suit === "hearts" || part.suit === "diamonds"}><Suit suit={part.suit} />{#if symbolOnly}<span class="visually-hidden">{part.word}</span>{:else}<span>&nbsp;{part.word}</span>{/if}</span>{/if}{/each}
+{#each parts as part, index (index)}{#if typeof part === "string"}{part}{:else}<span class={["suit-word", { red: (part.suit === "hearts" || part.suit === "diamonds") }]} ><Suit suit={part.suit} />{#if symbolOnly}<span class="visually-hidden">{part.word}</span>{:else}<span>&nbsp;{part.word}</span>{/if}</span>{/if}{/each}
 
 <style>
   .suit-word {

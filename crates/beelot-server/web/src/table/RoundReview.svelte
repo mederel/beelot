@@ -64,24 +64,24 @@
 
 <svelte:window onkeydown={keydown} />
 
-<div class="review" use:portal role="dialog" aria-modal="true" aria-labelledby="review-title" transition:fly={{ y: 40, duration: 320, opacity: 0 }}>
+<div class="review" {@attach portal} role="dialog" aria-modal="true" aria-labelledby="review-title" transition:fly={{ y: 40, duration: 320, opacity: 0 }}>
   <header>
     <h2 id="review-title">{t("Review round")}</h2>
     <button class="close" type="button" aria-label={t("Back to result")} onclick={() => game.closeReview()}><X size={20} aria-hidden="true" /></button>
   </header>
   <div class="board">
     {#each model.hands as cards, seat (seat)}
-      <div class="hand {placement(seat)}" class:winner={seat === model.winner}>
+      <div class={[`hand ${placement(seat)}`, { winner: (seat === model.winner) }]} >
         <small>{playerName(board.seats[seat].name)}</small>
         <div class="cards">{#each cards as card (cardKey(card))}<PlayingCard {card} />{/each}</div>
       </div>
     {/each}
     <div class="trick">
       {#each model.trick as { seat, card }, position (cardKey(card))}
-        <div class="slot {placement(seat)}" class:won={seat === model.winner} class:costly={costlyKeys.has(String(position))}>
+        <div class={[`slot ${placement(seat)}`, { won: (seat === model.winner), costly: (costlyKeys.has(String(position))) }]}  >
           <PlayingCard {card} />
           {#if reasons.has(position)}
-            {@const key = `${model.step}:${position}`}
+            {const key = $derived(`${model.step}:${position}`)}
             <button class="why" type="button" aria-expanded={open.includes(key)} onclick={() => (open = open.includes(key) ? open.filter((item) => item !== key) : [...open, key])}>{t(open.includes(key) ? "Hide reason" : "Why?")}</button>
             {#if open.includes(key)}<small class="why-text">{t(HINT_REASONS[reasons.get(position)!])}</small>{/if}
           {/if}

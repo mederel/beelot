@@ -102,7 +102,7 @@
     </g>
   </svg>
 {:else}
-  <span class="avatar human" class:east-west={team === 1} style:--size={size} aria-hidden="true">{initial}</span>
+  <span class={["avatar human", { "east-west": (team === 1) }]}  style:--size={size} aria-hidden="true">{initial}</span>
 {/if}
 
 <style>

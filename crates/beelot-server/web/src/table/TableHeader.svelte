@@ -42,7 +42,7 @@
 <svelte:window onclick={outside} onkeydown={(event) => event.key === "Escape" && menu && closeMenu(true)} />
 
 <div class="top">
-<header class="header" class:individual={game.differenzler && game.stage !== "lobby"}>
+<header class={["header", { individual: (game.differenzler && game.stage !== "lobby") }]} >
   <div class="menu-wrap">
     <button bind:this={menuButton} class="icon-button" type="button" aria-controls="table-menu" aria-expanded={menu} aria-label={t("Menu")} onclick={() => (menu = !menu)}>
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
@@ -70,9 +70,9 @@
   {#if game.differenzler && game.stage !== "lobby"}
     <div class="individual-scores"><DifferenzlerScores {...game.differenzler} /></div>
   {:else if game.score}
-    {@const [north, east] = game.score.teams}
+    {const [north, east] = $derived(game.score.teams)}
     <div class="scores" role="group" aria-label={t("Score")}>
-      <div class="team" class:mine={north.mine} data-team="0">
+      <div class={["team", { mine: (north.mine) }]}  data-team="0">
         <span class="team-name">{t(north.mine ? "Us" : east.mine ? "Them" : "North–South")}</span>
         <strong class="tabular" aria-hidden={ns.current !== north.matchScore || undefined}>{formatNumber(Math.round(ns.current))}</strong>
         {#if north.roundPoints != null}<small class="tabular">+{formatNumber(north.roundPoints)}</small>{/if}
@@ -84,7 +84,7 @@
       {:else}
         <span class="target tabular">{t("to {0}", formatNumber(game.score.target))}</span>
       {/if}
-      <div class="team" class:mine={east.mine} data-team="1">
+      <div class={["team", { mine: (east.mine) }]}  data-team="1">
         <span class="team-name">{t(east.mine ? "Us" : north.mine ? "Them" : "East–West")}</span>
         <strong class="tabular" aria-hidden={ew.current !== east.matchScore || undefined}>{formatNumber(Math.round(ew.current))}</strong>
         {#if east.roundPoints != null}<small class="tabular">+{formatNumber(east.roundPoints)}</small>{/if}
@@ -105,8 +105,8 @@
 </header>
 
 <!-- Differenzler (US-222): a deal's result reaches up to the status line, which is still announced but not drawn. -->
-<div class="status-row" class:over-result={Boolean(game.round) && game.stage === "play"} class:under-result={Boolean(game.round?.rows) && game.stage === "play"}>
-  <p class="status" class:flash={game.statusFlash} role="status">
+<div class={["status-row", { "over-result": (Boolean(game.round) && game.stage === "play"), "under-result": (Boolean(game.round?.rows) && game.stage === "play") }]}  >
+  <p class={["status", { flash: (game.statusFlash) }]}  role="status">
     {#key game.status}<span in:fly={{ y: 6, duration: 200 }}><SuitText text={game.status} /></span>{/key}
   </p>
   {#if game.undo}

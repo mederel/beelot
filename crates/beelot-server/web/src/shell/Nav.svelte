@@ -16,7 +16,7 @@
   <div class="tabs">
     <span class="highlight" aria-hidden="true"></span>
     {#each tabs as tab (tab.id)}
-      {@const Icon = icons[tab.id]}
+      {const Icon = $derived(icons[tab.id])}
       <a class="tab" href={tab.href} aria-current={tab.id === current ? "page" : undefined}>
         <Icon size={22} strokeWidth={tab.id === current ? 2.6 : 2} aria-hidden="true" />
         <span>{t(tab.label)}</span>

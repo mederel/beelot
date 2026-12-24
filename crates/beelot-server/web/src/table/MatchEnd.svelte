@@ -51,13 +51,13 @@
 
 <svelte:window onkeydown={(event) => event.key === "Escape" && game.dismissMatchEnd()} />
 
-<div class="match-end" bind:this={overlay} tabindex="-1" use:portal role="dialog" aria-modal="true" aria-labelledby="match-end-title" transition:fly={{ y: settings.effects === "full" ? 40 : 0, duration: 400, opacity: 0 }}>
+<div class="match-end" bind:this={overlay} tabindex="-1" {@attach portal} role="dialog" aria-modal="true" aria-labelledby="match-end-title" transition:fly={{ y: settings.effects === "full" ? 40 : 0, duration: 400, opacity: 0 }}>
   <div class="content">
-    <div class="trophy" class:won={celebrating} aria-hidden="true">
+    <div class={["trophy", { won: (celebrating) }]}  aria-hidden="true">
       {#if celebrating}<Trophy size={56} strokeWidth={1.8} />{:else}<Bee size="4rem" />{/if}
     </div>
     {#if celebrating}<p class="sticker" in:scale={{ start: 0.3, duration: 600, delay: 150 }}>{t(first ?? "Victory!")}</p>{/if}
-    <h2 id="match-end-title" class:named={Boolean(model.ranking)}>{model.ranking ? winnerTitle(model.winner) : t("{0} win the match!", t(model.winner))}</h2>
+    <h2 id="match-end-title" class={[{ named: (Boolean(model.ranking)) }]}>{model.ranking ? winnerTitle(model.winner) : t("{0} win the match!", t(model.winner))}</h2>
     {#if model.goal}<p class="goal">{model.goal.message}</p>{/if}
 
     <p class="eyebrow">{t("Final score")}</p>
@@ -84,7 +84,7 @@
     <div class="recap glass">
       <p>{t("{0} rounds", model.recap.rounds)}</p>
       {#if model.recap.biggestRound}
-        {@const big = model.recap.biggestRound}
+        {const big = $derived(model.recap.biggestRound)}
         <p>{t("Biggest round: {0} points, {1}, round {2}", formatNumber(big.points), t(big.team), big.round)}</p>
       {/if}
       <p class="recap-heading">{t("Announcements")}</p>
