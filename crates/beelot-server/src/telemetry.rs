@@ -614,7 +614,7 @@ mod tests {
                 target: "beelot_server::test",
                 name = "Alice",
                 token = "secret-token",
-                player_id = 42_i64,
+                player_id = 987_654_321_i64,
                 "error.type" = "Alice",
                 "beelot.count" = "secret-token",
                 "beelot.duration_ms" = 1.5_f64,
@@ -633,7 +633,9 @@ mod tests {
         );
         let text = format!("{:?}", records[0]);
         assert!(
-            !text.contains("Alice") && !text.contains("secret-token") && !text.contains("42"),
+            !text.contains("Alice")
+                && !text.contains("secret-token")
+                && !text.contains("987654321"),
             "{text}"
         );
     }
