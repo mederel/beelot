@@ -94,7 +94,19 @@ jobs:
             set -u
             echo "API ${{ matrix.api }}, ${{ matrix.browser }}"
             adb logcat -c
-            adb install -r apk/universal.apk
+            # The package service can still be starting after boot, and an install then fails with a broken pipe: wait for
+            # it, and retry the install a few times before calling it a failure of the app.
+            for _ in $(seq 1 60); do
+              adb shell pm path android 2>/dev/null | grep -q '^package:' && break
+              sleep 2
+            done
+            installed=0
+            for attempt in 1 2 3; do
+              if adb install -r apk/universal.apk; then installed=1; break; fi
+              echo "install attempt $attempt failed, retrying"
+              sleep 10
+            done
+            [ "$installed" = 1 ] || { echo "::error::the APK did not install"; exit 1; }
             adb shell pm list packages fr.beelot
             # First start, then a second start after a pause, like the two attempts that show the crash dialog.
             adb shell am start -W -n fr.beelot/com.google.androidbrowserhelper.trusted.LauncherActivity
