@@ -54,6 +54,8 @@ services:
       OTEL_SERVICE_NAME: ${OTEL_SERVICE_NAME:-beelot}
       # `true` makes the web client send its spans too (US-158, US-162); empty means off.
       BEELOT_BROWSER_TRACES: ${BEELOT_BROWSER_TRACES:-}
+      # `true` turns on the landing-view, deal and first-card counters (US-286), only after their privacy review is approved; off otherwise.
+      BEELOT_PRODUCT_COUNTERS: ${BEELOT_PRODUCT_COUNTERS:-false}
 
   # The profile `observability` (US-157): OpenObserve receives OTLP over HTTP on its port 5080 inside the compose network and
   # serves its web interface on the loopback of the host only. AGPL-3.0, like Beelot.
