@@ -1,0 +1,39 @@
+name: android-diagnostic
+
+# Builds the diagnostic APK (not for publishing): the release build, shrunk the same way, under the package fr.beelot.diag,
+# which records a crash and shows it on screen. Signed with a throwaway key made for the run. Run it by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle.kts
+      - name: Make a throwaway signing key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/diag.jks" -storepass diag-test -keypass diag-test \
+            -alias diag -keyalg RSA -keysize 2048 -validity 2 -dname "CN=beelot diagnostic"
+      - name: Build the diagnostic APK as shipped (shrunk)
+        env:
+          BEELOT_UPLOAD_KEYSTORE: ${{ runner.temp }}/diag.jks
+          BEELOT_UPLOAD_KEYSTORE_PASSWORD: diag-test
+          BEELOT_UPLOAD_KEY_ALIAS: diag
+          BEELOT_UPLOAD_KEY_PASSWORD: diag-test
+        run: android/build.sh assembleRelease -PbeeloDiagnostic=true -PbeeloVersionName=0.0.0-diag -PbeeloVersionCode=1
+      - name: Keep the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/beelot-diagnostic.apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beelot-diagnostic-apk
+          path: ${{ runner.temp }}/beelot-diagnostic.apk
+          retention-days: 7
