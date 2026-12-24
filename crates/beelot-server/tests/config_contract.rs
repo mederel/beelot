@@ -166,3 +166,47 @@ fn every_variable_the_config_reads_is_listed() {
         "add the variable to `variables()` in tests/config_contract.rs"
     );
 }
+
+/// Every variable the server reads reaches the container: `compose.yaml` passes it and `.env.example` lists it, so an
+/// operator's `.env` value takes effect (US-256; `BEELOT_DAILY_DEAL_SECRET` and the Android settings were missing).
+#[test]
+fn every_operator_variable_reaches_the_container() {
+    // Set by the image (`packaging/container/Dockerfile`) or by compose itself (the database on the compose network),
+    // so the operator does not set them.
+    let deployment_sets = [
+        "BEELOT_BIND",
+        "BEELOT_STATIC_DIR",
+        "BEELOT_DATABASE_URL",
+        "BEELOT_DATABASE_USERNAME",
+    ];
+    let read = |file: &str| {
+        std::fs::read_to_string(
+            [
+                env!("CARGO_MANIFEST_DIR"),
+                "..",
+                "..",
+                "packaging",
+                "container",
+                file,
+            ]
+            .iter()
+            .collect::<PathBuf>(),
+        )
+        .unwrap()
+    };
+    let compose = read("compose.yaml");
+    let example = read(".env.example");
+    let mut missing = Vec::new();
+    for (name, _, _) in variables() {
+        if deployment_sets.contains(&name) {
+            continue;
+        }
+        if !compose.contains(&format!("{name}:")) {
+            missing.push(format!("{name} is not passed by compose.yaml"));
+        }
+        if !example.contains(name) {
+            missing.push(format!("{name} is not listed in .env.example"));
+        }
+    }
+    assert!(missing.is_empty(), "{}", missing.join("\n"));
+}

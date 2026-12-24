@@ -50,6 +50,13 @@ services:
       BEELOT_IP_TOKEN_SECRET: ${BEELOT_IP_TOKEN_SECRET:?set BEELOT_IP_TOKEN_SECRET in .env}
       # Empty means no daily deal (US-150); the server logs a warning when it is empty.
       BEELOT_DAILY_DEAL_SECRET: ${BEELOT_DAILY_DEAL_SECRET:-}
+      # The Android app (US-127): the links file names this package and these certificate fingerprints, the Play App signing
+      # key among them. Empty fingerprints mean no app is verified, and the app opens with an address bar.
+      BEELOT_ANDROID_PACKAGE: ${BEELOT_ANDROID_PACKAGE:-fr.beelot}
+      BEELOT_ANDROID_CERT_SHA256: ${BEELOT_ANDROID_CERT_SHA256:-}
+      BEELOT_ADMIN_TOKEN: ${BEELOT_ADMIN_TOKEN:-}
+      BEELOT_REPOSITORY_URL: ${BEELOT_REPOSITORY_URL:-https://github.com/mederel/beelot}
+      BEELOT_BOT_CORES: ${BEELOT_BOT_CORES:-0}
       # Empty means off: they are set in .env to send to OpenObserve of the profile `observability`, or to any backend.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
