@@ -7,7 +7,10 @@ const { execFileSync } = require("node:child_process");
 const root = path.join(__dirname, "../../..");
 const docsDir = path.join(root, "pages/docs");
 const structure = JSON.parse(fs.readFileSync(path.join(docsDir, "structure.json"), "utf8"));
-const files = fs.readdirSync(docsDir).filter((name) => name.endsWith(".html")).sort();
+const files = fs
+  .readdirSync(docsDir)
+  .filter((name) => name.endsWith(".html"))
+  .sort();
 const pages = structure.groups.flatMap((group) => group.pages.map((page) => ({ ...page, group: group.title })));
 const read = (file) => fs.readFileSync(path.join(docsDir, file), "utf8");
 
@@ -15,7 +18,7 @@ test("the five groups name each of the 25 pages exactly once", () => {
   assert.equal(structure.groups.length, 5);
   assert.deepEqual(
     structure.groups.map((group) => group.title),
-    ["Get started", "Operate", "Games and rules", "Build and verify", "Tools and benchmarks"],
+    ["Get started", "Operate", "Games and rules", "Build and verify", "Tools and benchmarks"]
   );
   assert.equal(pages.length, 25);
   assert.deepEqual(pages.map((page) => page.file).sort(), files);
