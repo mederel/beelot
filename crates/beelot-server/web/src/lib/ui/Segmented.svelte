@@ -35,11 +35,11 @@
 </script>
 
 <div class="segmented {size}">
-  <span id={labelId} class="label" class:visually-hidden={!visibleLabel}>{label}</span>
+  <span id={labelId} class={["label", { "visually-hidden": (!visibleLabel) }]} >{label}</span>
   <div class="group" role="radiogroup" aria-labelledby={labelId}>
     {#each options as item (item.value)}
       {#if !item.hidden}
-        <label class="pill {item.class ?? ''}" class:checked={item.value === value} class:disabled={item.disabled}>
+        <label class={[`pill ${item.class ?? ''}`, { checked: (item.value === value), disabled: (item.disabled) }]}  >
           <input type="radio" {name} value={item.value} checked={item.value === value} disabled={item.disabled} onchange={() => choose(item.value)} />
           {#if option}{@render option(item)}{:else}<span>{item.label}</span>{/if}
           {#if item.hint}<small>{item.hint}</small>{/if}

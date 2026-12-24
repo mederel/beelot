@@ -148,8 +148,11 @@ async fn start(
         Ok(access) => access,
         Err(error) => {
             if let Some(account) = account {
-                // The table could not be made: the attempt is given back.
-                let _ = daily::release(&state.pool, day, account).await;
+                // The table could not be made: the attempt is given back. A failure here would leave the attempt
+                // counted, so it is logged (US-290).
+                if let Err(error) = daily::release(&state.pool, day, account).await {
+                    tracing::warn!(%error, "error.type" = "database", "could not give back a daily attempt");
+                }
             }
             return Err(error);
         }

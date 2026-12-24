@@ -36,7 +36,7 @@
 {:else}
   <div class="cells" role="group" aria-label={t("Your slate")}>
     {#each model.coiffeur ?? [] as item (item.cell)}
-      <button type="button" class="cell" class:filled={item.filled} data-choice={item.cell} disabled={item.disabled || disabled} onclick={() => pick(item.cell)}>
+      <button type="button" class={["cell", { filled: (item.filled) }]}  data-choice={item.cell} disabled={item.disabled || disabled} onclick={() => pick(item.cell)}>
         {#if isSuitCell(item.cell)}<Suit suit={item.cell} />{/if}
         <span>{cellName(item.cell)}</span>
         <small data-multiplier>×{item.multiplier}</small>

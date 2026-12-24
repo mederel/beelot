@@ -51,8 +51,8 @@
   {#each boxes as box, index (index)}
     <input
       bind:this={inputs[index]}
-      class="box"
-      class:filled={box !== ""}
+      class={["box", { filled: (box !== "") }]}
+      
       type="text"
       maxlength={CODE_LENGTH}
       required
@@ -72,7 +72,8 @@
   .boxes {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 0.25rem;
+    /* Six 44px touch targets need 264px; the gap shrinks below 0.25rem only when the row is narrower than 284px (320px screens). */
+    gap: min(0.25rem, calc((100% - 264px) / 5));
   }
   .box {
     width: 100%;

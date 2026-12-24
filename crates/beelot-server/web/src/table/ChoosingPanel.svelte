@@ -13,7 +13,7 @@
 
 <div class="modes" role="group" aria-label={t("Trump suit")}>
   {#each model.suits as item (item.suit)}
-    <button type="button" class="mode" class:wide={isWord(item.suit)} class:hinted={hinted === item.suit} data-choice={item.suit} disabled={item.disabled || disabled} onclick={() => onchoose(item.suit)}>
+    <button type="button" class={["mode", { wide: (isWord(item.suit)), hinted: (hinted === item.suit) }]}   data-choice={item.suit} disabled={item.disabled || disabled} onclick={() => onchoose(item.suit)}>
       {#if !isWord(item.suit)}<Suit suit={item.suit} />{/if}
       <span>{word(item.suit)}</span>
       {#if item.multiplier}<small data-multiplier>×{item.multiplier}</small>{/if}

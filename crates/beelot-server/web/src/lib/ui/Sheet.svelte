@@ -158,8 +158,8 @@
 
 <dialog
   bind:this={dialog}
-  class="sheet {variant} {extra}"
-  class:wide
+  class={[`sheet ${variant} ${extra}`, { wide }]}
+  
   aria-label={label}
   aria-labelledby={labelledby}
   aria-describedby={describedby}

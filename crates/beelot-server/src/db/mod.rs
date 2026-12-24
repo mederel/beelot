@@ -119,9 +119,23 @@ async fn finish_unfinished_migrations(pool: &MySqlPool) -> anyhow::Result<()> {
 }
 
 pub async fn migrate(pool: &MySqlPool) -> anyhow::Result<()> {
+    let before = done_migrations(pool).await;
     finish_unfinished_migrations(pool).await?;
     sqlx::migrate!().run(pool).await?;
+    // One line per migration that was not done when the start began (US-291).
+    for _ in done_migrations(pool).await.difference(&before) {
+        tracing::info!("a migration was applied");
+    }
     Ok(())
+}
+
+/// The versions of the migrations recorded as done. Empty when the table is not there yet.
+async fn done_migrations(pool: &MySqlPool) -> std::collections::HashSet<i64> {
+    sqlx::query_scalar::<_, i64>("SELECT version FROM _sqlx_migrations WHERE success = TRUE")
+        .fetch_all(pool)
+        .await
+        .map(|versions| versions.into_iter().collect())
+        .unwrap_or_default()
 }
 
 /// Whether the database answers a trivial query.

@@ -77,8 +77,8 @@
   {:else if board}
     <ol class="ranks glass">
       {#each board.rows as row (row.rank)}
-        {@const mine = isMineListed(board.rows, board.mine) && row.rank === board.mine.rank}
-        <li class:mine class:podium={row.rank <= 3} data-rank={row.rank}>
+        {const mine = $derived(isMineListed(board.rows, board.mine) && row.rank === board.mine.rank)}
+        <li class={[{ mine, podium: (row.rank <= 3) }]}  data-rank={row.rank}>
           <span class="rank tabular">{#if row.rank === 1}<Crown size={18} aria-hidden="true" />{:else}{formatNumber(row.rank)}{/if}</span>
           <span class="name">{row.name}</span>
           <span class="rating tabular">{formatNumber(row.rating)}</span>

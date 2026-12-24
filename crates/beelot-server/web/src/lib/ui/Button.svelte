@@ -51,11 +51,11 @@
 </script>
 
 {#if href}
-  <a bind:this={element} {href} {download} class="btn {material} {size} {extra}" class:block onclick={() => sound && sfx.play("tap")} aria-disabled={rest.disabled ? "true" : undefined} {...rest as any}>
+  <a bind:this={element} {href} {download} class={[`btn ${material} ${size} ${extra}`, { block }]}  onclick={() => sound && sfx.play("tap")} aria-disabled={rest.disabled ? "true" : undefined} {...rest as any}>
     {#if icon}<span class="chip" aria-hidden="true">{@render icon()}</span>{/if}{@render children()}
   </a>
 {:else}
-  <button bind:this={element} type="button" class="btn {material} {size} {extra}" class:block class:busy disabled={rest.disabled || busy} aria-busy={busy || undefined} onclick={tap} {...rest}>
+  <button bind:this={element} type="button" class={[`btn ${material} ${size} ${extra}`, { block, busy }]}   disabled={rest.disabled || busy} aria-busy={busy || undefined} onclick={tap} {...rest}>
     {#if icon}<span class="chip" aria-hidden="true">{@render icon()}</span>{/if}{@render children()}{#if busy}<span class="deal" aria-hidden="true"><i></i><i></i><i></i></span>{/if}
   </button>
   {#if busyLabel}<span class="visually-hidden" role="status">{busy ? busyLabel : ""}</span>{/if}

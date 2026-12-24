@@ -43,10 +43,10 @@
 
 <ul class="matches">
   {#each matches as match, index (match.id ?? index)}
-    {@const alone = individualRecent(match)}
+    {const alone = $derived(individualRecent(match))}
     <li class="match">
       <div class="top">
-        <span class="result" class:won={match.won}>{alone && !match.won ? t("Place {0}", alone.place) : t(match.won ? "Won" : "Lost")}</span>
+        <span class={["result", { won: (match.won) }]} >{alone && !match.won ? t("Place {0}", alone.place) : t(match.won ? "Won" : "Lost")}</span>
         <strong>{label(match.variant)}</strong>
         <span class="score tabular">{alone ? formatNumber(alone.total) : `${formatNumber(match.teamScore)} – ${formatNumber(match.opponentScore)}`}</span>
       </div>
@@ -63,7 +63,7 @@
       {#if match.id}
         <Button variant="link" size="sm" aria-expanded={open[match.id] ?? false} onclick={() => toggle(match.id)}>{t("Score sheet")}</Button>
         {#if open[match.id]}
-          {@const sheet = sheets[match.id]}
+          {const sheet = $derived(sheets[match.id])}
           {#if !sheet || sheet.state === "loading"}
             <p class="facts" role="status">{t("Loading the score sheet.")}</p>
           {:else if sheet.state === "failed"}

@@ -39,27 +39,29 @@ pub fn next_run(now: OffsetDateTime) -> OffsetDateTime {
 
 pub async fn run(state: &AppState, now: OffsetDateTime) {
     match events::purge_before(&state.pool, now - EVENT_RETENTION).await {
-        Ok(purged) if purged > 0 => {
-            tracing::info!(purged, "purged security events older than 12 months");
+        Ok(purged) => {
+            tracing::info!(
+                "beelot.count" = purged,
+                "purged security events older than 12 months"
+            );
         }
-        Ok(_) => {}
         Err(error) => tracing::warn!(%error, "could not purge the old security events"),
     }
     match crate::db::tables::purge(&state.pool, now - TABLE_RETENTION).await {
-        Ok(purged) if purged > 0 => {
-            tracing::info!(purged, "purged saved tables idle for 2 hours");
+        Ok(purged) => {
+            tracing::info!(
+                "beelot.count" = purged,
+                "purged saved tables idle for 2 hours"
+            );
         }
-        Ok(_) => {}
         Err(error) => tracing::warn!(%error, "could not purge the saved tables"),
     }
     match crate::db::shared_hands::purge_expired(&state.pool, now).await {
-        Ok(purged) if purged > 0 => tracing::info!(purged, "purged expired shared hands"),
-        Ok(_) => {}
+        Ok(purged) => tracing::info!("beelot.count" = purged, "purged expired shared hands"),
         Err(error) => tracing::warn!(%error, "could not purge the expired shared hands"),
     }
     match crate::db::match_hands::purge_before(&state.pool, now - HAND_RETENTION).await {
-        Ok(purged) if purged > 0 => tracing::info!(purged, "purged the cards of old matches"),
-        Ok(_) => {}
+        Ok(purged) => tracing::info!("beelot.count" = purged, "purged the cards of old matches"),
         Err(error) => tracing::warn!(%error, "could not purge the cards of old matches"),
     }
     let due =
@@ -78,9 +80,10 @@ pub async fn run(state: &AppState, now: OffsetDateTime) {
             tracing::warn!(%error, %account, "could not delete an inactive account");
         }
     }
-    if count > 0 {
-        tracing::info!(count, "deleted accounts inactive for 3 years");
-    }
+    tracing::info!(
+        "beelot.count" = count,
+        "deleted accounts inactive for 3 years"
+    );
 }
 
 #[cfg(test)]

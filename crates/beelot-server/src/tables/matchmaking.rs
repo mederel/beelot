@@ -95,9 +95,13 @@ impl TableRegistry {
         let name = required_name(name)?;
         let _one_at_a_time = self.matchmaking.lock().await;
         for id in self.open_public_tables(variant) {
-            // Bots may have filled the table meanwhile.
-            if let Ok(access) = self.join_public(id, &name, account).await {
-                return Ok(access);
+            // Bots may have filled the table meanwhile: that refusal is normal. A server failure is logged (US-290).
+            match self.join_public(id, &name, account).await {
+                Ok(access) => return Ok(access),
+                Err(AppError::Internal(error)) => {
+                    tracing::warn!(%error, "error.type" = crate::error::error_kind(&error), "could not join a public table");
+                }
+                Err(_) => {}
             }
         }
         self.open_public(&name, variant, account)

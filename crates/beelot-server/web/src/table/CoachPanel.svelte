@@ -49,7 +49,7 @@
 </script>
 
 {#if tutorial}
-  <section class="coach" class:calling={Boolean(callLines)} aria-label={t("Coach")}>
+  <section class={["coach", { calling: (Boolean(callLines)) }]}  aria-label={t("Coach")}>
     <OpenHands {game} />
     {#if tutorial.lessonDone}
       <div class="done" role="status">

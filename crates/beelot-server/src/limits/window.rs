@@ -84,15 +84,17 @@ impl<K: Hash + Eq + Clone> FixedWindowLimiter<K> {
         }
     }
 
-    /// Removes the expired windows. The server runs it on a timer, so idle keys do not stay in memory.
-    pub fn sweep(&self) {
+    /// Removes the expired windows, and returns how many. The server runs it on a timer, so idle keys do not stay in memory.
+    pub fn sweep(&self) -> usize {
         let now = self.clock.now();
+        let mut removed = 0;
         for shard in &self.shards {
-            shard
-                .lock()
-                .unwrap()
-                .retain(|_, window| !self.expired(window, now));
+            let mut shard = shard.lock().unwrap();
+            let before = shard.len();
+            shard.retain(|_, window| !self.expired(window, now));
+            removed += before - shard.len();
         }
+        removed
     }
 
     /// The number of keys tracked now.

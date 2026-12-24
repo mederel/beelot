@@ -25,7 +25,7 @@
   </thead>
   <tbody>
     {#each final ? rankedRows(rows) : rows as row (row.seat)}
-      <tr class:mine={row.mine}>
+      <tr class={[{ mine: (row.mine) }]}>
         {#if final}
           <td>{shown(row.place)}</td>
           <th scope="row" class="name">{playerName(row.name)}</th>

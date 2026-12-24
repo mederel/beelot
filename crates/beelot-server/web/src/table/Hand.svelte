@@ -112,22 +112,22 @@
   }
 </script>
 
-<div class="hand" class:live={game.handLive} class:dealing={game.dealing} bind:clientWidth={width} bind:this={game.anchors.hand} aria-label={t(game.differenzler ? "Your cards" : count === 5 ? "Your five cards" : "Your eight cards")} role="group">
+<div class={["hand", { live: (game.handLive), dealing: (game.dealing) }]}   bind:clientWidth={width} bind:this={game.anchors.hand} aria-label={t(game.differenzler ? "Your cards" : count === 5 ? "Your five cards" : "Your eight cards")} role="group">
   <span class="probe" bind:this={probe} aria-hidden="true"></span>
   {#each game.hand as item, index (item.key)}
-    {@const p = pose(index)}
-    {@const affordance = cardState(item.key, { live: game.handLive, legal: game.legal, illegal: game.illegal })}
+    {const p = $derived(pose(index))}
+    {const affordance = $derived(cardState(item.key, { live: game.handLive, legal: game.legal, illegal: game.illegal }))}
     <button
       bind:this={buttons[index]}
       type="button"
-      class="hand-card"
-      class:legal={affordance === "legal"}
-      class:illegal={affordance === "illegal"}
-      class:lifted={lifted === item.key}
-      class:hinted={game.hintCard === item.key}
-      class:undealt={!item.dealt}
-      class:playing={game.playing === item.key}
-      class:shake={shaking === item.key}
+      class={["hand-card", { legal: (affordance === "legal"), illegal: (affordance === "illegal"), lifted: (lifted === item.key), hinted: (game.hintCard === item.key), undealt: (!item.dealt), playing: (game.playing === item.key), shake: (shaking === item.key) }]}
+      
+      
+      
+      
+      
+      
+      
       style:--x="{p.x}px"
       style:--r="{p.rotate}deg"
       style:--y="{p.drop}px"

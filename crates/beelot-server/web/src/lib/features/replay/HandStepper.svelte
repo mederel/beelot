@@ -38,7 +38,7 @@
 
 <div class="glass board">
   {#each view.hands as cards, seat (seat)}
-    <section class="hand" class:turn={whatIf && seat === view.next}>
+    <section class={["hand", { turn: (whatIf && seat === view.next) }]} >
       <h2>{seatNames[seat]}</h2>
       <div class="cards">
         {#each cards as card (cardText(card))}

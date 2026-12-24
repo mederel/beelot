@@ -1622,3 +1622,72 @@ async fn a_round_of_a_guest_is_not_offered() {
     settle().await;
     assert_eq!(offered.load(std::sync::atomic::Ordering::SeqCst), 0);
 }
+
+/// Collects the messages of the events of Beelot's crates, so a test can count the lines an action writes (US-291).
+#[derive(Clone, Default)]
+struct Lines(Arc<std::sync::Mutex<Vec<String>>>);
+
+impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Lines {
+    fn on_event(
+        &self,
+        event: &tracing::Event<'_>,
+        _context: tracing_subscriber::layer::Context<'_, S>,
+    ) {
+        if !event.metadata().target().starts_with("beelot") {
+            return;
+        }
+        let mut visitor = crate::logs::MessageVisitor(None);
+        event.record(&mut visitor);
+        if let Some(message) = visitor.0 {
+            self.0.lock().unwrap().push(message);
+        }
+    }
+}
+
+#[tokio::test]
+async fn a_table_opens_and_closes_with_one_info_line_each() {
+    use tracing_subscriber::layer::SubscriberExt;
+
+    let lines = Lines::default();
+    let subscriber = tracing_subscriber::registry().with(lines.clone());
+    let _guard = tracing::subscriber::set_default(subscriber);
+    let (registry, _) = registry();
+    let access = registry
+        .create_local(
+            Variant::Classic,
+            Difficulty::Relaxed,
+            LocalOptions::default(),
+            None,
+            None,
+        )
+        .unwrap();
+    let opened = |lines: &Lines| {
+        lines
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|line| *line == "a table opened")
+            .count()
+    };
+    assert_eq!(opened(&lines), 1);
+
+    registry.remove(access.table_id);
+    let closed = |lines: &Lines| {
+        lines
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|line| *line == "a table closed")
+            .count()
+    };
+    for _ in 0..200 {
+        if closed(&lines) == 1 {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    assert_eq!(closed(&lines), 1);
+    assert_eq!(opened(&lines), 1);
+}

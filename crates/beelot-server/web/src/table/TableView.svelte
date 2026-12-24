@@ -72,7 +72,7 @@
   }
 </script>
 
-<div class="table-screen" class:calling={Boolean(game.tutorial?.callCoach)} data-stage={game.stage}>
+<div class={["table-screen", { calling: (Boolean(game.tutorial?.callCoach)) }]}  data-stage={game.stage}>
   <h1 class="visually-hidden">{game.title}</h1>
   <TableHeader {game} onRules={openRules} />
 
@@ -85,7 +85,7 @@
       {/each}
     {:else}
       {#each placements as placement (placement)}
-        {@const seat = seatAt(placement)}
+        {const seat = $derived(seatAt(placement))}
         {#if seat && seat.name}
           <div class="seat-slot {placement}"><Seat {game} {seat} {placement} /></div>
         {/if}
@@ -112,14 +112,14 @@
     </div>
 
     {#if game.botLine}
-      {@const line = game.botLine}
+      {const line = $derived(game.botLine)}
       {#key line.key}
         <p class="bot-line {game.placement(line.seat)}" aria-hidden="true" transition:scale={{ start: 0.6, duration: 260 }}>{line.text}</p>
       {/key}
     {/if}
 
     {#if game.celebration}
-      {@const moment = game.celebration}
+      {const moment = $derived(game.celebration)}
       {#key moment.key}
         <div class="celebration" data-kind={moment.kind} aria-hidden="true" in:scale={{ start: 0.3, duration: 520, easing: (x) => 1 - Math.pow(1 - x, 3) * Math.cos(x * 6) * 0.9 }} out:fade={{ duration: 220 }}>
           <strong>{t(MOMENTS[moment.kind].text)}</strong>
@@ -131,7 +131,7 @@
     {/if}
 
     {#if game.toast}
-      {@const toast = game.toast}
+      {const toast = $derived(game.toast)}
       {#key toast.key}
         <div class="toast {toast.kind}" role="status" in:fly={{ y: -12, duration: 260 }} out:fade={{ duration: 160 }}><SuitText text={toast.text} /></div>
       {/key}
@@ -157,7 +157,7 @@
           </button>
         {/if}
         {#each game.chips as chip (chip.id)}
-          <button class="chip" class:scored={chip.scored} type="button" onclick={() => game.pushToast(chip.detail, "detail")}>{chip.text}</button>
+          <button class={["chip", { scored: (chip.scored) }]}  type="button" onclick={() => game.pushToast(chip.detail, "detail")}>{chip.text}</button>
         {/each}
       </div>
     {/if}
@@ -169,7 +169,7 @@
       {@render chipRow()}
     {/if}
     {#if game.seats.length && game.stage !== "lobby" && !(game.stage === "auction" && game.auction?.open)}
-      {@const me = game.seats[game.viewer]}
+      {const me = $derived(game.seats[game.viewer])}
       {#if me}<div class="me"><Seat {game} seat={me} placement="bottom" /></div>{/if}
     {/if}
     {#if game.stage === "lobby" && game.lobby}

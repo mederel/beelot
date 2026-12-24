@@ -105,6 +105,15 @@ impl AppError {
     }
 }
 
+/// The kind of an internal error, as the logs name it (US-288, US-290): a database failure, or any other.
+pub fn error_kind(error: &anyhow::Error) -> &'static str {
+    if error.downcast_ref::<sqlx::Error>().is_some() {
+        "database"
+    } else {
+        "internal"
+    }
+}
+
 /// Set on the response to an invitation code that names no table, so the rate limit can count the guess.
 #[derive(Debug, Clone, Copy)]
 pub struct InvalidCode;
@@ -241,11 +250,7 @@ impl IntoResponse for AppError {
             }
             AppError::Internal(error) => {
                 // The kind and the status are exported (US-288); the error's text stays in the local log only.
-                let kind = if error.downcast_ref::<sqlx::Error>().is_some() {
-                    "database"
-                } else {
-                    "internal"
-                };
+                let kind = error_kind(&error);
                 // The support code is the one the page shows, so the operator finds the request from it (US-292).
                 let support = support_code();
                 tracing::warn!(
@@ -266,6 +271,13 @@ impl IntoResponse for AppError {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_database_failure_is_named_as_such_and_anything_else_as_internal() {
+        let database = anyhow::Error::from(sqlx::Error::RowNotFound);
+        assert_eq!(error_kind(&database), "database");
+        assert_eq!(error_kind(&anyhow::anyhow!("a bug")), "internal");
+    }
+
     use axum::body::to_bytes;
 
     use super::*;

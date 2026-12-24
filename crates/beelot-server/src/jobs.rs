@@ -25,24 +25,48 @@ pub fn spawn_all(state: AppState, cancel: CancellationToken) -> Vec<JoinHandle<(
     let retaining = state;
     vec![
         every(RATE_SWEEP_EVERY, cancel.clone(), move || {
-            sweeping.rate_limits.sweep();
+            let removed = sweeping.rate_limits.sweep();
+            // Every minute: info only when it removed something, debug otherwise (US-291).
+            if removed > 0 {
+                tracing::info!("beelot.count" = removed, "swept the expired rate windows");
+            } else {
+                tracing::debug!("beelot.count" = removed, "swept the expired rate windows");
+            }
             std::future::ready(())
         }),
         every(Duration::from_secs(3600), cancel.clone(), move || {
             let state = expiring.clone();
             async move {
-                if let Err(error) = sessions::sweep_expired(&state.pool, state.clock.now()).await {
-                    tracing::warn!(%error, "could not end the expired sessions");
+                match sessions::sweep_expired(&state.pool, state.clock.now()).await {
+                    Ok(ended) if ended > 0 => {
+                        tracing::info!("beelot.count" = ended, "ended the expired sessions");
+                    }
+                    Ok(ended) => {
+                        tracing::debug!("beelot.count" = ended, "ended the expired sessions");
+                    }
+                    Err(error) => tracing::warn!(%error, "could not end the expired sessions"),
                 }
             }
         }),
         every(TOURNAMENT_START_EVERY, cancel.clone(), move || {
             let state = scheduling.clone();
             async move {
-                if let Err(error) =
-                    crate::db::tournaments::start_due(&state.pool, state.clock.now()).await
-                {
-                    tracing::warn!(%error, "could not start the tournaments that are due");
+                match crate::db::tournaments::start_due(&state.pool, state.clock.now()).await {
+                    Ok(started) if started > 0 => {
+                        tracing::info!(
+                            "beelot.count" = started,
+                            "started the tournaments that were due"
+                        );
+                    }
+                    Ok(started) => {
+                        tracing::debug!(
+                            "beelot.count" = started,
+                            "started the tournaments that were due"
+                        );
+                    }
+                    Err(error) => {
+                        tracing::warn!(%error, "could not start the tournaments that are due");
+                    }
                 }
             }
         }),

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   // A seat at the table: the avatar (a bot's face changes with the game, US-088), the name and team, the cards left, the
   // dealer token (it slides to the next dealer, US-097), the contract badge, the latest call and the thinking dots.
   import { fly, scale } from "$lib/ui/motion";
@@ -52,12 +53,12 @@
   }
 </script>
 
-<div class="seat {placement}" class:active={seat.active} class:self role="group" aria-label={label} data-team={side}>
+<div class={[`seat ${placement}`, { active: (seat.active), self }]}   role="group" aria-label={label} data-team={side}>
   <div class="avatar-wrap" bind:this={avatar}>
     <span class="halo" aria-hidden="true"></span>
     <Avatar name={seat.name} avatar={seat.avatar ?? (self ? settings.avatar : null)} expression={game.expressions[seat.index] ?? "neutral"} team={side} size={self ? "var(--self-avatar, 2.4rem)" : "var(--seat-avatar, 3rem)"} />
     {#if seat.dealer}
-      <span class="dealer hex" title={t("Dealer")} aria-label={t("Dealer")} role="img" use:dealerToken>D</span>
+      <span class="dealer hex" title={t("Dealer")} aria-label={t("Dealer")} role="img" {@attach (node) => untrack(() => dealerToken(node))}>D</span>
     {/if}
     {#if seat.thinking || (seat.active && game.stage === "play" && !self && game.trickWinner === null && !game.round && !game.dealing)}
       <span class="thinking" aria-hidden="true" transition:scale={{ duration: 200 }}><i></i><i></i><i></i></span>
@@ -67,7 +68,7 @@
     <strong class="name">{shownName}</strong>
     {#if game.stage !== "lobby"}
       {#if row}
-        <small class="meta" class:keep={progress}>{#if progress}<span class="progress">{progress}</span><span class="rest">&nbsp;· </span>{/if}<span class="rest">{count}</span></small>
+        <small class={["meta", { keep: (progress) }]} >{#if progress}<span class="progress">{progress}</span><span class="rest">&nbsp;· </span>{/if}<span class="rest">{count}</span></small>
       {:else}
         <small class="meta">{t(seat.team)} · {count}</small>
       {/if}
@@ -75,14 +76,14 @@
   </div>
   {#if mine}
     {#key game.contractBounce}
-      <span class="badge" class:red={red(contractText)} aria-hidden="true" in:scale={{ start: settings.effects === "full" ? 0.4 : 1, duration: 420, opacity: 0.4 }}>
+      <span class={["badge", { red: (red(contractText)) }]}  aria-hidden="true" in:scale={{ start: settings.effects === "full" ? 0.4 : 1, duration: 420, opacity: 0.4 }}>
         <SuitText text={contractText} symbolOnly />{#if mine.coinched}<em>×2</em>{/if}
       </span>
     {/key}
   {/if}
   {#if seat.call && game.stage === "auction"}
     {#key seat.callFresh}
-      <span class="call" class:stale={seat.stale} data-kind={kind} aria-hidden="true" in:fly={{ y: 10, duration: settings.effects === "full" ? 380 : 0, opacity: 0 }}>
+      <span class={["call", { stale: (seat.stale) }]}  data-kind={kind} aria-hidden="true" in:fly={{ y: 10, duration: settings.effects === "full" ? 380 : 0, opacity: 0 }}>
         <SuitText text={localized(seat.call)} symbolOnly />
       </span>
     {/key}

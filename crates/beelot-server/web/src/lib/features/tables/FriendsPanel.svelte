@@ -67,7 +67,7 @@
 {:else if !friends.data}
   <Skeleton label={t("Loading")} />
 {:else}
-  {@const data = friends.data!}
+  {const data = $derived(friends.data!)}
   <section class="card glass friends">
     <h2>{t("Friends")}</h2>
     <div class="link-row">
@@ -110,7 +110,7 @@
         {#each sortFriends(data.friends) as friend (friend.id)}
           <li class="friend">
             <span class="who"
-              ><span class="dot" class:online={friend.online} aria-hidden="true"></span>{friend.name}<small
+              ><span class={["dot", { online: (friend.online) }]}  aria-hidden="true"></span>{friend.name}<small
                 >{friend.online === undefined ? "" : t(friend.online ? "Online" : "Offline")}</small
               ></span
             >

@@ -23,7 +23,7 @@
   const shown = $derived(rankLabel(card.rank));
 </script>
 
-<div class="face {swiss} {extra}" class:red class:court role={label ? "img" : undefined} aria-label={label ? cardName(card) : undefined} data-card="{card.rank}-{card.suit}">
+<div class={[`face ${swiss} ${extra}`, { red, court }]}   role={label ? "img" : undefined} aria-label={label ? cardName(card) : undefined} data-card="{card.rank}-{card.suit}">
   <span class="index top" aria-hidden="true"><b>{shown}</b><Suit suit={card.suit} /></span>
   <span class="index bottom" aria-hidden="true"><b data-rank={shown}></b><Suit suit={card.suit} /></span>
   {#if court}
@@ -43,7 +43,7 @@
       <Suit suit={card.suit} class="small" />
     </span>
   {:else}
-    <span class="pip" class:ace={card.rank === "A"} aria-hidden="true"><Suit suit={card.suit} /></span>
+    <span class={["pip", { ace: (card.rank === "A") }]}  aria-hidden="true"><Suit suit={card.suit} /></span>
   {/if}
 </div>
 

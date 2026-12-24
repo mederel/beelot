@@ -68,15 +68,15 @@
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <ol class="history" aria-label={t("Bidding so far")} tabindex="0">
         {#each model.history as entry, index (index)}
-          <li class:high={index === highBid} aria-current={index === highBid ? "true" : undefined}><span>{playerName(entry.playerName)}</span><SuitText text={localized(entry.callCode, entry.call ?? "")} symbolOnly />{#if index === highBid}<span class="visually-hidden">{t("Highest bid")}</span>{/if}</li>
+          <li class={[{ high: (index === highBid) }]} aria-current={index === highBid ? "true" : undefined}><span>{playerName(entry.playerName)}</span><SuitText text={localized(entry.callCode, entry.call ?? "")} symbolOnly />{#if index === highBid}<span class="visually-hidden">{t("Highest bid")}</span>{/if}</li>
         {/each}
       </ol>
     {/if}
 
     {#if model.values && !model.closed}
-      <div class="values" class:six={sixValues} role="radiogroup" aria-label={t("Contract value")}>
+      <div class={["values", { six: (sixValues) }]}  role="radiogroup" aria-label={t("Contract value")}>
         {#each model.values as item (item.value)}
-          <label class="value" class:checked={value === item.value}>
+          <label class={["value", { checked: (value === item.value) }]} >
             <input type="radio" name="auction-value" value={item.value} checked={value === item.value} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onchange={() => (value = item.value)} />
             <span>{item.label ? t(item.label) : item.value}</span>
           </label>
@@ -85,9 +85,9 @@
     {/if}
 
     {#if model.mode === "bid" && !model.closed}
-      <div class="suits" class:six={bazar} role="radiogroup" aria-label={t("Trump suit")}>
+      <div class={["suits", { six: (bazar) }]}  role="radiogroup" aria-label={t("Trump suit")}>
         {#each model.suits as item (item.suit)}
-          <label class="suit" class:checked={suit === item.suit} class:red={isRed(item.suit)} class:wide={item.suit === "NO_TRUMPS" || item.suit === "ALL_TRUMPS"}>
+          <label class={["suit", { checked: (suit === item.suit), red: (isRed(item.suit)), wide: (item.suit === "NO_TRUMPS" || item.suit === "ALL_TRUMPS") }]}   >
             <input type="radio" name="auction-suit" value={item.suit} checked={suit === item.suit} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onchange={() => (suit = item.suit)} />
             {#if item.suit === "NO_TRUMPS" || item.suit === "ALL_TRUMPS"}<span class="word">{contractName(item.suit)}</span>{:else}<Suit suit={item.suit} /><span class="visually-hidden">{contractName(item.suit)}</span>{/if}
           </label>
@@ -98,7 +98,7 @@
     {#if model.mode === "suit"}
       <div class="trumps">
         {#each model.suits as item (item.suit)}
-          <button type="button" class="trump" class:red={isRed(item.suit)} class:hinted={hintOn("trump", item.suit)} disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onclick={() => game.bid("trump", { suit: item.suit })}>
+          <button type="button" class={["trump", { red: (isRed(item.suit)), hinted: (hintOn("trump", item.suit)) }]}   disabled={item.disabled || disabled} aria-describedby={item.disabled ? "auction-reason" : undefined} onclick={() => game.bid("trump", { suit: item.suit })}>
             <Suit suit={item.suit} /><span>{contractName(item.suit)}</span>
           </button>
         {/each}
@@ -116,7 +116,7 @@
     <p class="reason" id="auction-reason"><SuitText text={auction.reason} /></p>
     {#if game.hintReason}<p class="hint-reason" role="status"><SuitText text={game.hintReason} /></p>{/if}
 
-    <div class="actions" class:empty={model.mode === "choose" || model.mode === "coiffeur" || model.mode === "predict"}>
+    <div class={["actions", { empty: (model.mode === "choose" || model.mode === "coiffeur" || model.mode === "predict") }]} >
       {#if model.mode !== "choose" && model.mode !== "coiffeur" && model.mode !== "predict"}
       <Button variant="secondary" class={hintOn("pass") ? "hinted" : ""} disabled={model.pass.disabled || disabled} aria-describedby="auction-reason" onclick={() => game.bid("pass")}>{t("Pass")}</Button>
       {/if}

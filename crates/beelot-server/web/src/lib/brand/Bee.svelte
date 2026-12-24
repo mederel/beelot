@@ -7,7 +7,7 @@
   const uid = $props.id();
 </script>
 
-<svg class="bee {extra}" class:flutter viewBox="0 0 64 64" style:--size={size} aria-hidden="true">
+<svg class={[`bee ${extra}`, { flutter }]}  viewBox="0 0 64 64" style:--size={size} aria-hidden="true">
   <defs>
     <linearGradient id="{uid}-body" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffe08a" />

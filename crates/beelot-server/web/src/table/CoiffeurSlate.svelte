@@ -32,7 +32,7 @@
           <small>×{row.multiplier}</small>
         </th>
         {#each row.scores as value, team (team)}
-          <td class:open={value === null} data-just={row.just === team ? "" : undefined}>{score(value)}</td>
+          <td class={[{ open: (value === null) }]} data-just={row.just === team ? "" : undefined}>{score(value)}</td>
         {/each}
       </tr>
     {/each}
