@@ -14,7 +14,7 @@ const hasTools = ["curl", "jq", "sh"].every((tool) => spawnSync("sh", ["-c", `co
 
 // The fake OpenObserve: the lists of what was created, and the streams, which depend on the virtual clock.
 function fakeOpenObserve(clockFile, { requestStreamAt }) {
-  const state = { dashboards: [], templates: [], destinations: [], alerts: [], users: [], posts: [] };
+  const state = { dashboards: [], templates: [], destinations: [], alerts: [], users: [], views: [], posts: [] };
   const clock = () => Number(fs.readFileSync(clockFile, "utf8").trim() || 0);
   const server = http.createServer((request, response) => {
     let body = "";
@@ -35,7 +35,8 @@ function fakeOpenObserve(clockFile, { requestStreamAt }) {
       };
       if (url.pathname === "/healthz") return send({ status: "ok" });
       if (url.pathname === "/api/default/streams") {
-        const list = [{ name: "beelot_database_up" }];
+        // "default" is the stream of the traces (US-293: the misconfiguration alert reads it).
+        const list = [{ name: "beelot_database_up" }, { name: "default" }];
         if (clock() >= requestStreamAt) list.push({ name: "http_server_request_duration_count" });
         return send({ list });
       }
@@ -43,6 +44,7 @@ function fakeOpenObserve(clockFile, { requestStreamAt }) {
       if (url.pathname === "/api/default/alerts/templates") return request.method === "POST" ? created(state.templates, "x") : send(state.templates);
       if (url.pathname === "/api/default/alerts/destinations") return request.method === "POST" ? created(state.destinations, "x") : send(state.destinations);
       if (url.pathname === "/api/default/users") return request.method === "POST" ? created(state.users, "x") : send({ data: state.users });
+      if (url.pathname === "/api/default/savedviews") return request.method === "POST" ? created(state.views, "x") : send({ views: state.views });
       if (url.pathname === "/api/v2/default/alerts") return request.method === "POST" ? created(state.alerts, "x") : send({ list: state.alerts });
       const one = url.pathname.match(/^\/api\/v2\/default\/alerts\/(.+)$/);
       if (one) return send(state.alerts.find((alert) => alert.alert_id === one[1]) ?? {});
@@ -91,11 +93,13 @@ async function runLoad({ env = {}, requestStreamAt, state: previous, clockStart 
 }
 
 const names = (state) => state.alerts.map((alert) => alert.name).sort();
+// The seven alerts: three with their recovery messages, and the misconfiguration alert of US-293 (it has none).
 const allSix = [
   "beelot-database-down",
   "beelot-database-down-resolved",
   "beelot-error-share",
   "beelot-error-share-resolved",
+  "beelot-misconfiguration",
   "beelot-no-telemetry",
   "beelot-no-telemetry-resolved"
 ];
@@ -130,13 +134,13 @@ test("every alert is created once, and a second run changes nothing and does not
   assert.equal(second.status, 0, second.output);
   assert.equal(second.sleeps.length, 0);
   assert.equal(second.state.posts.length, first.state.posts.length);
-  assert.equal((second.output.match(/already there/g) ?? []).length, 7);
+  assert.equal((second.output.match(/already there/g) ?? []).length, 9, "the dashboard, seven alerts and the saved query");
 });
 
-test("without a destination only the three alerts that fire are loaded, the late one included", { skip: !hasTools && "curl, jq and sh are needed" }, async () => {
+test("without a destination only the four alerts that fire are loaded, the late one included", { skip: !hasTools && "curl, jq and sh are needed" }, async () => {
   const result = await runLoad({ requestStreamAt: 1200 });
   assert.equal(result.status, 0, result.output);
-  assert.deepEqual(names(result.state), ["beelot-database-down", "beelot-error-share", "beelot-no-telemetry"]);
+  assert.deepEqual(names(result.state), ["beelot-database-down", "beelot-error-share", "beelot-misconfiguration", "beelot-no-telemetry"]);
   assert.match(result.output, /all the alerts are loaded/);
 });
 
