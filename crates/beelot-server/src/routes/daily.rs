@@ -61,9 +61,10 @@ fn today(state: &AppState) -> Date {
 fn secret(state: &AppState) -> Result<&str, AppError> {
     let secret = state.config.daily_deal_secret.trim();
     if secret.is_empty() {
-        // Logged on each request: the Daily page shows only a generic error, so the log is where an operator sees why.
-        tracing::warn!("the daily deal is off: BEELOT_DAILY_DEAL_SECRET is not set");
-        Err(AppError::NotFound)
+        // Still a 404 for the page, but the span is marked and the warning names the setting (US-287).
+        Err(AppError::Misconfigured {
+            setting: "BEELOT_DAILY_DEAL_SECRET",
+        })
     } else {
         Ok(secret)
     }
