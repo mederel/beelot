@@ -91,7 +91,10 @@ async fn main() -> anyhow::Result<()> {
         )))
         .await;
     if restored > 0 {
-        tracing::info!(restored, "restored the tables saved before the restart");
+        tracing::info!(
+            "beelot.count" = restored,
+            "restored the tables saved before the restart"
+        );
     }
     let cancel = CancellationToken::new();
     let mut background = jobs::spawn_all(state.clone(), cancel.clone());

@@ -85,12 +85,14 @@ impl StreamLease {
 
 impl Drop for StreamLease {
     fn drop(&mut self) {
-        self.handle
+        let mut open = self
+            .handle
             .access
             .open
             .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .retain(|stream| stream.id != self.id);
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        open.retain(|stream| stream.id != self.id);
+        tracing::info!("beelot.count" = open.len(), "a live stream dropped");
     }
 }
 
@@ -465,6 +467,7 @@ impl TableHandle {
             owner,
             close: closed.clone(),
         });
+        tracing::info!("beelot.count" = open.len(), "a live stream connected");
         Ok(StreamLease {
             handle: self.clone(),
             id,
@@ -646,6 +649,7 @@ impl Removal {
     fn remove(&self) {
         if let Some((_, handle)) = self.tables.remove(&self.id) {
             self.counts.removed(handle.kind);
+            tracing::info!("beelot.count" = self.tables.len(), "a table closed");
         }
         self.accounts.clear(self.id);
         if let Some(code) = &self.code {
@@ -857,6 +861,12 @@ impl Task {
     /// Where there is a store, the match a change finished goes in the same write as the change, not to the history on its
     /// own: the outcome keeps no copy.
     fn take_finished(&self, outcome: &mut Outcome) -> Vec<FinishedMatch> {
+        if outcome.finished.is_some() {
+            tracing::info!(
+                "beelot.count" = self.config.removal.tables.len(),
+                "a game finished"
+            );
+        }
         if self.persist.is_none() {
             return Vec::new();
         }
@@ -1027,6 +1037,7 @@ impl Task {
             _ => None,
         };
         let leaving = action == Action::Leave;
+        let starting = matches!(action, Action::Start { .. });
         let Ok(result) = self
             .with_table(Work::Act, move |table| table.apply(actor, action, now))
             .await
@@ -1040,6 +1051,12 @@ impl Task {
                 return true;
             }
         };
+        if starting {
+            tracing::info!(
+                "beelot.count" = self.config.removal.tables.len(),
+                "a game started"
+            );
+        }
         let mut viewer = actor;
         if let (Actor::Seat(from), Some(to)) = (actor, moved_to) {
             self.handle.access.move_tokens(from, to);

@@ -324,6 +324,7 @@ impl TableRegistry {
         let handle = self.insert_with(table, Resume::default());
         // Only now does the table's `Removal` own the place: a panic before this gives it back.
         place.kept = true;
+        tracing::info!("beelot.count" = self.tables.len(), "a table opened");
         handle
     }
 
