@@ -24,7 +24,7 @@ use tracing::{Event, Level, Subscriber};
 use tracing_subscriber::Layer;
 use tracing_subscriber::layer::Context as LayerContext;
 
-use crate::logs::{MAX_CHARS, MessageVisitor};
+use crate::logs::{Detail, DetailVisitor, MAX_CHARS};
 use crate::routes::version::VERSION;
 
 /// What is exported: each signal has its own endpoint and protocol variables, then the shared ones.
@@ -123,6 +123,8 @@ pub struct Record {
     pub level: Level,
     pub target: String,
     pub body: String,
+    /// The allow-listed fields of the event (US-288): an error's kind, a status, a count or a duration.
+    pub details: Vec<(&'static str, Detail)>,
     /// The trace identifier, the span identifier and the flags of the span the event was written in, if any (US-156).
     pub trace: Option<([u8; 16], [u8; 8], u8)>,
 }
@@ -147,9 +149,9 @@ impl<S: Subscriber, K: Sink> Layer<S> for LogsLayer<K> {
         if !metadata.target().starts_with("beelot") {
             return;
         }
-        let mut visitor = MessageVisitor(None);
+        let mut visitor = DetailVisitor::default();
         event.record(&mut visitor);
-        if let Some(message) = visitor.0 {
+        if let Some(message) = visitor.message {
             // The span the event was written in, so a log line leads to its trace and back (US-156).
             let context = Context::current();
             let span = context.span();
@@ -166,6 +168,7 @@ impl<S: Subscriber, K: Sink> Layer<S> for LogsLayer<K> {
                 level: *metadata.level(),
                 target: metadata.target().to_owned(),
                 body: message.chars().take(MAX_CHARS).collect(),
+                details: visitor.details,
                 trace,
             });
         }
@@ -196,6 +199,12 @@ impl Sink for OtelSink {
         log.set_severity_text(text);
         log.set_target(record.target);
         log.set_body(AnyValue::from(record.body));
+        for (name, detail) in record.details {
+            match detail {
+                Detail::Number(number) => log.add_attribute(name, AnyValue::Int(number)),
+                Detail::Text(text) => log.add_attribute(name, AnyValue::from(text)),
+            }
+        }
         if let Some((trace_id, span_id, flags)) = record.trace {
             log.set_trace_context(
                 TraceId::from_bytes(trace_id),
@@ -587,6 +596,56 @@ mod tests {
             "{text}"
         );
         assert_eq!(records[0].body, "a fixed message");
+    }
+
+    #[test]
+    fn only_the_allow_listed_fields_are_exported() {
+        let records = capture(|| {
+            tracing::warn!(
+                target: "beelot_server::test",
+                name = "Alice",
+                token = "secret-token",
+                player_id = 42_i64,
+                "error.type" = "Alice",
+                "beelot.count" = "secret-token",
+                "beelot.duration_ms" = 1.5_f64,
+                "http.response.status_code" = 404_u16,
+                "beelot.count" = 3_u64,
+                "a fixed message"
+            );
+        });
+        assert_eq!(records.len(), 1);
+        assert_eq!(
+            records[0].details,
+            [
+                ("http.response.status_code", Detail::Number(404)),
+                ("beelot.count", Detail::Number(3)),
+            ]
+        );
+        let text = format!("{:?}", records[0]);
+        assert!(
+            !text.contains("Alice") && !text.contains("secret-token") && !text.contains("42"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_failed_database_call_is_logged_with_its_kind_and_status_not_its_message() {
+        use axum::response::IntoResponse;
+
+        let records = capture(|| {
+            let _ = crate::error::AppError::from(sqlx::Error::RowNotFound).into_response();
+        });
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].body, "request failed");
+        assert_eq!(
+            records[0].details,
+            [
+                ("error.type", Detail::Text("database")),
+                ("http.response.status_code", Detail::Number(500)),
+            ]
+        );
+        assert!(!format!("{:?}", records[0]).contains("no rows"));
     }
 
     #[test]
