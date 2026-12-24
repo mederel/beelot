@@ -1,0 +1,11 @@
+{
+  "view_name": "beelot-daily-deal-requests",
+  "data": {
+    "type": "custom",
+    "stream_name": "default",
+    "stream_type": "traces",
+    "query": "SELECT _timestamp, http_request_method, http_response_status_code, span_status, operation_name FROM \"default\" WHERE service_name = 'beelot' AND http_route = '/api/daily' ORDER BY _timestamp DESC LIMIT 200",
+    "fields": ["_timestamp", "http_request_method", "http_response_status_code", "span_status", "operation_name"],
+    "timeRange": {"type": "relative", "duration": 86400000}
+  }
+}

@@ -214,5 +214,36 @@
     "destinations": [],
     "context_attributes": {},
     "row_template": ""
+  },
+  {
+    "name": "beelot-misconfiguration",
+    "kind": "firing",
+    "stream_type": "traces",
+    "stream_name": "default",
+    "is_real_time": false,
+    "enabled": true,
+    "description": "A request was answered a misconfiguration in the last 5 minutes: a setting the server needs is missing (its span is in error, US-287).",
+    "query_condition": {
+      "type": "custom",
+      "conditions": [],
+      "sql": "SELECT trace_id FROM \"default\" WHERE service_name = 'beelot' AND span_status = 'ERROR' AND http_response_status_code >= 400 AND http_response_status_code < 500 LIMIT 1",
+      "promql": null,
+      "aggregation": null,
+      "vrl_function": null,
+      "search_event_type": "alerts",
+      "multi_time_range": []
+    },
+    "trigger_condition": {
+      "period": 5,
+      "operator": ">=",
+      "threshold": 1,
+      "frequency": 1,
+      "cron": "",
+      "frequency_type": "minutes",
+      "silence": 10
+    },
+    "destinations": [],
+    "context_attributes": {},
+    "row_template": ""
   }
 ]
