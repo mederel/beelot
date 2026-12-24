@@ -13,9 +13,11 @@
   import Button from "$lib/ui/Button.svelte";
 
   const usual = usualGame(local, language());
+  // The link's source (US-283), sent with the deal so the server can count direct deals per source (US-286).
+  const source = typeof location === "undefined" ? "" : new URLSearchParams(location.search).get("source") ?? "";
   let dealing = $state<DealState>({ status: "idle", message: "", canRetry: false, notRemembered: false });
   const controller = createDealController({
-    createTable: api.createTable,
+    createTable: (body) => api.createTable(source ? { ...body, source } : body),
     storage: local,
     navigate: (path) => navigate(path, { replace: true }),
     setPrivateSession,

@@ -14,6 +14,7 @@ pub mod history;
 pub mod jobs;
 pub mod limits;
 pub mod logs;
+pub mod measurement;
 pub mod metrics;
 pub mod mistakes;
 pub mod preload;

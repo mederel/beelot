@@ -2,7 +2,16 @@
 //! may keep: it is one of a fixed allowlist, an unknown value becomes `other`, and the raw query is never logged.
 
 /// The labels a link may name. Anything else is `other`.
-const SOURCES: [&str; 4] = ["landing-en", "landing-fr", "landing-nl", "pages"];
+pub const SOURCES: [&str; 4] = ["landing-en", "landing-fr", "landing-nl", "pages"];
+
+/// The allowlisted label of one source value, `other` for anything else (US-286 counts deals per label).
+pub fn allowed_source(value: &str) -> &'static str {
+    SOURCES
+        .iter()
+        .find(|source| **source == value)
+        .copied()
+        .unwrap_or("other")
+}
 
 /// The bounded label of a `/play/now` query: `none` without a `source` key, `other` for a value outside the allowlist,
 /// and `other` when the key is given more than once, so that a link cannot choose its own label by repetition.

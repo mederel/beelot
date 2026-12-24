@@ -132,6 +132,10 @@ struct Report {
     tables: [(TableKind, usize); 3],
     players: usize,
     reconnections: crate::metrics::ReconnectionReport,
+    counters: Vec<(&'static str, u64)>,
+    deals: Vec<(&'static str, u64)>,
+    first_cards: Vec<(&'static str, u64)>,
+    counters_on: bool,
     errors: Vec<LogEntry>,
 }
 
@@ -143,6 +147,10 @@ async fn report(state: &AppState) -> Report {
         tables: state.registry.kind_counts(),
         players: state.registry.connected_players(),
         reconnections: crate::metrics::reconnection_report(),
+        counters: state.measurement.totals(),
+        deals: state.measurement.deal_totals(),
+        first_cards: state.measurement.first_card_totals(),
+        counters_on: state.measurement.enabled(),
         errors: state.errors.recent(),
     }
 }
@@ -248,13 +256,78 @@ fn render(report: &Report) -> String {
          {health}\
          <h2>Open tables</h2>{tables}\
          <h2>Reconnections since the server started</h2>{reconnections}\
+         <h2>Landing views since the server started</h2>{counters}\
+         <h2>Direct deals and first cards since the server started</h2>{funnel}\
          <h2>Recent warnings and errors</h2>{errors}\
          </main></body></html>",
         health = health_text(report),
         tables = tables_text(&report.tables),
         reconnections = reconnections_text(&report.reconnections),
+        counters = counters_text(report),
+        funnel = funnel_text(report),
         errors = errors_text(&report.errors),
     )
+}
+
+/// Below this many eligible landing views a source's conversion is not shown: a ratio of tiny counts can make single
+/// visits inferable.
+const MIN_VIEWS_FOR_RATIO: u64 = 20;
+
+/// The direct deals, their first cards and the north-star conversion per source (US-286), or that the counters are off.
+/// The conversion is first cards over eligible landing views of the same source. GitHub Pages has no view count, so it
+/// is not measured. It is shown only once the operator has switched the counters on, which follows the privacy review
+/// (docs/superpowers/specs/2026-12-23-privacy-counters-review.md).
+fn funnel_text(report: &Report) -> String {
+    if !report.counters_on {
+        return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
+    }
+    let total = |list: &[(&str, u64)], label: &str| {
+        list.iter()
+            .find(|(name, _)| *name == label)
+            .map_or(0, |(_, n)| *n)
+    };
+    let rows: String = report
+        .deals
+        .iter()
+        .map(|(source, dealt)| {
+            let started = total(&report.first_cards, source);
+            match *source {
+                "pages" => format!(
+                    "<li>{}: {dealt} dealt, {started} first cards; conversion not measured (no view count)</li>",
+                    escape(source)
+                ),
+                "landing-en" | "landing-fr" | "landing-nl" => {
+                    let views = total(&report.counters, source);
+                    let conversion = if views < MIN_VIEWS_FOR_RATIO {
+                        format!("not enough data yet ({views} of {MIN_VIEWS_FOR_RATIO} landing views)")
+                    } else {
+                        format!("{started} of {views} landing views, {:.1}%", 100.0 * started as f64 / views as f64)
+                    };
+                    format!(
+                        "<li>{}: {dealt} dealt, {started} first cards; conversion {conversion}</li>",
+                        escape(source)
+                    )
+                }
+                _ => format!("<li>{}: {dealt} dealt, {started} first cards</li>", escape(source)),
+            }
+        })
+        .collect();
+    format!(
+        "<p>North-star conversion: first cards over eligible landing views, per source.</p><ul>{rows}</ul>"
+    )
+}
+
+/// The landing-view totals (US-286), or that they are off.
+fn counters_text(report: &Report) -> String {
+    if !report.counters_on {
+        return "<p>Off: BEELOT_PRODUCT_COUNTERS is not set.</p>".to_string();
+    }
+    let items: String = report
+        .counters
+        .iter()
+        .map(|(label, total)| format!("<li>{}: {total}</li>", escape(label)))
+        .collect();
+    format!("<ul>{items}</ul>")
 }
 
 /// The reconnections of the seats (US-233): how long a player is away, and how many matches the humans left.

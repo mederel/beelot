@@ -64,6 +64,10 @@
       "default": null,
       "kind": "text"
     },
+    "BEELOT_PRODUCT_COUNTERS": {
+      "default": false,
+      "kind": "flag"
+    },
     "BEELOT_PUBLIC_URL": {
       "default": "http://localhost:8080",
       "kind": "url"

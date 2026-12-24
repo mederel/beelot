@@ -55,6 +55,8 @@ pub struct AppState {
     pub leaderboards: Arc<crate::top_cache::TopCache<Vec<crate::db::ratings::BoardEntry>>>,
     /// The lobby's counts of players waiting and tables in play, read every few seconds (US-229).
     pub lobby_activity: Arc<crate::top_cache::TopCache<crate::tables::matchmaking::LobbyActivity>>,
+    /// The aggregate landing-view counters (US-286): counting nothing unless `BEELOT_PRODUCT_COUNTERS` is on.
+    pub measurement: Arc<crate::measurement::Measurement>,
 }
 
 impl AppState {
@@ -65,6 +67,9 @@ impl AppState {
             .expect("a public URL checked by the configuration");
         let leaderboard_cache = config.limits.leaderboard_cache;
         let lobby_activity_cache = config.limits.lobby_activity_cache;
+        let measurement = Arc::new(crate::measurement::Measurement::new(
+            config.product_counters,
+        ));
         let state = Self {
             events: Arc::new(SecurityEvents::new(
                 pool.clone(),
@@ -83,6 +88,7 @@ impl AppState {
             errors: ErrorLog::new(),
             leaderboards: Arc::new(crate::top_cache::TopCache::new(leaderboard_cache)),
             lobby_activity: Arc::new(crate::top_cache::TopCache::new(lobby_activity_cache)),
+            measurement,
         };
         Ok(state.wire_tables())
     }
