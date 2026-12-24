@@ -79,10 +79,30 @@ the spec requires for legal copy.
   IP-adres, cookie, user agent of identificatie, worden niet in de database opgeslagen, niet gelogd en niet naar een derde
   partij gestuurd. Vooraf geladen pagina's en crawlers worden niet geteld. Alleen de beheerder ziet de totalen.
 
+## Legitimate-interest note: deal and first-card counts
+
+Written after the review's question on the per-table link. The reviewer should confirm it; this is the operator's
+reasoning, not legal advice.
+
+- **Purpose:** to count, in aggregate, how many direct-deal tables from each landing source reach a first card, which is
+  the north-star ratio of the first-game funnel.
+- **Data:** the table's pseudonymous identifier, the source label and the deal time. Kept in memory only, for at most six
+  hours, dropped at the first card, at the six-hour limit, or on restart. Nothing is written to the database by this
+  code. The database already links saved tables to signed-in accounts (`saved_table`, `table_seat_link`), so the link
+  is not new information about a person; the counter adds only the landing source.
+- **Necessity:** counting a first card once per table, and attributing it to a source, needs a per-table key for those
+  six hours. Alternatives considered: a client-side increment with only the source label (no server-side once-per-table
+  check, so it can be inflated), or dropping first-card counting altogether (the other option on the card).
+- **Balance:** the operator's interest is measuring whether the first-game funnel works. Visitors' interest is not
+  being tracked. Safeguards: off by default; memory only; six hours; the totals are the only output; the ratio is hidden
+  below 20 landing views; no cookie, no third party, no client identifier.
+- **Conclusion:** proportionate for the operator to enable only after this review is approved and the policy paragraph
+  is published. Enabling before either is not.
+
 ## Blocking before enabling in production
 
-- [ ] The per-table link is redesigned away, or its legal basis (legitimate-interest assessment or consent) is written here.
-- [ ] The privacy policy text is updated and reviewed in EN, FR and NL, and shipped, saying what is counted and why.
+- [ ] The per-table link: the legitimate-interest note above is accepted (the reviewer ticks this, not the author).
+- [ ] The privacy policy text is reviewed in EN, FR and NL and shipped. Drafted: the landing totals and the traces paragraph (in the data section, `privacy-policy.json`). FR and NL are drafts pending a native reviewer.
 - [ ] The privacy review is approved (below).
 
 ## Decision
