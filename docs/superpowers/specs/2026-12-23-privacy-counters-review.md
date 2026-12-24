@@ -58,23 +58,23 @@ updated and reviewed in each of its languages (see the spec's section 10).
 - `BEELOT_PRODUCT_COUNTERS=true` turns them on; the default is off.
 - The operator's status page (`/admin/status`, `BEELOT_ADMIN_TOKEN`) shows the totals, and says "off" when disabled.
 
-## Draft policy text: landing-page totals (not published)
+## Policy text: landing-page totals (approved by E on 2026-12-24)
 
 This paragraph holds whichever option is chosen for the deal and first-card counters, so it is drafted now. It is **not**
 in `privacy-policy.json` yet: the policy describes what the server does, and the counters are off. It goes in with the
-change that enables them. **FR and NL are drafts that need review by a native-speaking reviewer before publication**, as
-the spec requires for legal copy.
+change that enables them. E approved the text on 2026-12-24 ("Approving policy and text."). The spec asks for native-speaker review of legal copy;
+E's approval covers the French and Dutch text.
 
 - **EN:** Aggregate landing-page counts. When the operator turns them on, Beelot counts how many times each landing page
   was viewed by a browser, per language, as totals since the server started. The counts keep no IP address, cookie, user
   agent or identifier, are not stored in the database, are not logged and are not sent to any third party. Prefetches and
   crawlers are not counted. Only the operator sees the totals.
-- **FR (draft):** Totaux agrégés des pages d'accueil. Lorsque l'opérateur les active, Beelot compte combien de fois chaque
+- **FR:** Totaux agrégés des pages d'accueil. Lorsque l'opérateur les active, Beelot compte combien de fois chaque
   page d'accueil, par langue, a été consultée depuis un navigateur, sous forme de totaux depuis le démarrage du serveur.
   Ces totaux ne conservent aucune adresse IP, aucun cookie, aucun user agent ni identifiant, ne sont pas enregistrés en
   base de données, ne sont pas journalisés et ne sont envoyés à aucun tiers. Les préchargements et les robots ne sont pas
   comptés. Seul l'opérateur voit les totaux.
-- **NL (draft):** Geaggregeerde tellingen van de startpagina's. Wanneer de beheerder ze inschakelt, telt Beelot hoe vaak elke
+- **NL:** Geaggregeerde tellingen van de startpagina's. Wanneer de beheerder ze inschakelt, telt Beelot hoe vaak elke
   startpagina per taal door een browser is bekeken, als totalen sinds de server is gestart. De tellingen bewaren geen
   IP-adres, cookie, user agent of identificatie, worden niet in de database opgeslagen, niet gelogd en niet naar een derde
   partij gestuurd. Vooraf geladen pagina's en crawlers worden niet geteld. Alleen de beheerder ziet de totalen.
@@ -101,13 +101,13 @@ reasoning, not legal advice.
 
 ## Blocking before enabling in production
 
-- [ ] The per-table link: the legitimate-interest note above is accepted (the reviewer ticks this, not the author).
-- [ ] The privacy policy text is reviewed in EN, FR and NL and shipped. Drafted: the landing totals and the traces paragraph (in the data section, `privacy-policy.json`). FR and NL are drafts pending a native reviewer.
-- [ ] The privacy review is approved (below).
+- [x] The per-table link: the legitimate-interest note above is accepted (E, on 2026-12-24).
+- [x] The privacy policy text is reviewed in EN, FR and NL and shipped: the landing totals and the traces paragraphs, in the data section of `privacy-policy.json` (approved by E on 2026-12-24).
+- [x] The privacy review is approved by E (2026-12-24, "Approving policy and text.").
 
 ## Decision
 
-- [ ] Approved for enabling in production, by: ____ on ____
+- [ ] Approved for enabling in production: the review and text are approved; the switch `BEELOT_PRODUCT_COUNTERS` is not set, and setting it is a separate decision for E.
 - [ ] Changes requested: ____
 
 Approval is required before anyone sets `BEELOT_PRODUCT_COUNTERS=true` on the production server.
