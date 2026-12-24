@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Beelot</string>
     <string name="app_description">Belote et contrée contre des robots ou entre amis. Les modes en ligne demandent une connexion.</string>
+    <!-- The launcher of androidbrowserhelper shows this toast when the browser is too old; without it the lookup
+         returns 0 and the toast throws at launch (the library looks the string up by name). -->
+    <string name="update_chrome_toast">Mettez à jour votre navigateur pour jouer à Beelot en plein écran.</string>
 </resources>
