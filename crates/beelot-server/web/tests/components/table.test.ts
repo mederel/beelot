@@ -330,6 +330,19 @@ test("the round result shows who made the contract, the points and the buttons t
   );
 });
 
+test("a finished daily deal offers the daily page, not a next deal", async () => {
+  // A daily deal is one round (US-150): its end leads to the day's board, and the server refuses a next round there.
+  const snapshot = read("round_over_with_announcements");
+  snapshot.table.daily = true;
+  const { target } = await draw(snapshot, `/play/bot/game/${ID}`, "RoundResult");
+  const labels = [...target.querySelectorAll("button, a")].map((element) => element.textContent?.trim());
+  assert.ok(!labels.some((text) => /Deal next round/.test(text ?? "")), `no next deal in ${labels.join("|")}`);
+  assert.ok(
+    labels.some((text) => /Daily deal/.test(text ?? "")),
+    `a Daily deal button in ${labels.join("|")}`
+  );
+});
+
 test("the whole table draws its header, the seats, the hand and the score for a round in play", async () => {
   const { target } = await draw(myTurn(), `/play/bot/game/${ID}`, "TableView");
   assert.equal(target.querySelectorAll("button.hand-card").length, 7);

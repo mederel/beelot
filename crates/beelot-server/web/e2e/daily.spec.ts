@@ -4,7 +4,7 @@
 import { expect, test } from "./fixtures";
 import { expectLayout } from "./layout";
 import { LARGEST_SCORE, LONG_NAMES } from "./extremes";
-import { serveApi } from "./mock";
+import { fixture, serveApi, TABLE_ID } from "./mock";
 
 const TODAY = { day: "2026-12-22", variant: "CLASSIC", today: true, rows: [{ rank: 1, name: "Ada", score: 88 }], mine: null };
 const YESTERDAY = { day: "2026-12-21", variant: "BELA", today: false, rows: [{ rank: 1, name: "Grace", score: 91 }], mine: null };
@@ -99,4 +99,16 @@ test("the hub in Arabic, with the largest text, the longest names and the larges
   await page.goto("/daily", { waitUntil: "networkidle" });
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expectLayout(page, "the Daily hub in Arabic, largest text");
+});
+
+test("a finished daily deal offers the daily page at a phone size, not a next deal", async ({ page }) => {
+  // The round of a daily deal is its only one (US-150): the panel must not offer a next deal, which the server refuses.
+  const table = fixture("round_over_with_announcements");
+  table.table.daily = true;
+  await serveApi(page, { table });
+  await page.goto(`/play/bot/game/${TABLE_ID}`, { waitUntil: "networkidle" });
+  await expect(page.getByRole("button", { name: "Daily deal" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Deal next round" })).toHaveCount(0);
+  await page.screenshot({ path: process.env.DAILY_END_SHOT ?? "daily-end.png", scale: "device" });
+  await expectLayout(page, "the end of a daily deal");
 });

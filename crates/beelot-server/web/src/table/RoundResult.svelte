@@ -3,6 +3,7 @@
   // counting up and the score bars moving toward the target; the breakdown in view; Review as the one secondary action. The
   // results of a finished match are in the table menu. Coiffeur's slate and Differenzler's table keep their own content.
   import { ArrowRight, Check, History } from "@lucide/svelte";
+  import { navigate } from "$lib/stores/router.svelte";
   import { Tween } from "svelte/motion";
   import { untrack } from "svelte";
   import { cubicOut } from "svelte/easing";
@@ -66,6 +67,8 @@
   <p class="breakdown">{round.breakdown}</p>
   <div class="actions">
     {#if round.next}<Button size="lg" onclick={() => game.nextRound()}>{t("Deal next round")} <ArrowRight size={18} aria-hidden="true" /></Button>{/if}
+    <!-- A daily deal is one round (US-150): its end leads to the day's board, not to another deal. -->
+    {#if game.info?.daily}<Button size="lg" onclick={() => navigate("/daily")}>{t("Daily deal")} <ArrowRight size={18} aria-hidden="true" /></Button>{/if}
     {#if round.review}<Button variant="secondary" onclick={() => game.openReview()}><History size={18} aria-hidden="true" />{t("Review round")}</Button>{/if}
   </div>
 </section>
