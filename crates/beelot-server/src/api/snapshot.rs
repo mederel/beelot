@@ -238,7 +238,9 @@ pub struct TableView {
     pub announcements: bool,
     /// Whether Contrée bids may name tout-atout and sans-atout.
     pub all_trumps: bool,
-    /// Whether this table plays the day's daily deal (US-150): one round, whose score goes to the day's board.
+    /// Whether this table plays the day's daily deal (US-150): one round, whose score goes to the day's board. Sent only
+    /// when it is true, so the snapshots of every other table are the same as before.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub daily: bool,
     /// The points the match is played to.
     pub target: i32,
