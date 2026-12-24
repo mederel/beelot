@@ -162,6 +162,8 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      # Signs in to Google Cloud for the Play upload (the step below); no other job gets an OIDC token.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -192,6 +194,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: gh release upload "v$VERSION" "$BUNDLE"
+      # Uploads the signed bundle to the Google Play track named by the repository variable BEELOT_PLAY_TRACK (for example
+      # internal). It signs in to Google Cloud from GitHub's OIDC token (Workload Identity Federation, no key) and then acts as
+      # the service account of the variable BEELOT_PLAY_SERVICE_ACCOUNT; the provider is BEELOT_PLAY_WIF_PROVIDER. It is
+      # skipped with a warning until these exist, and for an unsigned bundle, which Play refuses. Promoting to production
+      # stays a manual step in Play Console (pages/docs/android.html, "Publishing on Google Play").
+      - name: Sign in to Google Cloud
+        id: play-auth
+        if: ${{ vars.BEELOT_PLAY_TRACK != '' && vars.BEELOT_PLAY_WIF_PROVIDER != '' && vars.BEELOT_PLAY_SERVICE_ACCOUNT != '' && env.BUNDLE == format('beelot-{0}.aab', inputs.version) }}
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.BEELOT_PLAY_WIF_PROVIDER }}
+          service_account: ${{ vars.BEELOT_PLAY_SERVICE_ACCOUNT }}
+      - name: Upload the bundle to Google Play
+        env:
+          PLAY_TRACK: ${{ vars.BEELOT_PLAY_TRACK }}
+          PLAY_PROVIDER: ${{ vars.BEELOT_PLAY_WIF_PROVIDER }}
+          PLAY_ACCOUNT: ${{ vars.BEELOT_PLAY_SERVICE_ACCOUNT }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$PLAY_TRACK" ] || [ -z "$PLAY_PROVIDER" ] || [ -z "$PLAY_ACCOUNT" ]; then
+            echo "::warning::the Google Play variables are not all set: the bundle is not uploaded to Google Play."
+            exit 0
+          fi
+          if [ "$BUNDLE" != "beelot-$VERSION.aab" ]; then
+            echo "::warning::the bundle is unsigned ($BUNDLE): it is not uploaded to Google Play."
+            exit 0
+          fi
+          python3 -m venv "$RUNNER_TEMP/play"
+          "$RUNNER_TEMP/play/bin/pip" install --quiet "google-auth==2.*" "requests==2.*"
+          "$RUNNER_TEMP/play/bin/python" -I .github/scripts/play-upload.py "$BUNDLE" "$(sed -n 's/^beeloApplicationId=//p' android/gradle.properties)" "$PLAY_TRACK" "$VERSION" \
+            "$(.github/scripts/android-version.sh "$VERSION")"
 
   # Rebuilds the signed apt and dnf repositories from the packages of the last ten releases (Pages serves at most 1 GB) and
   # deploys them to GitHub Pages. It needs the secrets APT_GPG_PRIVATE_KEY and APT_GPG_PASSPHRASE and Pages set to deploy

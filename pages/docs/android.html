@@ -151,7 +151,7 @@ gh secret set ANDROID_UPLOAD_KEY_PASSWORD --repo mederel/beelot        # prompts
 signing</em> and copy the SHA-256 fingerprint of the <strong>App signing key certificate</strong> (not the upload key certificate) into
 <code>BEELOT_ANDROID_CERT_SHA256</code> on the server. The fingerprint you printed with <code>keytool -list -v</code> is the upload key's: it is
 the one Play shows under <em>Upload key certificate</em>, and it is not the one the website must vouch for.</p>
-<p>For each release: download the <code>.aab</code> from the GitHub release, upload it to the <strong>Internal testing</strong> track, install it
+<p>For each release, the <code>android-release</code> job uploads the signed <code>.aab</code> to the track named by the repository variable <code>BEELOT_PLAY_TRACK</code> (see <code>docs/android/play-release.md</code>, "Automatic upload"). Install it
 from the testers' link on a real device, check that it opens full screen and that a passkey sign-in works, then promote
 it to Production. A personal developer account must first run a closed test with enough testers for the period Google
 asks for.</p>

@@ -63,14 +63,27 @@ The answers below match the privacy policy (US-129) and the website. If the poli
 | Data deletion | Players can request deletion in the app and on the web (links above) |
 | Data not used for ads or tracking | Correct; no advertising SDK, no analytics |
 
+## Automatic upload
+
+The `android-release` job of `release.yml` uploads each signed bundle to the Play track named by the repository variable
+`BEELOT_PLAY_TRACK` (`internal` recommended). It signs in to Google Cloud with GitHub's OIDC token through Workload Identity
+Federation (`google-github-actions/auth`), so no key file exists, and then acts as the service account of the variable
+`BEELOT_PLAY_SERVICE_ACCOUNT`, through the provider of `BEELOT_PLAY_WIF_PROVIDER`. The upload itself is
+`.github/scripts/play-upload.py`. The job is skipped with a warning while any of the three variables is missing, and for an
+unsigned bundle. A version code already used on Play makes the upload fail. The bundle's code is `android-version.sh`'s
+(9.73.1 → 9073001), so it must stay above any code uploaded by hand.
+
+One-time setup, in Google Cloud Shell (the block is in the thread; it creates the service account, the pool and the provider
+limited to `mederel/beelot` on `main`, and prints the three values). Then invite the service account's e-mail in Play Console
+(Users and permissions) with the smallest permission that lets it release to testing tracks, and set the variables:
+`gh variable set BEELOT_PLAY_TRACK --repo mederel/beelot --body internal`, and the other two with the values printed.
+
 ## Release checklist
 
-1. Merge to `main`; wait for the release and the `android-release` job; download `beelot-<version>.aab`
-   (if it is named `-unsigned`, the secrets are missing).
-2. Play Console → Internal testing → Create release → upload the bundle → paste short release notes
-   (the GitHub release notes are linked from the app: US-131).
-3. Install from the testers' link; run the checks under *Tracks*.
-4. Promote to closed testing or production.
+1. Merge to `main`. The `android-release` job builds the bundle and uploads it to the `BEELOT_PLAY_TRACK` track; the
+   download of `beelot-<version>.aab` on the GitHub release is the same file.
+2. Install from the testers' link of that track; run the checks under *Tracks*.
+3. Promote the tested release to closed testing or production in Play Console (not automated).
 
 ## What was not verified when this was written
 
