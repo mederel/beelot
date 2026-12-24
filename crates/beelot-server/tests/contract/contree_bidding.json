@@ -178,6 +178,7 @@
     "allTrumps": true,
     "announcements": true,
     "botFillAt": null,
+    "daily": false,
     "difficulty": "RELAXED",
     "difficultyLabel": "Relaxed",
     "hints": true,

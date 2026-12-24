@@ -147,6 +147,7 @@
       "direction": "CLOCKWISE",
       "forcedJack": false
     },
+    "daily": false,
     "difficulty": "RELAXED",
     "difficultyLabel": "Relaxed",
     "hints": true,

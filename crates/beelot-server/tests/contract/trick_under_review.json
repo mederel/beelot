@@ -307,6 +307,7 @@
     "allTrumps": true,
     "announcements": true,
     "botFillAt": null,
+    "daily": false,
     "difficulty": null,
     "difficultyLabel": null,
     "hints": false,

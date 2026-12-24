@@ -13,6 +13,7 @@
       "direction": "CLOCKWISE",
       "forcedJack": false
     },
+    "daily": false,
     "difficulty": null,
     "difficultyLabel": null,
     "hints": false,
