@@ -14,6 +14,10 @@ use serde_json::json;
 pub enum AppError {
     #[error("not found")]
     NotFound,
+    /// A server setting the operator has not set: answered as a 404, but the server is at fault, so the request's span is
+    /// marked as failed (US-287). `setting` names the setting, never its value.
+    #[error("misconfigured: {setting}")]
+    Misconfigured { setting: &'static str },
     /// A body or a parameter that cannot be read.
     #[error("bad request")]
     BadRequest,
@@ -86,7 +90,7 @@ impl AppError {
 
     pub fn status(&self) -> StatusCode {
         match self {
-            AppError::NotFound => StatusCode::NOT_FOUND,
+            AppError::NotFound | AppError::Misconfigured { .. } => StatusCode::NOT_FOUND,
             AppError::BadRequest => StatusCode::BAD_REQUEST,
             AppError::Conflict { .. } => StatusCode::CONFLICT,
             AppError::Unauthorized { .. } => StatusCode::UNAUTHORIZED,
@@ -103,6 +107,11 @@ impl AppError {
 #[derive(Debug, Clone, Copy)]
 pub struct InvalidCode;
 
+/// Set on the response of a server fault answered with a client status (a misconfiguration): the request's span is marked
+/// as failed with this description (US-287). The description never carries the error's text.
+#[derive(Debug, Clone, Copy)]
+pub struct SpanFailure(pub &'static str);
+
 fn body(code: &str, message: &Message) -> serde_json::Value {
     json!({ "error": code, "message": message.english(), "code": message.code, "params": message.params })
 }
@@ -117,9 +126,23 @@ fn retry_after(mut response: Response, seconds: u64) -> Response {
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let status = self.status();
+        // A refusal writes no other log line: so every 4xx is logged here, at info (the default filter keeps it), inside the
+        // request's span, which says the route. A misconfiguration logs its own warning below instead.
+        if status.is_client_error() && !matches!(self, AppError::Misconfigured { .. }) {
+            tracing::info!(status = status.as_u16(), "the request was refused");
+        }
         match self {
             AppError::NotFound => {
                 (status, Json(body("not-found", &msg::NOT_FOUND))).into_response()
+            }
+            AppError::Misconfigured { setting } => {
+                tracing::warn!(setting, "a misconfiguration answered a request with 404");
+                let mut response =
+                    (status, Json(body("not-found", &msg::NOT_FOUND))).into_response();
+                response
+                    .extensions_mut()
+                    .insert(SpanFailure("misconfigured"));
+                response
             }
             AppError::BadRequest => {
                 (status, Json(body("bad-request", &msg::BAD_REQUEST))).into_response()
@@ -157,14 +180,21 @@ impl IntoResponse for AppError {
                 (status, Json(body("rate-limited", &msg::RATE_LIMITED))).into_response(),
                 retry_after_secs,
             ),
-            AppError::CapacityExceeded => retry_after(
-                (status, Json(body("capacity-exceeded", &msg::BUSY))).into_response(),
-                60,
-            ),
-            AppError::SolverBusy => retry_after(
-                (status, Json(body("solver-busy", &msg::SOLVER_BUSY))).into_response(),
-                5,
-            ),
+            AppError::CapacityExceeded => {
+                // A saturated server is logged, so an overload shows in OpenObserve (US-287).
+                tracing::warn!(status = status.as_u16(), "the server is at capacity");
+                retry_after(
+                    (status, Json(body("capacity-exceeded", &msg::BUSY))).into_response(),
+                    60,
+                )
+            }
+            AppError::SolverBusy => {
+                tracing::warn!(status = status.as_u16(), "every solver is busy");
+                retry_after(
+                    (status, Json(body("solver-busy", &msg::SOLVER_BUSY))).into_response(),
+                    5,
+                )
+            }
             AppError::Internal(error) => {
                 tracing::error!(error = %format!("{error:#}"), "request failed");
                 (status, Json(body("internal", &msg::INTERNAL))).into_response()
@@ -188,6 +218,57 @@ mod tests {
             .map(|v| v.to_str().unwrap().to_owned());
         let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         (status, retry, serde_json::from_slice(&bytes).unwrap())
+    }
+
+    /// Records the events of one thread, so a test can read what was logged.
+    #[derive(Clone, Default)]
+    struct Recorded(std::sync::Arc<std::sync::Mutex<Vec<(tracing::Level, String)>>>);
+
+    impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for Recorded {
+        fn on_event(
+            &self,
+            event: &tracing::Event<'_>,
+            _context: tracing_subscriber::layer::Context<'_, S>,
+        ) {
+            struct Fields(String);
+            impl tracing::field::Visit for Fields {
+                fn record_debug(
+                    &mut self,
+                    field: &tracing::field::Field,
+                    value: &dyn std::fmt::Debug,
+                ) {
+                    self.0.push_str(&format!("{}={:?} ", field.name(), value));
+                }
+            }
+            let mut fields = Fields(String::new());
+            event.record(&mut fields);
+            self.0
+                .lock()
+                .unwrap()
+                .push((*event.metadata().level(), fields.0));
+        }
+    }
+
+    /// A refusal is logged with its status, so an operator sees a 404 that the page shows only as a generic error.
+    #[tokio::test]
+    async fn a_refused_request_is_logged_with_its_status() {
+        use tracing_subscriber::layer::SubscriberExt;
+
+        let recorded = Recorded::default();
+        let subscriber = tracing_subscriber::registry().with(recorded.clone());
+        let _guard = tracing::subscriber::set_default(subscriber);
+
+        let (status, _, _) = parts(AppError::NotFound).await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+
+        let events = recorded.0.lock().unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|(level, fields)| *level == tracing::Level::INFO
+                    && fields.contains("status=404")),
+            "{events:?}"
+        );
     }
 
     /// A table's refusals answer what the table's `AppError`s answered before the rules moved to `beelot-table`.
@@ -272,6 +353,76 @@ mod tests {
         assert_eq!(retry.as_deref(), Some("5"));
         assert_eq!(body["code"], "solver-busy");
         assert_eq!(body["message"], msg::SOLVER_BUSY.english());
+    }
+
+    /// A misconfiguration answers as a 404 with the same body, logs a warning naming the setting (never its value), and
+    /// marks its span; a plain 404 does neither (US-287).
+    #[tokio::test]
+    async fn a_misconfiguration_answers_404_logs_its_setting_and_marks_its_span() {
+        use tracing_subscriber::layer::SubscriberExt;
+
+        let recorded = Recorded::default();
+        let subscriber = tracing_subscriber::registry().with(recorded.clone());
+        let _guard = tracing::subscriber::set_default(subscriber);
+
+        let response = AppError::Misconfigured {
+            setting: "BEELOT_DAILY_DEAL_SECRET",
+        }
+        .into_response();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(
+            response.extensions().get::<SpanFailure>().map(|f| f.0),
+            Some("misconfigured")
+        );
+        assert!(
+            AppError::NotFound
+                .into_response()
+                .extensions()
+                .get::<SpanFailure>()
+                .is_none()
+        );
+
+        let (status, _, body) = parts(AppError::Misconfigured {
+            setting: "BEELOT_DAILY_DEAL_SECRET",
+        })
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+        assert_eq!(
+            body,
+            json!({"error": "not-found", "message": msg::NOT_FOUND.english(), "code": msg::NOT_FOUND.code, "params": {}})
+        );
+
+        let events = recorded.0.lock().unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|(level, fields)| *level == tracing::Level::WARN
+                    && fields.contains("BEELOT_DAILY_DEAL_SECRET")),
+            "{events:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_saturated_server_logs_a_warning_with_its_status() {
+        use tracing_subscriber::layer::SubscriberExt;
+
+        let recorded = Recorded::default();
+        let subscriber = tracing_subscriber::registry().with(recorded.clone());
+        let _guard = tracing::subscriber::set_default(subscriber);
+
+        let (status, _, _) = parts(AppError::CapacityExceeded).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        let (status, _, _) = parts(AppError::SolverBusy).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+
+        let events = recorded.0.lock().unwrap();
+        assert!(
+            events
+                .iter()
+                .any(|(level, fields)| *level == tracing::Level::WARN
+                    && fields.contains("status=503")),
+            "{events:?}"
+        );
     }
 
     #[tokio::test]

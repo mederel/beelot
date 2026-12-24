@@ -61,7 +61,10 @@ fn today(state: &AppState) -> Date {
 fn secret(state: &AppState) -> Result<&str, AppError> {
     let secret = state.config.daily_deal_secret.trim();
     if secret.is_empty() {
-        Err(AppError::NotFound)
+        // Still a 404 for the page, but the span is marked and the warning names the setting (US-287).
+        Err(AppError::Misconfigured {
+            setting: "BEELOT_DAILY_DEAL_SECRET",
+        })
     } else {
         Ok(secret)
     }

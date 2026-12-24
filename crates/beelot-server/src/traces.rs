@@ -16,6 +16,7 @@ use opentelemetry::propagation::Extractor;
 use opentelemetry::trace::{FutureExt as _, SpanKind, Status, TraceContextExt as _, Tracer as _};
 use opentelemetry::{Context, KeyValue, global};
 
+use crate::error::SpanFailure;
 use crate::metrics::method_label;
 
 static ENABLED: AtomicBool = AtomicBool::new(false);
@@ -67,6 +68,16 @@ pub fn database_attributes() -> Vec<KeyValue> {
 /// The attributes of a table action's span.
 pub fn table_attributes(kind: &'static str) -> Vec<KeyValue> {
     vec![KeyValue::new("beelot.table.kind", kind)]
+}
+
+/// The description of a span that failed: a server fault, a status of 500 and above, or a response that marks one (a
+/// misconfiguration, US-287). A client fault never marks its span, so it returns `None`.
+pub fn failed_span(status: u16, failure: Option<SpanFailure>) -> Option<&'static str> {
+    if status >= 500 {
+        Some("server error")
+    } else {
+        failure.map(|failure| failure.0)
+    }
 }
 
 /// Whether the `traceparent` of a request may be the parent of its span (US-177). A client that can choose the trace id and
@@ -128,13 +139,14 @@ pub async fn track(
     let context = parent.with_span(span);
     let response = next.run(request).with_context(context.clone()).await;
     let status = response.status().as_u16();
+    let failure = response.extensions().get::<SpanFailure>().copied();
     let span = context.span();
     span.set_attribute(KeyValue::new(
         "http.response.status_code",
         i64::from(status),
     ));
-    if status >= 500 {
-        span.set_status(Status::error("server error"));
+    if let Some(description) = failed_span(status, failure) {
+        span.set_status(Status::error(description));
     }
     span.end();
     response
@@ -280,6 +292,19 @@ mod tests {
         assert_eq!(
             parent.span().span_context().trace_id().to_string(),
             "4bf92f3577b34da6a3ce929d0e0e4736"
+        );
+    }
+
+    #[test]
+    fn only_a_server_fault_marks_its_span() {
+        assert_eq!(failed_span(500, None), Some("server error"));
+        assert_eq!(failed_span(503, None), Some("server error"));
+        assert_eq!(failed_span(404, None), None);
+        assert_eq!(failed_span(409, None), None);
+        assert_eq!(failed_span(429, None), None);
+        assert_eq!(
+            failed_span(404, Some(SpanFailure("misconfigured"))),
+            Some("misconfigured")
         );
     }
 

@@ -30,6 +30,11 @@ async fn main() -> anyhow::Result<()> {
         .with(otel_layer)
         .init();
 
+    // Without the key there is no daily deal; say so at start-up, since the page only shows a generic error (US-150).
+    if config.daily_deal_secret.trim().is_empty() {
+        tracing::warn!("BEELOT_DAILY_DEAL_SECRET is not set: there is no daily deal");
+    }
+
     let bind = config.bind;
     // The privacy policy is never published incomplete, and security events need their token key (US-129).
     let problems = beelot_server::privacy::startup_problems(&config);

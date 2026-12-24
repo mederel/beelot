@@ -19,6 +19,8 @@
   let loading = $state(true);
   let failed = $state(false);
   let offline = $state(false);
+  // The server's own message for a refused request (its status is not a connection problem); empty means the generic text.
+  let failure = $state("");
   let starting = $state(false);
   let startError = $state("");
 
@@ -26,6 +28,7 @@
     loading = true;
     failed = false;
     offline = false;
+    failure = "";
     try {
       const [now, chosen] = await Promise.all([
         apiJson<DailyInfo>("/api/daily?day=today"),
@@ -36,6 +39,8 @@
     } catch (error) {
       // The wrapper has shown the connection note when the connection was the cause.
       offline = (error as ApiError).network === true;
+      // A refused request carries its status: show the server's message, which says what was refused.
+      failure = !offline && (error as ApiError).status ? (error as Error).message : "";
       failed = true;
     } finally {
       loading = false;
@@ -76,7 +81,7 @@
   {:else if failed && !today}
     <Card>
       <div class="failure">
-        <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
+        <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : failure || t("Something went wrong. Please try again.")}</p>
         <div class="retry">
           <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
         </div>
@@ -112,7 +117,7 @@
         <p class="muted" role="status">{t("Loading the daily deal.")}</p>
       {:else if failed}
         <div class="failure">
-          <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : t("Something went wrong. Please try again.")}</p>
+          <p role="alert">{offline ? t("You are offline. The deal and the boards need a connection.") : failure || t("Something went wrong. Please try again.")}</p>
           <div class="retry">
             <Button variant="secondary" size="sm" onclick={load}>{t("Retry")}</Button>
           </div>

@@ -48,6 +48,8 @@ services:
       BEELOT_HOSTING_DPA: ${BEELOT_HOSTING_DPA:?set BEELOT_HOSTING_DPA in .env}
       BEELOT_BACKUP_RETENTION_DAYS: ${BEELOT_BACKUP_RETENTION_DAYS:?set BEELOT_BACKUP_RETENTION_DAYS in .env}
       BEELOT_IP_TOKEN_SECRET: ${BEELOT_IP_TOKEN_SECRET:?set BEELOT_IP_TOKEN_SECRET in .env}
+      # Empty means no daily deal (US-150); the server logs a warning when it is empty.
+      BEELOT_DAILY_DEAL_SECRET: ${BEELOT_DAILY_DEAL_SECRET:-}
       # Empty means off: they are set in .env to send to OpenObserve of the profile `observability`, or to any backend.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
@@ -61,7 +63,7 @@ services:
   # serves its web interface on the loopback of the host only. AGPL-3.0, like Beelot.
   openobserve:
     profiles: [observability]
-    image: openobserve/openobserve:v1.2.0
+    image: openobserve/openobserve:v1.3.0
     restart: unless-stopped
     environment:
       ZO_ROOT_USER_EMAIL: ${OPENOBSERVE_ROOT_EMAIL:?set OPENOBSERVE_ROOT_EMAIL in .env}

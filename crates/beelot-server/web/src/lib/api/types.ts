@@ -261,6 +261,8 @@ export interface TableInfo {
   /** How many play a Differenzler table (US-222). */
   differenzlerPlayers?: number;
   kind: "LOCAL" | "PRIVATE" | "PUBLIC" | string;
+  /** Whether this table plays the day's daily deal (US-150): one round, then the day's board. */
+  daily?: boolean;
   difficulty: Difficulty | null;
   difficultyLabel: string | null;
   passAndPlay: boolean;
