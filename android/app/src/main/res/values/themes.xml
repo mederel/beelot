@@ -6,4 +6,6 @@
         <item name="android:statusBarColor">@color/background</item>
         <item name="android:navigationBarColor">@color/background</item>
     </style>
+    <!-- The "Manage space" activity of androidbrowserhelper shows a loading view of its own, over a transparent window. -->
+    <style name="Theme.ManageDataLauncher" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>
