@@ -61,12 +61,10 @@ impl RateLimits {
         }
     }
 
-    /// Forgets the clients whose window has ended. The server runs it on a timer (see `jobs`).
-    pub fn sweep(&self) {
-        self.general.sweep();
-        self.creation.sweep();
-        self.solves.sweep();
-        self.guesses.sweep();
+    /// Forgets the clients whose window has ended, and returns how many windows that was. The server runs it on a timer (see
+    /// `jobs`).
+    pub fn sweep(&self) -> usize {
+        self.general.sweep() + self.creation.sweep() + self.solves.sweep() + self.guesses.sweep()
     }
 }
 
