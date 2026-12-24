@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # Uploads a signed Android App Bundle to one Google Play track through the Google Play Developer API (US-128):
 #   play-upload.py BUNDLE.aab PACKAGE TRACK VERSION_NAME VERSION_CODE
-# The credentials are the service account key in the environment variable PLAY_SERVICE_ACCOUNT_JSON, never on the
-# command line. The release is set to "completed" on the track, so the testers of that track get it at once: choose an
+# The credentials are the Application Default Credentials that google-github-actions/auth sets up (Workload Identity
+# Federation, no key): GOOGLE_APPLICATION_CREDENTIALS points at them. The release is set to "completed" on the track, so the testers of that track get it at once: choose an
 # internal track first and promote to production by hand in Play Console.
-import json
-import os
 import sys
 
+import google.auth
 import google.auth.transport.requests
-from google.oauth2 import service_account
 import requests
 
 API = "https://androidpublisher.googleapis.com/androidpublisher/v3/applications"
@@ -21,11 +19,7 @@ def main() -> None:
     if len(sys.argv) != 6:
         sys.exit(__doc__)
     bundle, package, track, version_name, version_code = sys.argv[1:]
-    key = os.environ.get("PLAY_SERVICE_ACCOUNT_JSON", "")
-    if not key:
-        sys.exit("PLAY_SERVICE_ACCOUNT_JSON is empty: nothing uploaded")
-
-    credentials = service_account.Credentials.from_service_account_info(json.loads(key), scopes=SCOPE)
+    credentials, _ = google.auth.default(scopes=SCOPE)
     session = requests.Session()
     session.headers["Authorization"] = "Bearer " + _token(credentials)
 

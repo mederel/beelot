@@ -66,16 +66,17 @@ The answers below match the privacy policy (US-129) and the website. If the poli
 ## Automatic upload
 
 The `android-release` job of `release.yml` uploads each signed bundle to the Play track named by the repository variable
-`BEELOT_PLAY_TRACK` (`internal` recommended), with `.github/scripts/play-upload.py` and the service account key of the
-secret `ANDROID_PLAY_SERVICE_ACCOUNT_JSON`. It is skipped with a warning while either is missing, and for an unsigned bundle.
-I found no Google documentation of keyless sign-in from GitHub for Play uploads, so the key is a long-lived secret: rotate it
-yearly, and delete the key in Google Cloud if the secret leaks. A version code already used on Play makes the upload fail;
-the bundle's code is `android-version.sh`'s (1.12.3 → 1012003), so it must stay above any code uploaded by hand.
+`BEELOT_PLAY_TRACK` (`internal` recommended). It signs in to Google Cloud with GitHub's OIDC token through Workload Identity
+Federation (`google-github-actions/auth`), so no key file exists, and then acts as the service account of the variable
+`BEELOT_PLAY_SERVICE_ACCOUNT`, through the provider of `BEELOT_PLAY_WIF_PROVIDER`. The upload itself is
+`.github/scripts/play-upload.py`. The job is skipped with a warning while any of the three variables is missing, and for an
+unsigned bundle. A version code already used on Play makes the upload fail. The bundle's code is `android-version.sh`'s
+(9.73.1 → 9073001), so it must stay above any code uploaded by hand.
 
-One-time setup: create a Google Cloud service account, enable the Google Play Android Developer API for its project, invite
-the service account's e-mail in Play Console (Users and permissions) with release permissions for this app, create a JSON key
-for it and store the file's content as `ANDROID_PLAY_SERVICE_ACCOUNT_JSON` (`gh secret set ANDROID_PLAY_SERVICE_ACCOUNT_JSON
---repo mederel/beelot < key.json`), then set the variable: `gh variable set BEELOT_PLAY_TRACK --repo mederel/beelot --body internal`.
+One-time setup, in Google Cloud Shell (the block is in the thread; it creates the service account, the pool and the provider
+limited to `mederel/beelot` on `main`, and prints the three values). Then invite the service account's e-mail in Play Console
+(Users and permissions) with the smallest permission that lets it release to testing tracks, and set the variables:
+`gh variable set BEELOT_PLAY_TRACK --repo mederel/beelot --body internal`, and the other two with the values printed.
 
 ## Release checklist
 
