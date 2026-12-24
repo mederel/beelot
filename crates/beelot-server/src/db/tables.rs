@@ -377,36 +377,49 @@ where
 }
 
 impl TableStore for DbTableStore {
+    // The span of each call is marked as failed when the call fails (US-290); the failure is then logged here, where
+    // the table's store is known, and the table carries on in memory.
     fn save(&self, change: Change) -> BoxFuture<'_, ()> {
-        Box::pin(crate::traces::db("tables.save", async move {
-            if let Err(error) = retrying(RETRY_WAIT, "save", || self.write(&change)).await {
+        Box::pin(async move {
+            let saved = crate::traces::db(
+                "tables.save",
+                retrying(RETRY_WAIT, "save", || self.write(&change)),
+            )
+            .await;
+            if let Err(error) = saved {
                 tracing::warn!(%error, table = %change.table, "could not save a table");
             }
-        }))
+        })
     }
 
     fn remove(&self, table: Uuid) -> BoxFuture<'_, ()> {
-        Box::pin(crate::traces::db("tables.remove", async move {
+        Box::pin(async move {
             self.known().remove(&table);
-            if let Err(error) = sqlx::query("DELETE FROM saved_table WHERE table_id = ?")
-                .bind(id(table))
-                .execute(&self.pool)
-                .await
-            {
+            let removed = crate::traces::db(
+                "tables.remove",
+                sqlx::query("DELETE FROM saved_table WHERE table_id = ?")
+                    .bind(id(table))
+                    .execute(&self.pool),
+            )
+            .await;
+            if let Err(error) = removed {
                 tracing::warn!(%error, %table, "could not delete a saved table");
             }
-        }))
+        })
     }
 
     fn load_active(&self, since: OffsetDateTime) -> BoxFuture<'_, Vec<Stored>> {
-        Box::pin(crate::traces::db("tables.load_active", async move {
-            retrying(RETRY_WAIT, "load", || self.read(since))
-                .await
-                .unwrap_or_else(|error| {
-                    tracing::warn!(%error, "could not read the saved tables, so none is restored");
-                    Vec::new()
-                })
-        }))
+        Box::pin(async move {
+            let read = crate::traces::db(
+                "tables.load_active",
+                retrying(RETRY_WAIT, "load", || self.read(since)),
+            )
+            .await;
+            read.unwrap_or_else(|error| {
+                tracing::warn!(%error, "could not read the saved tables, so none is restored");
+                Vec::new()
+            })
+        })
     }
 }
 

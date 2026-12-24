@@ -5,7 +5,7 @@ on US-287 (a server fault marks its span) and US-288 (the `error.type` field rea
 
 ## Problem
 
-- `traces::db` wraps 100 repository calls in a child span, but the span ends with the same status whether the call
+- `traces::db` wraps over a hundred repository calls in a child span, but the span ends with the same status whether the call
   returned `Ok` or `Err`. A failed query looks healthy in OpenObserve.
 - A few places drop an error with `let _ =`, `if let Ok(..)` or `.ok()`. A failure there leaves nothing in the logs.
 

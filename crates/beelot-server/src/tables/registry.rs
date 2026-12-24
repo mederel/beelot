@@ -617,8 +617,14 @@ impl TableRegistry {
             .into_iter()
             .filter_map(|id| self.handle(id))
         {
-            if let Ok(Some(outcome)) = handle.release_account(account, now).await {
-                outcomes.push(outcome);
+            match handle.release_account(account, now).await {
+                Ok(Some(outcome)) => outcomes.push(outcome),
+                Ok(None) => {}
+                // A failure here would leave the account seated: it is logged (US-290).
+                Err(AppError::Internal(error)) => {
+                    tracing::warn!(%error, "error.type" = crate::error::error_kind(&error), "could not release a deleted account's seats");
+                }
+                Err(_) => {}
             }
         }
         outcomes

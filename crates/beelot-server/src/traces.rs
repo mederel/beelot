@@ -152,8 +152,28 @@ pub async fn track(
     response
 }
 
-/// Runs a database call of the repository function `function` in a child span of the current one.
-pub async fn db<T>(function: &'static str, work: impl Future<Output = T>) -> T {
+/// The outcome of a database call: a call that returned an error marks its span as failed (US-290).
+pub trait Outcome {
+    fn failed(&self) -> bool;
+}
+
+impl<T, E> Outcome for Result<T, E> {
+    fn failed(&self) -> bool {
+        self.is_err()
+    }
+}
+
+/// The description of a database span that failed. It never carries the error's text.
+pub const DATABASE_FAILURE: &str = "database error";
+
+/// Whether a database call's span is marked as failed: the call returned an error (US-290).
+pub fn db_span_failed(failed: bool) -> Option<&'static str> {
+    failed.then_some(DATABASE_FAILURE)
+}
+
+/// Runs a database call of the repository function `function` in a child span of the current one. A call that returns an
+/// error marks its span as failed.
+pub async fn db<T: Outcome>(function: &'static str, work: impl Future<Output = T>) -> T {
     if !enabled() {
         return work.await;
     }
@@ -166,7 +186,11 @@ pub async fn db<T>(function: &'static str, work: impl Future<Output = T>) -> T {
         .start_with_context(&tracer, &parent);
     let context = parent.with_span(span);
     let output = work.with_context(context.clone()).await;
-    context.span().end();
+    let span = context.span();
+    if let Some(description) = db_span_failed(output.failed()) {
+        span.set_status(Status::error(description));
+    }
+    span.end();
     output
 }
 
@@ -308,10 +332,20 @@ mod tests {
         );
     }
 
+    #[test]
+    fn only_a_failed_database_call_marks_its_span() {
+        assert_eq!(db_span_failed(true), Some("database error"));
+        assert_eq!(db_span_failed(false), None);
+        let failed: Result<u8, sqlx::Error> = Err(sqlx::Error::RowNotFound);
+        let done: Result<u8, sqlx::Error> = Ok(1);
+        assert!(failed.failed());
+        assert!(!done.failed());
+    }
+
     #[tokio::test]
     async fn nothing_changes_while_the_spans_are_off() {
         assert!(!enabled());
-        assert_eq!(db("anything", async { 7 }).await, 7);
+        assert_eq!(db("anything", async { Ok::<u8, ()>(7) }).await, Ok(7));
         assert_eq!(table_action("local", async { 8 }).await, 8);
     }
 }
