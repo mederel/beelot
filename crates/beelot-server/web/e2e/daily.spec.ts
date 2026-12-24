@@ -56,6 +56,23 @@ test("a lost connection says so, and the hub offers Retry", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Retry" }).first()).toBeVisible();
 });
 
+test("a failed load shows the error with its Retry button clear of the text", async ({ page }) => {
+  await page.route(
+    (url) => url.pathname === "/api/daily",
+    (route) => route.fulfill({ status: 500, json: { code: "internal", message: "Something went wrong. Please try again." } })
+  );
+  await page.goto("/daily", { waitUntil: "networkidle" });
+  const message = page.getByRole("alert").filter({ hasText: "Something went wrong. Please try again." }).first();
+  const retry = page.getByRole("button", { name: "Retry" }).first();
+  await expect(message).toBeVisible();
+  await expect(retry).toBeVisible();
+  const text = await message.boundingBox();
+  const button = await retry.boundingBox();
+  // The button sits below the text with a visible gap, not touching it.
+  expect(text && button && button.y - (text.y + text.height)).toBeGreaterThanOrEqual(8);
+  await expectLayout(page, "the Daily hub after a failed load");
+});
+
 test("the hub in Arabic, with the largest text, the longest names and the largest score, has no layout fault", async ({ page, context }) => {
   await context.addInitScript(() => {
     localStorage.setItem("beelot.language", "ar");
