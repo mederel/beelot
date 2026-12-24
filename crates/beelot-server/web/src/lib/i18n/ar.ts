@@ -584,6 +584,7 @@ export const ar: Dictionary = {
   "That table is no longer available.": "هذه الطاولة لم تعد متاحة.",
   "No upturned card in Contrée.": "لا بطاقة مكشوفة في الكونتريه.",
   "Something went wrong. Please try again.": "حدث خطأ ما. حاول مرة أخرى.",
+  "Support code": "رمز الدعم",
 
   // Tutorial
   "Learn Belote": "تعلّم البلوت",

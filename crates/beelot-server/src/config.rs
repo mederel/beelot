@@ -148,7 +148,7 @@ impl Default for Config {
             admin_token: String::new(),
             privacy: PrivacyConfig::default(),
             trust_forwarded_headers: false,
-            browser_traces: false,
+            browser_traces: true,
             product_counters: false,
             static_dir: PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/static")),
             bot_cores: 0,
@@ -192,7 +192,11 @@ impl Config {
             }
         };
         let trust_forwarded_headers = flag("BEELOT_TRUST_FORWARDED_HEADERS")?;
-        let browser_traces = flag("BEELOT_BROWSER_TRACES")?;
+        // On unless the operator turns it off (US-292): `false`, `0`, `no` or an empty value.
+        let browser_traces = match var("BEELOT_BROWSER_TRACES") {
+            None => defaults.browser_traces,
+            Some(_) => flag("BEELOT_BROWSER_TRACES")?,
+        };
         let product_counters = flag("BEELOT_PRODUCT_COUNTERS")?;
         let bot_cores = match var("BEELOT_BOT_CORES") {
             Some(value) => value.trim().parse().map_err(|_| ConfigError::Invalid {

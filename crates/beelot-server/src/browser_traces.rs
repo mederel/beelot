@@ -60,14 +60,13 @@ impl IdGenerator for ClientIds {
     }
 }
 
-/// Whether `BEELOT_BROWSER_TRACES` asks for it, read the way the configuration reads a flag.
+/// Whether `BEELOT_BROWSER_TRACES` asks for them: on when the variable is unset (US-292), else read the way the configuration
+/// reads a flag, so `false`, `0`, `no` or an empty value turn them off.
 pub fn requested(lookup: impl Fn(&str) -> Option<String>) -> bool {
-    matches!(
-        lookup("BEELOT_BROWSER_TRACES")
-            .map(|value| value.trim().to_ascii_lowercase())
-            .as_deref(),
-        Some("true" | "1" | "yes")
-    )
+    match lookup("BEELOT_BROWSER_TRACES").map(|value| value.trim().to_ascii_lowercase()) {
+        None => true,
+        Some(value) => matches!(value.as_str(), "true" | "1" | "yes"),
+    }
 }
 
 /// Called once the `beelot-web` tracer exists.
@@ -520,7 +519,9 @@ mod tests {
     fn the_flag_reads_like_the_others() {
         let with = |value: &'static str| requested(|_| Some(value.to_owned()));
         assert!(with("true") && with("1") && with(" Yes "));
-        assert!(!with("false") && !with("") && !with("maybe"));
-        assert!(!requested(|_| None));
+        assert!(!with("false") && !with("") && !with("0") && !with("no"));
+        assert!(!with("maybe"));
+        // Unset is on by default (US-292).
+        assert!(requested(|_| None));
     }
 }

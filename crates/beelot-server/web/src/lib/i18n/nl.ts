@@ -587,6 +587,7 @@ export const nl: Dictionary = {
   "That table is no longer available.": "Die tafel is niet meer beschikbaar.",
   "No upturned card in Contrée.": "Geen opengedraaide kaart in Contrée.",
   "Something went wrong. Please try again.": "Er is iets misgegaan. Probeer het opnieuw.",
+  "Support code": "Supportcode",
 
   // Tutorial
   "Learn Belote": "Leer Belote",

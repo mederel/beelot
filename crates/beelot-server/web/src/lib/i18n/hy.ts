@@ -565,6 +565,7 @@ export const hy: Dictionary = {
   "That table is no longer available.": "Այդ սեղանն այլևս հասանելի չէ։",
   "No upturned card in Contrée.": "Կոնտրեում բացված քարտ չկա։",
   "Something went wrong. Please try again.": "Ինչ-որ բան սխալ գնաց։ Խնդրում ենք կրկին փորձել։",
+  "Support code": "Աջակցության կոդ",
   "Learn Belote": "Սովորիր բլոտ",
   "Tutorial": "Ուսուցում",
   "Next lesson": "Հաջորդ դաս",

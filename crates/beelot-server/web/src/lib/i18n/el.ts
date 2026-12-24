@@ -580,6 +580,7 @@ export const el: Dictionary = {
   "That table is no longer available.": "Αυτό το τραπέζι δεν είναι πια διαθέσιμο.",
   "No upturned card in Contrée.": "Δεν υπάρχει γυρισμένο φύλλο στην Contrée.",
   "Something went wrong. Please try again.": "Κάτι πήγε στραβά. Δοκίμασε ξανά.",
+  "Support code": "Κωδικός υποστήριξης",
   "Learn Belote": "Μάθε Μπελότ",
   "Tutorial": "Εκμάθηση",
   "Next lesson": "Επόμενο μάθημα",
