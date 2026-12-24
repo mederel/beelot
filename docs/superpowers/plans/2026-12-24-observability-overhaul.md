@@ -1,6 +1,7 @@
 # Observability overhaul: implementation plan (US-287)
 
-Spec: `docs/superpowers/specs/2026-12-24-observability-overhaul-design.md`.
+Spec: `docs/superpowers/specs/2026-12-24-observability-overhaul-design.md` (US-287, #764). Stories US-288 to US-294
+(#766 to #772) each get their own spec and plan before they are implemented; the spec lists them.
 
 ## Steps
 

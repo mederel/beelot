@@ -73,9 +73,26 @@ or a log line carries a new field.
 - Unit: `track` sets error status for a 500 and for a `SpanFailure` response, and leaves a 404 unset.
 - The OpenObserve CI check (`pages/docs/openobserve.html`) also checks that a span with error status is searchable.
 
+## The set of stories (phase 24)
+
+This spec covers US-287 only. The other stories each get their own spec and plan before they are implemented.
+
+| Story | Issue | Subject | Depends on |
+|---|---|---|---|
+| US-287 | #764 | Misconfiguration and refusals marked correctly (this spec) | PR #763 |
+| US-288 | #766 | Log details reach OpenObserve without names or ids | none |
+| US-289 | #767 | Start-up line shows which optional features are on | none |
+| US-290 | #768 | Hidden database failures and ignored errors show up | US-287, US-288 |
+| US-291 | #769 | Normal activity is logged at info | US-288 |
+| US-292 | #770 | A page error carries a support code the server logs; browser traces on by default | US-287, US-289 |
+| US-293 | #771 | An alert for misconfigurations and a daily deal query | US-287, US-291 |
+| US-294 | #772 | Docs and privacy policy match the logs and traces | US-287 to US-293 |
+
+US-292 turns browser traces on by default. `BEELOT_BROWSER_TRACES=false` turns them off. Its privacy text in English,
+French and Dutch ships in the same pull request as the default, and that text is reviewed before the pull request merges.
+
 ## Splitting
 
 1. PR #763 (merge first; this story depends on its `error.rs` change).
-2. Implementation: `Misconfigured`, `SpanFailure`, the 503 warning, the daily route, tests.
-3. Documentation: `pages/docs/opentelemetry.html` (the span rule) and `pages/docs/configuration.html` if the setting's
-   row changes.
+2. US-287 implementation: `Misconfigured`, `SpanFailure`, the 503 warning, the daily route, tests, and the docs rule
+   in `pages/docs/opentelemetry.html`.
