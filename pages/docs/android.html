@@ -148,8 +148,8 @@ gh secret set ANDROID_UPLOAD_KEY_PASSWORD --repo mederel/beelot        # prompts
 <p>Without them the bundle is built unsigned (<code>beelot-&lt;version&gt;-unsigned.aab</code>) and Play will refuse it.</p>
 <h4 id="play-console-and-the-server">3. Play Console and the server</h4>
 <p>In Play Console, create the app and accept Play App Signing. After the first upload, open <em>Test and release → Setup → App
-signing</em> and copy the SHA-256 fingerprint of the <strong>App signing key certificate</strong> (not the upload key certificate) into
-<code>BEELOT_ANDROID_CERT_SHA256</code> on the server. The fingerprint you printed with <code>keytool -list -v</code> is the upload key's: it is
+signing</em> and copy the SHA-256 fingerprint of <strong>every App signing key certificate</strong> it lists (not the upload key certificate) into
+<code>BEELOT_ANDROID_CERT_SHA256</code> on the server, comma-separated. Play may list a current key and a legacy one: phones on older Android versions can still be signed with the legacy key, so list both. The fingerprint you printed with <code>keytool -list -v</code> is the upload key's: it is
 the one Play shows under <em>Upload key certificate</em>, and it is not the one the website must vouch for.</p>
 <p>For each release, the <code>android-release</code> job uploads the signed <code>.aab</code> to the track named by the repository variable <code>BEELOT_PLAY_TRACK</code> (see <code>docs/android/play-release.md</code>, "Automatic upload"). Install it
 from the testers' link on a real device, check that it opens full screen and that a passkey sign-in works, then promote
