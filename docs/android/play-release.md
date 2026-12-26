@@ -9,8 +9,8 @@ The answers below match the privacy policy (US-129) and the website. If the poli
   through Play support, but it takes days.
 - **Play App Signing:** accept it when creating the app. Google holds the key that signs what players install; the
   bundle is signed with the upload key only. Never sign a release by hand with a key that is not the upload key.
-- **After the first upload**, copy the *App signing key certificate* SHA-256 from Play Console → Test and release →
-  App signing into `BEELOT_ANDROID_CERT_SHA256` on the server, or the app opens with an address bar. Downloads of the
+- **After the first upload**, copy the SHA-256 of *every App signing key certificate* that Play Console → Test and release →
+  App signing lists (a current key and a legacy one, if both are shown) into `BEELOT_ANDROID_CERT_SHA256` on the server, comma-separated, or the app opens with an address bar. Downloads of the
   bundle for the Galaxy Store, or sideloaded builds, are signed with other keys; add their fingerprints too.
 
 ## Tracks
