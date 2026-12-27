@@ -32,6 +32,17 @@ fn variables() -> Vec<(&'static str, &'static str, Value)> {
             "text",
             text(&defaults.database_password),
         ),
+        ("BEELOT_MUSIC_DIR", "text", Value::Null),
+        (
+            "BEELOT_MUSIC_SHA256",
+            "text",
+            json!(beelot_server::music::DEFAULT_SHA256),
+        ),
+        (
+            "BEELOT_MUSIC_URL",
+            "url",
+            json!(beelot_server::music::DEFAULT_URL),
+        ),
         ("BEELOT_PUBLIC_URL", "url", text(&defaults.public_url)),
         (
             "BEELOT_REPOSITORY_URL",

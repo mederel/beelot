@@ -36,6 +36,8 @@ services:
         condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
+    volumes:
+      - beelot-music:/var/lib/beelot
     environment:
       BEELOT_DATABASE_URL: mysql://mariadb:3306/beelot
       BEELOT_DATABASE_USERNAME: beelot
@@ -57,6 +59,10 @@ services:
       BEELOT_ADMIN_TOKEN: ${BEELOT_ADMIN_TOKEN:-}
       BEELOT_REPOSITORY_URL: ${BEELOT_REPOSITORY_URL:-https://github.com/mederel/beelot}
       BEELOT_BOT_CORES: ${BEELOT_BOT_CORES:-0}
+      # The table music (US-296), kept in a volume so an update keeps it. Empty turns it off.
+      BEELOT_MUSIC_DIR: ${BEELOT_MUSIC_DIR:-/var/lib/beelot/music}
+      BEELOT_MUSIC_URL: ${BEELOT_MUSIC_URL:-https://github.com/mederel/beelot/releases/download/music-v1/music-v1.zip}
+      BEELOT_MUSIC_SHA256: ${BEELOT_MUSIC_SHA256:-9ddf3cc3cc60adae7e6d9a2a8a494248cdbf4bfbbfa1ec4a6814cad53dc29ac9}
       # Empty means off: they are set in .env to send to OpenObserve of the profile `observability`, or to any backend.
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
@@ -118,4 +124,5 @@ services:
 
 volumes:
   beelot-mariadb:
+  beelot-music:
   beelot-openobserve:
