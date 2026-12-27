@@ -1,29 +1,33 @@
 #!/usr/bin/env bash
-# Fetches the table music release (US-296), checks its SHA-256, and unpacks it into the frontend's public/music/ folder as
-# sets/<theme>-<mode>/NN.mp3 with a sets.json manifest. The folder is ignored by git: the build copies it into static/.
-# Usage: fetch-music.sh SOURCE SHA256 [DEST]
-#   SOURCE is a URL or a local zip path; with no sound manifest the game plays its seven loops instead.
+# Fetches the table music release (US-296): one zip per theme, each checked against SHA256SUMS, then unpacks them into the
+# frontend's public/music/ folder as sets/<theme>-<mode>/NN.mp3 with a sets.json manifest. The folder is ignored by git:
+# the build copies it into static/.
+# Usage: fetch-music.sh BASE SUMS [DEST]
+#   BASE is a URL or a local folder holding the zips; SUMS is the SHA256SUMS file listing them. With no manifest the game
+#   plays its seven loops instead.
 set -euo pipefail
-SOURCE=${1:?usage: fetch-music.sh SOURCE SHA256 [DEST]}
-SHA=${2:?the SHA-256 of the zip is required}
+BASE=${1:?usage: fetch-music.sh BASE SUMS [DEST]}
+SUMS=${2:?the SHA256SUMS file is required}
 DEST=${3:-"$(dirname "$0")/../../crates/beelot-server/web/public/music"}
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
-
-if [[ "$SOURCE" == http* ]]; then
-  curl -fsSL -o "$WORK/music.zip" "$SOURCE"
-else
-  cp "$SOURCE" "$WORK/music.zip"
-fi
-ACTUAL=$(sha256sum "$WORK/music.zip" | cut -d' ' -f1)
-if [[ "$ACTUAL" != "$SHA" ]]; then
-  echo "checksum mismatch: expected $SHA, got $ACTUAL" >&2
-  exit 1
-fi
-
 mkdir -p "$WORK/unpacked"
-unzip -q "$WORK/music.zip" -d "$WORK/unpacked"
-mkdir -p "$DEST/sets"
+
+while read -r sha name; do
+  [[ -n "${name:-}" ]] || continue
+  if [[ "$BASE" == http* ]]; then
+    curl -fsSL -o "$WORK/$name" "$BASE/$name"
+  else
+    cp "$BASE/$name" "$WORK/$name"
+  fi
+  actual=$(sha256sum "$WORK/$name" | cut -d' ' -f1)
+  if [[ "$actual" != "$sha" ]]; then
+    echo "checksum mismatch for $name: expected $sha, got $actual" >&2
+    exit 1
+  fi
+  unzip -q -o "$WORK/$name" -d "$WORK/unpacked"
+done < "$SUMS"
+
 rm -rf "$DEST/sets" && mkdir -p "$DEST/sets"
 
 # Flat names: <theme>-<mode>-<NN>.mp3 (theme may contain a dash, so the mode and number are taken from the end).
