@@ -1,8 +1,9 @@
 <script lang="ts">
   // The page: the banners, the navigation, the page of the address, the sheets that routes open, and the live regions.
   import { onMount, untrack } from "svelte";
-  import { api, setPrivateSession } from "$lib/api/client";
-  import { createMusicPlayer, musicGain, musicTrack, musicWanted } from "$lib/audio/music";
+  import { api, apiJson, setPrivateSession } from "$lib/api/client";
+  import { createMusicPlayer, musicGain, musicSetKey, musicTrack, musicWanted } from "$lib/audio/music";
+  import { createSetPlayer, parseSets, type MusicSet } from "$lib/audio/music-set";
   import { t } from "$lib/i18n/i18n.svelte";
   import { account, defaultPlayerName, loadAccount } from "$lib/stores/account.svelte";
   import { dismissInvite, type Invite } from "$lib/stores/friends.svelte";
@@ -85,6 +86,10 @@
 
   // The music plays at a table only, when the player turned it on and the page is visible (US-164).
   let player: ReturnType<typeof createMusicPlayer> | null = null;
+  // The set player plays the table's set for the theme and scheme (US-297); the loops play when the manifest or the set is missing.
+  let setPlayer: ReturnType<typeof createSetPlayer> | null = null;
+  let musicSets = $state<MusicSet[]>([]);
+  let setsRequested = false;
   let visible = $state(typeof document === "undefined" || document.visibilityState !== "hidden");
   $effect(() => {
     const want = musicWanted({ enabled: settings.music, view: current.view, visible });
@@ -94,7 +99,29 @@
       audio.preload = "none";
       player = createMusicPlayer(audio, (callback, ms) => window.setTimeout(callback, ms));
     }
-    player.update({ want, src: musicTrack(settings.theme), gain: musicGain(settings.musicVolume) });
+    if (!setPlayer && settings.music) {
+      const pair = [new Audio(), new Audio()] as const;
+      for (const audio of pair) audio.preload = "auto";
+      setPlayer = createSetPlayer([pair[0], pair[1]], (callback, ms) => window.setTimeout(callback, ms));
+    }
+    if (!setsRequested && settings.music) {
+      setsRequested = true;
+      apiJson("/music/sets.json")
+        .then((json) => {
+          musicSets = parseSets(json);
+        })
+        .catch(() => {});
+    }
+    const gain = musicGain(settings.musicVolume);
+    const dark = document.documentElement.dataset.scheme === "dark" || (!document.documentElement.dataset.scheme && window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+    const key = musicSetKey(settings.theme, dark ? "dark" : "light");
+    const playing = setPlayer?.update({ want, key, sets: musicSets, gain }) ?? false;
+    if (playing) {
+      player.update({ want: false, src: musicTrack(settings.theme), gain });
+    } else {
+      setPlayer?.update({ want: false, key, sets: [], gain });
+      player.update({ want, src: musicTrack(settings.theme), gain });
+    }
   });
 
   async function joinInvite(invite: Invite) {

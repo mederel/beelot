@@ -56,6 +56,18 @@
       "default": null,
       "kind": "text"
     },
+    "BEELOT_MUSIC_DIR": {
+      "default": null,
+      "kind": "text"
+    },
+    "BEELOT_MUSIC_SHA256": {
+      "default": "9ddf3cc3cc60adae7e6d9a2a8a494248cdbf4bfbbfa1ec4a6814cad53dc29ac9",
+      "kind": "text"
+    },
+    "BEELOT_MUSIC_URL": {
+      "default": "https://github.com/mederel/beelot/releases/download/music-v1/music-v1.zip",
+      "kind": "url"
+    },
     "BEELOT_PRIVACY_CONTACT": {
       "default": null,
       "kind": "text"

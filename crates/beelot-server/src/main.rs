@@ -98,6 +98,21 @@ async fn main() -> anyhow::Result<()> {
     }
     let cancel = CancellationToken::new();
     let mut background = jobs::spawn_all(state.clone(), cancel.clone());
+    // The table music (US-296) is fetched in the background, so the server serves at once; a failure is logged once, and the
+    // frontend keeps its loops.
+    if let Some(settings) = state.config.music.clone() {
+        tokio::spawn(async move {
+            match beelot_server::music::ensure(&settings).await {
+                Ok(true) => {
+                    tracing::info!(dir = %settings.dir.display(), "the table music is installed")
+                }
+                Ok(false) => tracing::debug!("the table music is already installed"),
+                Err(error) => {
+                    tracing::warn!(error = %error, "the table music could not be installed; the loops play")
+                }
+            }
+        });
+    }
     // The gauges of the metrics (US-155) and the task that asks the database whether it answers: only when exported.
     if telemetry
         .as_ref()

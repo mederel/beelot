@@ -2,7 +2,7 @@
 // browser refused is retried at the next gesture.
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { MUSIC_THEMES, createMusicPlayer, musicEnabled, musicGain, musicTrack, musicVolumeLevel, musicWanted } from "$lib/audio/music";
+import { MUSIC_THEMES, createMusicPlayer, musicSetKey, musicEnabled, musicGain, musicTrack, musicVolumeLevel, musicWanted } from "$lib/audio/music";
 
 test("every theme has its own loop, and an unknown theme plays the first", () => {
   for (const theme of MUSIC_THEMES) assert.equal(musicTrack(theme), `/music/${theme}.ogg`);
@@ -122,4 +122,13 @@ test("a newer fade replaces an older one", () => {
   player.update({ want: true, src: "/music/comic.ogg", gain: 0.12 });
   settle();
   assert.equal(audio.volume, 0.12);
+});
+
+test("each theme and scheme has its own set: night for dark, day otherwise", () => {
+  for (const theme of MUSIC_THEMES) {
+    assert.equal(musicSetKey(theme, "dark"), `${theme}-night`);
+    assert.equal(musicSetKey(theme, "light"), `${theme}-day`);
+  }
+  assert.equal(musicSetKey("nope", "dark"), "comic-night");
+  assert.equal(MUSIC_THEMES.length * 2, 14);
 });

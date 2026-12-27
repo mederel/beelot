@@ -18,6 +18,8 @@ Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
 ProtectSystem=strict
+# The state folder /var/lib/beelot is writable for the service: the table music is kept in it (BEELOT_MUSIC_DIR).
+StateDirectory=beelot
 ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes

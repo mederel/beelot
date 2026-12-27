@@ -14,14 +14,16 @@ LABEL org.opencontainers.image.title="Beelot" \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin beelot
+    && useradd --system --uid 10001 --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin beelot \
+    && mkdir -p /var/lib/beelot/music && chown -R 10001:10001 /var/lib/beelot
 
 COPY beelot-server /usr/bin/beelot-server
 COPY static /usr/share/beelot/static
 
 # Listen on every interface of the container: the published port, or a proxy on the same network, is the way in.
 ENV BEELOT_BIND=0.0.0.0:8080 \
-    BEELOT_STATIC_DIR=/usr/share/beelot/static
+    BEELOT_STATIC_DIR=/usr/share/beelot/static \
+    BEELOT_MUSIC_DIR=/var/lib/beelot/music
 EXPOSE 8080
 # The server answers /api/health once it reaches its database. Debian's own bash reads it, so the image needs no curl.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \

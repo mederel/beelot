@@ -126,6 +126,9 @@ pub struct Config {
     pub product_counters: bool,
     /// The frontend's files: `BEELOT_STATIC_DIR`, by default the crate's `static/` folder.
     pub static_dir: PathBuf,
+    /// `BEELOT_MUSIC_DIR` (US-296): where the table music is kept, downloaded at start. Unset, the music is off and the
+    /// frontend's seven loops play. `BEELOT_MUSIC_URL` and `BEELOT_MUSIC_SHA256` name the release and its checksum.
+    pub music: Option<crate::music::MusicSettings>,
     /// The cores the bots may use (`BEELOT_BOT_CORES`, US-242): beyond this many searches at once, each takes fewer
     /// samples. 0 is the machine's parallelism.
     pub bot_cores: usize,
@@ -151,6 +154,7 @@ impl Default for Config {
             browser_traces: true,
             product_counters: false,
             static_dir: PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/static")),
+            music: None,
             bot_cores: 0,
             limits: Limits::default(),
         }
@@ -253,6 +257,15 @@ impl Config {
             static_dir: var("BEELOT_STATIC_DIR")
                 .map(PathBuf::from)
                 .unwrap_or(defaults.static_dir),
+            music: var("BEELOT_MUSIC_DIR")
+                .filter(|dir| !dir.is_empty())
+                .map(|dir| crate::music::MusicSettings {
+                    dir: PathBuf::from(dir),
+                    url: var("BEELOT_MUSIC_URL")
+                        .unwrap_or_else(|| crate::music::DEFAULT_URL.into()),
+                    sha256: var("BEELOT_MUSIC_SHA256")
+                        .unwrap_or_else(|| crate::music::DEFAULT_SHA256.into()),
+                }),
             bot_cores,
             limits: Limits::default(),
         })

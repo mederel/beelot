@@ -143,6 +143,21 @@ the directory it runs from:</p>
 <td>the frontend's files</td>
 </tr>
 <tr>
+<td><code>BEELOT_MUSIC_DIR</code></td>
+<td>unset: the music is off</td>
+<td>where the table music is kept (US-296). The server downloads the release at start, checks it and serves the sets from this folder; the game plays its seven loops until then or if the download fails. Keep this folder on a volume so it survives updates.</td>
+</tr>
+<tr>
+<td><code>BEELOT_MUSIC_URL</code></td>
+<td>the music-v1 release</td>
+<td>the zip to download, when <code>BEELOT_MUSIC_DIR</code> is set</td>
+</tr>
+<tr>
+<td><code>BEELOT_MUSIC_SHA256</code></td>
+<td>the music-v1 zip's checksum</td>
+<td>the SHA-256 that the zip must have</td>
+</tr>
+<tr>
 <td><code>BEELOT_REPOSITORY_URL</code></td>
 <td><code>https://github.com/mederel/beelot</code></td>
 <td>the repository whose releases the version links to</td>

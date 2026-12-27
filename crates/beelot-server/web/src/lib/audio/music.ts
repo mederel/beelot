@@ -15,6 +15,13 @@ export function musicTrack(theme: string): string {
   return `/music/${MUSIC_THEMES.includes(theme) ? theme : "comic"}.ogg`;
 }
 
+// The set for a theme and a scheme (US-297): "<theme>-night" when the scheme is dark, "<theme>-day" otherwise.
+// An unknown theme plays the first set, as the loops do.
+export function musicSetKey(theme: string, scheme: string): string {
+  const name = MUSIC_THEMES.includes(theme) ? theme : "comic";
+  return `${name}-${scheme === "dark" ? "night" : "day"}`;
+}
+
 export function musicVolumeLevel(stored: string | null | undefined): MusicVolume {
   return stored && Object.hasOwn(MUSIC_VOLUMES, stored) ? (stored as MusicVolume) : MUSIC_DEFAULT_VOLUME;
 }
