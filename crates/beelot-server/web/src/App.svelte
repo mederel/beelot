@@ -101,7 +101,10 @@
     }
     if (!setPlayer && settings.music) {
       const pair = [new Audio(), new Audio()] as const;
-      for (const audio of pair) audio.preload = "auto";
+      for (const audio of pair) {
+        audio.preload = "auto";
+        audio.addEventListener("error", () => setPlayer?.fail());
+      }
       setPlayer = createSetPlayer([pair[0], pair[1]], (callback, ms) => window.setTimeout(callback, ms));
     }
     if (!setsRequested && settings.music) {
@@ -142,7 +145,10 @@
     loadAccount();
     const onVisibility = () => (visible = document.visibilityState !== "hidden");
     document.addEventListener("visibilitychange", onVisibility);
-    const gesture = () => player?.gesture();
+    const gesture = () => {
+      player?.gesture();
+      setPlayer?.gesture();
+    };
     document.addEventListener("pointerdown", gesture, { passive: true });
     document.addEventListener("keydown", gesture, { passive: true });
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});

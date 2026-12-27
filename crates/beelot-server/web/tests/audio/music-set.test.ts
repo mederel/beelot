@@ -14,9 +14,9 @@ test("a manifest with a set of tracks is read; anything else gives no sets", () 
 });
 
 test("a set plays its tracks in order and loops back to the first", () => {
-  assert.equal(trackFor(sets, "comic-night", "comic", 0), "audio/comic-night/01.mp3");
-  assert.equal(trackFor(sets, "comic-night", "comic", 1), "audio/comic-night/02.mp3");
-  assert.equal(trackFor(sets, "comic-night", "comic", 2), "audio/comic-night/01.mp3");
+  assert.equal(trackFor(sets, "comic-night", "comic", 0), "/music/audio/comic-night/01.mp3");
+  assert.equal(trackFor(sets, "comic-night", "comic", 1), "/music/audio/comic-night/02.mp3");
+  assert.equal(trackFor(sets, "comic-night", "comic", 2), "/music/audio/comic-night/01.mp3");
   assert.equal(nextIndex(1, 2), 0);
   assert.equal(nextIndex(0, 0), 0);
 });
@@ -86,7 +86,7 @@ test("an unknown set is refused, so the caller plays the loop", () => {
 test("a wanted set starts its first track at once, and stops when no longer wanted", () => {
   const { audios, player, run } = rig();
   player.update({ want: true, key: "comic-night", sets: fullSets, gain: 0.25 });
-  assert.equal(audios[0].src, "a.mp3");
+  assert.equal(audios[0].src, "/music/a.mp3");
   run(1);
   assert.equal(audios[0].volume > 0 && audios[0].volume <= 0.25, true);
   player.update({ want: false, key: "comic-night", sets: fullSets, gain: 0.25 });
@@ -99,10 +99,42 @@ test("near the end of a track the next one starts and the old one fades out", ()
   run(1);
   audios[0].currentTime = 183;
   run(1);
-  assert.equal(audios[1].src, "c.mp3", "with random at 0 the order is 0, 2, 1");
+  assert.equal(audios[1].src, "/music/c.mp3", "with random at 0 the order is 0, 2, 1");
   assert.equal(audios[1].plays, 1);
   run(40);
   assert.equal(audios[0].paused, true);
   assert.equal(audios[1].volume, 0.25);
   assert.equal(player.currentKey, "comic-night");
+});
+
+test("a track listed relative to the music folder is played from /music/, whatever page is open", () => {
+  assert.equal(trackFor([{ key: "k", theme: "comic", mode: "day", tracks: ["sets/k/01.mp3"] }], "k", "comic", 0), "/music/sets/k/01.mp3");
+  assert.equal(trackFor([{ key: "k", theme: "comic", mode: "day", tracks: ["/music/x.mp3"] }], "k", "comic", 0), "/music/x.mp3");
+});
+
+test("a start the browser refuses is retried at the next tap, and a failed track gives the loops", async () => {
+  const audios = [fakeAudio(), fakeAudio()] as [SetAudio & { plays: number }, SetAudio & { plays: number }];
+  let allow = false;
+  for (const audio of audios) {
+    audio.play = function () {
+      this.plays += 1;
+      return allow ? ((this.paused = false), Promise.resolve()) : Promise.reject(new Error("NotAllowedError"));
+    };
+  }
+  const queue: (() => void)[] = [];
+  const player = createSetPlayer(
+    audios,
+    (callback) => queue.push(callback),
+    () => 0
+  );
+  assert.equal(player.update({ want: true, key: "comic-night", sets: fullSets, gain: 0.25 }), true);
+  await Promise.resolve();
+  await Promise.resolve();
+  allow = true;
+  player.gesture();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(audios[0].plays, 2);
+  player.fail();
+  assert.equal(player.update({ want: true, key: "comic-night", sets: fullSets, gain: 0.25 }), false);
 });
