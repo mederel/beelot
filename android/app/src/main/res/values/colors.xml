@@ -2,6 +2,6 @@
 <resources>
     <!-- The background colour of the web manifest, the launch screen (US-073, Club paper since US-281). -->
     <color name="background">#f5f0e6</color>
-    <!-- The system bars of the trusted web activity: the site's dark night colour, so the bottom bar matches the site. -->
+    <!-- The system bars in the site's dark theme (the trusted web activity uses the light colour in the light theme). -->
     <color name="system_bars">#0d1512</color>
 </resources>
