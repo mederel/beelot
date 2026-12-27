@@ -32,7 +32,13 @@ export function parseSets(json: unknown): MusicSet[] {
 export function trackFor(sets: MusicSet[], key: string, theme: string, index: number): string {
   const set = sets.find((candidate) => candidate.key === key);
   if (!set) return musicTrack(theme);
-  return set.tracks[index % set.tracks.length];
+  // The manifest lists tracks relative to the music folder ("sets/…"): the page's own address must not change them.
+  return trackPath(set.tracks[index % set.tracks.length]);
+}
+
+// The address of one listed track: relative entries are under the music folder, absolute ones are kept.
+export function trackPath(track: string): string {
+  return track.startsWith("/") ? track : `/music/${track}`;
 }
 
 // The next track of a set; a set loops back to its first track after the last.
@@ -85,8 +91,10 @@ export function createSetPlayer(audios: [SetAudio, SetAudio], schedule: (callbac
   let handedOver = false;
   let running = false;
   let loop = 0;
+  let blocked = false;
+  let failed = false;
 
-  const trackOf = () => set!.tracks[order[position]];
+  const trackOf = () => trackPath(set!.tracks[order[position]]);
   const step = () => Math.max(target, 0.05) * (TICK_MS / (CROSSFADE_SECONDS * 1000));
 
   function startSet(next: MusicSet, audio: SetAudio) {
@@ -96,7 +104,22 @@ export function createSetPlayer(audios: [SetAudio, SetAudio], schedule: (callbac
     position = 0;
     audio.src = trackOf();
     audio.volume = 0;
-    void audio.play();
+    start(audio);
+  }
+
+  // A start the browser refuses (autoplay, before a tap) is kept, and the next tap or key retries it.
+  function start(audio: SetAudio) {
+    const attempt = audio.play();
+    if (attempt && typeof attempt.then === "function") {
+      attempt.then(
+        () => {
+          blocked = false;
+        },
+        () => {
+          blocked = true;
+        }
+      );
+    }
   }
 
   function handOver() {
@@ -109,7 +132,7 @@ export function createSetPlayer(audios: [SetAudio, SetAudio], schedule: (callbac
       position = nextIndex(position, order.length);
       incoming.src = trackOf();
       incoming.volume = 0;
-      void incoming.play();
+      start(incoming);
     }
     handedOver = true;
     return outgoing;
@@ -150,7 +173,8 @@ export function createSetPlayer(audios: [SetAudio, SetAudio], schedule: (callbac
         return true;
       }
       const found = sets.find((candidate) => candidate.key === key);
-      if (!found) return false;
+      // A set that is missing or failed to load gives the loops: the caller plays them.
+      if (!found || failed) return false;
       if (!running) {
         running = true;
         loop += 1;
@@ -163,6 +187,20 @@ export function createSetPlayer(audios: [SetAudio, SetAudio], schedule: (callbac
         pendingTicks = 0;
       }
       return true;
+    },
+    // A tap or a key press retries a start the browser refused.
+    gesture() {
+      if (blocked && running) {
+        const audio = audios[current];
+        if (audio.paused) start(audio);
+      }
+    },
+    // A track that cannot load: the sets stop, and the caller plays the loops from now on.
+    fail() {
+      failed = true;
+      running = false;
+      loop += 1;
+      for (const audio of audios) audio.pause();
     },
     get currentKey(): string | null {
       return set?.key ?? null;
