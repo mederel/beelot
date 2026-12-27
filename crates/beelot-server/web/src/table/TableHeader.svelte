@@ -43,6 +43,7 @@
 
 <div class="top">
 <header class={["header", { individual: (game.differenzler && game.stage !== "lobby") }]} >
+  <div class="start">
   <div class="menu-wrap">
     <button bind:this={menuButton} class="icon-button" type="button" aria-controls="table-menu" aria-expanded={menu} aria-label={t("Menu")} onclick={() => (menu = !menu)}>
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
@@ -66,11 +67,11 @@
       </div>
     {/if}
   </div>
-
   <!-- The table's mute (US-298): the same stored value as the Settings switch, so the switch follows it. -->
   <button class="icon-button mute" type="button" data-music-mute aria-pressed={!settings.music} aria-label={t("Mute music")} title={t("Mute music")} onclick={() => setMusic(!settings.music)}>
     {#if settings.music}<Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />{:else}<VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />{/if}
   </button>
+  </div>
 
   {#if game.differenzler && game.stage !== "lobby"}
     <div class="individual-scores"><DifferenzlerScores {...game.differenzler} /></div>
@@ -152,6 +153,11 @@
     :global(html[data-text-size="extra-large"]) .header {
       padding-inline-end: 10rem;
     }
+  }
+  .start {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
   .menu-wrap {
     position: relative;
