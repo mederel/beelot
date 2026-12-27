@@ -2,7 +2,7 @@
 # Fetches the table music release (US-296): one zip per theme, each checked against SHA256SUMS, then unpacks them into the
 # frontend's public/music/ folder as sets/<theme>-<mode>/NN.mp3 with a sets.json manifest. The folder is ignored by git:
 # the build copies it into static/.
-# Usage: fetch-music.sh BASE SUMS [DEST]
+# Usage: fetch-music.sh BASE SUMS [DEST]   (the published release: BASE=https://github.com/mederel/beelot/releases/download/music-v1, SUMS=tools/music/SHA256SUMS)
 #   BASE is a URL or a local folder holding the zips; SUMS is the SHA256SUMS file listing them. With no manifest the game
 #   plays its seven loops instead.
 set -euo pipefail
