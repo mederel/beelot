@@ -17,6 +17,7 @@ pub mod logs;
 pub mod measurement;
 pub mod metrics;
 pub mod mistakes;
+pub mod music;
 pub mod preload;
 pub mod privacy;
 pub mod rating;

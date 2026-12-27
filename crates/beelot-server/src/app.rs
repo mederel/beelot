@@ -252,6 +252,17 @@ pub fn router(state: AppState) -> Router {
         )
     });
 
+    // The table music (US-296), when the server keeps it: the sets' manifest and their tracks come from the music folder, and
+    // until it has them these answer 404, so the frontend plays its loops. Neither is compressed (the tracks are audio).
+    if let Some(music) = &state.config.music {
+        router = router
+            .route_service(
+                "/music/sets.json",
+                ServeFile::new(music.dir.join("sets.json")),
+            )
+            .nest_service("/music/sets", ServeDir::new(music.dir.join("sets")));
+    }
+
     router.fallback_service(files).with_state(state).layer(
         ServiceBuilder::new()
             // How long each request takes, by route template (US-155); outermost, so it counts the other layers too.
