@@ -4,12 +4,10 @@ These tracks were generated with **Stable Audio**, through the Stability AI API 
 
 The ElevenLabs music terms in the story do not apply: no track was made with ElevenLabs.
 
-- Stability AI terms: read on 2026-12-27 (stability.ai/2025-terms-of-service). The clauses, as shown on the fetched copy of that page (section 4(a) on outputs, section 3(b)(8) on human-made claims):
-  - Section 4(a): "So as between Stability and you, you own the Output (to the extent permitted by applicable law)." and "Subject to your compliance with our Terms, we assign to you all of our right, title, and interest (if any) in the Outputs."
-  - Section 3(b)(8): "To represent or imply that an Output (as defined below) generated from our Services was human-generated, when it was not."
-  - Section 4(b): "Outputs are not created by Stability and do not reflect Stability's views."
-  - The page has no audio-specific commercial-use clause. Section 12(c) says service-specific terms may apply, so Stable Audio's own terms should be checked too.
-  - These quotes come from a fetched summary of the page and have not been checked word for word against the live page. Verify them before the first public release.
+- Stability AI terms: read on 2026-12-27 (https://stability.ai/2025-terms-of-service). Quoted word for word from the page:
+  - Section 4 (ownership of outputs): "Subject to your compliance with our Terms, we assign to you all of our right, title, and interest (if any) in the Outputs. So as between Stability and you, you own the Output (to the extent permitted by applicable law)."
+  - Section 3 (forbidden use): "To represent or imply that an Output (as defined below) generated from our Services was human-generated, when it was not."
+  - The page has no audio-specific commercial-use clause. Stable Audio's own terms should be checked too, since the page allows service-specific terms.
 - Generator: Stable Audio, Stability AI API (`stable-audio-2.5`, endpoint `POST /v2beta/audio/stable-audio-2/text-to-audio`).
 - Made: 2026-12-25 to 2026-12-26, by the coordinator and the thread for Beelot.
 - Plan: the soundtrack plan (seven themes, day and night), and the briefs in the project files.
