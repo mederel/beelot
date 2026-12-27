@@ -784,6 +784,7 @@ export const it: Dictionary = {
   "Music": "Musica",
   "Play a tune that matches the table theme while you play.": "Suona una melodia adatta al tema del tavolo mentre giochi.",
   "Music volume": "Volume della musica",
+  "Mute music": "Disattiva la musica",
   "How loud the music plays.": "Quanto forte suona la musica.",
   "Low": "Basso",
   "Medium": "Medio",

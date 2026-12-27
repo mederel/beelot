@@ -219,3 +219,15 @@ test("Day or Night is written and marked on the root; System marks nothing", asy
   assert.equal(document.documentElement.dataset.scheme, undefined);
   assert.equal(s.settings.scheme, "system");
 });
+
+test("the table's mute and the Settings switch are one stored value (US-298)", async () => {
+  const s = await load({ "beelot.music-enabled": "true" });
+  assert.equal(s.settings.music, true);
+  // The mute on the table calls setMusic(false); the Settings switch reads settings.music from the same store.
+  s.setMusic(false);
+  assert.equal(s.settings.music, false);
+  assert.equal(localStorage.getItem("beelot.music-enabled"), "false");
+  s.setMusic(true);
+  assert.equal(s.settings.music, true);
+  assert.equal(localStorage.getItem("beelot.music-enabled"), "true");
+});

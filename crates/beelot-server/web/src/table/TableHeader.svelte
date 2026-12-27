@@ -1,12 +1,12 @@
 <script lang="ts">
   // The table's header (US-106): the menu (hint, help, leave), the one status line, Undo (US-146), the spectators (US-071)
   // and the score of each team with the target and their progress (US-091, US-109). A rising score counts up.
-  import { Download, Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Trophy, Undo2 } from "@lucide/svelte";
+  import { Download, Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Trophy, Undo2, Volume2, VolumeX } from "@lucide/svelte";
   import { fly, scale } from "$lib/ui/motion";
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
-  import { settings } from "$lib/stores/settings.svelte";
+  import { setMusic, settings } from "$lib/stores/settings.svelte";
   import SuitText from "$lib/ui/SuitText.svelte";
   import DifferenzlerScores from "./DifferenzlerScores.svelte";
   import type { TableGame } from "./game.svelte";
@@ -61,6 +61,8 @@
           <!-- The results of a finished match (US-271): the match end moves here from the round result. -->
           <button type="button" data-menu-results onclick={() => { closeMenu(); game.reopenMatchEnd(); }}><Trophy size={18} aria-hidden="true" />{t("Results")}</button>
         {/if}
+        <!-- The table's mute (US-298): the same stored value as the Settings switch, so the switch follows it. It sits in the menu, so the header keeps its width. -->
+        <button type="button" data-music-mute aria-pressed={!settings.music} onclick={() => setMusic(!settings.music)}>{#if settings.music}<Volume2 size={18} aria-hidden="true" />{:else}<VolumeX size={18} aria-hidden="true" />{/if}{t("Mute music")}</button>
         <button type="button" onclick={() => { closeMenu(); onRules(); }}><HelpCircle size={18} aria-hidden="true" />{t("Help")}</button>
         <a href={game.exitPath} data-confirm-leave onclick={() => closeMenu()}><LogOut size={18} aria-hidden="true" />{t("Leave table")}</a>
       </div>

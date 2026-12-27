@@ -795,6 +795,7 @@ export const ar: Dictionary = {
   "Music": "الموسيقى",
   "Play a tune that matches the table theme while you play.": "شغّل لحنًا يوافق سمة الطاولة أثناء اللعب.",
   "Music volume": "مستوى صوت الموسيقى",
+  "Mute music": "كتم الموسيقى",
   "How loud the music plays.": "مستوى صوت الموسيقى.",
   "Low": "منخفض",
   "Medium": "متوسط",
