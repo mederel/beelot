@@ -1,12 +1,12 @@
 <script lang="ts">
   // The table's header (US-106): the menu (hint, help, leave), the one status line, Undo (US-146), the spectators (US-071)
   // and the score of each team with the target and their progress (US-091, US-109). A rising score counts up.
-  import { Download, Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Trophy, Undo2 } from "@lucide/svelte";
+  import { Download, Eye, HelpCircle, Lightbulb, LogOut, Menu, Table2, Trophy, Undo2, Volume2, VolumeX } from "@lucide/svelte";
   import { fly, scale } from "$lib/ui/motion";
   import { Tween } from "svelte/motion";
   import { cubicOut } from "svelte/easing";
   import { formatNumber, t } from "$lib/i18n/i18n.svelte";
-  import { settings } from "$lib/stores/settings.svelte";
+  import { setMusic, settings } from "$lib/stores/settings.svelte";
   import SuitText from "$lib/ui/SuitText.svelte";
   import DifferenzlerScores from "./DifferenzlerScores.svelte";
   import type { TableGame } from "./game.svelte";
@@ -66,6 +66,11 @@
       </div>
     {/if}
   </div>
+
+  <!-- The table's mute (US-298): the same stored value as the Settings switch, so the switch follows it. -->
+  <button class="icon-button mute" type="button" data-music-mute aria-pressed={!settings.music} aria-label={t("Mute music")} title={t("Mute music")} onclick={() => setMusic(!settings.music)}>
+    {#if settings.music}<Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />{:else}<VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />{/if}
+  </button>
 
   {#if game.differenzler && game.stage !== "lobby"}
     <div class="individual-scores"><DifferenzlerScores {...game.differenzler} /></div>

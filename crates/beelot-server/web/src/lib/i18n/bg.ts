@@ -794,6 +794,7 @@ export const bg: Dictionary = {
   "Music": "Музика",
   "Play a tune that matches the table theme while you play.": "Пуска мелодия, подходяща за темата на масата, докато играете.",
   "Music volume": "Сила на музиката",
+  "Mute music": "Заглушаване на музиката",
   "How loud the music plays.": "Колко силно свири музиката.",
   "Low": "Ниска",
   "Medium": "Средна",

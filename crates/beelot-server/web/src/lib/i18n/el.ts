@@ -790,6 +790,7 @@ export const el: Dictionary = {
   "Music": "Μουσική",
   "Play a tune that matches the table theme while you play.": "Παίξε μια μελωδία που ταιριάζει με το θέμα του τραπεζιού ενώ παίζεις.",
   "Music volume": "Ένταση μουσικής",
+  "Mute music": "Σίγαση μουσικής",
   "How loud the music plays.": "Πόσο δυνατά παίζει η μουσική.",
   "Low": "Χαμηλή",
   "Medium": "Μεσαία",

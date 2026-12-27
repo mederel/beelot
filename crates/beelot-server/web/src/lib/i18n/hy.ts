@@ -771,6 +771,7 @@ export const hy: Dictionary = {
   "Music": "Երաժշտություն",
   "Play a tune that matches the table theme while you play.": "Միացրու մեղեդի, որը համապատասխանում է սեղանի թեմային, մինչ խաղում ես։",
   "Music volume": "Երաժշտության ձայնը",
+  "Mute music": "Լռեցնել երաժշտությունը",
   "How loud the music plays.": "Որքան բարձր է հնչում երաժշտությունը։",
   "Low": "Ցածր",
   "Medium": "Միջին",

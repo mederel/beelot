@@ -807,6 +807,7 @@ export const nl: Dictionary = {
   "Music": "Muziek",
   "Play a tune that matches the table theme while you play.": "Speelt tijdens het spel een melodie die bij het tafelthema past.",
   "Music volume": "Muziekvolume",
+  "Mute music": "Muziek dempen",
   "How loud the music plays.": "Hoe luid de muziek speelt.",
   "Low": "Laag",
   "Medium": "Middel",
