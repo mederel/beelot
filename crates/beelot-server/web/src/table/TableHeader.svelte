@@ -43,7 +43,6 @@
 
 <div class="top">
 <header class={["header", { individual: (game.differenzler && game.stage !== "lobby") }]} >
-  <div class="start">
   <div class="menu-wrap">
     <button bind:this={menuButton} class="icon-button" type="button" aria-controls="table-menu" aria-expanded={menu} aria-label={t("Menu")} onclick={() => (menu = !menu)}>
       <Menu size={20} strokeWidth={2.4} aria-hidden="true" />
@@ -62,15 +61,12 @@
           <!-- The results of a finished match (US-271): the match end moves here from the round result. -->
           <button type="button" data-menu-results onclick={() => { closeMenu(); game.reopenMatchEnd(); }}><Trophy size={18} aria-hidden="true" />{t("Results")}</button>
         {/if}
+        <!-- The table's mute (US-298): the same stored value as the Settings switch, so the switch follows it. It sits in the menu, so the header keeps its width. -->
+        <button type="button" data-music-mute aria-pressed={!settings.music} onclick={() => setMusic(!settings.music)}>{#if settings.music}<Volume2 size={18} aria-hidden="true" />{:else}<VolumeX size={18} aria-hidden="true" />{/if}{t("Mute music")}</button>
         <button type="button" onclick={() => { closeMenu(); onRules(); }}><HelpCircle size={18} aria-hidden="true" />{t("Help")}</button>
         <a href={game.exitPath} data-confirm-leave onclick={() => closeMenu()}><LogOut size={18} aria-hidden="true" />{t("Leave table")}</a>
       </div>
     {/if}
-  </div>
-  <!-- The table's mute (US-298): the same stored value as the Settings switch, so the switch follows it. -->
-  <button class="icon-button mute" type="button" data-music-mute aria-pressed={!settings.music} aria-label={t("Mute music")} title={t("Mute music")} onclick={() => setMusic(!settings.music)}>
-    {#if settings.music}<Volume2 size={20} strokeWidth={2.4} aria-hidden="true" />{:else}<VolumeX size={20} strokeWidth={2.4} aria-hidden="true" />{/if}
-  </button>
   </div>
 
   {#if game.differenzler && game.stage !== "lobby"}
@@ -153,11 +149,6 @@
     :global(html[data-text-size="extra-large"]) .header {
       padding-inline-end: 10rem;
     }
-  }
-  .start {
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
   }
   .menu-wrap {
     position: relative;
