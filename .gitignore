@@ -18,3 +18,7 @@ __pycache__/
 
 # The frontend's build (npm run build in crates/beelot-server/web, ADR-008): never committed.
 /crates/beelot-server/static/
+
+# The table music sets, fetched at deploy by tools/music/fetch-music.sh (US-296): never committed.
+/crates/beelot-server/web/public/music/sets/
+/crates/beelot-server/web/public/music/sets.json
