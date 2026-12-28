@@ -46,9 +46,10 @@ const individualOf = (snapshot: Snapshot, seat: number): Pick<ResumeCard, "indiv
   return game ? { individual: { total: game.seats[seat]?.total ?? 0, deal: game.deal, of: game.deals } } : {};
 };
 
-// The card of a solo match in progress, or null when there is nothing to resume.
+// The card of a solo match in progress, or null when there is nothing to resume. The daily deal is one round with its own
+// card on home (the day's deal, not a match to resume), so it never gets one here.
 export function resumeCard(snapshot: Snapshot | null | undefined): ResumeCard | null {
-  if (snapshot?.table?.kind !== "LOCAL" || snapshot.table.passAndPlay) return null;
+  if (snapshot?.table?.kind !== "LOCAL" || snapshot.table.passAndPlay || snapshot.table.daily) return null;
   if (snapshot.match?.complete || (!snapshot.board && !snapshot.bidding)) return null;
   const mine = (snapshot.you ?? 0) % 2 === 0;
   const match = snapshot.match ?? { northSouth: 0, eastWest: 0, target: 1000 };
