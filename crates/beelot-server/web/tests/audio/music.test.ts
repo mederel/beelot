@@ -9,11 +9,11 @@ test("every theme has its own loop, and an unknown theme plays the first", () =>
   assert.equal(musicTrack("nope"), "/music/comic.ogg");
 });
 
-test("the volume is one of three levels, low by default", () => {
+test("the volume is one of three levels, medium by default", () => {
   assert.equal(musicVolumeLevel("high"), "high");
-  assert.equal(musicVolumeLevel("loud"), "low");
-  assert.equal(musicVolumeLevel(null), "low");
-  assert.equal(musicGain("low"), 0.12);
+  assert.equal(musicVolumeLevel("loud"), "medium");
+  assert.equal(musicVolumeLevel(null), "medium");
+  assert.equal(musicGain("low"), 0.06);
   assert.equal(musicGain(undefined), 0.12);
 });
 
