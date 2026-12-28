@@ -103,6 +103,8 @@ const FIRST_DEAL_STEPS: Record<string, number[]> = {
   DIFFERENZLER: [3, 3, 3]
 };
 const UNDO_SHOWN_MS = 7000;
+// How often a waiting online table is read again, in case the event stream is late or silent.
+const LOBBY_REFRESH_MS = 4000;
 
 // Hints (US-065): the card or bid the Challenging bot would choose for the player in turn, and why.
 export const HINT_REASONS: Record<string, string> = {
@@ -557,6 +559,7 @@ export class TableGame {
   private handoversSeen = { keys: new Set<string>(), loaded: false };
   private bubbleKey = 0;
   private botComment = { shown: false, trickShown: false, count: 0, timer: 0 };
+  private lobbyTimer = 0;
   private beloteWatcher = createBeloteWatcher();
   private matchEndDismissed = false;
   private matchEndShown = false;
@@ -640,6 +643,7 @@ export class TableGame {
     window.clearTimeout(this.botComment.timer);
     window.clearInterval(this.countdownTimer);
     window.clearTimeout(this.retryTimer);
+    window.clearTimeout(this.lobbyTimer);
     this.toaster.clear();
     closeTableStream();
     live.score = "";
@@ -695,6 +699,7 @@ export class TableGame {
 
   async loadOnline({ fresh = false } = {}): Promise<void> {
     const request = ++this.requestId;
+    window.clearTimeout(this.lobbyTimer);
     try {
       const snapshot = fresh ? await api.table(this.id) : await currentSnapshot(this.id);
       if (request !== this.requestId || !this.shown()) return;
@@ -709,12 +714,30 @@ export class TableGame {
         resync: () => this.loadOnline({ fresh: true })
       });
       await this.present(snapshot);
+      // A table still waiting for its players is read again every few seconds: a change by someone else reaches the screen
+      // even when the event stream is held back (US-141).
+      if (this.lobby?.model.waiting) this.scheduleLobbyRefresh();
     } catch (error) {
       if (request !== this.requestId) return;
       if (this.retry(error, () => this.loadOnline({ fresh: true }))) return;
       notices.set(this.exitPath, t("That table is no longer available."));
       navigate(this.exitPath, { replace: true });
     }
+  }
+
+  // Reads a waiting table again; the screen is redrawn only when the table has changed, so the countdown keeps its pace.
+  private scheduleLobbyRefresh(): void {
+    window.clearTimeout(this.lobbyTimer);
+    this.lobbyTimer = window.setTimeout(async () => {
+      if (!this.shown()) return;
+      try {
+        const snapshot = await api.table(this.id);
+        if (snapshot.version !== this.renderedVersion) return void this.loadOnline({ fresh: true });
+      } catch {
+        // A failed read is tried again at the next beat.
+      }
+      this.scheduleLobbyRefresh();
+    }, LOBBY_REFRESH_MS);
   }
 
   // The connection came back, or the app came back to the front on a phone: the table is read again at once (US-141).
@@ -1951,7 +1974,8 @@ export class TableGame {
     if (this.lobby) this.lobby.message = "";
     try {
       await api.act(this.id, action);
-      await this.loadOnline();
+      // Read the table itself: the cached snapshot may predate the others' last change while the stream is held back.
+      await this.loadOnline({ fresh: true });
     } catch (error) {
       const failure = error as ApiError;
       if (failure.status || failure.network) await this.loadOnline({ fresh: true });

@@ -315,6 +315,18 @@ test("the lobby's countdown ticks for a public table that is filling with bots",
   assert.match(game.lobby!.countdown, / 25 s/);
 });
 
+test("a waiting table is read again without the event stream, and the owner\'s own action reads the table itself", async () => {
+  const snapshot = read("lobby_waiting");
+  client.currentSnapshot.mockResolvedValue(snapshot);
+  client.api.table.mockResolvedValue({ ...snapshot, version: snapshot.version + 1 });
+  const game = open(`/online/private/table/${ID}`, "online");
+  await game.loadOnline();
+  await vi.advanceTimersByTimeAsync(4100);
+  assert.ok(client.api.table.mock.calls.length >= 1, "the waiting table is read after 4 s");
+  await game.onlineAction({ type: "ready", ready: true });
+  assert.ok(client.api.table.mock.calls.length >= 2, "the action reads the table itself, not the cached snapshot");
+});
+
 test("an older snapshot than the one drawn is ignored", async () => {
   const snapshot = read("lobby_waiting");
   client.currentSnapshot.mockResolvedValueOnce(snapshot).mockResolvedValueOnce({ ...snapshot, version: 1, table: { ...snapshot.table, seats: [] } });
