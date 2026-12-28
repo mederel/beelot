@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In the phone's dark theme the window behind the system bars is the site's dark colour. Android 15 and later draw the
+         app behind a transparent navigation bar, so this colour shows at the bottom where the page does not reach. -->
+    <style name="Theme.Beelot" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/system_bars</item>
+        <item name="android:statusBarColor">@color/system_bars</item>
+        <item name="android:navigationBarColor">@color/system_bars</item>
+    </style>
+</resources>
