@@ -64,8 +64,14 @@ jobs:
             "system-images;${{ matrix.image }};google_apis_playstore;x86_64"
       - name: Create the device
         run: |
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test \
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          mkdir -p "$HOME/.android/avd"
+          echo no | "$AVDMANAGER" create avd -n test \
             -k "system-images;${{ matrix.image }};google_apis_playstore;x86_64" -d pixel_7 --force
+          echo "avdmanager exit status $?"
+          "$AVDMANAGER" list avd
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx test || { echo "the device test was not created"; exit 1; }
       - name: Start the emulator and wait for it
         run: |
           setsid nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
