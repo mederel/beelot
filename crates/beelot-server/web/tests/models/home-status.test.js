@@ -62,6 +62,10 @@ test("scores follow the viewer's team", () => {
   assert.equal(card.theirs, 120);
 });
 
+test("a daily deal is one round, never a match to resume on home, even before its match is complete", () => {
+  assert.equal(resumeCard(solo({ table: { kind: "LOCAL", passAndPlay: false, daily: true, variantLabel: "Classic Belote" } })), null);
+});
+
 test("nothing to resume for a complete match, an online table, pass and play or no table", () => {
   assert.equal(resumeCard(solo({ match: { complete: true } })), null);
   assert.equal(resumeCard(solo({ table: { kind: "PRIVATE" } })), null);
