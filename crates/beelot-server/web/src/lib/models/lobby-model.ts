@@ -16,6 +16,8 @@ export interface LobbySeat {
   ready: boolean;
   connection: "bot" | "disconnected" | "connected" | null;
   canSit: boolean;
+  /** Whether sitting goes through the invitation code, as a spectator's does, rather than a seat action. */
+  viaCode: boolean;
   /** The avatar the player chose (US-235), or null for the initial. */
   avatar: string | null;
 }
@@ -65,7 +67,9 @@ export function lobbyModel(
       type: seat ? seat.type : null,
       ready: Boolean(seat?.ready),
       connection: seat ? connectionOf(seat) : null,
-      canSit: !seat && waiting && !isPublic && Boolean(you),
+      // A player sits by a seat action. A spectator (no seat of their own) joins with the invitation code of a private table.
+      canSit: !seat && waiting && !isPublic && (Boolean(you) || Boolean(table.invitationCode)),
+      viaCode: !seat && !you,
       avatar: seat?.avatar ?? null
     };
   });

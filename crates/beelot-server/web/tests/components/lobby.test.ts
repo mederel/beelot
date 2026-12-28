@@ -119,11 +119,11 @@ test("a free seat on the felt says Sit here and sends its position", async () =>
   );
 });
 
-test("someone who is not seated sees the seats and no Sit here", async () => {
+test("someone who is not seated sees the seats and Sit here on the free ones", async () => {
   const watcher = structuredClone(snapshot);
   for (const seat of watcher.table.seats) seat.you = false;
   table.mockImplementationOnce(async () => structuredClone(watcher));
   const target = await lobby();
   assert.equal(target.querySelectorAll(".felt .lobby-slot").length, 4);
-  assert.equal(target.querySelectorAll(".felt button.sit").length, 0);
+  assert.equal(target.querySelectorAll(".felt button.sit").length, 4 - watcher.table.seats.length);
 });
