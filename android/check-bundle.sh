@@ -5,7 +5,9 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 aab=${1:-$here/app/build/outputs/bundle/release/app-release.aab}
 mapping=BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
-if ! unzip -Z1 "$aab" | grep -qx "$mapping"; then
+# The listing is read whole first: grep -q ending the pipe early makes unzip fail under pipefail.
+entries=$(unzip -Z1 "$aab")
+if ! grep -qx "$mapping" <<<"$entries"; then
   echo "$aab has no deobfuscation file ($mapping): is R8 (isMinifyEnabled) on for the release build?" >&2
   exit 1
 fi
