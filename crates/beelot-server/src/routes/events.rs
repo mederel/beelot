@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use axum::Router;
 use axum::extract::{Path, Query, State};
-use axum::http::HeaderMap;
+use axum::http::{HeaderMap, HeaderValue, header};
 use axum::response::sse::{Event, KeepAlive, Sse};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
@@ -25,6 +25,20 @@ use crate::tables::stream as table_stream;
 use crate::tables::{Actor, TableHandle, TableKind};
 
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
+
+/// The stream's answer, marked for proxies that would otherwise hold it back. nginx buffers a proxied response by default,
+/// and a buffered stream reaches the client in bursts, seconds late: the table's moves came 15 seconds after they were made.
+/// `X-Accel-Buffering: no` turns that off for nginx, and `no-cache` keeps every cache from storing the stream.
+fn unbuffered(response: Response) -> Response {
+    let (mut parts, body) = response.into_parts();
+    parts
+        .headers
+        .insert("x-accel-buffering", HeaderValue::from_static("no"));
+    parts
+        .headers
+        .insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    Response::from_parts(parts, body)
+}
 
 pub fn routes() -> Router<AppState> {
     Router::new().route("/api/tables/{id}/events", get(events))
@@ -127,9 +141,9 @@ async fn events(
     };
     let presence = match start {
         Start::Refused(refusal) => {
-            return Ok(
+            return Ok(unbuffered(
                 Sse::new(stream::once(async { Ok::<_, Infallible>(refusal) })).into_response(),
-            );
+            ));
         }
         Start::Open(presence) => Arc::new(presence),
     };
@@ -162,7 +176,9 @@ async fn events(
             .collect();
         stream::iter(sent.into_iter().map(Ok::<_, Infallible>))
     });
-    Ok(Sse::new(snapshots.take_until(closed.cancelled_owned()))
-        .keep_alive(KeepAlive::new().interval(KEEP_ALIVE))
-        .into_response())
+    Ok(unbuffered(
+        Sse::new(snapshots.take_until(closed.cancelled_owned()))
+            .keep_alive(KeepAlive::new().interval(KEEP_ALIVE))
+            .into_response(),
+    ))
 }
