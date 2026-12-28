@@ -8,7 +8,7 @@ export const MUSIC_VOLUME_KEY = KEYS.musicVolume;
 export const MUSIC_THEMES = ["comic", "classic-green", "midnight", "sunset", "forest", "ruby", "gilded"];
 export const MUSIC_VOLUMES = { low: 0.12, medium: 0.25, high: 0.45 } as const;
 export type MusicVolume = keyof typeof MUSIC_VOLUMES;
-const MUSIC_DEFAULT_VOLUME: MusicVolume = "medium";
+const MUSIC_DEFAULT_VOLUME: MusicVolume = "low";
 const MUSIC_FADE_MS = 400;
 
 export function musicTrack(theme: string): string {
