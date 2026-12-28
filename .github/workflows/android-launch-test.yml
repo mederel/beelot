@@ -57,7 +57,8 @@ jobs:
           SDK="$ANDROID_HOME"
           yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           # The image names this runner can install, kept in the log: an API level with no matching image fails below.
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep "system-images" | grep "x86_64" | sed 's/^ *//' | tee "$RUNNER_TEMP/images.txt" | head -80
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep "system-images" | grep "x86_64" | sed 's/^ *//' > "$RUNNER_TEMP/images.txt"
+          grep -E "android-3[5-9]" "$RUNNER_TEMP/images.txt"
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" \
             "system-images;android-${{ matrix.api }};google_apis_playstore;x86_64"
       - name: Create the device
