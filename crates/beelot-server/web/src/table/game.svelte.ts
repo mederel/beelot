@@ -69,7 +69,7 @@ import { passHelp, tableStatus, type StatusInput } from "$lib/models/table-statu
 import { saveBlob } from "$lib/models/download";
 import { makeToaster, type ToastKind } from "$lib/models/toast";
 import { notifyTurn } from "$lib/notifications";
-import { account, loadAccount } from "$lib/stores/account.svelte";
+import { account, defaultPlayerName, loadAccount } from "$lib/stores/account.svelte";
 import { goalOutcome } from "$lib/stores/goals.svelte";
 import { live } from "$lib/stores/live.svelte";
 import { notices } from "$lib/stores/notices.svelte";
@@ -1956,6 +1956,21 @@ export class TableGame {
       const failure = error as ApiError;
       if (failure.status || failure.network) await this.loadOnline({ fresh: true });
       this.lobbyMessage(failure.message);
+    }
+  }
+
+  // A spectator takes a free seat of a waiting private table with its invitation code (the seat action is for players only).
+  async joinAsPlayer(): Promise<void> {
+    const code = this.lobby?.table.invitationCode;
+    if (!code) return;
+    this.lobbyMessage("");
+    try {
+      const access = await api.join(code, defaultPlayerName());
+      setPrivateSession(access);
+      closeTableStream();
+      await this.loadOnline({ fresh: true });
+    } catch (error) {
+      this.lobbyMessage((error as Error).message);
     }
   }
 

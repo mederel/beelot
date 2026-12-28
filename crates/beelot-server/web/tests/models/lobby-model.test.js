@@ -37,10 +37,29 @@ test("guest has no owner controls but can get ready", () => {
   assert.deepEqual(m.ready, { shown: true, on: false });
 });
 
-test("spectator has no ready button and cannot sit", () => {
+test("spectator has no ready button", () => {
   const m = lobbyModel(table({ seats: [seat(0), seat(1)] }));
   assert.equal(m.ready.shown, false);
-  assert.ok(m.seats.every((s) => !s.canSit));
+});
+
+test("spectator of a waiting private table can take a free seat with its code", () => {
+  const m = lobbyModel(table({ seats: [seat(0), seat(1)] }));
+  assert.deepEqual(
+    m.seats.map((s) => [s.empty, s.canSit, s.viaCode]),
+    [
+      [false, false, false],
+      [false, false, false],
+      [true, true, true],
+      [true, true, true]
+    ]
+  );
+});
+
+test("spectator cannot sit at a public table or without the invitation code", () => {
+  const publicTable = lobbyModel(table({ publicTable: true, seats: [seat(0), seat(1)] }));
+  assert.ok(publicTable.seats.every((s) => !s.canSit));
+  const noCode = lobbyModel(table({ invitationCode: null, seats: [seat(0), seat(1)] }));
+  assert.ok(noCode.seats.every((s) => !s.canSit));
 });
 
 test("start needs four ready players", () => {

@@ -19,7 +19,7 @@
     {#if !seat.canSit}<span class="placeholder" aria-hidden="true">?</span>{/if}
     <strong>{t("Empty seat")}</strong>
     {#if seat.canSit}
-      <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => game.onlineAction({ type: "seat", position: seat.position })}>{t("Sit here")}</button>
+      <button class="sit" type="button" aria-label={seat.team === null ? t("Sit here, seat {0}", seat.position + 1) : t("Sit here, {0} seat", t(seat.team))} onclick={() => (seat.viaCode ? game.joinAsPlayer() : game.onlineAction({ type: "seat", position: seat.position }))}>{t("Sit here")}</button>
     {/if}
   {:else}
     <Avatar name={seat.name} avatar={seat.avatar ?? (seat.you ? settings.avatar : null)} team={side} size="2.4rem" expression={seat.ready ? "pleased" : "neutral"} />
