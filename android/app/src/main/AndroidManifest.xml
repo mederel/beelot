@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
+        android:name="${applicationClass}"
         android:allowBackup="false"
         android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:icon="@mipmap/ic_launcher"
@@ -61,5 +62,10 @@
                 android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
                 android:value="${launchUrl}" />
         </activity>
+        <!-- Used only by the diagnostic build (-PbeeloDiagnostic=true): it shows the crash that DiagnosticApplication recorded. -->
+        <activity
+            android:name=".DiagnosticActivity"
+            android:exported="false"
+            android:process=":diag" />
     </application>
 </manifest>

@@ -4,6 +4,9 @@ plugins {
 
 val beeloHost = providers.gradleProperty("beeloHost").get()
 val beeloApplicationId = providers.gradleProperty("beeloApplicationId").get()
+// The diagnostic build (-PbeeloDiagnostic=true): the same release build under its own package, which records a crash and
+// shows it on screen (DiagnosticApplication). It is not for publishing.
+val diagnostic = providers.gradleProperty("beeloDiagnostic").getOrElse("false") == "true"
 
 android {
     namespace = "fr.beelot.app"
@@ -15,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = beeloApplicationId
+        applicationId = if (diagnostic) "$beeloApplicationId.diag" else beeloApplicationId
         // Android 8.0 (API 26) or later, as the Android page of the docs says.
         minSdk = 26
         // Google Play requires API 36 of new releases; android/check-target-sdk.sh checks it in CI.
@@ -24,6 +27,7 @@ android {
         versionCode = providers.gradleProperty("beeloVersionCode").map(String::toInt).getOrElse(1)
         versionName = providers.gradleProperty("beeloVersionName").getOrElse("0.0.0-dev")
         manifestPlaceholders["hostName"] = beeloHost
+        manifestPlaceholders["applicationClass"] = if (diagnostic) "fr.beelot.app.DiagnosticApplication" else "android.app.Application"
         manifestPlaceholders["launchUrl"] = "https://$beeloHost/"
         // Links the app to the website for the browser and for passkeys; the site links back with its assetlinks.json.
         val statements = """[{"relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"], "target": {"namespace": "web", "site": "https://$beeloHost"}}]"""
