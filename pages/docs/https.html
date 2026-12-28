@@ -111,6 +111,11 @@ the certificate to be issued. Any other proxy (nginx, Traefik) works the same
 way: terminate TLS, forward to the server and add the client's address to
 <code>X-Forwarded-For</code> (nginx: <code>proxy_set_header X-Forwarded-For $remote_addr;</code> or
 <code>$proxy_add_x_forwarded_for</code>; both work because only the last entry is used).</p>
+<p>The table's live updates arrive as a stream of events. The server marks that stream
+<code>X-Accel-Buffering: no</code>, which nginx obeys, so the proxy must not hold it back. Keep
+that header through any proxy, and do not set <code>proxy_buffering on</code> for the
+stream's path: buffered, the moves reach the other players about 15 seconds late.
+Caddy streams responses without buffering by default.</p>
 </li>
 </ol>
 <p>Passkeys require HTTPS (browsers make an exception for <code>http://localhost</code>), so

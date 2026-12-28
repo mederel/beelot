@@ -297,3 +297,26 @@ async fn nobody_is_sent_the_cards_of_another_seat() {
         assert!(deals >= 1, "the deal reached the seat");
     }
 }
+
+/// A proxy in front of the server buffers a response by default, so a stream would reach the player seconds late: the
+/// stream says it must not be buffered, and it must not be cached.
+#[tokio::test]
+async fn the_stream_asks_proxies_not_to_buffer_it() {
+    let app = router(test_state());
+    let (owner, _) = private(&app, "CONTREE").await;
+    let uri = format!("/api/tables/{}/events?events=1", owner.table);
+    let response = app
+        .clone()
+        .oneshot(
+            Request::get(uri)
+                .header("authorization", format!("Bearer {}", owner.token))
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()["x-accel-buffering"], "no");
+    assert_eq!(response.headers()["cache-control"], "no-cache");
+    assert_eq!(response.headers()["content-type"], "text/event-stream");
+}
