@@ -13,9 +13,9 @@ echo "$aab carries its deobfuscation file ($mapping)"
 
 # The launcher of androidbrowserhelper enables or disables these activities by name. setComponentEnabledSetting throws
 # for an activity the manifest does not declare, so a bundle without one crashes at launch. The list matches the
-# androidbrowserhelper version in app/build.gradle.kts.
+# androidbrowserhelper version in app/build.gradle.kts. The launcher is the Beelot subclass BrowserLauncherActivity.
 manifest=base/manifest/AndroidManifest.xml
-for activity in com.google.androidbrowserhelper.trusted.LauncherActivity \
+for activity in fr.beelot.app.BrowserLauncherActivity \
   com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity; do
   if ! unzip -p "$aab" "$manifest" | grep -aq "$activity"; then
     echo "$aab does not declare $activity, which the launcher enables or disables: the app would crash at launch" >&2
