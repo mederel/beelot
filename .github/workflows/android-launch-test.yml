@@ -17,7 +17,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [36, 37]
+        # The system images the SDK repository has (sdkmanager --list): Android 16 and Android 17 (API 37.2).
+        image: ["android-36", "android-37.2"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -60,11 +61,11 @@ jobs:
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep "system-images" | grep "x86_64" | sed 's/^ *//' > "$RUNNER_TEMP/images.txt"
           grep -E "android-3[5-9]" "$RUNNER_TEMP/images.txt"
           "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" \
-            "system-images;android-${{ matrix.api }};google_apis_playstore;x86_64"
+            "system-images;${{ matrix.image }};google_apis_playstore;x86_64"
       - name: Create the device
         run: |
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n test \
-            -k "system-images;android-${{ matrix.api }};google_apis_playstore;x86_64" -d pixel_7 --force
+            -k "system-images;${{ matrix.image }};google_apis_playstore;x86_64" -d pixel_7 --force
       - name: Start the emulator and wait for it
         run: |
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
@@ -119,6 +120,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: launch-evidence-api${{ matrix.api }}
+          name: launch-evidence-${{ matrix.image }}
           path: ${{ runner.temp }}/evidence
           retention-days: 7
