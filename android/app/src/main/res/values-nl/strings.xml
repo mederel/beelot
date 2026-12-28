@@ -5,4 +5,12 @@
     <!-- The launcher of androidbrowserhelper shows this toast when the browser is too old; without it the lookup
          returns 0 and the toast throws at launch (the library looks the string up by name). -->
     <string name="update_chrome_toast">Werk je browser bij om Beelot op volledig scherm te spelen.</string>
+    <string name="browser_choice_intro">Beelot opent in de browser die je hier kiest. Automatisch gebruikt Chrome als die is geïnstalleerd, anders je standaardbrowser. Een browser die Beelot niet op volledig scherm kan tonen, toont een adresbalk en vraagt om zijn eigen inlog.</string>
+    <string name="browser_choice_automatic">Automatisch (Chrome als die is geïnstalleerd, anders je standaardbrowser)</string>
+    <string name="browser_choice_full_screen">Volledig scherm, met de inlog van Beelot</string>
+    <string name="browser_choice_address_bar">Toont een adresbalk en vraagt om zijn eigen inlog</string>
+    <string name="browser_choice_save">Opslaan</string>
+    <string name="browser_choice_saved">Opgeslagen. Beelot opent vanaf nu in deze browser.</string>
+    <string name="browser_choice_shortcut_short">Browser</string>
+    <string name="browser_choice_shortcut_long">Kies de browser voor Beelot</string>
 </resources>
