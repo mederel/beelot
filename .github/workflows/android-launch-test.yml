@@ -70,14 +70,16 @@ jobs:
         run: |
           nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          if ! timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device; then
+            echo "no device appeared"; "$ANDROID_HOME/emulator/emulator" -accel-check || true; tail -80 "$RUNNER_TEMP/emulator.log"; exit 1
+          fi
           for i in $(seq 1 120); do
             if [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
               echo "booted after $i checks"; exit 0
             fi
             sleep 5
           done
-          echo "the emulator did not boot"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1
+          echo "the emulator did not boot"; tail -80 "$RUNNER_TEMP/emulator.log"; exit 1
       - name: Record the Android version and the browsers
         run: |
           ADB="$ANDROID_HOME/platform-tools/adb"
