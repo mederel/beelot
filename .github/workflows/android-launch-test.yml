@@ -70,8 +70,12 @@ jobs:
             -k "system-images;${{ matrix.image }};google_apis_playstore;x86_64" -d pixel_7 --force
           echo "avdmanager exit status $?"
           "$AVDMANAGER" list avd
-          "$ANDROID_HOME/emulator/emulator" -list-avds
-          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx test || { echo "the device test was not created"; exit 1; }
+          # avdmanager keeps the device where the SDK's user config is (ANDROID_USER_HOME), not in ~/.android/avd.
+          AVD_HOME="${ANDROID_USER_HOME:-$HOME/.config/.android}/avd"
+          echo "ANDROID_AVD_HOME=$AVD_HOME" >> "$GITHUB_ENV"
+          ls "$AVD_HOME"
+          ANDROID_AVD_HOME="$AVD_HOME" "$ANDROID_HOME/emulator/emulator" -list-avds
+          ANDROID_AVD_HOME="$AVD_HOME" "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx test || { echo "the device test was not created"; exit 1; }
       - name: Start the emulator and wait for it
         run: |
           setsid nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
