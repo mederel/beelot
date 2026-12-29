@@ -119,7 +119,7 @@ jobs:
           echo "pid=$PID"
           "$ADB" logcat -d > "$RUNNER_TEMP/release-logcat.txt"
           grep -n "FATAL\|AndroidRuntime\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/release-logcat.txt" | head -60 || true
-          test -n "$PID"
+          grep -q "Displayed fr.beelot/" "$RUNNER_TEMP/release-logcat.txt" && ! grep -q "Process: fr.beelot," "$RUNNER_TEMP/release-logcat.txt"
       - name: Pick a browser in the browser choice, save it, and launch again
         id: choice
         if: steps.release.outcome == 'success'
@@ -164,7 +164,7 @@ jobs:
           "$ADB" logcat -d > "$RUNNER_TEMP/choice-logcat.txt"
           grep -n "FATAL\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/choice-logcat.txt" | head -30 || true
           "$ADB" exec-out screencap -p > "$RUNNER_TEMP/choice-after.png" || true
-          test -n "$PID"
+          grep -q "Displayed fr.beelot/" "$RUNNER_TEMP/choice-logcat.txt" && ! grep -q "Process: fr.beelot," "$RUNNER_TEMP/choice-logcat.txt"
       - name: Launch the diagnostic build
         if: always()
         continue-on-error: true
