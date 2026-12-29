@@ -1,0 +1,142 @@
+name: android-launch-test
+
+# Runs the release build (as shipped) and the diagnostic build on an Android emulator, and records whether the app is alive
+# after launch, with logcat and a screenshot. Not for publishing. Runs on the branch only.
+on:
+  push:
+    branches: [claude/control-v1043]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # The system images the SDK repository has (sdkmanager --list): Android 16 and Android 17 (API 37.2).
+        image: ["android-36", "android-37.2"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle.kts
+      - name: Make a throwaway signing key
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/diag.jks" -storepass diag-test -keypass diag-test \
+            -alias diag -keyalg RSA -keysize 2048 -validity 2 -dname "CN=beelot launch test"
+      - name: Build the release APK as shipped (shrunk)
+        env:
+          BEELOT_UPLOAD_KEYSTORE: ${{ runner.temp }}/diag.jks
+          BEELOT_UPLOAD_KEYSTORE_PASSWORD: diag-test
+          BEELOT_UPLOAD_KEY_ALIAS: diag
+          BEELOT_UPLOAD_KEY_PASSWORD: diag-test
+        run: |
+          android/build.sh assembleRelease -PbeeloVersionName=0.0.0-launch -PbeeloVersionCode=1
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/release.apk"
+      - name: Build the diagnostic APK (shrunk)
+        continue-on-error: true
+        env:
+          BEELOT_UPLOAD_KEYSTORE: ${{ runner.temp }}/diag.jks
+          BEELOT_UPLOAD_KEYSTORE_PASSWORD: diag-test
+          BEELOT_UPLOAD_KEY_ALIAS: diag
+          BEELOT_UPLOAD_KEY_PASSWORD: diag-test
+        run: |
+          android/build.sh assembleRelease -PbeeloDiagnostic=true -PbeeloVersionName=0.0.0-diag -PbeeloVersionCode=1
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/diagnostic.apk"
+      - name: Allow KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install the emulator and the system image
+        run: |
+          SDK="$ANDROID_HOME"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          # The image names this runner can install, kept in the log: an API level with no matching image fails below.
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --list 2>/dev/null | grep "system-images" | grep "x86_64" | sed 's/^ *//' > "$RUNNER_TEMP/images.txt"
+          grep -E "android-3[5-9]" "$RUNNER_TEMP/images.txt"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "emulator" \
+            "system-images;${{ matrix.image }};google_apis_playstore;x86_64"
+      - name: Create the device
+        run: |
+          AVDMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          mkdir -p "$HOME/.android/avd"
+          echo no | "$AVDMANAGER" create avd -n test \
+            -k "system-images;${{ matrix.image }};google_apis_playstore;x86_64" -d pixel_7 --force
+          echo "avdmanager exit status $?"
+          "$AVDMANAGER" list avd
+          # avdmanager keeps the device where the SDK's user config is (ANDROID_USER_HOME), not in ~/.android/avd.
+          AVD_HOME="${ANDROID_USER_HOME:-$HOME/.config/.android}/avd"
+          echo "ANDROID_AVD_HOME=$AVD_HOME" >> "$GITHUB_ENV"
+          ls "$AVD_HOME"
+          ANDROID_AVD_HOME="$AVD_HOME" "$ANDROID_HOME/emulator/emulator" -list-avds
+          ANDROID_AVD_HOME="$AVD_HOME" "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx test || { echo "the device test was not created"; exit 1; }
+      - name: Start the emulator and wait for it
+        run: |
+          setsid nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -memory 4096 < /dev/null > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          sleep 20
+          echo "emulator processes:"; pgrep -af "emulator|qemu" || echo "no emulator process is running"
+          echo "emulator log so far:"; head -30 "$RUNNER_TEMP/emulator.log" || true
+          if ! timeout 420 "$ANDROID_HOME/platform-tools/adb" wait-for-device; then
+            echo "no device appeared"; "$ANDROID_HOME/emulator/emulator" -accel-check || true; tail -80 "$RUNNER_TEMP/emulator.log"; exit 1
+          fi
+          for i in $(seq 1 120); do
+            if [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              echo "booted after $i checks"; exit 0
+            fi
+            sleep 5
+          done
+          echo "the emulator did not boot"; tail -80 "$RUNNER_TEMP/emulator.log"; exit 1
+      - name: Record the Android version and the browsers
+        run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" shell getprop ro.build.version.release
+          "$ADB" shell getprop ro.build.version.sdk
+          "$ADB" shell pm list packages | grep -i "chrome\|firefox" || echo "no browser package found"
+      - name: Launch the release build as shipped
+        id: release
+        run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" install -r "$RUNNER_TEMP/release.apk"
+          "$ADB" logcat -c
+          "$ADB" shell monkey -p fr.beelot -c android.intent.category.LAUNCHER 1
+          sleep 30
+          "$ADB" exec-out screencap -p > "$RUNNER_TEMP/release.png" || true
+          PID=$("$ADB" shell pidof fr.beelot | tr -d '\r')
+          echo "pid=$PID"
+          "$ADB" logcat -d > "$RUNNER_TEMP/release-logcat.txt"
+          grep -n "FATAL\|AndroidRuntime\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/release-logcat.txt" | head -60 || true
+          test -n "$PID"
+      - name: Launch the diagnostic build
+        if: always()
+        continue-on-error: true
+        run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" install -r "$RUNNER_TEMP/diagnostic.apk"
+          "$ADB" logcat -c
+          "$ADB" shell monkey -p fr.beelot.diag -c android.intent.category.LAUNCHER 1
+          sleep 30
+          "$ADB" exec-out screencap -p > "$RUNNER_TEMP/diagnostic.png" || true
+          echo "diagnostic pid=$("$ADB" shell pidof fr.beelot.diag | tr -d '\r')"
+          "$ADB" logcat -d > "$RUNNER_TEMP/diagnostic-logcat.txt"
+          grep -n "FATAL\|AndroidRuntime\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/diagnostic-logcat.txt" | head -60 || true
+      - name: Keep the evidence
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/evidence"
+          cp "$RUNNER_TEMP"/*.png "$RUNNER_TEMP"/*-logcat.txt "$RUNNER_TEMP/emulator.log" "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/images.txt" "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/release.apk" "$RUNNER_TEMP/diagnostic.apk" "$RUNNER_TEMP/evidence/" 2>/dev/null || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: launch-evidence-${{ matrix.image }}
+          path: ${{ runner.temp }}/evidence
+          retention-days: 7
