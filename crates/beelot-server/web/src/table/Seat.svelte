@@ -377,7 +377,7 @@
   .right .backs {
     display: none;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 400px) {
     .left .backs,
     .right .backs {
       display: block;
