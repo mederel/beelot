@@ -50,6 +50,12 @@ jobs:
         run: |
           android/build.sh assembleRelease -PbeeloDiagnostic=true -PbeeloVersionName=0.0.0-diag -PbeeloVersionCode=1
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/diagnostic.apk"
+      - name: Check the release APK declares and contains the launcher classes
+        run: |
+          unzip -p "$RUNNER_TEMP/release.apk" 'classes*.dex' > "$RUNNER_TEMP/release-dex.bin"
+          grep -aq 'Lfr/beelot/app/BrowserLauncherActivity;' "$RUNNER_TEMP/release-dex.bin" || { echo "BrowserLauncherActivity is missing from the dex"; exit 1; }
+          grep -aq 'Lfr/beelot/app/BrowserChoiceActivity;' "$RUNNER_TEMP/release-dex.bin" || { echo "BrowserChoiceActivity is missing from the dex"; exit 1; }
+          unzip -p "$RUNNER_TEMP/release.apk" AndroidManifest.xml | grep -aq 'BrowserLauncherActivity' || true
       - name: Allow KVM for the emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -113,6 +119,51 @@ jobs:
           echo "pid=$PID"
           "$ADB" logcat -d > "$RUNNER_TEMP/release-logcat.txt"
           grep -n "FATAL\|AndroidRuntime\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/release-logcat.txt" | head -60 || true
+          test -n "$PID"
+      - name: Pick a browser in the browser choice, save it, and launch again
+        id: choice
+        if: steps.release.outcome == 'success'
+        run: |
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" shell am start -n fr.beelot/fr.beelot.app.BrowserChoiceActivity
+          sleep 6
+          "$ADB" shell uiautomator dump /sdcard/choice.xml
+          "$ADB" pull /sdcard/choice.xml "$RUNNER_TEMP/choice.xml"
+          "$ADB" exec-out screencap -p > "$RUNNER_TEMP/choice-before.png" || true
+          python3 - "$RUNNER_TEMP/choice.xml" "$ADB" <<'PY'
+          import re, subprocess, sys
+          import xml.etree.ElementTree as ET
+          path, adb = sys.argv[1], sys.argv[2]
+          nodes = list(ET.parse(path).getroot().iter('node'))
+          texts = [n.get('text', '') for n in nodes]
+          if not any('Automatic' in t for t in texts):
+              sys.exit('the browser choice screen did not show: ' + repr(texts[:20]))
+          def center(n):
+              x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
+              return (x1 + x2) // 2, (y1 + y2) // 2
+          def tap(n):
+              x, y = center(n)
+              subprocess.run([adb, 'shell', 'input', 'tap', str(x), str(y)], check=True)
+          chrome = [n for n in nodes if n.get('text', '').startswith('Chrome')]
+          if chrome:
+              tap(chrome[0])
+              print('picked', chrome[0].get('text').splitlines()[0])
+          save = [n for n in nodes if n.get('text') == 'Save']
+          if not save:
+              sys.exit('no Save button on the choice screen')
+          tap(save[0])
+          print('saved the choice')
+          PY
+          sleep 4
+          "$ADB" shell dumpsys activity activities | grep -c BrowserChoiceActivity || true
+          "$ADB" logcat -c
+          "$ADB" shell monkey -p fr.beelot -c android.intent.category.LAUNCHER 1
+          sleep 30
+          PID=$("$ADB" shell pidof fr.beelot | tr -d '\r')
+          echo "pid after saving the choice=$PID"
+          "$ADB" logcat -d > "$RUNNER_TEMP/choice-logcat.txt"
+          grep -n "FATAL\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/choice-logcat.txt" | head -30 || true
+          "$ADB" exec-out screencap -p > "$RUNNER_TEMP/choice-after.png" || true
           test -n "$PID"
       - name: Launch the diagnostic build
         if: always()
