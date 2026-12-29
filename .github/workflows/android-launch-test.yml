@@ -113,7 +113,7 @@ jobs:
           echo "pid=$PID"
           "$ADB" logcat -d > "$RUNNER_TEMP/release-logcat.txt"
           grep -n "FATAL\|AndroidRuntime\|ClassNotFound\|Process: fr.beelot" "$RUNNER_TEMP/release-logcat.txt" | head -60 || true
-          test -n "$PID"
+          grep -q "Displayed fr.beelot/" "$RUNNER_TEMP/release-logcat.txt" && ! grep -q "Process: fr.beelot," "$RUNNER_TEMP/release-logcat.txt"
       - name: Launch the diagnostic build
         if: always()
         continue-on-error: true
