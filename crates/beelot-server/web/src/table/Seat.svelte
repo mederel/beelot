@@ -7,6 +7,7 @@
   import { callKind } from "$lib/models/contract-badge";
   import { settings } from "$lib/stores/settings.svelte";
   import Avatar from "$lib/avatars/Avatar.svelte";
+  import CardBack from "$lib/cards/CardBack.svelte";
   import SuitText from "$lib/ui/SuitText.svelte";
   import type { Placement, SeatView, TableGame } from "./game.svelte";
 
@@ -90,7 +91,7 @@
   {/if}
   {#if !self && seat.cardCount > 0 && game.stage !== "lobby"}
     <span class="backs" aria-hidden="true">
-      {#each Array.from({ length: Math.min(seat.cardCount, 8) }) as _, index (index)}<i style:--n={index} style:--total={Math.min(seat.cardCount, 8)}></i>{/each}
+      {#each Array.from({ length: Math.min(seat.cardCount, 8) }) as _, index (index)}<i style:--n={index} style:--total={Math.min(seat.cardCount, 8)}><CardBack /></i>{/each}
     </span>
   {/if}
 </div>
@@ -354,21 +355,19 @@
     scale: 0.9;
   }
   .backs {
+    --cw: 1.3rem;
     position: relative;
     display: block;
-    width: 3.6rem;
-    height: 1.6rem;
+    width: 4rem;
+    height: 2rem;
     margin-top: 0.1rem;
   }
+  /* Each card's back is the table's own drawing (CardBack): the honeycomb and the bee. */
   .backs i {
     position: absolute;
     left: 50%;
     bottom: 0;
-    width: 1.05rem;
-    height: 1.45rem;
-    border-radius: 0.2rem;
-    background: linear-gradient(160deg, var(--back-a), var(--back-b));
-    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 2px 4px rgb(0 0 0 / 0.4);
+    width: var(--cw);
     transform-origin: 50% 120%;
     translate: -50% 0;
     rotate: calc((var(--n) - (var(--total) - 1) / 2) * 9deg);
