@@ -5,4 +5,12 @@
     <!-- The launcher of androidbrowserhelper shows this toast when the browser is too old; without it the lookup
          returns 0 and the toast throws at launch (the library looks the string up by name). -->
     <string name="update_chrome_toast">Mettez à jour votre navigateur pour jouer à Beelot en plein écran.</string>
+    <string name="browser_choice_intro">Beelot s’ouvre dans le navigateur choisi ici. Automatique utilise Chrome s’il est installé, sinon votre navigateur par défaut. Un navigateur qui ne peut pas afficher Beelot en plein écran affiche une barre d’adresse et demande sa propre connexion.</string>
+    <string name="browser_choice_automatic">Automatique (Chrome s’il est installé, sinon votre navigateur par défaut)</string>
+    <string name="browser_choice_full_screen">Plein écran, avec la connexion de Beelot</string>
+    <string name="browser_choice_address_bar">Affiche une barre d’adresse et demande sa propre connexion</string>
+    <string name="browser_choice_save">Enregistrer</string>
+    <string name="browser_choice_saved">Enregistré. Beelot s’ouvrira dans ce navigateur désormais.</string>
+    <string name="browser_choice_shortcut_short">Navigateur</string>
+    <string name="browser_choice_shortcut_long">Choisir le navigateur de Beelot</string>
 </resources>

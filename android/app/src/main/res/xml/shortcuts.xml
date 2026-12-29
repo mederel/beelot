@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The long press on the app icon opens the browser choice (BrowserChoiceActivity). -->
+    <shortcut
+        android:shortcutId="browser_choice"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/browser_choice_shortcut_short"
+        android:shortcutLongLabel="@string/browser_choice_shortcut_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="fr.beelot"
+            android:targetClass="fr.beelot.app.BrowserChoiceActivity" />
+    </shortcut>
+</shortcuts>
