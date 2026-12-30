@@ -111,11 +111,12 @@
 
     <div class="actions">
       <Button bind:element={playButton} size="lg" block disabled={rematch.disabled} onclick={() => game.rematch()}><Repeat size={18} aria-hidden="true" />{rematch.label}</Button>
-      <Button variant="secondary" block href="/" onclick={() => game.dismissMatchEnd()}><Home size={16} aria-hidden="true" />{t("Back to Play")}</Button>
+      <!-- Back to the table the party was played at, not the home screen (the home screen is under More). -->
+      <Button variant="secondary" block onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
       <button class="more-toggle" type="button" aria-expanded={more} aria-controls="match-more" onclick={() => (more = !more)}>{t("More")} <ChevronDown size={16} aria-hidden="true" class={more ? "open" : ""} /></button>
       {#if more}
         <div class="more glass" id="match-more">
-          <Button variant="ghost" onclick={() => game.dismissMatchEnd()}><Eye size={16} aria-hidden="true" />{t("View table")}</Button>
+          <Button variant="ghost" href="/" onclick={() => game.dismissMatchEnd()}><Home size={16} aria-hidden="true" />{t("Back to home")}</Button>
           <Button variant="ghost" href={model.solo ? "/games" : "/online/private"} onclick={() => game.dismissMatchEnd()}><Settings2 size={16} aria-hidden="true" />{t("New game")}</Button>
           <Button variant="ghost" size="sm" data-debug-file title={t("Download the game as a file, to send to the developers")} disabled={game.debugFileBusy} onclick={() => game.downloadDebugFile()}><Download size={16} aria-hidden="true" />{game.debugFileBusy ? t("Preparing the file…") : t("Download game file")}</Button>
           <Button variant="ghost" onclick={() => (feedbackOpen = true)}>{t("Feedback")}</Button>
