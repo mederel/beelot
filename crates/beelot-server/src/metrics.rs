@@ -112,7 +112,7 @@ impl ReconnectionReport {
     /// The share of the matches begun that every human left to the bots, in percent; none before a match began.
     pub fn abandoned_percent(&self) -> Option<f64> {
         (self.matches_started > 0)
-            .then(|| self.matches_abandoned as f64 * 100.0 / self.matches_started as f64)
+            .then_some(self.matches_abandoned as f64 * 100.0 / self.matches_started as f64)
     }
 }
 

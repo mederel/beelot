@@ -1314,7 +1314,7 @@ async fn a_full_command_queue_is_refused_as_busy_and_recovers() {
     let mut queued = 0;
     let mut context = std::task::Context::from_waker(std::task::Waker::noop());
     let refusal = loop {
-        let mut ask = Box::pin(handle.ask(|_| ()));
+        let mut ask = std::pin::pin!(handle.ask(|_| ()));
         match ask.as_mut().poll(&mut context) {
             std::task::Poll::Pending => queued += 1,
             std::task::Poll::Ready(answer) => break answer,
