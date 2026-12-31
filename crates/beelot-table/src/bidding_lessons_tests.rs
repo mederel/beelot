@@ -77,7 +77,7 @@ fn find(name: &str, variant: Variant, wanted: impl Fn(&Rehearsal) -> bool) {
     let wanted = |r: &Rehearsal| !r.capot && wanted(r);
     for seed in 0..400 {
         for dealer in 0..4 {
-            if let Some(found) = rehearse(variant, dealer, seed).filter(&wanted) {
+            if let Some(found) = rehearse(variant, dealer, seed).filter(wanted) {
                 println!(
                     "{name}: dealer {dealer}, seed {seed}, calls {:?}, made {}, declarer {}",
                     found

@@ -215,6 +215,124 @@ static LESSONS: [Lesson; 6] = [
     },
 ];
 
+/// A lesson on bidding (US-244). The deal is the seeded deal of `variant`, so the same lesson always deals the same cards;
+/// the player (seat 0) is coached to make, at each of their turns, the call of the lesson's strategy (`calls` lists
+/// them, a test pins them); once the auction is over the bots play the round, the player's seat included.
+#[derive(Debug)]
+pub struct BiddingLesson {
+    pub id: &'static str,
+    pub variant: Variant,
+    pub dealer: usize,
+    pub seed: i64,
+    /// The calls the coach asks for, in order.
+    pub calls: &'static [AuctionDecision],
+    /// The reason the coach gives for the last of them: what the lesson teaches.
+    pub teaches: AuctionReason,
+    /// Whether the bots' round makes the contract.
+    pub contract_made: bool,
+}
+
+impl BiddingLesson {
+    /// The auction at its start.
+    pub fn bidding(&self) -> BiddingState {
+        BiddingState::dealt_from_with_rules(
+            self.variant,
+            self.dealer,
+            Box::new(SplitMix64::new(self.seed)),
+            None,
+            ClassicRules::default(),
+        )
+    }
+}
+
+/// The samples the bots of a bidding lesson solve per card: a fixed number and no time budget, so the lesson's round
+/// is the same on every machine.
+pub const BIDDING_SAMPLES: usize = 20;
+
+/// The bots of the bidding lessons: they call, and play the whole round, the same way every time.
+pub fn bidding_bot() -> &'static dyn BotStrategy {
+    static BOT: LazyLock<SamplingStrategy> = LazyLock::new(|| {
+        SamplingStrategy::with_settings(1, BIDDING_SAMPLES, None, 3).with_learned_bidding()
+    });
+    &*BOT
+}
+
+pub fn bidding_lessons() -> &'static [BiddingLesson] {
+    &BIDDING_LESSONS
+}
+
+pub fn bidding_lesson(id: &str) -> Option<&'static BiddingLesson> {
+    BIDDING_LESSONS.iter().find(|lesson| lesson.id == id)
+}
+
+static BIDDING_LESSONS: [BiddingLesson; 6] = [
+    BiddingLesson {
+        id: "take-the-card",
+        variant: Variant::Classic,
+        dealer: 2,
+        seed: 1,
+        calls: &[AuctionDecision::Trump {
+            suit: Suit::Diamonds,
+        }],
+        teaches: AuctionReason::Take,
+        contract_made: true,
+    },
+    BiddingLesson {
+        id: "pass-weak-hand",
+        variant: Variant::Classic,
+        dealer: 3,
+        seed: 1,
+        calls: &[AuctionDecision::Pass],
+        teaches: AuctionReason::PassWeak,
+        contract_made: true,
+    },
+    BiddingLesson {
+        id: "second-round",
+        variant: Variant::Classic,
+        dealer: 2,
+        seed: 9,
+        calls: &[
+            AuctionDecision::Pass,
+            AuctionDecision::Trump { suit: Suit::Spades },
+        ],
+        teaches: AuctionReason::Take,
+        contract_made: true,
+    },
+    BiddingLesson {
+        id: "how-high",
+        variant: Variant::Contree,
+        dealer: 3,
+        seed: 21,
+        calls: &[AuctionDecision::Bid {
+            value: 100,
+            trump: Trump::Clubs,
+        }],
+        teaches: AuctionReason::BidHandValue,
+        contract_made: true,
+    },
+    BiddingLesson {
+        id: "support-partner",
+        variant: Variant::Contree,
+        dealer: 0,
+        seed: 10,
+        calls: &[AuctionDecision::Bid {
+            value: 100,
+            trump: Trump::Spades,
+        }],
+        teaches: AuctionReason::SupportPartner,
+        contract_made: true,
+    },
+    BiddingLesson {
+        id: "coinche",
+        variant: Variant::Contree,
+        dealer: 0,
+        seed: 166,
+        calls: &[AuctionDecision::Coinche],
+        teaches: AuctionReason::Coinche,
+        contract_made: false,
+    },
+];
+
 #[cfg(test)]
 mod tests {
     use std::collections::HashSet;
@@ -338,121 +456,3 @@ mod tests {
         assert!(view.legal_cards.contains(&bot.choose_card(&view)));
     }
 }
-
-/// A lesson on bidding (US-244). The deal is the seeded deal of `variant`, so the same lesson always deals the same cards;
-/// the player (seat 0) is coached to make, at each of their turns, the call of the lesson's strategy (`calls` lists
-/// them, a test pins them); once the auction is over the bots play the round, the player's seat included.
-#[derive(Debug)]
-pub struct BiddingLesson {
-    pub id: &'static str,
-    pub variant: Variant,
-    pub dealer: usize,
-    pub seed: i64,
-    /// The calls the coach asks for, in order.
-    pub calls: &'static [AuctionDecision],
-    /// The reason the coach gives for the last of them: what the lesson teaches.
-    pub teaches: AuctionReason,
-    /// Whether the bots' round makes the contract.
-    pub contract_made: bool,
-}
-
-impl BiddingLesson {
-    /// The auction at its start.
-    pub fn bidding(&self) -> BiddingState {
-        BiddingState::dealt_from_with_rules(
-            self.variant,
-            self.dealer,
-            Box::new(SplitMix64::new(self.seed)),
-            None,
-            ClassicRules::default(),
-        )
-    }
-}
-
-/// The samples the bots of a bidding lesson solve per card: a fixed number and no time budget, so the lesson's round
-/// is the same on every machine.
-pub const BIDDING_SAMPLES: usize = 20;
-
-/// The bots of the bidding lessons: they call, and play the whole round, the same way every time.
-pub fn bidding_bot() -> &'static dyn BotStrategy {
-    static BOT: LazyLock<SamplingStrategy> = LazyLock::new(|| {
-        SamplingStrategy::with_settings(1, BIDDING_SAMPLES, None, 3).with_learned_bidding()
-    });
-    &*BOT
-}
-
-pub fn bidding_lessons() -> &'static [BiddingLesson] {
-    &BIDDING_LESSONS
-}
-
-pub fn bidding_lesson(id: &str) -> Option<&'static BiddingLesson> {
-    BIDDING_LESSONS.iter().find(|lesson| lesson.id == id)
-}
-
-static BIDDING_LESSONS: [BiddingLesson; 6] = [
-    BiddingLesson {
-        id: "take-the-card",
-        variant: Variant::Classic,
-        dealer: 2,
-        seed: 1,
-        calls: &[AuctionDecision::Trump {
-            suit: Suit::Diamonds,
-        }],
-        teaches: AuctionReason::Take,
-        contract_made: true,
-    },
-    BiddingLesson {
-        id: "pass-weak-hand",
-        variant: Variant::Classic,
-        dealer: 3,
-        seed: 1,
-        calls: &[AuctionDecision::Pass],
-        teaches: AuctionReason::PassWeak,
-        contract_made: true,
-    },
-    BiddingLesson {
-        id: "second-round",
-        variant: Variant::Classic,
-        dealer: 2,
-        seed: 9,
-        calls: &[
-            AuctionDecision::Pass,
-            AuctionDecision::Trump { suit: Suit::Spades },
-        ],
-        teaches: AuctionReason::Take,
-        contract_made: true,
-    },
-    BiddingLesson {
-        id: "how-high",
-        variant: Variant::Contree,
-        dealer: 3,
-        seed: 21,
-        calls: &[AuctionDecision::Bid {
-            value: 100,
-            trump: Trump::Clubs,
-        }],
-        teaches: AuctionReason::BidHandValue,
-        contract_made: true,
-    },
-    BiddingLesson {
-        id: "support-partner",
-        variant: Variant::Contree,
-        dealer: 0,
-        seed: 10,
-        calls: &[AuctionDecision::Bid {
-            value: 100,
-            trump: Trump::Spades,
-        }],
-        teaches: AuctionReason::SupportPartner,
-        contract_made: true,
-    },
-    BiddingLesson {
-        id: "coinche",
-        variant: Variant::Contree,
-        dealer: 0,
-        seed: 166,
-        calls: &[AuctionDecision::Coinche],
-        teaches: AuctionReason::Coinche,
-        contract_made: false,
-    },
-];

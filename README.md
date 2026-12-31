@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/mederel/beelot/actions/workflows/ci.yml/badge.svg)](https://github.com/mederel/beelot/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/mederel/beelot?sort=semver)](https://github.com/mederel/beelot/releases/latest)
-![Rust 1.100](https://img.shields.io/badge/Rust-1.100-orange?logo=rust)
+![Rust 1.100](https://img.shields.io/badge/Rust-1.101-orange?logo=rust)
 ![axum](https://img.shields.io/badge/axum-tokio-blue)
 ![French, English, German, Italian, Dutch, Croatian, Bulgarian, Armenian, Greek, Arabic](https://img.shields.io/badge/languages-FR%20%C2%B7%20EN%20%C2%B7%20DE%20%C2%B7%20IT%20%C2%B7%20NL%20%C2%B7%20HR%20%C2%B7%20BG%20%C2%B7%20HY%20%C2%B7%20EL%20%C2%B7%20AR-purple)
 
