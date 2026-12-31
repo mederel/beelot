@@ -87,7 +87,7 @@
   {#if model.showCode}
     <div class="code-row">
       <span class="label">{t("Invitation code")}</span>
-      <strong class="code" aria-label={model.code.split("").join(" ")}>{#each model.code.split("") as letter, index (index)}<span>{letter}</span>{/each}</strong>
+      <strong class="code" role="group" aria-label={model.code.split("").join(" ")}>{#each model.code.split("") as letter, index (index)}<span>{letter}</span>{/each}</strong>
       <div class="code-actions">
         <Button size="sm" variant="secondary" onclick={copy}>{#if copied}<Check size={16} aria-hidden="true" />{t("Copied")}{:else}<Copy size={16} aria-hidden="true" />{t("Copy")}{/if}</Button>
         <Button size="sm" variant="secondary" onclick={copyLink}>{#if linkCopied}<Check size={16} aria-hidden="true" />{t("Copied")}{:else}<Link2 size={16} aria-hidden="true" />{t("Copy link")}{/if}</Button>

@@ -15,7 +15,7 @@
 
 <div class="reaction-layer" aria-live="polite">
   {#each game.bubbles as bubble (bubble.key)}
-    <p class="bubble {game.placement(bubble.seat)}" aria-label={t("{0}: {1}", game.seats[bubble.seat]?.name ?? "", bubble.text)} transition:scale={{ start: 0.5, duration: 280 }}>{bubble.text}</p>
+    <p class="bubble {game.placement(bubble.seat)}" role="note" aria-label={t("{0}: {1}", game.seats[bubble.seat]?.name ?? "", bubble.text)} transition:scale={{ start: 0.5, duration: 280 }}>{bubble.text}</p>
   {/each}
 </div>
 
