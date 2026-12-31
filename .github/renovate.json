@@ -18,9 +18,7 @@
     "**/.mise/locks/**",
     "**/.config/mise/locks/**"
   ],
-  "dependencyDashboard": {
-    "enabled": true
-  },
+  "dependencyDashboard": true,
   "hostRules": [
     {
       "description": "Maven Central answered 429 (Too Many Requests) to the lookup of org.jetbrains.kotlin:kotlin-bom in the run of 2026-12-12: one request at a time, at most one a second.",
