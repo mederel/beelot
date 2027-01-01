@@ -92,7 +92,7 @@ jobs:
       - name: Test the collection of the releases' packages
         run: .github/scripts/test-collect-release-packages.sh
       - name: Validate the Renovate configuration
-        run: npx --yes --package renovate@43 -- renovate-config-validator --strict .github/renovate.json
+        run: npx --yes --package renovate@45 -- renovate-config-validator --strict .github/renovate.json
       # The packages are built with --locked, so a Cargo.toml changed without its lock must fail here, first, with the fix:
       # between the two markers is the lock's change, to apply with `git apply` (the log lines' time prefixes removed).
       - name: Check that Cargo.lock is up to date
