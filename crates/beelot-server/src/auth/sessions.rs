@@ -38,9 +38,23 @@ pub fn hash(token: &str) -> TokenHash {
     Sha256::digest(token.as_bytes()).into()
 }
 
-/// The session token the request carries.
+/// The session token the browser's cookie carries. CSRF rules key on it: only a cookie session is ambient, so only it
+/// needs the CSRF header.
 pub fn token(headers: &HeaderMap) -> Option<&str> {
     super::cookies::session_token(headers)
+}
+
+/// The session token an app sends as `Authorization: Bearer <token>` (ADR-013). A browser never sends it on its own,
+/// so a bearer request needs no CSRF header.
+pub fn bearer(headers: &HeaderMap) -> Option<&str> {
+    let value = headers
+        .get(axum::http::header::AUTHORIZATION)?
+        .to_str()
+        .ok()?
+        .trim();
+    let (scheme, token) = value.split_once(' ')?;
+    let token = token.trim();
+    (scheme.eq_ignore_ascii_case("bearer") && !token.is_empty()).then_some(token)
 }
 
 /// Starts a session for the account and returns its token.
