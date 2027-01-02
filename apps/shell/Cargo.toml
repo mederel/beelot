@@ -14,7 +14,11 @@ serde_json = "1"
 uuid = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
 tauri-plugin-window-state = "2"
+base64 = "0.22"
 time = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Networking_WindowsWebServices"] }
 
 [lib]
 name = "beelot_shell_lib"
