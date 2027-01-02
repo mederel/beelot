@@ -12,6 +12,9 @@ on:
       - ".github/workflows/shell-android.yml"
   workflow_dispatch:
 
+env:
+  VITE_BEELOT_API_BASE: ${{ vars.VITE_BEELOT_API_BASE || 'https://beelot.fr' }}
+
 permissions:
   contents: read
 

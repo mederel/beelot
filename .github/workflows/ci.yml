@@ -195,6 +195,8 @@ jobs:
       - name: Build the app frontend the shell embeds
         shell: bash
         working-directory: crates/beelot-server/web
+        env:
+          VITE_BEELOT_API_BASE: ${{ vars.VITE_BEELOT_API_BASE || 'https://beelot.fr' }}
         run: npm ci && npm run build:app
       - name: Test the shell on Windows
         working-directory: apps/shell
