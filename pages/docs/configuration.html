@@ -217,6 +217,11 @@ the directory it runs from:</p>
 <td>unset</td>
 <td>the operator's token (16 characters or more) for <code>/admin/status</code>; unset, the page is off</td>
 </tr>
+<tr>
+<td><code>BEELOT_APP_MIN_VERSION</code></td>
+<td>unset</td>
+<td>the oldest installed app that may call the API, as <code>major.minor.patch</code> (US-317, ADR-012); an app that sends an older <code>X-Beelot-App-Version</code> gets <code>426</code>, and <code>/api/version</code> shows the minimum; unset, every app is served</td>
+</tr>
 </tbody>
 </table></div>
 <p>The privacy policy is in <code>crates/beelot-server/web/public/privacy-policy.json</code> (copied to <code>static/</code> by the frontend's build), in English, French and Dutch. Its

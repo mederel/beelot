@@ -4,6 +4,8 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::time::Duration;
 
+use crate::app_version::Version;
+
 /// The values of the privacy policy that depend on who runs Beelot. A blank value is not configured.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PrivacyConfig {
@@ -117,6 +119,9 @@ pub struct Config {
     pub daily_deal_secret: String,
     /// The operator's token for `/admin/status` (`BEELOT_ADMIN_TOKEN`, US-152): empty turns the page off.
     pub admin_token: String,
+    /// The oldest installed app that may call the API (`BEELOT_APP_MIN_VERSION`, US-317): an older one is answered 426.
+    /// Unset, every app may call it.
+    pub app_min_version: Option<Version>,
     pub privacy: PrivacyConfig,
     pub trust_forwarded_headers: bool,
     /// `BEELOT_BROWSER_TRACES` (US-158): the web client's spans are accepted and forwarded, when traces are exported.
@@ -149,6 +154,7 @@ impl Default for Config {
             ip_token_secret: String::new(),
             daily_deal_secret: String::new(),
             admin_token: String::new(),
+            app_min_version: None,
             privacy: PrivacyConfig::default(),
             trust_forwarded_headers: false,
             browser_traces: true,
@@ -209,6 +215,15 @@ impl Config {
             })?,
             None => defaults.bot_cores,
         };
+        let app_min_version = match var("BEELOT_APP_MIN_VERSION") {
+            Some(value) if !value.trim().is_empty() => {
+                Some(Version::parse(&value).ok_or_else(|| ConfigError::Invalid {
+                    name: "BEELOT_APP_MIN_VERSION",
+                    value: value.clone(),
+                })?)
+            }
+            _ => None,
+        };
         let public_url = text("BEELOT_PUBLIC_URL", defaults.public_url);
         if let Err(problem) = crate::auth::relying_party::RelyingParty::of(&public_url) {
             return Err(ConfigError::Invalid {
@@ -244,6 +259,7 @@ impl Config {
             ip_token_secret: text("BEELOT_IP_TOKEN_SECRET", String::new()),
             daily_deal_secret: text("BEELOT_DAILY_DEAL_SECRET", String::new()),
             admin_token: text("BEELOT_ADMIN_TOKEN", String::new()),
+            app_min_version,
             privacy: PrivacyConfig {
                 controller: text("BEELOT_PRIVACY_CONTROLLER", String::new()),
                 contact: text("BEELOT_PRIVACY_CONTACT", String::new()),

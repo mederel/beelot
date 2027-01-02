@@ -59,6 +59,7 @@ services:
       BEELOT_ADMIN_TOKEN: ${BEELOT_ADMIN_TOKEN:-}
       BEELOT_REPOSITORY_URL: ${BEELOT_REPOSITORY_URL:-https://github.com/mederel/beelot}
       BEELOT_BOT_CORES: ${BEELOT_BOT_CORES:-0}
+      BEELOT_APP_MIN_VERSION: ${BEELOT_APP_MIN_VERSION:-}
       # The table music (US-296), kept in a volume so an update keeps it. Empty turns it off.
       BEELOT_MUSIC_DIR: ${BEELOT_MUSIC_DIR:-/var/lib/beelot/music}
       BEELOT_MUSIC_URL: ${BEELOT_MUSIC_URL:-https://github.com/mederel/beelot/releases/download/music-v1/music-v1.zip}
