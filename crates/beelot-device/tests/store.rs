@@ -64,3 +64,24 @@ fn an_unknown_table_is_not_found() {
         .unwrap_err();
     assert_eq!(failure.status, 404);
 }
+
+#[test]
+fn a_table_saved_by_the_store_resumes_in_a_new_store() {
+    let mut store = Store::new();
+    let access = store
+        .request("POST", "/api/tables", Some(json!({ "kind": "LOCAL" })), NOW)
+        .unwrap();
+    let id = uuid::Uuid::parse_str(access["tableId"].as_str().unwrap()).unwrap();
+    let before = store
+        .request("GET", &format!("/api/tables/{id}"), None, NOW)
+        .unwrap();
+    let saved = store.saved(id).expect("the table is on the device");
+    let stored = serde_json::to_string(&saved).unwrap();
+    let mut restarted = Store::new();
+    let resumed: beelot_device::SavedGame = serde_json::from_str(&stored).unwrap();
+    assert_eq!(restarted.resume(&resumed).unwrap(), id);
+    let after = restarted
+        .request("GET", &format!("/api/tables/{id}"), None, NOW)
+        .unwrap();
+    assert_eq!(before, after);
+}

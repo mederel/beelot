@@ -135,6 +135,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-window-state",
  "time",
+ "uuid",
 ]
 
 [[package]]
