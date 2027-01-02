@@ -66,6 +66,7 @@ fn variables() -> Vec<(&'static str, &'static str, Value)> {
             text(&defaults.daily_deal_secret),
         ),
         ("BEELOT_ADMIN_TOKEN", "text", text(&defaults.admin_token)),
+        ("BEELOT_APP_MIN_VERSION", "text", Value::Null),
         (
             "BEELOT_PRIVACY_CONTROLLER",
             "text",

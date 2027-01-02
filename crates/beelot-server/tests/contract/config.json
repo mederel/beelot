@@ -12,6 +12,10 @@
       "default": "fr.beelot",
       "kind": "text"
     },
+    "BEELOT_APP_MIN_VERSION": {
+      "default": null,
+      "kind": "text"
+    },
     "BEELOT_BACKUP_RETENTION_DAYS": {
       "default": null,
       "kind": "text"
