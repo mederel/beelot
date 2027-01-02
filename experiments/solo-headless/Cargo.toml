@@ -1,0 +1,11 @@
+[package]
+name = "solo-headless"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+beelot-game = { path = "/tmp/beelot-src/crates/beelot-game" }
+beelot-table = { path = "/tmp/beelot-src/crates/beelot-table" }
+serde_json = "1"
+time = { version = "0.3", features = ["macros"] }
+uuid = { version = "1", features = ["v4"] }
