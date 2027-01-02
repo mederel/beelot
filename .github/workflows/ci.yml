@@ -192,10 +192,10 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Build the frontend the shell embeds
+      - name: Build the app frontend the shell embeds
         shell: bash
         working-directory: crates/beelot-server/web
-        run: npm ci && npm run build
+        run: npm ci && npm run build:app
       - name: Test the shell on Windows
         working-directory: apps/shell
         run: cargo test --locked --lib
