@@ -60,6 +60,31 @@ jobs:
         working-directory: apps/shell
         run: cargo tauri android init --ci
 
+      # The system bars and the camera cut-out reach the page as --sys-inset-* (the WebView may not report them itself), and
+      # the status bar icons are light over the dark page. Applied to the generated activity, so the release build has them too.
+      # Android restarts an activity on rotation unless the manifest handles the change: the restart drops the web view
+      # back to the home screen. The activity handles orientation, size, font and theme changes itself.
+      - name: Keep the activity across rotation and font changes
+        working-directory: apps/shell
+        run: python3 android-patch/manifest.py gen/android/app/src/main/AndroidManifest.xml
+
+      - name: Pass the system insets to the page and make the status bar icons light
+        working-directory: apps/shell
+        run: |
+          python3 - <<'PY'
+          import glob
+          files = glob.glob("gen/android/app/src/main/java/**/MainActivity.kt", recursive=True)
+          assert len(files) == 1, f"expected one MainActivity.kt, found {files}"
+          path = files[0]
+          text = open(path, encoding="utf-8").read()
+          anchor = "super.onCreate(savedInstanceState)"
+          assert anchor in text, "the activity's onCreate has no super call to anchor on"
+          patch = open("android-patch/insets.kt.txt", encoding="utf-8").read()
+          text = text.replace(anchor, anchor + "\n" + patch.rstrip("\n"), 1)
+          open(path, "w", encoding="utf-8").write(text)
+          print("patched", path)
+          PY
+
       # The web app is built by tauri.conf.json's beforeBuildCommand (npm ci and npm run build:app in crates/beelot-server/web).
       - name: Build the optimised arm64 APK
         working-directory: apps/shell
@@ -125,6 +150,31 @@ jobs:
       - name: Generate the Android project
         working-directory: apps/shell
         run: cargo tauri android init --ci
+
+      # The system bars and the camera cut-out reach the page as --sys-inset-* (the WebView may not report them itself), and
+      # the status bar icons are light over the dark page. Applied to the generated activity, so the release build has them too.
+      # Android restarts an activity on rotation unless the manifest handles the change: the restart drops the web view
+      # back to the home screen. The activity handles orientation, size, font and theme changes itself.
+      - name: Keep the activity across rotation and font changes
+        working-directory: apps/shell
+        run: python3 android-patch/manifest.py gen/android/app/src/main/AndroidManifest.xml
+
+      - name: Pass the system insets to the page and make the status bar icons light
+        working-directory: apps/shell
+        run: |
+          python3 - <<'PY'
+          import glob
+          files = glob.glob("gen/android/app/src/main/java/**/MainActivity.kt", recursive=True)
+          assert len(files) == 1, f"expected one MainActivity.kt, found {files}"
+          path = files[0]
+          text = open(path, encoding="utf-8").read()
+          anchor = "super.onCreate(savedInstanceState)"
+          assert anchor in text, "the activity's onCreate has no super call to anchor on"
+          patch = open("android-patch/insets.kt.txt", encoding="utf-8").read()
+          text = text.replace(anchor, anchor + "\n" + patch.rstrip("\n"), 1)
+          open(path, "w", encoding="utf-8").write(text)
+          print("patched", path)
+          PY
 
       - name: Build the x86_64 debug APK
         working-directory: apps/shell
@@ -223,36 +273,51 @@ jobs:
             echo "::error::the app crashed"; grep -A5 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | head -40; exit 1
           fi
 
-      # The web view is not in the accessibility tree, so a tap is aimed at the bot table button when the tree shows it, and
-      # otherwise at the centre of the screen. The screenshot says which one happened.
+      # The web view is not in the accessibility tree, so the tap goes through the web view's debugging socket instead:
+      # the script clicks the solo game's button and waits for the table. No table means the job fails.
       - name: Open a game and take a screenshot of the table
         run: |
-          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$RUNNER_TEMP/ui.xml" >/dev/null 2>&1 || true
-          python3 - "$RUNNER_TEMP/ui.xml" > "$RUNNER_TEMP/tap.txt" <<'PY'
-          import re, sys, xml.etree.ElementTree as ET
-          try:
-              tree = ET.parse(sys.argv[1])
-          except Exception:
-              print("centre"); sys.exit(0)
-          for node in tree.iter("node"):
-              label = (node.get("text") or "") + " " + (node.get("content-desc") or "")
-              if re.search(r"bot|jouer maintenant|play now", label, re.I):
-                  l, t, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
-                  print(f"{(l + r) // 2} {(t + b) // 2}")
-                  sys.exit(0)
-          print("centre")
-          PY
-          if [ "$(cat "$RUNNER_TEMP/tap.txt")" = "centre" ]; then
-            size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${size%x*}; h=${size#*x}
-            adb shell input tap $((w / 2)) $((h / 2))
-          else
-            read -r tap_x tap_y < "$RUNNER_TEMP/tap.txt"
-            adb shell input tap "$tap_x" "$tap_y"
-          fi
-          echo "tapped: $(cat "$RUNNER_TEMP/tap.txt")" | tee "$RUNNER_TEMP/tap-report.txt"
-          sleep 20
+          pid=$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')
+          test -n "$pid" || { echo "::error::the app is not running before the tap"; exit 1; }
+          adb forward tcp:9222 "localabstract:webview_devtools_remote_${pid}"
+          python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/tap-report.txt" || { echo "::error::no table opened"; cat "$RUNNER_TEMP/tap-report.txt" || true; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/table.png"
           adb shell pidof "$PACKAGE" || { echo "::error::the app stopped after the tap"; exit 1; }
+
+      # The cut-out: Android's emulation overlays, on for the portrait and the landscape screenshot of the table. The run
+      # says which overlay it turned on; with none, the screenshots are still taken, without a cut-out.
+      # The overlay and the rotation recreate the activity, which drops the app back to the home screen. After each change
+      # the game is opened again over the debugging socket, and the job fails when no table opens.
+      - name: Portrait and landscape screenshots with a camera cut-out
+        run: |
+          open_table() {
+            pid=$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')
+            test -n "$pid" || { echo "::error::the app is not running ($1)"; exit 1; }
+            adb forward --remove-all
+            adb forward tcp:9222 "localabstract:webview_devtools_remote_${pid}"
+            python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/cutout-open-$1.txt" || { echo "::error::no table opened ($1)"; cat "$RUNNER_TEMP/cutout-open-$1.txt" || true; exit 1; }
+          }
+          overlay=$(adb shell cmd overlay list | tr -d '\r' | grep -o 'com.android.internal.display.cutout.emulation[^ ]*' | grep -m1 -E 'tall|corner' || true)
+          if [ -n "$overlay" ]; then
+            adb shell cmd overlay enable "$overlay"
+            sleep 5
+          fi
+          echo "cut-out overlay: ${overlay:-none}" | tee "$RUNNER_TEMP/cutout-report.txt"
+          open_table portrait
+          sleep 5
+          adb exec-out screencap -p > "$RUNNER_TEMP/cutout-portrait.png"
+          # The rotation alone must keep the same table on screen: it is checked, not opened again.
+          before=$(grep '^table:' "$RUNNER_TEMP/cutout-open-portrait.txt")
+          adb shell settings put system accelerometer_rotation 0
+          adb shell settings put system user_rotation 1
+          sleep 6
+          python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/rotation-check.txt" --check || { echo "::error::the table did not survive the rotation"; cat "$RUNNER_TEMP/rotation-check.txt" || true; exit 1; }
+          after=$(grep '^table:' "$RUNNER_TEMP/rotation-check.txt")
+          [ "$before" = "$after" ] || { echo "::error::the game changed across the rotation: $before / $after"; exit 1; }
+          echo "rotation kept the table: $after" | tee -a "$RUNNER_TEMP/cutout-report.txt"
+          adb exec-out screencap -p > "$RUNNER_TEMP/cutout-landscape.png"
+          adb shell settings put system user_rotation 0
+          adb shell pidof "$PACKAGE" || { echo "::error::the app stopped during the cut-out check"; exit 1; }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -261,7 +326,12 @@ jobs:
           path: |
             ${{ runner.temp }}/home.png
             ${{ runner.temp }}/table.png
+            ${{ runner.temp }}/cutout-portrait.png
+            ${{ runner.temp }}/cutout-landscape.png
+            ${{ runner.temp }}/cutout-report.txt
             ${{ runner.temp }}/tap-report.txt
+            ${{ runner.temp }}/cutout-open-portrait.txt
+            ${{ runner.temp }}/rotation-check.txt
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn

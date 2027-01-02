@@ -1,0 +1,39 @@
+                // Beelot: the page keeps clear of the system bars and the camera cut-out, and the status bar icons are light over the
+                // dark page. The insets are in CSS pixels and reach the page as --sys-inset-*; the page is not loaded at the first
+                // dispatch, so every dispatch sets them again.
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                val beelotContent = findViewById<android.view.View>(android.R.id.content)
+                fun findWebView(view: android.view.View): android.webkit.WebView? = when (view) {
+                    is android.webkit.WebView -> view
+                    is android.view.ViewGroup -> (0 until view.childCount).asSequence().mapNotNull { findWebView(view.getChildAt(it)) }.firstOrNull()
+                    else -> null
+                }
+                androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(beelotContent) { _, insets ->
+                    val bars = insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+                    )
+                    val density = resources.displayMetrics.density
+                    val js = listOf("top", "bottom", "left", "right").zip(listOf(bars.top, bars.bottom, bars.left, bars.right))
+                        .joinToString(";") { (side, px) -> "document.documentElement.style.setProperty('--sys-inset-$side','${px / density}px')" }
+                    findWebView(beelotContent)?.evaluateJavascript(js, null)
+                    insets
+                }
+                // The status bar icons follow the page: dark icons on a light page, light icons on a dark one. The page's
+                // background is read every half second, since a page change does not send an inset.
+                val handler = android.os.Handler(android.os.Looper.getMainLooper())
+                val themeProbe = object : Runnable {
+                    override fun run() {
+                        findWebView(beelotContent)?.evaluateJavascript(
+                            "(function(){var e=document.querySelector('.table-screen')||document.body;return getComputedStyle(e).backgroundColor})()"
+                        ) { value ->
+                            val channels = Regex("\\d+").findAll(value ?: "").map { it.value.toInt() }.toList()
+                            if (channels.size >= 3) {
+                                val luminance = 0.299 * channels[0] + 0.587 * channels[1] + 0.114 * channels[2]
+                                androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = luminance > 128
+                            }
+                        }
+                        handler.postDelayed(this, 500)
+                    }
+                }
+                handler.post(themeProbe)
