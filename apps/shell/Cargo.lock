@@ -142,6 +142,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-window-state",
  "time",
+ "uuid",
  "windows-sys 0.61.2",
 ]
 

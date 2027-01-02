@@ -11,6 +11,7 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 beelot-device = { path = "../../crates/beelot-device" }
 serde_json = "1"
+uuid = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
 base64 = "0.22"
 time = "0.3"

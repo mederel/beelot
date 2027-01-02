@@ -4,7 +4,7 @@
 //! Passkeys on Windows go through the WebAuthn API (`passkey.rs`, US-312). On Android the same screens run in the web view
 //! (`#[tauri::mobile_entry_point]`).
 
-use std::sync::Mutex;
+use tauri::Manager;
 
 mod local;
 pub mod passkey;
@@ -44,7 +44,12 @@ fn window_handle(_window: &tauri::WebviewWindow) -> Result<usize, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
-        .manage(local::Device(Mutex::new(beelot_device::Store::new())))
+        .setup(|app| {
+            // The saved solo games live in the app's private data folder: uninstalling the app removes them.
+            let folder = app.path().app_data_dir()?.join("games");
+            app.manage(local::Device::open(folder));
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             local::table_request,
             passkey_create,

@@ -1603,7 +1603,8 @@ export class TableGame {
     const signature = `bot:${this.id}:${scores}`;
     model.goal = goalOutcome(signature, model.iWon, revealed);
     // A guest who has just finished a match is offered an account now and then (US-115), never on coming back to it.
-    if (revealed && !account.signedIn) {
+    // In the desktop app a solo table lives on the device and never joins an account (US-305): no offer there.
+    if (revealed && !account.signedIn && !(__APP_BUILD__ && snapshot.table.kind === "LOCAL")) {
       this.offer = countMatch(this.offer, signature);
       saveOffer(local, this.offer);
       model.offer = shouldOffer(this.offer, account.signedIn);
