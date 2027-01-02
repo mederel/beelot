@@ -1,0 +1,15 @@
+[package]
+name = "tauri-plugin-share-file"
+version = "0.1.0"
+edition = "2021"
+links = "tauri-plugin-share-file"
+license = "AGPL-3.0-or-later"
+description = "Sharing a game file from the Android app through the share sheet: the file is written to the app's cache and shared through a FileProvider limited to that folder."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2", features = [] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }

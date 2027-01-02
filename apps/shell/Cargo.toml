@@ -20,6 +20,7 @@ reqwest = { version = "0.13", default-features = false, features = ["rustls", "j
 serde = { version = "1", features = ["derive"] }
 sha2 = "0.11"
 tauri-plugin-opener = "2"
+tauri-plugin-share-file = { path = "tauri-plugin-share-file" }
 url = "2"
 time = "0.3"
 
