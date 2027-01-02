@@ -30,6 +30,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use the preview test key (the same key on every run, so one install replaces another)
+        run: |
+          mkdir -p "$HOME/.android"
+          cp apps/shell/android-preview/preview-test-key.jks "$HOME/.android/debug.keystore"
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -93,6 +97,10 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Use the preview test key (the same key on every run, so one install replaces another)
+        run: |
+          mkdir -p "$HOME/.android"
+          cp apps/shell/android-preview/preview-test-key.jks "$HOME/.android/debug.keystore"
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -254,6 +262,23 @@ jobs:
           adb exec-out screencap -p > "$RUNNER_TEMP/table.png"
           adb shell pidof "$PACKAGE" || { echo "::error::the app stopped after the tap"; exit 1; }
 
+      - name: Export the game file and check the share sheet
+        run: |
+          pid=$(adb shell pidof "$PACKAGE" | tr -d '\r')
+          adb forward --remove-all
+          adb forward tcp:9222 "localabstract:webview_devtools_remote_${pid}"
+          python3 apps/shell/android-patch/export-game.py 9222 "$RUNNER_TEMP/export-report.txt" || { echo "::error::no export button pressed"; cat "$RUNNER_TEMP/export-report.txt" || true; exit 1; }
+          sleep 8
+          adb shell dumpsys activity activities > "$RUNNER_TEMP/activities.txt"
+          if grep -qi "chooser\|intentresolver\|resolver" "$RUNNER_TEMP/activities.txt"; then echo "share sheet: open"; else echo "::error::the share sheet did not open"; grep -i "activity" "$RUNNER_TEMP/activities.txt" | head -20; exit 1; fi
+          mkdir -p "$RUNNER_TEMP/exports"
+          adb shell run-as "$PACKAGE" ls cache/exports > "$RUNNER_TEMP/exports/list.txt" 2>&1 || true
+          name=$(grep -m1 '\.json' "$RUNNER_TEMP/exports/list.txt" | tr -d '\r')
+          test -n "$name" || { echo "::error::no exported file in the app's cache"; cat "$RUNNER_TEMP/exports/list.txt"; exit 1; }
+          adb shell run-as "$PACKAGE" cat "cache/exports/$name" > "$RUNNER_TEMP/exports/$name"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('valid JSON, keys:', sorted(d)[:10])" "$RUNNER_TEMP/exports/$name"
+          adb exec-out screencap -p > "$RUNNER_TEMP/share-sheet.png" || true
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -264,4 +289,7 @@ jobs:
             ${{ runner.temp }}/tap-report.txt
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
+            ${{ runner.temp }}/export-report.txt
+            ${{ runner.temp }}/share-sheet.png
+            ${{ runner.temp }}/exports
           if-no-files-found: warn
