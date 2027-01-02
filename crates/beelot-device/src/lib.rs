@@ -5,6 +5,7 @@ use beelot_game::{Difficulty, Trump, Variant};
 use beelot_table::seats::{Lobby, local_seats};
 use beelot_table::{Action, Actor, Hint, Refusal, Table, TableSetup};
 use beelot_view::{Snapshot, Viewer};
+use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
 use time::OffsetDateTime;
@@ -17,9 +18,39 @@ pub struct Turn {
     pub bot_turns: usize,
 }
 
+/// A local table as saved on the device (US-306): the deal's seed and settings, and every accepted action with its
+/// time. Resuming replays the actions, so the bots' turns come back the same way (see `LocalGame::resume`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SavedGame {
+    pub seed: i64,
+    pub difficulty: Difficulty,
+    pub variant: Variant,
+    pub created_ns: i128,
+    pub actions: Vec<SavedAction>,
+}
+
+/// One accepted action of a saved game, with the time it was accepted (Unix nanoseconds).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct SavedAction {
+    pub at_ns: i128,
+    pub action: Action,
+}
+
+/// Why a saved game cannot be resumed: a time out of range, or an action the rules now refuse.
+#[derive(Debug)]
+pub enum ResumeError {
+    BadTime,
+    Refused(Refusal),
+}
+
 /// One local table: a seeded deal that the human at seat 0 plays against the bots (or with others, pass-and-play).
 pub struct LocalGame {
     table: Table,
+    seed: i64,
+    difficulty: Difficulty,
+    variant: Variant,
+    created: OffsetDateTime,
+    log: Vec<(OffsetDateTime, Action)>,
 }
 
 impl LocalGame {
@@ -39,13 +70,55 @@ impl LocalGame {
             TableSetup::seeded(seed),
             now,
         );
-        Ok(Self { table })
+        Ok(Self {
+            table,
+            seed,
+            difficulty,
+            variant,
+            created: now,
+            log: Vec::new(),
+        })
     }
 
-    /// Applies one action, the way the web client's `/actions` call does.
+    /// Applies one action, the way the web client's `/actions` call does. An accepted action is kept for `save`.
     pub fn act(&mut self, action: Action, now: OffsetDateTime) -> Result<Snapshot, Refusal> {
-        self.table.apply(Actor::Device, action, now)?;
+        self.table.apply(Actor::Device, action.clone(), now)?;
+        self.log.push((now, action));
         Ok(self.snapshot(now))
+    }
+
+    /// The game as it is now, for the device's private storage.
+    pub fn save(&self) -> SavedGame {
+        SavedGame {
+            seed: self.seed,
+            difficulty: self.difficulty,
+            variant: self.variant,
+            created_ns: self.created.unix_timestamp_nanos(),
+            actions: self
+                .log
+                .iter()
+                .map(|(at, action)| SavedAction {
+                    at_ns: at.unix_timestamp_nanos(),
+                    action: action.clone(),
+                })
+                .collect(),
+        }
+    }
+
+    /// Rebuilds a saved game by replaying its actions at their times. Fails if a time is out of range or a rule now
+    /// refuses an action, which a saved game never has unless it was edited.
+    pub fn resume(saved: &SavedGame) -> Result<Self, ResumeError> {
+        let created = OffsetDateTime::from_unix_timestamp_nanos(saved.created_ns)
+            .map_err(|_| ResumeError::BadTime)?;
+        let mut game = Self::new(saved.seed, saved.difficulty, saved.variant, created)
+            .map_err(ResumeError::Refused)?;
+        for entry in &saved.actions {
+            let at = OffsetDateTime::from_unix_timestamp_nanos(entry.at_ns)
+                .map_err(|_| ResumeError::BadTime)?;
+            game.act(entry.action.clone(), at)
+                .map_err(ResumeError::Refused)?;
+        }
+        Ok(game)
     }
 
     /// The view of the table as the device's player sees it.
@@ -54,12 +127,16 @@ impl LocalGame {
     }
 
     /// Plays the match to its end, the human at seat 0 taking the first legal card or the first contract offered, within
-    /// a budget of actions. Returns each accepted action with its time and its bot turns (for the timing example and
-    /// the tests: the length is the number of accepted actions).
+    /// a budget of actions. Returns each accepted action with its time and its bot turns.
     pub fn play_match(&mut self, now: OffsetDateTime) -> Vec<Turn> {
+        self.play_for(now, 2000)
+    }
+
+    /// Plays at most `max` accepted actions of the match, stopping early at its end or when nothing is accepted.
+    pub fn play_for(&mut self, now: OffsetDateTime, max: usize) -> Vec<Turn> {
         let mut times = Vec::new();
         let mut stuck = 0;
-        while times.len() < 2000 && stuck <= 20 {
+        while times.len() < max && stuck <= 20 {
             let mut candidates: Vec<Action> = Vec::new();
             if let Some(board) = self.table.board() {
                 for card in board.legal_cards(0) {
