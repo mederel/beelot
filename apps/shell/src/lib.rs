@@ -10,7 +10,21 @@ pub mod passkey;
 
 /// Makes a passkey for the sign-up options the server sent; answers the JSON the server reads.
 #[tauri::command]
-async fn passkey_create(window: tauri::WebviewWindow, options: String) -> Result<String, String> {
+async fn passkey_create(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    options: String,
+) -> Result<String, String> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = &window;
+        return tauri::async_runtime::spawn_blocking(move || tauri_plugin_passkey::create(&app, options))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = &app;
+    #[cfg(not(target_os = "android"))]
     let hwnd = window_handle(&window)?;
     tauri::async_runtime::spawn_blocking(move || passkey::native::make_credential(hwnd, &options))
         .await
@@ -19,7 +33,21 @@ async fn passkey_create(window: tauri::WebviewWindow, options: String) -> Result
 
 /// Signs in with a passkey for the sign-in options the server sent; answers the JSON the server reads.
 #[tauri::command]
-async fn passkey_get(window: tauri::WebviewWindow, options: String) -> Result<String, String> {
+async fn passkey_get(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    options: String,
+) -> Result<String, String> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = &window;
+        return tauri::async_runtime::spawn_blocking(move || tauri_plugin_passkey::get(&app, options))
+            .await
+            .map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = &app;
+    #[cfg(not(target_os = "android"))]
     let hwnd = window_handle(&window)?;
     tauri::async_runtime::spawn_blocking(move || passkey::native::get_assertion(hwnd, &options))
         .await
@@ -44,6 +72,7 @@ fn window_handle(_window: &tauri::WebviewWindow) -> Result<usize, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_passkey::init())
         .manage(local::Device(Mutex::new(beelot_device::Store::new())))
         .invoke_handler(tauri::generate_handler![
             local::table_request,
