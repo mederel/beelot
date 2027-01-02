@@ -1,0 +1,41 @@
+name: android-preview
+
+# A debug build of the Android app under its own application id, so it installs beside the app in Google Play and never
+# replaces it (ADR-017). It is signed with Gradle's debug key, never the upload key, and is not uploaded anywhere.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+          cache-dependency-path: android/**/*.gradle.kts
+      - name: Build the preview app under its own application id
+        run: android/build.sh assembleDebug -PbeeloApplicationId=fr.beelot.app.preview -PbeeloHost=beelot.fr
+      - name: Check the package name
+        run: |
+          apk=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          test -n "$apk"
+          aapt2=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | tail -1)
+          "$aapt2" dump badging "$apk" | grep -q "package: name='fr.beelot.app.preview'"
+          echo "APK: $apk"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beelot-android-preview
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
