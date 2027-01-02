@@ -197,7 +197,7 @@ jobs:
           adb logcat -c
           timeout 60 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 || echo "monkey returned non-zero"
           sleep 60
-          timeout 30 adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; timeout 60 adb logcat -d | tail -200; exit 1; }
+          timeout 30 adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; timeout 30 adb devices; tail -120 "$RUNNER_TEMP/emulator.log"; timeout 60 adb logcat -d 2>/dev/null | grep -i "beelot\|FATAL\|AndroidRuntime" | tail -120 || true; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/home.png"
           adb logcat -d > "$RUNNER_TEMP/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt"; then
