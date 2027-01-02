@@ -8,6 +8,7 @@ use tauri::Manager;
 
 mod local;
 pub mod passkey;
+mod sign_in;
 
 /// Makes a passkey for the sign-up options the server sent; answers the JSON the server reads.
 #[tauri::command]
@@ -44,6 +45,7 @@ fn window_handle(_window: &tauri::WebviewWindow) -> Result<usize, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             // The saved solo games live in the app's private data folder: uninstalling the app removes them.
             let folder = app.path().app_data_dir()?.join("games");
@@ -53,7 +55,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             local::table_request,
             passkey_create,
-            passkey_get
+            passkey_get,
+            sign_in::sign_in_with_browser,
+            sign_in::has_session,
+            sign_in::sign_out
         ]);
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
