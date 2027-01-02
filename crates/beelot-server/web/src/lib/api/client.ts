@@ -78,7 +78,8 @@ async function once<T>(url: string, options: RequestInit): Promise<T> {
 
 // A JSON answer; a status that is not a success is an ApiError with the server's message.
 export function apiJson<T = any>(url: string, options: RequestInit = {}): Promise<T> {
-  const device = deviceCall();
+  // Only the desktop build (__APP_BUILD__) has a device to answer: the web build leaves that code out.
+  const device = __APP_BUILD__ ? deviceCall() : null;
   if (device) return device<T>(url, options);
   return withRetries(options, () => once<T>(url, options));
 }

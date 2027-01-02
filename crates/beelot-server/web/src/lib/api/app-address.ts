@@ -1,9 +1,14 @@
-// The address the installed apps connect to (ADR-014): the first version has one, set at build time. Kept apart from the
-// app's build settings so the build's configuration can check it too.
-export const APP_ADDRESS = "https://beelot.fr";
-
-// A build of an app (it sets a version) must use the app address; the web build sets neither and is not checked.
-export function appBuildProblem(version: string, base: string): string | null {
-  if (!version.trim()) return null;
-  return base === APP_ADDRESS ? null : `An app build must connect to ${APP_ADDRESS} (ADR-014), not to "${base}".`;
+// The server address an app build connects to (ADR-014). CI gives it (`VITE_BEELOT_API_BASE`); the code fixes none. It must be
+// an https origin: a scheme, a host and an optional port, with no path, query or user name. The Rust build (apps/shell/build.rs)
+// reads the same value and applies the same rule.
+export function appAddressProblem(base: string): string | null {
+  if (!base) return "An app build needs VITE_BEELOT_API_BASE, the server's https address (ADR-014).";
+  let origin: string;
+  try {
+    origin = new URL(base).origin;
+  } catch {
+    return `VITE_BEELOT_API_BASE is not an address: "${base}".`;
+  }
+  if (!base.startsWith("https://") || origin !== base) return `VITE_BEELOT_API_BASE must be an https origin such as https://host, not "${base}".`;
+  return null;
 }

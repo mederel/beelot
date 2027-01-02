@@ -1,8 +1,8 @@
-// The installed apps' build settings (US-317, ADR-012, ADR-014). The web build sets neither, so it sends no version header
-// and uses the page's own address; an app build sets both (`VITE_BEELOT_APP_VERSION`, `VITE_BEELOT_API_BASE`).
+// The installed apps' build settings (US-317, ADR-012, ADR-014). The web build sets neither, so it sends no version header and
+// uses the page's own address; an app build sets both: the version from the desktop app, and the server address from CI.
 export const APP_VERSION_HEADER = "X-Beelot-App-Version";
-export const APP_VERSION: string = import.meta.env.VITE_BEELOT_APP_VERSION ?? "";
-export const API_BASE: string = import.meta.env.VITE_BEELOT_API_BASE ?? "";
+export const APP_VERSION: string = __APP_VERSION__;
+export const API_BASE: string = __API_BASE__;
 
 // The API's address for a request: an app build sends `/api/…` requests to its own server address.
 export function apiUrl(url: string): string {

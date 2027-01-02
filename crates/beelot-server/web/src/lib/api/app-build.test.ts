@@ -1,20 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { APP_ADDRESS, appBuildProblem } from "./app-address";
+import { appAddressProblem } from "./app-address";
 import { apiUrl, withAppHeaders } from "./app-build";
 
-describe("the app's build settings", () => {
-  it("a web build, with no version, is not checked", () => {
-    expect(appBuildProblem("", "http://localhost:8080")).toBeNull();
-    expect(appBuildProblem("  ", "")).toBeNull();
+describe("the app's server address (ADR-014)", () => {
+  it("is given by CI, as an https origin", () => {
+    expect(appAddressProblem("https://example.org")).toBeNull();
+    expect(appAddressProblem("https://example.org:8443")).toBeNull();
   });
 
-  it("an app build must connect to beelot.fr only (ADR-014)", () => {
-    expect(appBuildProblem("1.0.0", APP_ADDRESS)).toBeNull();
-    expect(appBuildProblem("1.0.0", "https://example.org")).toContain("https://beelot.fr");
-    expect(appBuildProblem("1.0.0", "")).not.toBeNull();
+  it("fails without an address, and with anything but an https origin", () => {
+    expect(appAddressProblem("")).toContain("VITE_BEELOT_API_BASE");
+    expect(appAddressProblem("http://example.org")).not.toBeNull();
+    expect(appAddressProblem("example.org")).not.toBeNull();
+    expect(appAddressProblem("https://example.org/api")).not.toBeNull();
+    expect(appAddressProblem("https://example.org/")).not.toBeNull();
+    expect(appAddressProblem("https://user@example.org")).not.toBeNull();
+    expect(appAddressProblem("not a url")).not.toBeNull();
   });
+});
 
-  it("a web build keeps the page's own address and sends no version", () => {
+describe("the web build keeps the page's own address and sends no version", () => {
+  it("leaves the requests as they are", () => {
     expect(apiUrl("/api/version")).toBe("/api/version");
     const options = { method: "POST" };
     expect(withAppHeaders(options)).toBe(options);

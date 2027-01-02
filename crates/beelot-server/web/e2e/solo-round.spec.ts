@@ -1,5 +1,26 @@
 // A solo round played by tapping, from the deal to the review, and the result panel's text over the felt.
 import { expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+// Cards of a hand overlap, and a card can be covered by its neighbour: at a phone's width a legal card can have no part that
+// shows at all. A player taps a part that shows, so the test taps the first point of the first legal card that the page
+// reports as that card, and passes over the legal cards that are covered.
+async function tapVisiblePart(page: Page): Promise<boolean> {
+  const tap = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("button.hand-card.legal")];
+    for (const card of cards) {
+      const box = card.getBoundingClientRect();
+      const y = box.y + box.height * 0.5;
+      for (let x = box.x; x <= box.x + box.width; x += 2) {
+        if (document.elementFromPoint(x, y)?.closest("button.hand-card.legal") === card) return { x, y };
+      }
+    }
+    return null;
+  });
+  if (!tap) return false;
+  await page.mouse.click(tap.x, tap.y);
+  return true;
+}
 
 test("a solo round plays to its result and the review shows its analysis", async ({ page }) => {
   test.setTimeout(240_000);
@@ -12,10 +33,9 @@ test("a solo round plays to its result and the review shows its analysis", async
   const deadline = Date.now() + 130_000;
   while (Date.now() < deadline && !(await result.count())) {
     await page.waitForTimeout(300);
-    const card = page.locator("button.hand-card.legal").first();
     const take = page.locator(".auction button:not([disabled])", { hasText: /^(Take|Bid)/ }).first();
     const pass = page.locator(".auction button:not([disabled])", { hasText: /^Pass/ }).first();
-    if (await card.count()) await card.click({ timeout: 800 }).catch(() => card.click({ position: { x: 6, y: 30 }, timeout: 800 }).catch(() => {}));
+    if (await tapVisiblePart(page)) continue;
     else if (await take.count()) await take.click({ timeout: 2000 }).catch(() => {});
     else if (await pass.count()) await pass.click({ timeout: 2000 }).catch(() => {});
   }

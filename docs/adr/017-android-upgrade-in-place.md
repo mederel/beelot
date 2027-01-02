@@ -1,6 +1,6 @@
 # ADR-017: Android: the new app replaces the current one in place
 
-- Status: Proposed (2027-01-02), for E to accept or change. Nothing is uploaded to Google Play until E accepts this and chooses the guest-progress option below.
+- Status: Accepted (2027-01-02), E agreed to the plan; guest progress is not carried over and the app says so. Nothing is uploaded to Google Play until E makes the upload.
 - Date: 2027-01-02
 - Decision makers: E (Play Console, signing keys, the guest-progress choice); product and engineering
 
