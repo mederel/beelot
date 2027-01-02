@@ -1,6 +1,6 @@
 # ADR-016: Release the apps to the stores and as signed downloads
 
-- Status: Proposed (2027-01-02), for E to accept or change. Nothing is published to any store until E accepts this and the accounts exist.
+- Status: Accepted (2027-01-02), E agreed to the plan. This accepts the plan only: nothing is published to any store until the accounts exist and E makes each upload.
 - Date: 2027-01-02
 - Decision makers: E (store accounts, fees, certificates, final uploads); product and engineering
 

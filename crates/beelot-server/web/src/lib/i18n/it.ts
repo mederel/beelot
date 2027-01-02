@@ -150,6 +150,8 @@ export const it: Dictionary = {
   "Sign in to keep track of your matches.": "Accedi per tenere traccia delle tue partite.",
   "Sign-in did not complete. Please try again.": "L'accesso non è stato completato. Riprova.",
   "Sign in with a passkey": "Accedi con una passkey",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Stai accedendo all’app Beelot. Dopo la conferma con la tua passkey, torni all’app.",
   "Create an account": "Crea un account",
   "Keep this result: create an account with a passkey.": "Conserva questo risultato: crea un account con una passkey.",
   "Not now": "Non ora",
