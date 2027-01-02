@@ -1,6 +1,6 @@
 # ADR-018: What the installed apps keep on the device, and what the store forms say
 
-- Status: Proposed (2027-01-02), for E to accept or change. The published policy (`crates/beelot-server/web/public/privacy-policy.json`) is unchanged until E approves the text in `docs/privacy/app-policy-draft.md`.
+- Status: Proposed (2027-01-02), for E to accept or change. The crash-report point is decided (no crash reports). The published policy (`crates/beelot-server/web/public/privacy-policy.json`) is unchanged until E approves the text in `docs/privacy/app-policy-draft.md`.
 - Date: 2027-01-02
 - Decision makers: E (approves the policy text and submits the store forms); product and engineering.
 
@@ -24,7 +24,7 @@ Store forms (Google Play's data safety form, Apple's privacy nutrition labels) a
 1. The app policy is the existing policy plus one section, "On your device" (draft in `docs/privacy/app-policy-draft.md`). It does not replace the web text; the server keeps the same retention and rights.
 2. The section names, for each app: the browser-storage keys that apply, the unfinished local game, the session in the system keychain, and that the app reads no contacts, location, photos, microphone or camera.
 3. No push notifications are named as absent. Beelot sends no push, so the policy says that.
-4. Crash reports are not named as a feature. If E wants them, they are a separate decision: an opt-in setting, a named service, a retention period and a policy change made before the release that first sends one.
+4. No crash reports. E decided this on 2027-01-02 (answer to the coordinator's question). The apps send none, and the policy says so. A crash report would be a later decision: it needs an opt-in setting, a named service, a retention period and a policy change made before the first release that sends one.
 5. Store forms answer from the policy, not from memory. The answers are drafted in `docs/privacy/store-forms-draft.md`. E submits them; no Claude session submits a form.
 6. Review follows the US-129 rules: a policy change is reviewed before it goes live, and E approves the text.
 
@@ -37,5 +37,6 @@ Store forms (Google Play's data safety form, Apple's privacy nutrition labels) a
 
 ## Open points for E
 
-- Crash reports: leave them out (recommended, matches the code), or add an opt-in one later.
-- Approve the wording of `docs/privacy/app-policy-draft.md` before it goes live.
+- Approve the wording of `docs/privacy/app-policy-draft.md` before it goes live (PR #861; this ADR does not depend on it).
+
+Decided: no crash reports (E, 2027-01-02).
