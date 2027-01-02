@@ -38,8 +38,8 @@ fn a_seeded_solo_match_finishes_through_act_alone() {
 
 #[test]
 fn challenging_games_with_the_same_seed_replay_the_same() {
-    let mut first = LocalGame::new(7, Difficulty::Challenging, Variant::Classic, NOW).unwrap();
-    let mut second = LocalGame::new(7, Difficulty::Challenging, Variant::Classic, NOW).unwrap();
+    let mut first = LocalGame::new_unbounded(7, Variant::Classic, NOW).unwrap();
+    let mut second = LocalGame::new_unbounded(7, Variant::Classic, NOW).unwrap();
     let a = first.play_match(NOW).len();
     let b = second.play_match(NOW).len();
     assert_eq!(a, b);

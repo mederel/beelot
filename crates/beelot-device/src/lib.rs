@@ -36,6 +36,9 @@ pub struct SavedGame {
     pub all_trumps: bool,
     #[serde(default = "default_target")]
     pub target: i32,
+    /// The bots of a replay test (see `LocalGame::new_unbounded`); the app's games never set it.
+    #[serde(default)]
+    pub unbounded: bool,
     pub created_ns: i128,
     pub actions: Vec<SavedAction>,
 }
@@ -80,6 +83,8 @@ pub struct LocalGame {
     setup: LocalSetup,
     created: OffsetDateTime,
     log: Vec<(OffsetDateTime, Action)>,
+    /// Whether the bots are the unbounded Challenging strategy (replay tests only, see `new_unbounded`).
+    unbounded: bool,
 }
 
 impl LocalGame {
@@ -104,8 +109,38 @@ impl LocalGame {
         )
     }
 
+    /// A new Challenging table whose bots have no time budget, so the same seed replays the same game on any machine. For
+    /// the replay tests only: the app plays the budgeted bot.
+    pub fn new_unbounded(
+        seed: i64,
+        variant: Variant,
+        now: OffsetDateTime,
+    ) -> Result<Self, Refusal> {
+        Self::start_with(
+            LocalSetup {
+                id: Uuid::nil(),
+                seed,
+                difficulty: Difficulty::Challenging,
+                variant,
+                announcements: false,
+                all_trumps: false,
+                target: 1000,
+            },
+            true,
+            now,
+        )
+    }
+
     /// A new table as `setup` says, dealt at once.
     pub fn start(setup: LocalSetup, now: OffsetDateTime) -> Result<Self, Refusal> {
+        Self::start_with(setup, false, now)
+    }
+
+    fn start_with(
+        setup: LocalSetup,
+        unbounded: bool,
+        now: OffsetDateTime,
+    ) -> Result<Self, Refusal> {
         let seats = local_seats(None)?;
         let lobby = Lobby::local(
             seats,
@@ -114,18 +149,18 @@ impl LocalGame {
             setup.all_trumps,
             setup.target,
         );
-        let table = Table::local(
-            setup.id,
-            setup.difficulty,
-            lobby,
-            TableSetup::seeded(setup.seed),
-            now,
-        );
+        let mut table_setup = TableSetup::seeded(setup.seed);
+        if unbounded {
+            table_setup =
+                table_setup.with_strategy(beelot_game::bot::strategies::unbounded_challenging());
+        }
+        let table = Table::local(setup.id, setup.difficulty, lobby, table_setup, now);
         Ok(Self {
             table,
             setup,
             created: now,
             log: Vec::new(),
+            unbounded,
         })
     }
 
@@ -151,6 +186,7 @@ impl LocalGame {
             announcements: self.setup.announcements,
             all_trumps: self.setup.all_trumps,
             target: self.setup.target,
+            unbounded: self.unbounded,
             created_ns: self.created.unix_timestamp_nanos(),
             actions: self
                 .log
@@ -168,7 +204,7 @@ impl LocalGame {
     pub fn resume(saved: &SavedGame) -> Result<Self, ResumeError> {
         let created = OffsetDateTime::from_unix_timestamp_nanos(saved.created_ns)
             .map_err(|_| ResumeError::BadTime)?;
-        let mut game = Self::start(
+        let mut game = Self::start_with(
             LocalSetup {
                 id: saved.id,
                 seed: saved.seed,
@@ -178,6 +214,7 @@ impl LocalGame {
                 all_trumps: saved.all_trumps,
                 target: saved.target,
             },
+            saved.unbounded,
             created,
         )
         .map_err(ResumeError::Refused)?;

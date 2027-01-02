@@ -158,7 +158,7 @@ export async function signInWithPasskey(): Promise<void> {
     }
   })) as PublicKeyCredential;
   const response = credential.response as AuthenticatorAssertionResponse;
-  await ceremonyStep(
+  const answer = await ceremonyStep(
     "/api/passkeys/sign-in",
     jsonBody({
       id: credential.id,
@@ -173,6 +173,11 @@ export async function signInWithPasskey(): Promise<void> {
       extensions: credential.getClientExtensionResults()
     })
   );
+  // An installed app started this sign-in (ADR-013): the server names the app's loopback address to continue at.
+  if (answer.status === 200) {
+    const { redirect } = (await answer.json()) as { redirect: string };
+    location.assign(redirect);
+  }
 }
 
 export async function signOut(): Promise<void> {
@@ -197,3 +202,7 @@ export function defaultPlayerName(): string {
 
 // Opens the sign-in panel of Settings from elsewhere (the match end's offer, US-115).
 export const signInRequest = $state({ open: false, signUp: false });
+
+// An installed app started this sign-in in the browser (ADR-013): the panel says so, and opens at once.
+export const appSignIn = $state({ pending: new URLSearchParams(location.search).has("app-sign-in") });
+if (appSignIn.pending) signInRequest.open = true;

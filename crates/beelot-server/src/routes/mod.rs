@@ -2,6 +2,7 @@
 
 pub mod account;
 pub mod admin;
+pub mod app;
 pub mod assetlinks;
 pub mod clubs;
 pub mod daily;
@@ -37,6 +38,7 @@ pub fn api() -> Router<AppState> {
         .merge(feedback::routes())
         .merge(account::routes())
         .merge(passkeys::routes())
+        .merge(app::routes())
         .merge(statistics::routes())
         .merge(leaderboard::routes())
         .merge(lobby::routes())

@@ -3,7 +3,7 @@
   import { Fingerprint, KeyRound, ShieldAlert } from "@lucide/svelte";
   import { slide } from "$lib/ui/motion";
   import { t } from "$lib/i18n/i18n.svelte";
-  import { ceremonyFailure, loadAccount, passkeysSupported, signInWithPasskey, signUpWithPasskey } from "$lib/stores/account.svelte";
+  import { appSignIn, ceremonyFailure, loadAccount, passkeysSupported, signInWithPasskey, signUpWithPasskey } from "$lib/stores/account.svelte";
   import Button from "$lib/ui/Button.svelte";
 
   let { warning = $bindable(false), ondone }: { warning?: boolean; ondone?: () => void } = $props();
@@ -28,6 +28,9 @@
 
 <div class="panel">
   {#if passkeysSupported}
+    {#if appSignIn.pending}
+      <p class="notice" role="note">{t("You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.")}</p>
+    {/if}
     <div class="buttons">
       <Button onclick={() => run(signInWithPasskey)} disabled={busy}><Fingerprint size={18} aria-hidden="true" />{t("Sign in with a passkey")}</Button>
       <Button variant="secondary" onclick={() => (warning = !warning)} disabled={busy} aria-expanded={warning} aria-controls="passkey-warning"><KeyRound size={18} aria-hidden="true" />{t("Create an account")}</Button>
@@ -69,6 +72,10 @@
   }
   .warning p {
     margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+  }
+  .notice {
+    color: var(--text-honey-pale);
     font-size: 0.9rem;
   }
   .status {
