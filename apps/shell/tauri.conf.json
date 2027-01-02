@@ -3,7 +3,10 @@
   "productName": "Beelot",
   "identifier": "fr.beelot.app",
   "version": "0.1.0",
-  "build": { "frontendDist": "../frontend" },
+  "build": {
+    "beforeBuildCommand": "npm --prefix ../../crates/beelot-server/web ci --no-audit --no-fund && npm --prefix ../../crates/beelot-server/web run build:app",
+    "frontendDist": "../frontend"
+  },
   "app": {
     "windows": [{ "title": "Beelot", "width": 1280, "height": 800, "maximized": true, "minWidth": 360, "minHeight": 640 }],
     "withGlobalTauri": true,

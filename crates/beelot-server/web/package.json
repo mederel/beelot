@@ -17,7 +17,8 @@
     "pretest": "vite build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:app": "vite build --mode app"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

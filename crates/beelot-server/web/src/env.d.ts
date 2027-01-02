@@ -1,2 +1,2 @@
-// Set at build time (vite.config.ts): true only in the desktop app's build, so the web build leaves the app's code out.
-declare const __DESKTOP_APP__: boolean;
+// Set at build time (vite.config.ts): true only in the app build (vite build --mode app), so the web build leaves the app code out.
+declare const __APP_BUILD__: boolean;

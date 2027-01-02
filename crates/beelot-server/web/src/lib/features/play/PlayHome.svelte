@@ -164,7 +164,7 @@
   });
 
   // The desktop app has no server: the modes and the friend code that need one are left out (US-307).
-  const deviceApp = __DESKTOP_APP__;
+  const deviceApp = __APP_BUILD__;
   const shortcuts = [
     { href: "/daily", icon: CalendarDays, title: "Daily", tone: "violet" },
     { href: "/play/local", icon: Repeat2, title: "Pass and play", tone: "mint" },
