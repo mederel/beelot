@@ -35,3 +35,16 @@ fn a_seeded_solo_match_finishes_through_act_alone() {
         "the match did not end within the budget ({actions} actions)"
     );
 }
+
+#[test]
+fn challenging_games_with_the_same_seed_replay_the_same() {
+    let mut first = LocalGame::new(7, Difficulty::Challenging, Variant::Classic, NOW).unwrap();
+    let mut second = LocalGame::new(7, Difficulty::Challenging, Variant::Classic, NOW).unwrap();
+    let a = first.play_match(NOW).len();
+    let b = second.play_match(NOW).len();
+    assert_eq!(a, b);
+    assert_eq!(
+        serde_json::to_string(&first.snapshot(NOW)).unwrap(),
+        serde_json::to_string(&second.snapshot(NOW)).unwrap()
+    );
+}

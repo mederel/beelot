@@ -10,6 +10,7 @@ description = "A Beelot solo or pass-and-play table on the device, with no serve
 beelot-game = { path = "../beelot-game" }
 beelot-table = { path = "../beelot-table" }
 beelot-view = { path = "../beelot-view" }
+serde = { version = "1", features = ["derive"] }
 time = { version = "0.3", features = ["macros"] }
 uuid = { version = "1", features = ["v4"] }
 

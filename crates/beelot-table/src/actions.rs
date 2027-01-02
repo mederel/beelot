@@ -2,11 +2,11 @@
 
 use beelot_game::coiffeur::CoiffeurChoice;
 use beelot_game::{ClassicRules, KlaverjasRules, PilottaRules, SchieberRules, Suit, Trump};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::reactions::TableReaction;
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "camelCase",
