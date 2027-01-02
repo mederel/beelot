@@ -34,6 +34,13 @@ impl CurrentSession {
     }
 }
 
+/// A new random token of 256 bits, as the browser's cookie or an app's bearer token carries it.
+pub fn new_token() -> String {
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).expect("the operating system's random generator");
+    URL_SAFE_NO_PAD.encode(bytes)
+}
+
 pub fn hash(token: &str) -> TokenHash {
     Sha256::digest(token.as_bytes()).into()
 }
@@ -59,9 +66,7 @@ pub fn bearer(headers: &HeaderMap) -> Option<&str> {
 
 /// Starts a session for the account and returns its token.
 pub async fn start(pool: &MySqlPool, account: Uuid, now: OffsetDateTime) -> sqlx::Result<String> {
-    let mut bytes = [0u8; 32];
-    getrandom::fill(&mut bytes).expect("the operating system's random generator");
-    let token = URL_SAFE_NO_PAD.encode(bytes);
+    let token = new_token();
     store::insert(
         pool,
         &StoredSession {

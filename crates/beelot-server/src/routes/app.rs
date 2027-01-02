@@ -8,9 +8,11 @@ use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Json, Redirect, Response};
 use axum::routing::{delete, get, post};
 use serde::{Deserialize, Serialize};
+use webauthn_rs::prelude::{Passkey, PublicKeyCredential};
 
 use crate::app::AppState;
 use crate::auth::{MaybeSession, cookies, native, sessions};
+use crate::db::{device_links, passkeys};
 use crate::error::AppError;
 use crate::limits::ClientIp;
 use crate::privacy::events::{EventType, Outcome};
@@ -20,6 +22,10 @@ pub fn routes() -> Router<AppState> {
         .route("/api/app/authorize", get(authorize))
         .route("/api/app/token", post(token))
         .route("/api/app/session", delete(sign_out))
+        .route("/api/link/start", post(link_start))
+        .route("/api/link/approve/options", post(link_approve_options))
+        .route("/api/link/approve", post(link_approve))
+        .route("/api/link/collect", post(link_collect))
 }
 
 #[derive(Deserialize)]
@@ -129,4 +135,162 @@ async fn sign_out(
         )
         .await;
     Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+// Device link (US-314): a new device shows a code, a signed-in device approves it with its passkey, and the new device
+// collects its token once. Only hashes are stored: the code's and the new device's secret's.
+
+#[derive(Serialize)]
+struct Started {
+    code: String,
+    secret: String,
+}
+
+#[derive(Deserialize)]
+struct CodeBody {
+    code: String,
+}
+
+/// A new device asks for a code and keeps its secret, which only it knows.
+async fn link_start(State(state): State<AppState>) -> Result<Response, AppError> {
+    let code = native::link_code();
+    let secret = sessions::new_token();
+    let now = state.clock.now();
+    let expires = now + time::Duration::try_from(native::LINK_KEPT_FOR).expect("five minutes");
+    device_links::insert(
+        &state.pool,
+        &sessions::hash(&native::canonical_link_code(&code).expect("a generated code")),
+        &sessions::hash(&secret),
+        now,
+        expires,
+    )
+    .await?;
+    Ok(Json(Started { code, secret }).into_response())
+}
+
+/// The live link of a typed code that no account has approved yet.
+async fn open_link(state: &AppState, typed: &str) -> Result<Option<[u8; 32]>, AppError> {
+    let Some(canonical) = native::canonical_link_code(typed) else {
+        return Ok(None);
+    };
+    let hash = sessions::hash(&canonical);
+    let Some(link) = device_links::find_by_code(&state.pool, &hash).await? else {
+        return Ok(None);
+    };
+    let live = link.expires_at > state.clock.now() && link.account_id.is_none();
+    Ok(live.then_some(hash))
+}
+
+/// The passkey options for approving a link: the approving device's own passkey must answer them.
+async fn link_approve_options(
+    State(state): State<AppState>,
+    session: MaybeSession,
+    Json(body): Json<CodeBody>,
+) -> Result<Response, AppError> {
+    if session.account().is_none() {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    }
+    if open_link(&state, &body.code).await?.is_none() {
+        return Ok(StatusCode::BAD_REQUEST.into_response());
+    }
+    let (ceremony, options) = state.passkeys.sign_in_options()?;
+    Ok(Json(serde_json::json!({ "ceremony": ceremony, "options": options })).into_response())
+}
+
+#[derive(Deserialize)]
+struct Approval {
+    code: String,
+    ceremony: String,
+    assertion: PublicKeyCredential,
+}
+
+/// Approves a link with the signed-in device's own passkey: the passkey must belong to the signed-in account.
+async fn link_approve(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    session: MaybeSession,
+    body: Bytes,
+) -> Result<Response, AppError> {
+    let Some(account) = session.account() else {
+        return Ok(StatusCode::UNAUTHORIZED.into_response());
+    };
+    let refused = || StatusCode::BAD_REQUEST.into_response();
+    let Ok(approval) = serde_json::from_slice::<Approval>(&body) else {
+        return Ok(refused());
+    };
+    let ceremony = state.passkeys.take(&approval.ceremony);
+    let Some((asserted, credential_id)) = state.passkeys.identify(&approval.assertion) else {
+        return Ok(refused());
+    };
+    let Some(hash) = open_link(&state, &approval.code).await? else {
+        return Ok(refused());
+    };
+    let stored = passkeys::find(&state.pool, asserted, &credential_id).await?;
+    let Some(mut passkey) = stored.and_then(|stored| serde_json::from_str::<Passkey>(&stored).ok())
+    else {
+        return Ok(refused());
+    };
+    let Some(result) = state
+        .passkeys
+        .finish_sign_in(ceremony, &approval.assertion, &passkey)
+    else {
+        state
+            .events
+            .record(EventType::SignIn, Outcome::Failure, Some(account), Some(ip))
+            .await;
+        return Ok(refused());
+    };
+    if asserted != account {
+        return Ok(refused());
+    }
+    let now = state.clock.now();
+    passkey.update_credential(&result);
+    let updated = serde_json::to_string(&passkey).map_err(anyhow::Error::from)?;
+    passkeys::update(&state.pool, account, &updated, now).await?;
+    if !device_links::approve(&state.pool, &hash, account).await? {
+        return Ok(refused());
+    }
+    state
+        .events
+        .record(EventType::SignIn, Outcome::Success, Some(account), Some(ip))
+        .await;
+    Ok(StatusCode::NO_CONTENT.into_response())
+}
+
+#[derive(Deserialize)]
+struct Collect {
+    secret: String,
+}
+
+/// The new device collects its token once its link is approved: 202 while it waits, 410 when the link is unknown,
+/// expired or already collected.
+async fn link_collect(
+    State(state): State<AppState>,
+    ClientIp(ip): ClientIp,
+    body: Bytes,
+) -> Result<Response, AppError> {
+    let gone = || StatusCode::GONE.into_response();
+    let Ok(collect) = serde_json::from_slice::<Collect>(&body) else {
+        return Ok(gone());
+    };
+    let secret_hash = sessions::hash(&collect.secret);
+    let Some(link) = device_links::find_by_secret(&state.pool, &secret_hash).await? else {
+        return Ok(gone());
+    };
+    if link.expires_at <= state.clock.now() {
+        device_links::delete(&state.pool, &secret_hash).await?;
+        return Ok(gone());
+    }
+    let Some(account) = link.account_id else {
+        return Ok(StatusCode::ACCEPTED.into_response());
+    };
+    if !device_links::delete(&state.pool, &secret_hash).await? {
+        return Ok(gone());
+    }
+    let token = sessions::start(&state.pool, account, state.clock.now()).await?;
+    state
+        .events
+        .record(EventType::SignIn, Outcome::Success, Some(account), Some(ip))
+        .await;
+    Ok(Json(Issued { token }).into_response())
 }
