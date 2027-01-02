@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Beelot",
+  "identifier": "fr.beelot.app",
+  "version": "0.1.0",
+  "build": { "frontendDist": "../../crates/beelot-server/static" },
+  "app": {
+    "windows": [{ "title": "Beelot", "width": 1280, "height": 800, "maximized": true, "minWidth": 360, "minHeight": 640 }],
+    "security": { "csp": null }
+  },
+  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png"] }
+}

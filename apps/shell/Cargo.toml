@@ -1,0 +1,20 @@
+[package]
+name = "beelot-shell"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+description = "The installed Beelot app for Linux, Windows and macOS (US-307, ADR-010): the Svelte screens in the system web view."
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+tauri-plugin-window-state = "2"
+
+[lib]
+name = "beelot_shell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# The shell is its own workspace, so the server's `cargo test --workspace` does not build WebKitGTK.
+[workspace]
