@@ -23,7 +23,7 @@ use webauthn_rs_proto::{
 };
 
 use super::pseudonyms::{self, Language};
-use super::relying_party::RelyingParty;
+use super::relying_party::{RelyingParty, android_origin};
 use crate::clock::Clock;
 use crate::config::Limits;
 use crate::error::AppError;
@@ -70,11 +70,25 @@ pub struct Passkeys {
 }
 
 impl Passkeys {
-    pub fn new(public_url: &str, limits: &Limits, clock: Arc<dyn Clock>) -> Result<Self, String> {
+    /// The passkeys of the website and of the Android app whose signing certificates are `android_fingerprints`.
+    pub fn new(
+        public_url: &str,
+        android_fingerprints: &[String],
+        limits: &Limits,
+        clock: Arc<dyn Clock>,
+    ) -> Result<Self, String> {
         let party = RelyingParty::of(public_url)?;
         let origin = Url::parse(&party.origin).map_err(|error| error.to_string())?;
-        let webauthn = WebauthnBuilder::new(&party.id, &origin)
-            .and_then(|builder| builder.rp_name("Beelot").build())
+        let mut builder =
+            WebauthnBuilder::new(&party.id, &origin).map_err(|error| error.to_string())?;
+        for fingerprint in android_fingerprints {
+            let app = android_origin(fingerprint)
+                .ok_or_else(|| format!("Not a certificate fingerprint: {fingerprint}"))?;
+            builder = builder.append_allowed_origin(&app);
+        }
+        let webauthn = builder
+            .rp_name("Beelot")
+            .build()
             .map_err(|error| error.to_string())?;
         Ok(Self {
             webauthn,
