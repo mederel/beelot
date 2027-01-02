@@ -1,5 +1,6 @@
 // A legal card lifts when the pointer rests on it (fine pointers). Its button keeps its place, so a click low on the card,
 // where the pointer is after the hover, still lands on the card and plays it.
+import { writeFile } from "node:fs/promises";
 import { expect, test } from "./fixtures";
 
 test("a click low on a legal card still plays it after the card lifts under the pointer", async ({ page }) => {
@@ -34,6 +35,37 @@ test("a click low on a legal card still plays it after the card lifts under the 
   }
   const y = box.y + box.height * 0.85;
   await page.mouse.move(x, y);
+  await page.evaluate(() => {
+    const events: string[] = [];
+    (window as unknown as { __events: string[] }).__events = events;
+    for (const type of ["pointerdown", "pointerup", "click"]) {
+      document.addEventListener(
+        type,
+        (e) => {
+          const target = e.target as HTMLElement;
+          events.push(
+            JSON.stringify({
+              type,
+              target: target.tagName + "." + String(target.className).slice(0, 50),
+              pointer: (e as PointerEvent).pointerType ?? null,
+              x: Math.round((e as MouseEvent).clientX),
+              y: Math.round((e as MouseEvent).clientY)
+            })
+          );
+        },
+        true
+      );
+    }
+  });
   await page.mouse.click(x, y);
+  const played = await page
+    .locator("button.hand-card.playing")
+    .count()
+    .catch(() => 0);
+  if (played !== 1) {
+    const events = await page.evaluate(() => (window as unknown as { __events: string[] }).__events);
+    const state = await page.evaluate(() => Array.from(document.querySelectorAll("button.hand-card")).map((b) => `${b.getAttribute("aria-label")} ${b.className}`));
+    await writeFile(test.info().outputPath("hover.log"), [`point ${Math.round(x)},${Math.round(y)} label ${label}`, ...events, "--- hand", ...state].join("\n"));
+  }
   await expect(page.locator("button.hand-card.playing")).toHaveCount(1);
 });

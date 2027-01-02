@@ -66,6 +66,31 @@ test("a solo round plays to its result and the review shows its analysis", async
   // Take the contract when it can be taken, pass otherwise, and play the first card that follows the rules.
   const result = page.locator("section.result");
   const log: string[] = [];
+  // The pointer and click events that reach the document, with what they hit: a tap the page ignores shows here.
+  await page.evaluate(() => {
+    const events: string[] = [];
+    (window as unknown as { __events: string[] }).__events = events;
+    for (const type of ["pointerdown", "pointerup", "click", "pointercancel"]) {
+      document.addEventListener(
+        type,
+        (e) => {
+          const target = e.target as HTMLElement;
+          events.push(
+            JSON.stringify({
+              type,
+              t: Date.now(),
+              target: target.tagName + "." + String(target.className).slice(0, 50),
+              detail: (e as MouseEvent).detail,
+              pointer: (e as PointerEvent).pointerType ?? null,
+              x: Math.round((e as MouseEvent).clientX),
+              y: Math.round((e as MouseEvent).clientY)
+            })
+          );
+        },
+        true
+      );
+    }
+  });
   const deadline = Date.now() + 130_000;
   while (Date.now() < deadline && !(await result.count())) {
     await page.waitForTimeout(300);
@@ -75,7 +100,10 @@ test("a solo round plays to its result and the review shows its analysis", async
     else if (await take.count()) await take.click({ timeout: 2000 }).catch(() => {});
     else if (await pass.count()) await pass.click({ timeout: 2000 }).catch(() => {});
   }
-  if (!(await result.count())) await writeFile(test.info().outputPath("taps.log"), log.slice(-200).join("\n"));
+  if (!(await result.count())) {
+    const events = await page.evaluate(() => (window as unknown as { __events: string[] }).__events.slice(-200));
+    await writeFile(test.info().outputPath("taps.log"), [...log.slice(-200), "--- events", ...events].join("\n"));
+  }
   await expect(result).toBeVisible();
   await expect(result.getByRole("button", { name: /review round/i })).toBeVisible();
 
