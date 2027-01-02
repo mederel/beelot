@@ -1221,7 +1221,10 @@ export const de: Dictionary = {
   "Shown in English until it is reviewed in your language.": "Bis zur Prüfung in Ihrer Sprache wird der Text auf Englisch angezeigt.",
   "Download or delete your data": "Daten herunterladen oder löschen",
   "Hive": "Hive",
-  "Café": "Café"
+  "Café": "Café",
+  "Update Beelot to keep playing": "Aktualisiere Beelot, um weiter zu spielen",
+  "This app is too old for the Beelot server. Update it to keep playing.": "Diese App ist zu alt für den Beelot-Server. Aktualisiere sie, um weiter zu spielen.",
+  "Minimum version": "Mindestversion"
 };
 
 export const deMessages: MessageTable = {

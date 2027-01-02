@@ -20,6 +20,8 @@
   import NotFound from "$lib/features/play/NotFound.svelte";
   import OfflinePage from "$lib/features/play/OfflinePage.svelte";
   import { connection } from "$lib/stores/connection.svelte";
+  import { appUpdate } from "$lib/stores/app-update.svelte";
+  import UpdateRequired from "./shell/UpdateRequired.svelte";
 
   // Only the home page, the navigation and the sheets are in the first script: the other pages and the table are chunks that
   // load when their address is opened, so that the page the visitor lands on is not slowed by the ones they do not open.
@@ -159,6 +161,9 @@
   });
 </script>
 
+{#if appUpdate.required}
+  <UpdateRequired minVersion={appUpdate.minVersion} />
+{/if}
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
 <Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} bind:height={bannerHeight} />
 {#if current.view !== "home" && current.view !== "table" && !settingUp}

@@ -1,10 +1,12 @@
 // The frontend's build (ADR-007): Svelte and Tailwind into ../static, with fixed file names, no inline script or style,
 // and a service worker that lists every file it writes. The dev server proxies the API to the Rust server.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 import { serviceWorker } from "./build/service-worker.ts";
+import { appAddressProblem } from "./src/lib/api/app-address.ts";
 
 const server = process.env.BEELOT_SERVER ?? "http://localhost:8080";
 
@@ -12,9 +14,21 @@ const server = process.env.BEELOT_SERVER ?? "http://localhost:8080";
 // frontend goes to its own folder. The web build (`vite build`) leaves that code out.
 export default defineConfig(({ mode }) => {
   const app = mode === "app";
+  // The app build connects to the server address that CI gives (VITE_BEELOT_API_BASE, ADR-014): the code fixes no address.
+  // A build without a valid https address fails here, and the version is the desktop app's (apps/shell/tauri.conf.json).
+  const apiBase = (process.env.VITE_BEELOT_API_BASE ?? "").replace(/\/$/, "");
+  if (app) {
+    const problem = appAddressProblem(apiBase);
+    if (problem) throw new Error(problem);
+  }
+  const appVersion = app ? JSON.parse(readFileSync(new URL("../../../apps/shell/tauri.conf.json", import.meta.url), "utf8")).version : "";
   return {
     plugins: [tailwindcss(), svelte(), serviceWorker()],
-    define: { __APP_BUILD__: JSON.stringify(app) },
+    define: {
+      __APP_BUILD__: JSON.stringify(app),
+      __APP_VERSION__: JSON.stringify(String(appVersion)),
+      __API_BASE__: JSON.stringify(app ? apiBase : "")
+    },
     resolve: {
       alias: { $lib: fileURLToPath(new URL("./src/lib", import.meta.url)) },
       // The tests mount components in a DOM, so Svelte must resolve to its browser build there.

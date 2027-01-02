@@ -6,9 +6,9 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
 use serde_json::{json, Value};
 
-/// The site the passkeys belong to: the relying party is `beelot.fr` and the origin `https://beelot.fr`, as on the web.
-pub const RP_ID: &str = "beelot.fr";
-pub const ORIGIN: &str = "https://beelot.fr";
+/// The site the passkeys belong to: the server the app was built for, its host and its https origin (`build.rs`, ADR-014).
+pub const RP_ID: &str = env!("BEELOT_APP_RP_ID");
+pub const ORIGIN: &str = env!("BEELOT_APP_ORIGIN");
 const RP_NAME: &str = "Beelot";
 /// The ES256 and RS256 algorithms, the ones the server asks for.
 const DEFAULT_ALGORITHMS: [i32; 2] = [-7, -257];

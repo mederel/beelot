@@ -1261,7 +1261,11 @@ export const fr: Dictionary = {
   "Shown in English until it is reviewed in your language.": "Affiché en anglais jusqu'à sa relecture dans votre langue.",
   "Download or delete your data": "Télécharger ou supprimer vos données",
   "Hive": "Hive",
-  "Café": "Café"
+  "Café": "Café",
+  "Update Beelot to keep playing": "Mettez Beelot à jour pour continuer à jouer",
+  "This app is too old for the Beelot server. Update it to keep playing.":
+    "Cette version de l'application est trop ancienne pour le serveur Beelot. Mettez-la à jour pour continuer à jouer.",
+  "Minimum version": "Version minimale"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

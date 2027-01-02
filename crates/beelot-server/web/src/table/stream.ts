@@ -4,6 +4,7 @@
 // has not reopened it within 10 s, it is opened again after 1, 2, 4… up to 30 s. The gaps show the connection note after
 // 3 s, "Reconnect now" after 10 s, and when the stream is back, the line that counts the moves missed (US-142, US-163).
 import { api, latestSnapshots, rememberSnapshot, tableToken, watchStreamDrop } from "$lib/api/client";
+import { apiUrl } from "$lib/api/app-build";
 import { localized } from "$lib/i18n/i18n.svelte";
 import { makeGapTracker } from "$lib/models/reconnect";
 import { streamMessage } from "$lib/models/table-events";
@@ -66,7 +67,7 @@ export function openTableStream(tableId: string, with_: Handlers, retry = 1000, 
     ({ ticket }) => {
       if (current !== stream) return;
       const last = stream.lastEventId ? `&lastEventId=${stream.lastEventId}` : "";
-      attach(stream, new EventSource(`/api/tables/${tableId}/events?ticket=${encodeURIComponent(ticket)}&events=1${last}`), reopen);
+      attach(stream, new EventSource(apiUrl(`/api/tables/${tableId}/events?ticket=${encodeURIComponent(ticket)}&events=1${last}`)), reopen);
     },
     () => {
       if (current !== stream) return;

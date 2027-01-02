@@ -7,6 +7,8 @@ import { showConnectionTrouble } from "$lib/stores/connection.svelte";
 import { local, readJson, SESSION_KEYS, session, writeJson } from "$lib/storage";
 import { fileNameOf } from "$lib/models/download";
 import { csrfToken } from "./csrf";
+import { apiUrl, withAppHeaders } from "./app-build";
+import { appUpdate } from "$lib/stores/app-update.svelte";
 import type { Access, Action, Hint, Snapshot } from "./types";
 
 export class ApiError extends Error {
@@ -47,7 +49,7 @@ async function send<T>(url: string, options: RequestInit, read: (response: Respo
   const control = new AbortController();
   const timer = window.setTimeout(() => control.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetch(url, { ...withCsrfToken(options), signal: control.signal });
+    const response = await fetch(apiUrl(url), { ...withCsrfToken(withAppHeaders(options)), signal: control.signal });
     return { response, body: await read(response) };
   } catch {
     throw new ApiError(t("The connection is slow or lost."), { network: true });
@@ -59,6 +61,11 @@ async function send<T>(url: string, options: RequestInit, read: (response: Respo
 async function once<T>(url: string, options: RequestInit): Promise<T> {
   const { response, body } = await send<any>(url, options, (answer) => answer.json().catch(() => ({})));
   if (!response.ok) {
+    // An app older than the server's minimum (US-317): the update screen shows instead of the page.
+    if (response.status === 426 && body.error === "app_update_required") {
+      appUpdate.minVersion = typeof body.minVersion === "string" ? body.minVersion : "";
+      appUpdate.required = true;
+    }
     // A server fault carries its support code (US-292): the operator finds the request in the logs from it.
     const support = typeof body.support === "string" ? ` ${t("Support code")}: ${body.support}` : "";
     const message = (body.code ? localized(body, body.message) : t("Something went wrong. Please try again.")) + support;
