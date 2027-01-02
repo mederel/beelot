@@ -180,13 +180,26 @@ jobs:
       - name: Start the emulator
         run: |
           setsid nohup emulator -avd beelot -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-            -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
+            -gpu swiftshader_indirect -feature -Vulkan -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
           timeout 300 adb wait-for-device || { echo "::error::no emulator device appeared"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
           for _ in $(seq 1 120); do
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
             sleep 5
           done
           adb shell getprop sys.boot_completed | grep -q 1 || { echo "::error::the emulator did not finish booting"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
+
+      # Control: a system app on the same emulator. If the emulator drops off adb here too, the app is not the cause.
+      - name: Control run with a system app
+        run: |
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          timeout 60 adb shell am start -W -a android.settings.SETTINGS || echo "settings start returned non-zero"
+          sleep 60
+          timeout 30 adb devices
+          timeout 30 adb shell pidof com.android.settings || echo "::warning::the system app is not running, so the emulator itself is the problem"
+          timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/settings.png" || true
+          timeout 30 adb shell getprop sys.boot_completed | grep -q 1 || { echo "::error::the emulator dropped off adb with a system app open"; tail -120 "$RUNNER_TEMP/emulator.log"; exit 1; }
 
       - name: Install and launch the app
         run: |
