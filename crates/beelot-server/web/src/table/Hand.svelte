@@ -52,8 +52,6 @@
   });
 
   function activate(item: HandCard, node: Element, { confirm = false } = {}) {
-    console.log('TAPDBG activate', item.key, 'live', game.handLive, 'legal', game.legal.includes(item.key), 'playing', game.playing, 'confirm', confirm, 'confirmPlay', settings.confirmPlay);
-    if (!game.handLive) { console.log('TAPDBG exit not-live'); return; }
     if (!game.legal.includes(item.key)) {
       lifted = null;
       refuse(item);
@@ -77,7 +75,6 @@
   let drag: { key: string; startY: number; startX: number; dy: number; node: HTMLElement } | null = null;
   let swallowClick = false;
   function down(event: PointerEvent, item: HandCard) {
-    console.log('TAPDBG down', item.key, event.pointerType, 'live', game.handLive, 'legal', game.legal.includes(item.key));
     if (!game.handLive || !game.legal.includes(item.key) || event.pointerType === "mouse") return;
     drag = { key: item.key, startY: event.clientY, startX: event.clientX, dy: 0, node: event.currentTarget as HTMLElement };
   }

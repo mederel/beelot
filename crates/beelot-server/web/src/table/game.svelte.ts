@@ -1479,7 +1479,6 @@ export class TableGame {
   }
 
   async play(item: HandCard, from: Element | null): Promise<void> {
-    console.log("TAPDBG play", item.key, "live", this.handLive, "playing", this.playing, "legal", this.legal.includes(item.key), "online", this.online);
     if (!this.handLive || this.playing) {
       console.log("TAPDBG play exit guard", this.handLive, this.playing);
       return;
