@@ -81,19 +81,51 @@ export function apiJson<T = any>(url: string, options: RequestInit = {}): Promis
 // the request to beelot-device and returns the JSON the server would send. Any other call needs the server, so it fails
 // as a connection problem the screens already show as offline.
 type DeviceCall = <T>(url: string, options: RequestInit) => Promise<T>;
+type Invoke = (command: string, args: object) => Promise<unknown>;
+
+/// The desktop shell's command bridge, or null in the web build and on a page outside the app.
+export function appInvoke(): Invoke | null {
+  return (globalThis as { __TAURI__?: { core?: { invoke?: Invoke } } }).__TAURI__?.core?.invoke ?? null;
+}
 
 function deviceCall(): DeviceCall | null {
-  const invoke = (globalThis as { __TAURI__?: { core?: { invoke?: (command: string, args: object) => Promise<unknown> } } }).__TAURI__?.core?.invoke;
+  const invoke = appInvoke();
   if (!invoke) return null;
   return async <T>(url: string, options: RequestInit): Promise<T> => {
     try {
       return (await invoke("table_request", { method: options.method ?? "GET", path: url, body: options.body ?? null })) as T;
     } catch (failure) {
-      // The device's message is English: the screens show a connection problem, which they already translate.
+      // A call the device cannot answer goes to the server with this device's session, when there is one (US-314).
       const { status, code } = failure as { status?: number; code?: string };
+      if (code === "offline-only" && (await invoke("has_session", {}))) return serverCall<T>(invoke, url, options);
+      // The device's message is English: the screens show a connection problem, which they already translate.
       throw new ApiError("", { status, network: code === "offline-only" });
     }
   };
+}
+
+// A call to the server made by the desktop shell with the session it holds: the token never reaches the screens. Only a
+// JSON body can be sent this way; any other body fails as a connection problem.
+async function serverCall<T>(invoke: Invoke, url: string, options: RequestInit): Promise<T> {
+  const body = options.body ?? null;
+  if (body !== null && typeof body !== "string") throw new ApiError("", { network: true });
+  let answer: { status: number; body: string };
+  try {
+    answer = (await invoke("server_request", { method: options.method ?? "GET", path: url, body })) as { status: number; body: string };
+  } catch {
+    throw new ApiError(t("The connection is slow or lost."), { network: true });
+  }
+  let parsed: any = {};
+  try {
+    parsed = answer.body ? JSON.parse(answer.body) : {};
+  } catch {
+    parsed = {};
+  }
+  if (answer.status >= 400) {
+    const message = parsed.code ? localized(parsed, parsed.message) : t("Something went wrong. Please try again.");
+    throw new ApiError(message, { status: answer.status, network: [502, 503, 504].includes(answer.status), body: parsed });
+  }
+  return parsed as T;
 }
 
 // The answer itself, whatever its status, for a download or a call whose status the caller reads (export, delete, sign-out,

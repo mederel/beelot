@@ -58,7 +58,9 @@ pub fn run() {
             passkey_get,
             sign_in::sign_in_with_browser,
             sign_in::has_session,
-            sign_in::sign_out
+            sign_in::sign_out,
+            sign_in::server_request,
+            sign_in::open_site
         ]);
     #[cfg(desktop)]
     let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());

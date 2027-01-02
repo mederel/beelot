@@ -17,11 +17,29 @@ use sha2::{Digest, Sha256};
 use tauri::AppHandle;
 use tauri_plugin_opener::OpenerExt;
 
-/// The server the shell signs in to; `BEELOT_SERVER_URL` at build time overrides it, for a test server.
-pub const SERVER: &str = match option_env!("BEELOT_SERVER_URL") {
+/// The server the shell talks to: the address CI gives at build time (`VITE_BEELOT_API_BASE`, ADR-014). The code fixes
+/// none, so a build without one cannot reach a server: every command that needs it says so.
+pub const SERVER: &str = match option_env!("VITE_BEELOT_API_BASE") {
     Some(url) => url,
-    None => "https://beelot.fr",
+    None => "",
 };
+
+/// The server's address, or the reason no call can be made.
+fn server() -> Result<&'static str, String> {
+    if SERVER.is_empty() {
+        return Err("no-server".to_owned());
+    }
+    Ok(SERVER)
+}
+
+/// An HTTP client for the server that never follows a redirect: the session's token is sent only to the address above,
+/// and a redirect to another host would carry it there.
+fn client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap_or_default()
+}
 const KEYCHAIN_SERVICE: &str = "fr.beelot.app";
 const KEYCHAIN_USER: &str = "session";
 /// How long the shell waits for the browser to send the code back.
@@ -40,9 +58,9 @@ pub fn challenge(verifier: &str) -> String {
 }
 
 /// The address the browser opens: the server's authorize route with the loopback redirect, the challenge and the state.
-pub fn authorize_url(redirect: &str, challenge: &str, state: &str) -> String {
+pub fn authorize_url(server: &str, redirect: &str, challenge: &str, state: &str) -> String {
     let mut url =
-        url::Url::parse(&format!("{SERVER}/api/app/authorize")).expect("a valid server address");
+        url::Url::parse(&format!("{server}/api/app/authorize")).expect("a valid server address");
     url.query_pairs_mut()
         .append_pair("redirect_uri", redirect)
         .append_pair("state", state)
@@ -130,8 +148,8 @@ struct Issued {
 
 /// The one-time code and its verifier for the bearer token the server issues.
 async fn exchange(code: &str, verifier: &str, redirect: &str) -> Result<String, String> {
-    let response = reqwest::Client::new()
-        .post(format!("{SERVER}/api/app/token"))
+    let response = client()
+        .post(format!("{}/api/app/token", server()?))
         .json(&Exchange {
             code,
             verifier,
@@ -176,6 +194,7 @@ fn clear_token() -> Result<(), String> {
 /// Signs the player in through the system browser and keeps the token in the keychain.
 #[tauri::command]
 pub async fn sign_in_with_browser(app: AppHandle) -> Result<(), String> {
+    server()?;
     let verifier = random_string();
     let state = random_string();
     let listener = TcpListener::bind("127.0.0.1:0")
@@ -187,7 +206,7 @@ pub async fn sign_in_with_browser(app: AppHandle) -> Result<(), String> {
     let redirect = format!("http://127.0.0.1:{port}/callback");
     app.opener()
         .open_url(
-            authorize_url(&redirect, &challenge(&verifier), &state),
+            authorize_url(server()?, &redirect, &challenge(&verifier), &state),
             None::<String>,
         )
         .map_err(|_| "The browser could not be opened.".to_owned())?;
@@ -211,8 +230,9 @@ pub async fn sign_out() -> Result<(), String> {
     let Some(token) = load_token() else {
         return Ok(());
     };
-    let response = reqwest::Client::new()
-        .delete(format!("{SERVER}/api/app/session"))
+    let server = server()?;
+    let response = client()
+        .delete(format!("{server}/api/app/session"))
         .bearer_auth(&token)
         .send()
         .await
@@ -247,7 +267,12 @@ mod tests {
 
     #[test]
     fn the_authorize_address_names_the_redirect_the_challenge_and_the_state() {
-        let url = authorize_url("http://127.0.0.1:5000/callback", "CHAL", "st");
+        let url = authorize_url(
+            "https://beelot.test",
+            "http://127.0.0.1:5000/callback",
+            "CHAL",
+            "st",
+        );
         let parsed = url::Url::parse(&url).unwrap();
         assert_eq!(parsed.path(), "/api/app/authorize");
         let query: HashMap<String, String> = parsed.query_pairs().into_owned().collect();
@@ -284,4 +309,58 @@ mod tests {
         );
         assert_eq!(request_target("POST /callback HTTP/1.1\r\n"), None);
     }
+}
+
+/// The server's answer to a call made with this device's session: its status and its JSON text.
+#[derive(serde::Serialize)]
+pub struct ServerAnswer {
+    status: u16,
+    body: String,
+}
+
+/// A call to the server with this device's session. The token stays here, never in the screens. Only a path under
+/// `/api/` on the build's server is called, and only while there is a session: the screens ask `has_session` first. The
+/// app's version goes with it, so an app too old for the server gets its `426` answer.
+#[tauri::command]
+pub async fn server_request(
+    app: AppHandle,
+    method: String,
+    path: String,
+    body: Option<String>,
+) -> Result<ServerAnswer, String> {
+    let server = server()?;
+    let token = load_token().ok_or_else(|| "no-session".to_owned())?;
+    if !path.starts_with("/api/") || path.contains("..") || path.contains('\\') {
+        return Err("not-an-api-path".to_owned());
+    }
+    let method =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "bad-method".to_owned())?;
+    let mut request = client()
+        .request(method, format!("{server}{path}"))
+        .bearer_auth(token)
+        .header(APP_VERSION_HEADER, app.package_info().version.to_string());
+    if let Some(body) = body {
+        request = request
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(body);
+    }
+    let response = request.send().await.map_err(|_| "offline".to_owned())?;
+    let status = response.status().as_u16();
+    let body = response.text().await.map_err(|_| "offline".to_owned())?;
+    Ok(ServerAnswer { status, body })
+}
+
+/// The header that tells the server which version of the app is calling (US-317, the same name as the web build uses).
+const APP_VERSION_HEADER: &str = "X-Beelot-App-Version";
+
+/// Opens a page of the website in the browser: the account's sign-up needs its passkey there.
+#[tauri::command]
+pub fn open_site(app: AppHandle, path: String) -> Result<(), String> {
+    let server = server()?;
+    if !path.starts_with('/') || path.starts_with("//") || path.contains("..") {
+        return Err("not-a-site-path".to_owned());
+    }
+    app.opener()
+        .open_url(format!("{server}{path}"), None::<String>)
+        .map_err(|_| "The browser could not be opened.".to_owned())
 }
