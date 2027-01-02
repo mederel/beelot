@@ -78,7 +78,9 @@ account, and option 3 as the fallback on Linux. Option 4 is not used.
 - The Linux fallback is the weakest path. It is checked against the threat
   model before release.
 - Linking a device needs a signed-in device. A player who has only one device and
-  loses it needs recovery; this ADR does not yet choose a recovery method.
+  loses it has no recovery route. Decided by E on 2027-01-02: no recovery
+  method. Passkeys stay in sync through a passkey-capable password manager, and
+  sign-up tells players so (as the web sign-up already does, ADR-005).
 - Three paths to test per platform.
 
 ## Experiment results (2027-01-02)
@@ -90,5 +92,4 @@ account, and option 3 as the fallback on Linux. Option 4 is not used.
 
 ## Open (revisit if any fails)
 
-- Recovery when the only device is lost.
 - Whether the Linux fallback is enough for a public release.
