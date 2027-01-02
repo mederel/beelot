@@ -142,11 +142,13 @@
       onpointercancel={() => up(item)}
       onkeydown={(event) => keydown(event, index)}
     >
-      <span class="flip">
-        <span class="side face"><PlayingCard card={item.card} label={false} /></span>
-        <span class="side back"><CardBack /></span>
+      <span class="lift">
+        <span class="flip">
+          <span class="side face"><PlayingCard card={item.card} label={false} /></span>
+          <span class="side back"><CardBack /></span>
+        </span>
+        {#if affordance === "legal"}<span class="tag" aria-hidden="true">{t("Play")}</span>{/if}
       </span>
-      {#if affordance === "legal"}<span class="tag" aria-hidden="true">{t("Play")}</span>{/if}
     </button>
   {/each}
 </div>
@@ -177,7 +179,7 @@
     padding: 0;
     border-radius: calc(var(--cw) * 0.1);
     transform-origin: 50% 120%;
-    transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) - var(--lift) + var(--drag))) rotate(var(--r));
+    transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) + var(--drag))) rotate(var(--r));
     transition:
       transform 0.5s var(--ease-spring),
       filter 0.25s,
@@ -186,6 +188,15 @@
     cursor: default;
     perspective: 800px;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* The drawing of a card lifts inside its button, so the button keeps its place: a pointer that rests on a raised card stays on
+     the card, and a click lands on it (a lifted button moved out from under the pointer). */
+  .lift {
+    position: relative;
+    display: block;
+    perspective: 800px;
+    translate: 0 calc(var(--lift) * -1);
+    transition: translate 0.5s var(--ease-spring);
   }
   .flip {
     position: relative;
@@ -293,6 +304,9 @@
   .playing {
     --lift: 60px;
     opacity: 0;
+    transition-duration: 0.25s;
+  }
+  .playing .lift {
     transition-duration: 0.25s;
   }
   .shake {
