@@ -141,6 +141,8 @@ export const hy: Dictionary = {
   "Sign in to keep track of your matches.": "Մուտք գործիր՝ խաղերիդ հետևելու համար։",
   "Sign-in did not complete. Please try again.": "Մուտքը չավարտվեց։ Խնդրում ենք կրկին փորձել։",
   "Sign in with a passkey": "Մուտք գործել անցաբանալիով",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Դուք մուտք եք գործում Beelot հավելված։ Անցաբառով հաստատելուց հետո վերադառնում եք հավելված։",
   "Create an account": "Ստեղծել հաշիվ",
   "Keep this result: create an account with a passkey.": "Պահիր այս արդյունքը․ ստեղծիր հաշիվ անցաբանալիով։",
   "Not now": "Ոչ հիմա",
