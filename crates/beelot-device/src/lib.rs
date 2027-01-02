@@ -11,6 +11,9 @@ use std::time::{Duration, Instant};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+pub mod store;
+pub use store::{Failure, Store};
+
 /// One accepted action: how long it took, and how many bot turns it let play (the bots' turns after it).
 #[derive(Debug, Clone, Copy)]
 pub struct Turn {
@@ -22,11 +25,39 @@ pub struct Turn {
 /// time. Resuming replays the actions, so the bots' turns come back the same way (see `LocalGame::resume`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SavedGame {
+    #[serde(default = "nil_id")]
+    pub id: Uuid,
     pub seed: i64,
     pub difficulty: Difficulty,
     pub variant: Variant,
+    #[serde(default)]
+    pub announcements: bool,
+    #[serde(default)]
+    pub all_trumps: bool,
+    #[serde(default = "default_target")]
+    pub target: i32,
     pub created_ns: i128,
     pub actions: Vec<SavedAction>,
+}
+
+fn nil_id() -> Uuid {
+    Uuid::nil()
+}
+
+fn default_target() -> i32 {
+    1000
+}
+
+/// What a new local table is made of: its id, its deal and its rules. The web client's table calls name the same.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LocalSetup {
+    pub id: Uuid,
+    pub seed: i64,
+    pub difficulty: Difficulty,
+    pub variant: Variant,
+    pub announcements: bool,
+    pub all_trumps: bool,
+    pub target: i32,
 }
 
 /// One accepted action of a saved game, with the time it was accepted (Unix nanoseconds).
@@ -46,38 +77,61 @@ pub enum ResumeError {
 /// One local table: a seeded deal that the human at seat 0 plays against the bots (or with others, pass-and-play).
 pub struct LocalGame {
     table: Table,
-    seed: i64,
-    difficulty: Difficulty,
-    variant: Variant,
+    setup: LocalSetup,
     created: OffsetDateTime,
     log: Vec<(OffsetDateTime, Action)>,
 }
 
 impl LocalGame {
-    /// A new table, dealt at once. The same seed and the same actions give the same table.
+    /// A new table with the default rules and the nil id, dealt at once. The same seed and actions give the same table.
     pub fn new(
         seed: i64,
         difficulty: Difficulty,
         variant: Variant,
         now: OffsetDateTime,
     ) -> Result<Self, Refusal> {
+        Self::start(
+            LocalSetup {
+                id: Uuid::nil(),
+                seed,
+                difficulty,
+                variant,
+                announcements: false,
+                all_trumps: false,
+                target: 1000,
+            },
+            now,
+        )
+    }
+
+    /// A new table as `setup` says, dealt at once.
+    pub fn start(setup: LocalSetup, now: OffsetDateTime) -> Result<Self, Refusal> {
         let seats = local_seats(None)?;
-        let lobby = Lobby::local(seats, variant, false, false, 1000);
+        let lobby = Lobby::local(
+            seats,
+            setup.variant,
+            setup.announcements,
+            setup.all_trumps,
+            setup.target,
+        );
         let table = Table::local(
-            Uuid::nil(),
-            difficulty,
+            setup.id,
+            setup.difficulty,
             lobby,
-            TableSetup::seeded(seed),
+            TableSetup::seeded(setup.seed),
             now,
         );
         Ok(Self {
             table,
-            seed,
-            difficulty,
-            variant,
+            setup,
             created: now,
             log: Vec::new(),
         })
+    }
+
+    /// The table's id, as the snapshot names it.
+    pub fn id(&self) -> Uuid {
+        self.setup.id
     }
 
     /// Applies one action, the way the web client's `/actions` call does. An accepted action is kept for `save`.
@@ -90,9 +144,13 @@ impl LocalGame {
     /// The game as it is now, for the device's private storage.
     pub fn save(&self) -> SavedGame {
         SavedGame {
-            seed: self.seed,
-            difficulty: self.difficulty,
-            variant: self.variant,
+            id: self.setup.id,
+            seed: self.setup.seed,
+            difficulty: self.setup.difficulty,
+            variant: self.setup.variant,
+            announcements: self.setup.announcements,
+            all_trumps: self.setup.all_trumps,
+            target: self.setup.target,
             created_ns: self.created.unix_timestamp_nanos(),
             actions: self
                 .log
@@ -110,8 +168,19 @@ impl LocalGame {
     pub fn resume(saved: &SavedGame) -> Result<Self, ResumeError> {
         let created = OffsetDateTime::from_unix_timestamp_nanos(saved.created_ns)
             .map_err(|_| ResumeError::BadTime)?;
-        let mut game = Self::new(saved.seed, saved.difficulty, saved.variant, created)
-            .map_err(ResumeError::Refused)?;
+        let mut game = Self::start(
+            LocalSetup {
+                id: saved.id,
+                seed: saved.seed,
+                difficulty: saved.difficulty,
+                variant: saved.variant,
+                announcements: saved.announcements,
+                all_trumps: saved.all_trumps,
+                target: saved.target,
+            },
+            created,
+        )
+        .map_err(ResumeError::Refused)?;
         for entry in &saved.actions {
             let at = OffsetDateTime::from_unix_timestamp_nanos(entry.at_ns)
                 .map_err(|_| ResumeError::BadTime)?;
