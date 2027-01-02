@@ -27,6 +27,7 @@ const CHECKS = [
   "frontend",
   "rust-test",
   "rust-doc",
+  "shell-windows",
   "build",
   "browser",
   "screenshots",
