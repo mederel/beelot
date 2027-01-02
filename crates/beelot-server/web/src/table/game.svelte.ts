@@ -1603,10 +1603,11 @@ export class TableGame {
     const signature = `bot:${this.id}:${scores}`;
     model.goal = goalOutcome(signature, model.iWon, revealed);
     // A guest who has just finished a match is offered an account now and then (US-115), never on coming back to it.
+    // A solo table never joins an account: its result is never rated (US-305), and the apps have no sign-in yet, so the offer is left out.
     if (revealed && !account.signedIn) {
       this.offer = countMatch(this.offer, signature);
       saveOffer(local, this.offer);
-      model.offer = shouldOffer(this.offer, account.signedIn);
+      model.offer = shouldOffer(this.offer, account.signedIn || snapshot.table.kind === "LOCAL");
     }
     this.openMatchEnd(model, revealed);
   }

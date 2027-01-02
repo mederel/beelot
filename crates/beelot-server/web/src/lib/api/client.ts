@@ -81,6 +81,9 @@ export function apiJson<T = any>(url: string, options: RequestInit = {}): Promis
 // as a connection problem the screens already show as offline.
 type DeviceCall = <T>(url: string, options: RequestInit) => Promise<T>;
 
+// Whether this page is the desktop app, where a solo table lives on the device.
+export const inDesktopApp = (): boolean => deviceCall() !== null;
+
 function deviceCall(): DeviceCall | null {
   const invoke = (globalThis as { __TAURI__?: { core?: { invoke?: (command: string, args: object) => Promise<unknown> } } }).__TAURI__?.core?.invoke;
   if (!invoke) return null;

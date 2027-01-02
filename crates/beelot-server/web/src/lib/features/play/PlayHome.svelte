@@ -12,7 +12,7 @@
   import { catalogOf } from "$lib/models/variant-catalog";
   import { fly, scale } from "$lib/ui/motion";
   import { onMount } from "svelte";
-  import { api, apiJson, ApiError, setPrivateSession } from "$lib/api/client";
+  import { api, apiJson, ApiError, inDesktopApp, setPrivateSession } from "$lib/api/client";
   import { t, formatNumber, language, localized } from "$lib/i18n/i18n.svelte";
   import { ONLINE_REFRESH_MS, playersOnline } from "$lib/models/players-online";
   import { forgetOnlineResume, forgetResume, onlineResumeCard, readOnlineResumes, readResume, resumeCard, type OnlineResumeCard, type ResumeCard } from "$lib/models/home-status";
@@ -163,12 +163,15 @@
     };
   });
 
+  // The desktop app has no server: the modes and the friend code that need one are left out (US-307).
+  const deviceApp = inDesktopApp();
   const shortcuts = [
     { href: "/daily", icon: CalendarDays, title: "Daily", tone: "violet" },
     { href: "/play/local", icon: Repeat2, title: "Pass and play", tone: "mint" },
     { href: "/online/private", icon: Users, title: "Tables", tone: "honey" },
     { href: "/online/public", icon: Globe, title: "Find a game", tone: "coral" }
   ];
+  const modes = $derived(deviceApp ? shortcuts.filter((item) => item.href === "/play/local") : shortcuts);
   const full = $derived(settings.effects === "full");
 </script>
 
@@ -253,7 +256,7 @@
   <p class="message" role="alert">{message}</p>
 
   <nav class="shortcuts" aria-label={t("Game modes")}>
-    {#each shortcuts as item (item.href)}
+    {#each modes as item (item.href)}
       {const Icon = $derived(item.icon)}
       <a class="shortcut {item.tone}" href={item.href}>
         <span class="mode-icon"><Icon size={22} strokeWidth={2.2} aria-hidden="true" /></span>
@@ -300,11 +303,13 @@
     </aside>
   {/if}
 
-  <form class="join-code glass" onsubmit={openInvite}>
+{#if !deviceApp}
+      <form class="join-code glass" onsubmit={openInvite}>
     <h2 id="join-code-title">{t("Have a code?")}</h2>
     <CodeBoxes bind:value={code} labelledby="join-code-title" />
     <Button type="submit" variant="secondary">{t("Join table")}</Button>
   </form>
+  {/if}
 
   <p class="learn">
     <a class="link" href="/rules">{t("Rules reference")}</a>
