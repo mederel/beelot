@@ -46,7 +46,7 @@ const FAIL_FAST = CHECKS.filter((name) => name !== "browser");
 
 test("the old workflows are gone: ci.yml and release.yml replace build.yml and android.yml, beside cancel-closed-pr.yml, pr-title.yml, real-devices.yml (US-209, by hand only) and stop-run.yml (the fail-fast cancel)", () => {
   const files = fs.readdirSync(path.join(root, ".github/workflows")).sort();
-  assert.deepEqual(files, ["cancel-closed-pr.yml", "ci.yml", "pr-title.yml", "real-devices.yml", "release.yml", "stop-run.yml"]);
+  assert.deepEqual(files, ["cancel-closed-pr.yml", "ci.yml", "desktop.yml", "pr-title.yml", "real-devices.yml", "release.yml", "shell-android.yml", "stop-run.yml"]);
   assert.deepEqual(jobsOf(ci).sort(), [...CHECKS, "browser-report", "ci", "release"].sort());
 });
 

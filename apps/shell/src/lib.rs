@@ -1,7 +1,8 @@
-//! The desktop shell: the built Svelte screens (`crates/beelot-server/static`) in the system web view. The window opens
+//! The Beelot app: the built Svelte screens (`crates/beelot-server/static`) in the system web view. The window opens
 //! maximised and keeps its size and place between launches (the window-state plugin). The table calls of a solo game are
 //! answered on the device (`local`, from `beelot-device`); the screens that need the server are not answered offline.
-//! Passkeys on Windows go through the WebAuthn API (`passkey.rs`, US-312).
+//! Passkeys on Windows go through the WebAuthn API (`passkey.rs`, US-312). On Android the same screens run in the web view
+//! (`#[tauri::mobile_entry_point]`).
 
 use tauri::Manager;
 
@@ -42,8 +43,7 @@ fn window_handle(_window: &tauri::WebviewWindow) -> Result<usize, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+    let builder = tauri::Builder::default()
         .setup(|app| {
             // The saved solo games live in the app's private data folder: uninstalling the app removes them.
             let folder = app.path().app_data_dir()?.join("games");
@@ -54,7 +54,10 @@ pub fn run() {
             local::table_request,
             passkey_create,
             passkey_get
-        ])
+        ]);
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
+    builder
         .run(tauri::generate_context!())
-        .expect("error while running the Beelot shell");
+        .expect("error while running the Beelot app");
 }
