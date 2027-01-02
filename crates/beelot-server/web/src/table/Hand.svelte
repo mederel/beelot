@@ -52,7 +52,6 @@
   });
 
   function activate(item: HandCard, node: Element, { confirm = false } = {}) {
-    if (!game.handLive) return;
     if (!game.legal.includes(item.key)) {
       lifted = null;
       refuse(item);
@@ -85,6 +84,7 @@
     if (Math.abs(drag.dy) > 6) drag.node.style.setProperty("--drag", `${drag.dy}px`);
   }
   function up(item: HandCard) {
+    console.log('TAPDBG up', item.key, 'drag', drag ? drag.key : null, 'swallow', swallowClick);
     if (!drag || drag.key !== item.key) return;
     const { dy, node } = drag;
     drag = null;
@@ -95,7 +95,9 @@
     }
   }
   function click(item: HandCard, event: MouseEvent) {
+    console.log('TAPDBG click', item.key, 'swallow', swallowClick, 'detail', event.detail);
     if (swallowClick) {
+      console.log('TAPDBG exit swallowed');
       swallowClick = false;
       return;
     }
@@ -142,11 +144,13 @@
       onpointercancel={() => up(item)}
       onkeydown={(event) => keydown(event, index)}
     >
-      <span class="flip">
-        <span class="side face"><PlayingCard card={item.card} label={false} /></span>
-        <span class="side back"><CardBack /></span>
+      <span class="lift">
+        <span class="flip">
+          <span class="side face"><PlayingCard card={item.card} label={false} /></span>
+          <span class="side back"><CardBack /></span>
+        </span>
+        {#if affordance === "legal"}<span class="tag" aria-hidden="true">{t("Play")}</span>{/if}
       </span>
-      {#if affordance === "legal"}<span class="tag" aria-hidden="true">{t("Play")}</span>{/if}
     </button>
   {/each}
 </div>
@@ -186,6 +190,15 @@
     cursor: default;
     perspective: 800px;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* The drawing of a card lifts inside its button, so the button keeps its place: a pointer that rests on a raised card stays on
+     the card, and a click lands on it (a lifted button moved out from under the pointer). */
+  .lift {
+    position: relative;
+    display: block;
+    perspective: 800px;
+    translate: 0 calc(var(--hover-lift, 0px) * -1);
+    transition: translate 0.5s var(--ease-spring);
   }
   .flip {
     position: relative;
@@ -227,9 +240,10 @@
       0 0 0 2px color-mix(in srgb, var(--table-accent, #ffc22e) 70%, transparent),
       0 14px 26px -8px rgb(0 0 0 / 0.6);
   }
+  /* The hover lift is the drawing's alone (see .lift): the button stays where the pointer rests. */
   @media (hover: hover) and (pointer: fine) {
     .live .hand-card.legal:hover {
-      --lift: 30px;
+      --hover-lift: 16px;
       z-index: 20;
     }
   }
@@ -237,6 +251,18 @@
   .live .hand-card.lifted {
     --lift: 30px;
     z-index: 20;
+  }
+  /* On a phone's width the raised card keeps its place in the stack: raised above its neighbours it hides the neighbour's
+     visible strip, and a legal card with no strip left cannot be played. It still rises. */
+  @media (max-width: 480px) {
+    .live .hand-card.lifted {
+      z-index: var(--z);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .live .hand-card.legal:hover {
+        z-index: var(--z);
+      }
+    }
   }
   /* The word that says which cards can be played: not the colour alone. */
   .tag {
@@ -281,6 +307,9 @@
   .playing {
     --lift: 60px;
     opacity: 0;
+    transition-duration: 0.25s;
+  }
+  .playing .lift {
     transition-duration: 0.25s;
   }
   .shake {

@@ -464,6 +464,8 @@ function markGreeted(game: string): boolean {
 // The deal last animated, per page: a new deal (a new dealer) is dealt again, a reload of the same one is not.
 let lastDealKey = "";
 // Classic Belote's second deal follows the auction: the hand held during the auction, to deal the rest onto.
+/** How long a card's request may go unanswered before the hand takes plays again. */
+const PLAY_ANSWER_MS = 10_000;
 let pendingSecondDeal: { gameId: string; hand: Card[]; viewer: string } | null = null;
 
 export class TableGame {
@@ -1477,8 +1479,12 @@ export class TableGame {
   }
 
   async play(item: HandCard, from: Element | null): Promise<void> {
-    if (!this.handLive || this.playing) return;
+    if (!this.handLive || this.playing) {
+      console.log("TAPDBG play exit guard", this.handLive, this.playing);
+      return;
+    }
     if (!this.legal.includes(item.key)) {
+      console.log("TAPDBG play exit illegal");
       this.refuse(item.key);
       return;
     }
@@ -1493,13 +1499,24 @@ export class TableGame {
       this.playing = null;
       return;
     }
+    // A request with no answer must not lock the hand: after a while the hand takes plays again and the table is read again.
+    const unstick = window.setTimeout(() => {
+      this.playing = null;
+      this.handLive = true;
+      this.loadSolo();
+    }, PLAY_ANSWER_MS);
     try {
+      console.log("TAPDBG act sending", item.key);
       await api.act(this.id, { type: "card", rank: item.card.rank, suit: item.card.suit, declare });
+      console.log("TAPDBG act done", item.key);
       this.loadSolo();
     } catch (error) {
+      console.log("TAPDBG act error", String(error));
       this.playing = null;
       this.handLive = true;
       this.flash((error as Error).message);
+    } finally {
+      window.clearTimeout(unstick);
     }
   }
 

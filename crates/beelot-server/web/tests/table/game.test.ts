@@ -315,7 +315,7 @@ test("the lobby's countdown ticks for a public table that is filling with bots",
   assert.match(game.lobby!.countdown, / 25 s/);
 });
 
-test("a waiting table is read again without the event stream, and the owner\'s own action reads the table itself", async () => {
+test("a waiting table is read again without the event stream, and the owner's own action reads the table itself", async () => {
   const snapshot = read("lobby_waiting");
   client.currentSnapshot.mockResolvedValue(snapshot);
   client.api.table.mockResolvedValue({ ...snapshot, version: snapshot.version + 1 });
@@ -917,4 +917,15 @@ test("the match's confetti is for a match the viewer's team wins, at the Full ef
   await landing(lost, finishedFor(theirs));
   assert.equal(lost.matchEnd?.iWon, false);
   assert.equal(burst.mock.calls.filter((call) => call[0] === "large-confetti").length, 0, "a match lost by my team does not burst");
+});
+
+// A card whose request never gets an answer (a dropped connection, a stalled browser): the hand must not stay locked for good.
+test("a card whose request never settles does not lock the hand for good", async () => {
+  const game = await ready();
+  act.mockReturnValue(new Promise(() => {}));
+  const item = game.hand.find((entry) => game.legal.includes(entry.key))!;
+  void game.play(item, null);
+  await vi.advanceTimersByTimeAsync(30_000);
+  assert.equal(game.playing, null, "the card is no longer being played");
+  assert.equal(game.handLive, true, "the hand takes a play again");
 });
