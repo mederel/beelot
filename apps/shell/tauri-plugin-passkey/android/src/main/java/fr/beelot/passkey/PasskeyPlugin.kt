@@ -30,7 +30,7 @@ class PasskeyPlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun create(invoke: Invoke) {
-        val options = invoke.getString("options")
+        val options = invoke.getArgs().getString("options")
         if (options == null) {
             invoke.reject("No sign-up options")
             return
@@ -49,7 +49,7 @@ class PasskeyPlugin(private val activity: Activity) : Plugin(activity) {
 
     @Command
     fun get(invoke: Invoke) {
-        val options = invoke.getString("options")
+        val options = invoke.getArgs().getString("options")
         if (options == null) {
             invoke.reject("No sign-in options")
             return
