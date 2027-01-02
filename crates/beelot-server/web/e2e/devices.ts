@@ -32,7 +32,7 @@ const ANDROID = "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KH
 
 // What WebKit and Firefox run (US-203): the layout checks of the key screens, and the two specs that guard the matrix and the helper.
 const LAYOUT_SPECS = /[\\/](key-screens|extremes|auction-layout|phone-browser|matrix|layout)\.spec\.ts$/;
-const LAYOUT_AND_SOLO_ROUND = /[\\/](key-screens|extremes|auction-layout|phone-browser|matrix|layout|solo-round)\.spec\.ts$/;
+const LAYOUT_AND_SOLO_ROUND = /[\\/](key-screens|extremes|auction-layout|phone-browser|matrix|layout|solo-round|hand-tap-target)\.spec\.ts$/;
 
 export const DEVICES: Device[] = [
   {
