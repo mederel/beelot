@@ -52,7 +52,8 @@
   });
 
   function activate(item: HandCard, node: Element, { confirm = false } = {}) {
-    if (!game.handLive) return;
+    console.log('TAPDBG activate', item.key, 'live', game.handLive, 'legal', game.legal.includes(item.key), 'playing', game.playing, 'confirm', confirm, 'confirmPlay', settings.confirmPlay);
+    if (!game.handLive) { console.log('TAPDBG exit not-live'); return; }
     if (!game.legal.includes(item.key)) {
       lifted = null;
       refuse(item);
@@ -76,6 +77,7 @@
   let drag: { key: string; startY: number; startX: number; dy: number; node: HTMLElement } | null = null;
   let swallowClick = false;
   function down(event: PointerEvent, item: HandCard) {
+    console.log('TAPDBG down', item.key, event.pointerType, 'live', game.handLive, 'legal', game.legal.includes(item.key));
     if (!game.handLive || !game.legal.includes(item.key) || event.pointerType === "mouse") return;
     drag = { key: item.key, startY: event.clientY, startX: event.clientX, dy: 0, node: event.currentTarget as HTMLElement };
   }
@@ -85,6 +87,7 @@
     if (Math.abs(drag.dy) > 6) drag.node.style.setProperty("--drag", `${drag.dy}px`);
   }
   function up(item: HandCard) {
+    console.log('TAPDBG up', item.key, 'drag', drag ? drag.key : null, 'swallow', swallowClick);
     if (!drag || drag.key !== item.key) return;
     const { dy, node } = drag;
     drag = null;
@@ -95,7 +98,9 @@
     }
   }
   function click(item: HandCard, event: MouseEvent) {
+    console.log('TAPDBG click', item.key, 'swallow', swallowClick, 'detail', event.detail);
     if (swallowClick) {
+      console.log('TAPDBG exit swallowed');
       swallowClick = false;
       return;
     }

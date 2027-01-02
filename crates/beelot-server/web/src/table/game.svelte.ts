@@ -1477,8 +1477,10 @@ export class TableGame {
   }
 
   async play(item: HandCard, from: Element | null): Promise<void> {
-    if (!this.handLive || this.playing) return;
+    console.log('TAPDBG play', item.key, 'live', this.handLive, 'playing', this.playing, 'legal', this.legal.includes(item.key), 'online', this.online);
+    if (!this.handLive || this.playing) { console.log('TAPDBG play exit guard', this.handLive, this.playing); return; }
     if (!this.legal.includes(item.key)) {
+      console.log('TAPDBG play exit illegal');
       this.refuse(item.key);
       return;
     }
@@ -1494,9 +1496,12 @@ export class TableGame {
       return;
     }
     try {
+      console.log('TAPDBG act sending', item.key);
       await api.act(this.id, { type: "card", rank: item.card.rank, suit: item.card.suit, declare });
+      console.log('TAPDBG act done', item.key);
       this.loadSolo();
     } catch (error) {
+      console.log('TAPDBG act error', String(error));
       this.playing = null;
       this.handLive = true;
       this.flash((error as Error).message);

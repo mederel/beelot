@@ -71,6 +71,12 @@ test("a solo round plays to its result and the review shows its analysis", async
   // Take the contract when it can be taken, pass otherwise, and play the first card that follows the rules.
   const result = page.locator("section.result");
   const log: string[] = [];
+  // Temporary: the page's diagnostic lines (TAPDBG) and its errors, kept with the taps.
+  const pageLog: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().startsWith("TAPDBG")) pageLog.push(`${Date.now()} ${m.text()}`);
+  });
+  page.on("pageerror", (e) => pageLog.push(`${Date.now()} PAGEERROR ${e.message}`));
   // The pointer and click events that reach the document, with what they hit: a tap the page ignores shows here.
   await page.evaluate(() => {
     const events: string[] = [];
@@ -107,7 +113,7 @@ test("a solo round plays to its result and the review shows its analysis", async
   }
   if (!(await result.count())) {
     const events = await page.evaluate(() => (window as unknown as { __events: string[] }).__events.slice(-200));
-    await writeFile(test.info().outputPath("taps.log"), [...log.slice(-200), "--- events", ...events].join("\n"));
+    await writeFile(test.info().outputPath("taps.log"), [...log.slice(-200), "--- events", ...events, "--- page", ...pageLog.slice(-300)].join("\n"));
   }
   await expect(result).toBeVisible();
   await expect(result.getByRole("button", { name: /review round/i })).toBeVisible();
