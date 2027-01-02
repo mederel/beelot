@@ -18,7 +18,7 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-26.04
-    timeout-minutes: 120
+    timeout-minutes: 60
     env:
       PACKAGE: fr.beelot.app.preview
       NDK_VERSION: 27.0.12077973
@@ -94,12 +94,13 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n beelot -k "system-images;android-$API;google_apis;x86_64" -d pixel_7 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd beelot -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 &
-          adb wait-for-device
+          # Bounded: an emulator that never appears must fail the job, not hang it until the timeout.
+          timeout 300 adb wait-for-device || { echo "::error::no emulator device appeared"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
           for _ in $(seq 1 120); do
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
             sleep 5
           done
-          adb shell getprop sys.boot_completed | grep -q 1
+          adb shell getprop sys.boot_completed | grep -q 1 || { echo "::error::the emulator did not finish booting"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
 
       - name: Install and launch the app
         run: |
