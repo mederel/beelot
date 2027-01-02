@@ -8,14 +8,18 @@
 
   let { current }: { current: Tab | null } = $props();
   const icons = { play: Spade, tables: Users, daily: CalendarDays, progress: Trophy, me: CircleUserRound };
-  const index = $derived(Math.max(0, tabs.findIndex((tab) => tab.id === current)));
+  // The app has no server yet: its tabs for online tables and the daily deal are left out (ADR-009). Remove this filter to
+  // show them again once sign-in and online play work in the app.
+  const appTabs = ["tables", "daily"];
+  const shown = __APP_BUILD__ ? tabs.filter((tab) => !appTabs.includes(tab.id)) : tabs;
+  const index = $derived(Math.max(0, shown.findIndex((tab) => tab.id === current)));
 </script>
 
-<nav class="nav" aria-label={t("Main")} style:--index={index}>
+<nav class="nav" aria-label={t("Main")} style:--index={index} style:--count={shown.length}>
   <a class="brand" href="/" aria-label={t("Beelot home")}><Logo size="md" /></a>
   <div class="tabs">
     <span class="highlight" aria-hidden="true"></span>
-    {#each tabs as tab (tab.id)}
+    {#each shown as tab (tab.id)}
       {const Icon = $derived(icons[tab.id])}
       <a class="tab" href={tab.href} aria-current={tab.id === current ? "page" : undefined}>
         <Icon size={22} strokeWidth={tab.id === current ? 2.6 : 2} aria-hidden="true" />
@@ -40,7 +44,7 @@
   .tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr));
     padding: 0.4rem;
     border-radius: 1.6rem;
     background: linear-gradient(180deg, rgb(var(--surface-nav-top) / 0.98), rgb(var(--surface-nav-bottom) / 0.99));
@@ -54,7 +58,7 @@
     top: 0.4rem;
     bottom: 0.4rem;
     inset-inline-start: 0.4rem;
-    width: calc((100% - 0.8rem) / 5);
+    width: calc((100% - 0.8rem) / var(--count, 5));
     border-radius: 1.2rem;
     background: linear-gradient(180deg, rgb(var(--honey-rgb) / 0.22), rgb(var(--amber-rgb) / 0.1));
     box-shadow: inset 0 0 0 1px rgb(var(--honey-rgb) / 0.35);

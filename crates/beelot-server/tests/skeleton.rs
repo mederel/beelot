@@ -360,7 +360,8 @@ async fn the_version_is_public_and_a_dev_build_has_no_release_link() {
             "version": "dev",
             "releaseUrl": null,
             "repositoryUrl": "https://github.com/mederel/beelot",
-            "browserTraces": false
+            "browserTraces": false,
+            "minAppVersion": null
         })
     );
 }

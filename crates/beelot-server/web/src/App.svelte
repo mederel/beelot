@@ -162,7 +162,8 @@
 <a class="skip" href="#main" onclick={(event) => { event.preventDefault(); document.getElementById("main")?.focus(); }}>{t("Skip to the content")}</a>
 <Banners onReconnect={() => tableController.reconnectNow()} onJoinInvite={joinInvite} bind:height={bannerHeight} />
 {#if current.view !== "home" && current.view !== "table" && !settingUp}
-  <AccountButton />
+  <!-- The apps have no sign-in yet (ADR-013): the sign-in pill is left out of the app build. -->
+  {#if !__APP_BUILD__}<AccountButton />{/if}
 {/if}
 
 <div class={["shell", { "at-table": (current.view === "table" && !offline), bare: (settingUp) }]}  >
