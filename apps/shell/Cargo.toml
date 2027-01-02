@@ -10,6 +10,9 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = ["custom-protocol"] }
+
+# The window state is kept on the desktop only; Android has one window.
+[target.'cfg(not(target_os = "android"))'.dependencies]
 tauri-plugin-window-state = "2"
 
 [lib]
