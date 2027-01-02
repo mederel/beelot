@@ -1211,7 +1211,10 @@ export const hy: Dictionary = {
   "Shown in English until it is reviewed in your language.": "Ցուցադրվում է անգլերեն, մինչև այն չստուգվի ձեր լեզվով։",
   "Download or delete your data": "Ներբեռնել կամ ջնջել ձեր տվյալները",
   "Hive": "Hive",
-  "Café": "Café"
+  "Café": "Café",
+  "Update Beelot to keep playing": "Թարմացրեք Beelot-ը՝ խաղը շարունակելու համար",
+  "This app is too old for the Beelot server. Update it to keep playing.": "Այս հավելվածը չափազանց հին է Beelot սերվերի համար։ Թարմացրեք այն՝ խաղը շարունակելու համար։",
+  "Minimum version": "Նվազագույն տարբերակ"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

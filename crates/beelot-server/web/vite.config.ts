@@ -5,8 +5,13 @@ import { svelte } from "@sveltejs/vite-plugin-svelte";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 import { serviceWorker } from "./build/service-worker.ts";
+import { appBuildProblem } from "./src/lib/api/app-address.ts";
 
 const server = process.env.BEELOT_SERVER ?? "http://localhost:8080";
+
+// An app build refuses any server address but beelot.fr (ADR-014), so a build cannot point the app elsewhere.
+const problem = appBuildProblem(process.env.VITE_BEELOT_APP_VERSION ?? "", process.env.VITE_BEELOT_API_BASE ?? "");
+if (problem) throw new Error(problem);
 
 export default defineConfig({
   plugins: [tailwindcss(), svelte(), serviceWorker()],

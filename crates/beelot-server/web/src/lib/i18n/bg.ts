@@ -1249,7 +1249,10 @@ export const bg: Dictionary = {
   "Shown in English until it is reviewed in your language.": "Показва се на английски, докато не бъде проверен на вашия език.",
   "Download or delete your data": "Изтегляне или изтриване на данните ви",
   "Hive": "Hive",
-  "Café": "Café"
+  "Café": "Café",
+  "Update Beelot to keep playing": "Актуализирайте Beelot, за да продължите да играете",
+  "This app is too old for the Beelot server. Update it to keep playing.": "Това приложение е твърде старо за сървъра на Beelot. Актуализирайте го, за да продължите да играете.",
+  "Minimum version": "Минимална версия"
 };
 
 // The texts the server sends as codes (US-170), with the dictionary: the page downloads them with its language only.

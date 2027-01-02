@@ -1238,7 +1238,10 @@ export const ar: Dictionary = {
   "Shown in English until it is reviewed in your language.": "يُعرض بالإنجليزية إلى أن تتم مراجعته بلغتك.",
   "Download or delete your data": "تنزيل بياناتك أو حذفها",
   "Hive": "Hive",
-  "Café": "Café"
+  "Café": "Café",
+  "Update Beelot to keep playing": "حدّث Beelot لمواصلة اللعب",
+  "This app is too old for the Beelot server. Update it to keep playing.": "هذا التطبيق قديم جدًا على خادم Beelot. حدّثه لمواصلة اللعب.",
+  "Minimum version": "الحد الأدنى للإصدار"
 };
 
 // The texts the server sends as codes (US-170), in Arabic, with the dictionary: the page downloads them with its language only.
