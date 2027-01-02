@@ -22,10 +22,13 @@ START_JS = r"""
 (() => {
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const label = (el) => (el.innerText || el.getAttribute("aria-label") || "").trim();
-  const wanted = /^(deal|play|start|jouer|distribuer|nouvelle|new|deal now|jouer maintenant|play now|bot|solo)/i;
-  const candidates = [...document.querySelectorAll("a[href], button")].filter(visible);
+  // The bottom navigation and tabs are not the start: skip them, then prefer the deal button by its exact label.
+  const candidates = [...document.querySelectorAll("a[href], button")]
+    .filter((el) => visible(el) && !el.closest("nav, [role=tablist], [role=navigation]"));
+  const exact = /^(distribuer|deal|deal now|jouer maintenant|play now)$/i;
   const hit = candidates.find((el) => el.getAttribute("href")?.startsWith("/play/bot")) ||
-    candidates.find((el) => el.classList.contains("primary-action") || wanted.test(label(el)));
+    candidates.find((el) => exact.test(label(el))) ||
+    candidates.find((el) => el.classList.contains("primary-action"));
   if (!hit) return JSON.stringify({ clicked: null, path: location.pathname, buttons: candidates.slice(0, 12).map(label) });
   const text = label(hit);
   hit.click();
