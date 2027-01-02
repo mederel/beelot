@@ -3,6 +3,7 @@
 pub mod accounts;
 pub mod clubs;
 pub mod daily;
+pub mod device_links;
 pub mod events;
 pub mod feedback;
 pub mod friends;
