@@ -12,20 +12,50 @@ mod sign_in;
 
 /// Makes a passkey for the sign-up options the server sent; answers the JSON the server reads.
 #[tauri::command]
-async fn passkey_create(window: tauri::WebviewWindow, options: String) -> Result<String, String> {
+async fn passkey_create(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    options: String,
+) -> Result<String, String> {
     let hwnd = window_handle(&window)?;
-    tauri::async_runtime::spawn_blocking(move || passkey::native::make_credential(hwnd, &options))
+    tauri::async_runtime::spawn_blocking(move || make(&app, hwnd, options))
         .await
         .map_err(|error| error.to_string())?
 }
 
 /// Signs in with a passkey for the sign-in options the server sent; answers the JSON the server reads.
 #[tauri::command]
-async fn passkey_get(window: tauri::WebviewWindow, options: String) -> Result<String, String> {
+async fn passkey_get(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+    options: String,
+) -> Result<String, String> {
     let hwnd = window_handle(&window)?;
-    tauri::async_runtime::spawn_blocking(move || passkey::native::get_assertion(hwnd, &options))
+    tauri::async_runtime::spawn_blocking(move || sign_in(&app, hwnd, options))
         .await
         .map_err(|error| error.to_string())?
+}
+
+/// Android: Credential Manager, through the plugin. The window handle is not used there.
+#[cfg(target_os = "android")]
+fn make(app: &tauri::AppHandle, _hwnd: usize, options: String) -> Result<String, String> {
+    tauri_plugin_passkey::create(app, options)
+}
+
+#[cfg(target_os = "android")]
+fn sign_in(app: &tauri::AppHandle, _hwnd: usize, options: String) -> Result<String, String> {
+    tauri_plugin_passkey::get(app, options)
+}
+
+/// Windows: the WebAuthn API, over the window. Elsewhere the calls say passkeys are not available.
+#[cfg(not(target_os = "android"))]
+fn make(_app: &tauri::AppHandle, hwnd: usize, options: String) -> Result<String, String> {
+    passkey::native::make_credential(hwnd, &options)
+}
+
+#[cfg(not(target_os = "android"))]
+fn sign_in(_app: &tauri::AppHandle, hwnd: usize, options: String) -> Result<String, String> {
+    passkey::native::get_assertion(hwnd, &options)
 }
 
 /// The window's handle, which the WebAuthn prompt is shown over. Off Windows there is none.
@@ -52,6 +82,7 @@ pub fn run() {
             app.manage(local::Device::open(folder));
             Ok(())
         })
+        .plugin(tauri_plugin_passkey::init())
         .invoke_handler(tauri::generate_handler![
             local::table_request,
             passkey_create,
