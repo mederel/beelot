@@ -42,14 +42,15 @@ async function tapVisiblePart(page: Page): Promise<boolean> {
 }
 
 test("a solo round plays to its result and the review shows its analysis", async ({ page }) => {
-  test.setTimeout(240_000);
+  // WebKit is slower per action than Chromium: in CI it had played 4 of a round's 8 tricks when the 130 s loop below ended.
+  test.setTimeout(420_000);
   await page.goto("/", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /deal now/i }).click();
 
   // The cards of a hand overlap, each over the one before it: a player taps the strip of a card that shows.
   // Take the contract when it can be taken, pass otherwise, and play the first card that follows the rules.
   const result = page.locator("section.result");
-  const deadline = Date.now() + 130_000;
+  const deadline = Date.now() + 330_000;
   while (Date.now() < deadline && !(await result.count())) {
     await page.waitForTimeout(300);
     const take = page.locator(".auction button:not([disabled])", { hasText: /^(Take|Bid)/ }).first();
