@@ -1,8 +1,11 @@
 //! The desktop shell: the built Svelte screens (`crates/beelot-server/static`) in the system web view. The window opens
-//! maximised and keeps its size and place between launches (the window-state plugin). Screens that need the server are
-//! not answered offline yet: the local table transport is US-303's second part. Passkeys on Windows go through the
-//! WebAuthn API (`passkey.rs`, US-312).
+//! maximised and keeps its size and place between launches (the window-state plugin). The table calls of a solo game are
+//! answered on the device (`local`, from `beelot-device`); the screens that need the server are not answered offline.
+//! Passkeys on Windows go through the WebAuthn API (`passkey.rs`, US-312).
 
+use std::sync::Mutex;
+
+mod local;
 pub mod passkey;
 
 /// Makes a passkey for the sign-up options the server sent; answers the JSON the server reads.
@@ -41,7 +44,12 @@ fn window_handle(_window: &tauri::WebviewWindow) -> Result<usize, String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_window_state::Builder::default().build())
-        .invoke_handler(tauri::generate_handler![passkey_create, passkey_get])
+        .manage(local::Device(Mutex::new(beelot_device::Store::new())))
+        .invoke_handler(tauri::generate_handler![
+            local::table_request,
+            passkey_create,
+            passkey_get
+        ])
         .run(tauri::generate_context!())
         .expect("error while running the Beelot shell");
 }
