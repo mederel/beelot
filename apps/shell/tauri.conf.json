@@ -3,10 +3,14 @@
   "productName": "Beelot",
   "identifier": "fr.beelot.app",
   "version": "0.1.0",
-  "build": { "frontendDist": "../../crates/beelot-server/static" },
+  "build": {
+    "beforeBuildCommand": "cd ../crates/beelot-server/web && npm ci --no-audit --no-fund && npm run build:app",
+    "frontendDist": "frontend"
+  },
   "app": {
     "windows": [{ "title": "Beelot", "width": 1280, "height": 800, "maximized": true, "minWidth": 360, "minHeight": 640 }],
+    "withGlobalTauri": true,
     "security": { "csp": null }
   },
-  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png"] }
+  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }
 }
