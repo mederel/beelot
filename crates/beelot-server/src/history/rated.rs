@@ -170,6 +170,15 @@ mod tests {
     }
 
     #[test]
+    fn an_offline_solo_game_with_four_humans_is_never_rated() {
+        // A solo or pass-and-play game on a device (US-305) is stored as Solo: no rating, leaderboard or daily result
+        // moves, even when every seat is held by a person.
+        let offline = stored(Mode::Solo, 0);
+        assert!(offline.seats.iter().all(|seat| !seat.bot));
+        assert!(!is_rated(&offline));
+    }
+
+    #[test]
     fn only_public_matches_between_humans_are_rated() {
         assert!(is_rated(&stored(Mode::Public, 0)));
         assert!(!is_rated(&stored(Mode::Public, 1)));
