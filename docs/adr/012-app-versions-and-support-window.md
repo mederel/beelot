@@ -28,8 +28,9 @@ needs no rule. The apps need one.
   without one.
 - **Support window:** an app is supported for the current minor release and the one
   before it. When a release raises the minimum, the release page says which
-  version it is and until when older apps keep working. The first minimum is set
-  with the first store release (US-320), so it is `1.0.0`.
+  version it is and until when older apps keep working. Until the first store
+  release (US-320), `BEELOT_APP_MIN_VERSION` stays unset, so no app is refused, test builds below
+  `1.0.0` included. The first real minimum is set with that release.
 - Automatic updates are out of scope: the stores and the desktop release pages
   deliver new versions.
 
