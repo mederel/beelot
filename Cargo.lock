@@ -408,6 +408,7 @@ dependencies = [
  "base64 0.23.1",
  "beelot-game",
  "beelot-table",
+ "beelot-view",
  "dashmap",
  "dotenvy",
  "futures-util",
@@ -450,6 +451,18 @@ dependencies = [
  "serde_json",
  "time",
  "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "beelot-view"
+version = "0.1.0"
+dependencies = [
+ "beelot-game",
+ "beelot-table",
+ "serde",
+ "serde_json",
+ "time",
  "uuid",
 ]
 
