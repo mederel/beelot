@@ -142,12 +142,40 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
+      # avdmanager exits at its hardware-profile question without creating the device on this image, so the device's two
+      # files are written directly: the same layout avdmanager writes for a system image.
       - name: Create the device
         run: |
-          # avdmanager asks whether to make a custom hardware profile: answer no. No device profile is named.
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n beelot \
-            -k "system-images;android-$API;google_apis;x86_64" --force
-          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx beelot || { echo "::error::the AVD was not created"; exit 1; }
+          avd_home="$HOME/.android/avd"
+          mkdir -p "$avd_home/beelot.avd"
+          cat > "$avd_home/beelot.ini" <<EOF_INI
+          avd.ini.encoding=UTF-8
+          path=$avd_home/beelot.avd
+          path.rel=avd/beelot.avd
+          target=android-$API
+          EOF_INI
+          cat > "$avd_home/beelot.avd/config.ini" <<EOF_CFG
+          AvdId=beelot
+          avd.ini.displayname=beelot
+          abi.type=x86_64
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.ramSize=3072
+          hw.lcd.width=1080
+          hw.lcd.height=2400
+          hw.lcd.density=420
+          hw.gpu.enabled=yes
+          hw.gpu.mode=swiftshader_indirect
+          hw.keyboard=yes
+          hw.sdCard=no
+          disk.dataPartition.size=4G
+          image.sysdir.1=system-images/android-$API/google_apis/x86_64/
+          tag.id=google_apis
+          tag.display=Google APIs
+          PlayStore.enabled=false
+          EOF_CFG
+          test -d "$ANDROID_HOME/system-images/android-$API/google_apis/x86_64"
+          emulator -list-avds | grep -qx beelot || { echo "::error::the device was not found by the emulator"; cat "$avd_home/beelot.ini"; exit 1; }
 
       - name: Start the emulator
         run: |
