@@ -285,3 +285,49 @@ mod tests {
         assert_eq!(request_target("POST /callback HTTP/1.1\r\n"), None);
     }
 }
+
+/// The server's answer to a call made with this device's session: its status and its JSON text.
+#[derive(serde::Serialize)]
+pub struct ServerAnswer {
+    status: u16,
+    body: String,
+}
+
+/// A call to the server with this device's session. The token stays here, never in the screens. Only an API path,
+/// and only while there is a session: the screens ask `has_session` first.
+#[tauri::command]
+pub async fn server_request(
+    method: String,
+    path: String,
+    body: Option<String>,
+) -> Result<ServerAnswer, String> {
+    let token = load_token().ok_or_else(|| "no-session".to_owned())?;
+    if !path.starts_with("/api/") {
+        return Err("not-an-api-path".to_owned());
+    }
+    let method =
+        reqwest::Method::from_bytes(method.as_bytes()).map_err(|_| "bad-method".to_owned())?;
+    let mut request = reqwest::Client::new()
+        .request(method, format!("{SERVER}{path}"))
+        .bearer_auth(token);
+    if let Some(body) = body {
+        request = request
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(body);
+    }
+    let response = request.send().await.map_err(|_| "offline".to_owned())?;
+    let status = response.status().as_u16();
+    let body = response.text().await.map_err(|_| "offline".to_owned())?;
+    Ok(ServerAnswer { status, body })
+}
+
+/// Opens a page of the website in the browser: the account's sign-up needs its passkey there.
+#[tauri::command]
+pub fn open_site(app: AppHandle, path: String) -> Result<(), String> {
+    if !path.starts_with('/') || path.starts_with("//") {
+        return Err("not-a-site-path".to_owned());
+    }
+    app.opener()
+        .open_url(format!("{SERVER}{path}"), None::<String>)
+        .map_err(|_| "The browser could not be opened.".to_owned())
+}
