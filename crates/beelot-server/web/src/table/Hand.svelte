@@ -238,6 +238,18 @@
     --lift: 30px;
     z-index: 20;
   }
+  /* On a phone's width the raised card keeps its place in the stack: raised above its neighbours it hides the neighbour's
+     visible strip, and a legal card with no strip left cannot be played. It still rises. */
+  @media (max-width: 480px) {
+    .live .hand-card.lifted {
+      z-index: var(--z);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .live .hand-card.legal:hover {
+        z-index: var(--z);
+      }
+    }
+  }
   /* The word that says which cards can be played: not the colour alone. */
   .tag {
     position: absolute;

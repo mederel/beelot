@@ -2,23 +2,42 @@
 import { expect, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
-// Cards of a hand overlap, and a card can be covered by its neighbour: at a phone's width a legal card can have no part that
-// shows at all. A player taps a part that shows, so the test taps the first point of the first legal card that the page
-// reports as that card, and passes over the legal cards that are covered.
-async function tapVisiblePart(page: Page): Promise<boolean> {
-  const tap = await page.evaluate(() => {
+// Cards of a hand overlap: a player taps the part of a card that shows. On a phone's width every legal card must show a part
+// that can be tapped, whether the pointer rests on a card or not: a raised card must not hide the legal card beside it.
+type Visible = { first: { x: number; y: number } | null; hidden: string[] };
+
+async function visibleLegalCards(page: Page): Promise<Visible> {
+  return page.evaluate(() => {
     const cards = [...document.querySelectorAll("button.hand-card.legal")];
+    const hidden: string[] = [];
+    let first: { x: number; y: number } | null = null;
     for (const card of cards) {
       const box = card.getBoundingClientRect();
       const y = box.y + box.height * 0.5;
+      let shown = false;
       for (let x = box.x; x <= box.x + box.width; x += 2) {
-        if (document.elementFromPoint(x, y)?.closest("button.hand-card.legal") === card) return { x, y };
+        if (document.elementFromPoint(x, y)?.closest("button.hand-card.legal") === card) {
+          shown = true;
+          first ??= { x, y };
+          break;
+        }
       }
+      if (!shown) hidden.push(card.getAttribute("aria-label") ?? "a card");
     }
-    return null;
+    return { first, hidden };
   });
-  if (!tap) return false;
-  await page.mouse.click(tap.x, tap.y);
+}
+
+async function tapVisiblePart(page: Page): Promise<boolean> {
+  await page.mouse.move(0, 0);
+  const narrow = (page.viewportSize()?.width ?? 0) <= 480;
+  const tap = await visibleLegalCards(page);
+  if (narrow) expect(tap.hidden, "every legal card shows a part to tap").toEqual([]);
+  if (!tap.first) return false;
+  // The pointer rests on the first legal card, as a mouse does on a desktop: the card it rests on is raised.
+  await page.mouse.move(tap.first.x, tap.first.y);
+  if (narrow) expect((await visibleLegalCards(page)).hidden, "a resting pointer does not hide a legal card").toEqual([]);
+  await page.mouse.click(tap.first.x, tap.first.y);
   return true;
 }
 
