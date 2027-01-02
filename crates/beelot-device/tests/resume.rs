@@ -12,7 +12,7 @@ fn json(game: &LocalGame) -> String {
 
 #[test]
 fn a_game_saved_midway_resumes_with_the_same_table() {
-    let mut game = LocalGame::new(11, Difficulty::Challenging, Variant::Classic, NOW).unwrap();
+    let mut game = LocalGame::new_unbounded(11, Variant::Classic, NOW).unwrap();
     // Some of the match, then the app closes: the saved record goes through JSON as the device stores it.
     game.play_for(NOW, 12);
     let stored = serde_json::to_string(&game.save()).unwrap();

@@ -13,6 +13,15 @@ use super::sampling::SamplingStrategy;
 use super::style::Style;
 use crate::card::Difficulty;
 
+static UNBOUNDED_CHALLENGING: LazyLock<SamplingStrategy> =
+    LazyLock::new(|| SamplingStrategy::with_settings(1, 50, None, 3).with_learned_bidding());
+
+/// The Challenging bot with a fixed number of samples and no time budget, so its decisions depend only on the seed and
+/// the position, not on the speed of the machine or its load. Replay tests use it; the game never does.
+pub fn unbounded_challenging() -> &'static dyn BotStrategy {
+    &*UNBOUNDED_CHALLENGING
+}
+
 static RELAXED: LazyLock<RuleBasedStrategy> =
     LazyLock::new(|| RuleBasedStrategy::new().with_learned_bidding());
 static CHALLENGING: LazyLock<SamplingStrategy> =
