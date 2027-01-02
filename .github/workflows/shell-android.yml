@@ -62,6 +62,12 @@ jobs:
 
       # The system bars and the camera cut-out reach the page as --sys-inset-* (the WebView may not report them itself), and
       # the status bar icons are light over the dark page. Applied to the generated activity, so the release build has them too.
+      # Android restarts an activity on rotation unless the manifest handles the change: the restart drops the web view
+      # back to the home screen. The activity handles orientation, size, font and theme changes itself.
+      - name: Keep the activity across rotation and font changes
+        working-directory: apps/shell
+        run: python3 android-patch/manifest.py gen/android/app/src/main/AndroidManifest.xml
+
       - name: Pass the system insets to the page and make the status bar icons light
         working-directory: apps/shell
         run: |
@@ -147,6 +153,12 @@ jobs:
 
       # The system bars and the camera cut-out reach the page as --sys-inset-* (the WebView may not report them itself), and
       # the status bar icons are light over the dark page. Applied to the generated activity, so the release build has them too.
+      # Android restarts an activity on rotation unless the manifest handles the change: the restart drops the web view
+      # back to the home screen. The activity handles orientation, size, font and theme changes itself.
+      - name: Keep the activity across rotation and font changes
+        working-directory: apps/shell
+        run: python3 android-patch/manifest.py gen/android/app/src/main/AndroidManifest.xml
+
       - name: Pass the system insets to the page and make the status bar icons light
         working-directory: apps/shell
         run: |
@@ -294,11 +306,15 @@ jobs:
           open_table portrait
           sleep 5
           adb exec-out screencap -p > "$RUNNER_TEMP/cutout-portrait.png"
+          # The rotation alone must keep the same table on screen: it is checked, not opened again.
+          before=$(grep '^table:' "$RUNNER_TEMP/cutout-open-portrait.txt")
           adb shell settings put system accelerometer_rotation 0
           adb shell settings put system user_rotation 1
           sleep 6
-          open_table landscape
-          sleep 5
+          python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/rotation-check.txt" --check || { echo "::error::the table did not survive the rotation"; cat "$RUNNER_TEMP/rotation-check.txt" || true; exit 1; }
+          after=$(grep '^table:' "$RUNNER_TEMP/rotation-check.txt")
+          [ "$before" = "$after" ] || { echo "::error::the game changed across the rotation: $before / $after"; exit 1; }
+          echo "rotation kept the table: $after" | tee -a "$RUNNER_TEMP/cutout-report.txt"
           adb exec-out screencap -p > "$RUNNER_TEMP/cutout-landscape.png"
           adb shell settings put system user_rotation 0
           adb shell pidof "$PACKAGE" || { echo "::error::the app stopped during the cut-out check"; exit 1; }
@@ -315,7 +331,7 @@ jobs:
             ${{ runner.temp }}/cutout-report.txt
             ${{ runner.temp }}/tap-report.txt
             ${{ runner.temp }}/cutout-open-portrait.txt
-            ${{ runner.temp }}/cutout-open-landscape.txt
+            ${{ runner.temp }}/rotation-check.txt
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn

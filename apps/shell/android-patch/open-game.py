@@ -5,8 +5,10 @@ Standard library only, so the emulator job needs nothing installed. It talks to 
 over the Chrome DevTools protocol: it finds the button that starts a solo game, clicks it,
 and waits for the table to appear. Exit status 1 means no table opened.
 
-Usage: open-game.py <local-port> <report-file>
+Usage: open-game.py <local-port> <report-file> [--check]
 The caller has forwarded the WebView socket to <local-port> (adb forward).
+With --check, nothing is clicked: the script only reports whether the table is on screen now, so a caller can
+confirm that a change (a rotation, say) kept the game open.
 """
 
 import base64
@@ -117,6 +119,7 @@ def evaluate(ws, msg_id, expression):
 
 def main():
     port, report_path = sys.argv[1], sys.argv[2]
+    check_only = "--check" in sys.argv[3:]
     lines = []
 
     targets = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=30))
@@ -125,17 +128,18 @@ def main():
         lines.append("no page target on the WebView socket")
     else:
         ws = Socket(page["webSocketDebuggerUrl"])
-        started = evaluate(ws, 1, START_JS)
-        lines.append(f"start: {json.dumps(started, ensure_ascii=False)}")
+        if not check_only:
+            started = evaluate(ws, 1, START_JS)
+            lines.append(f"start: {json.dumps(started, ensure_ascii=False)}")
         table = {"table": False}
-        deadline = time.time() + 60
+        deadline = time.time() + (5 if check_only else 60)
         msg = 2
         while time.time() < deadline and "error" not in table:
-            time.sleep(2)
             table = evaluate(ws, msg, TABLE_JS)
             msg += 1
             if table.get("table"):
                 break
+            time.sleep(2)
         lines.append(f"table: {json.dumps(table, ensure_ascii=False)}")
         ok = bool(table.get("table"))
         lines.append("result: " + ("the table opened" if ok else "no table opened"))
