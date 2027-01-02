@@ -1,6 +1,6 @@
 # ADR-013: Sign in to the apps with passkeys, linked through the account
 
-- Status: Proposed
+- Status: Accepted (2027-01-02); E agreed in the project thread, with the open points below
 - Date: 2027-01-02
 - Decision makers: Product and engineering
 
@@ -88,7 +88,7 @@ account, and option 3 as the fallback on Linux. Option 4 is not used.
   only part of the platforms.
 - Sign-in through the system browser (option 3) was not built.
 
-## Open
+## Open (revisit if any fails)
 
 - Recovery when the only device is lost.
 - Whether the Linux fallback is enough for a public release.

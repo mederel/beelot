@@ -1,6 +1,6 @@
 # ADR-010: Tauri 2 around the existing Svelte screens for every platform
 
-- Status: Proposed
+- Status: Accepted (2027-01-02); E agreed in the project thread, with the open tests below
 - Date: 2027-01-02
 - Decision makers: Product and engineering
 
@@ -26,9 +26,9 @@ Candidate options, from the native-apps decision note of 2026-12-19:
 ## Decision
 
 Tauri 2, with the current Svelte screens, and Rust for the engine and the
-platform code. This is a proposal: it stands only if the experiment below passes.
+platform code. Accepted; the tests below are still open.
 
-## Experiment before acceptance
+## Tests still open (revisit if any fails)
 
 A throwaway shell must show the current screens on each target:
 
@@ -39,7 +39,7 @@ A throwaway shell must show the current screens on each target:
 - the Challenging bot finishes its turn within the time budget on a mid-range
   Android phone.
 
-If the experiment fails on a target, that target gets a separate decision
+If a test fails on a target, that target gets a separate decision
 rather than a different framework for all of them.
 
 ## Experiment results (2027-01-02)
@@ -73,4 +73,4 @@ WebKitGTK 4.1 (2.52.6) on Ubuntu 24.04, showing the built Svelte screens from
 
 ## Revisit when
 
-The experiment fails on a target that matters, or Apple rejects the app.
+A test above fails on a target that matters, or Apple rejects the app.

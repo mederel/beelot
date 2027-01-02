@@ -1,6 +1,6 @@
 # ADR-009: What runs on the device and what stays on the server
 
-- Status: Proposed
+- Status: Accepted (2027-01-02); E agreed in the project thread
 - Date: 2027-01-02
 - Decision makers: Product and engineering
 
