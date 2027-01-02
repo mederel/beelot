@@ -40,3 +40,16 @@ adds what the server needs so that the apps can use it:
   loopback port first (the code is useless without the verifier, which only the app holds), code interception (one use,
   60 seconds, bound to the redirect address), and a stolen bearer token (idle and absolute limits, sign-out on the server).
 - Real devices are E's: Linux with a real browser, Android and Apple keychains, a second device approving a link.
+
+## App side: the desktop shell (`apps/shell`)
+
+- `sign_in::sign_in_with_browser` (US-313 on Linux, Windows and macOS): a random PKCE verifier and state, a listener on
+  `127.0.0.1` with a free port, the system browser opened at `/api/app/authorize`. The code comes back to the listener,
+  is checked against the state, and is exchanged with the verifier at `/api/app/token` from the shell. The listener
+  answers other requests with 404 and waits five minutes at most.
+- The token is kept only in the system keychain (`keyring`: Secret Service here, Keychain and Credential Manager on
+  the other desktops). `sign_out` ends the session on the server first; an unreachable server keeps the token.
+- `has_session` tells the screens whether a session is kept; the screens' sign-in path and the sign-up warning (US-316)
+  come in the next change, with one path for every system.
+- Checks: the PKCE vector of RFC 7636, the authorize address, the state check, the request line (unit tests). Real
+  sign-in on each system is E's to try.
