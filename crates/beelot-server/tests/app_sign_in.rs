@@ -369,7 +369,7 @@ async fn an_app_signs_in_through_the_browser_and_gets_a_token_once() {
         )
         .await;
     assert_eq!(status, StatusCode::SEE_OTHER);
-    assert_eq!(headers[header::LOCATION], "/");
+    assert_eq!(headers[header::LOCATION], "/?app-sign-in");
     assert!(browser.app.is_some(), "the request is named by a cookie");
 
     let (mut signed_in, user) = world.signed_up().await;

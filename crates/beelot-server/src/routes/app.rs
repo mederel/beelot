@@ -31,7 +31,7 @@ struct Authorize {
 }
 
 /// Starts an app's browser sign-in. A browser already signed in gets its code at once; any other browser is sent to
-/// the home page to sign in with its passkey, with a cookie that names the request. A bad request is refused, and
+/// the home page, which says that the sign-in is for the app, with a cookie that names the request. A bad request is refused, and
 /// never says why.
 async fn authorize(
     State(state): State<AppState>,
@@ -56,7 +56,8 @@ async fn authorize(
     let Some(id) = state.handoffs.keep_request(request) else {
         return Err(AppError::CapacityExceeded);
     };
-    let mut response = Redirect::to("/").into_response();
+    // The home page says that this sign-in is for the app (`app-sign-in`, see `SignInPanel`).
+    let mut response = Redirect::to("/?app-sign-in").into_response();
     cookies::append(
         response.headers_mut(),
         [cookies::app_request(&id, state.secure_cookies())],

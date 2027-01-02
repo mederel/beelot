@@ -202,3 +202,11 @@ export function defaultPlayerName(): string {
 
 // Opens the sign-in panel of Settings from elsewhere (the match end's offer, US-115).
 export const signInRequest = $state({ open: false, signUp: false });
+
+// An installed app started this sign-in in the browser (ADR-013): the panel says so, and opens at once.
+export const appSignIn = $state({ pending: false });
+if (typeof location !== "undefined" && new URLSearchParams(location.search).has("app-sign-in")) {
+  appSignIn.pending = true;
+  signInRequest.open = true;
+  signInRequest.signUp = false;
+}
