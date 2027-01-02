@@ -184,7 +184,7 @@
     padding: 0;
     border-radius: calc(var(--cw) * 0.1);
     transform-origin: 50% 120%;
-    transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) + var(--drag))) rotate(var(--r));
+    transform: translateX(calc(-50% + var(--x))) translateY(calc(var(--y) - var(--lift) + var(--drag))) rotate(var(--r));
     transition:
       transform 0.5s var(--ease-spring),
       filter 0.25s,
@@ -200,7 +200,7 @@
     position: relative;
     display: block;
     perspective: 800px;
-    translate: 0 calc(var(--lift) * -1);
+    translate: 0 calc(var(--hover-lift, 0px) * -1);
     transition: translate 0.5s var(--ease-spring);
   }
   .flip {
@@ -243,9 +243,10 @@
       0 0 0 2px color-mix(in srgb, var(--table-accent, #ffc22e) 70%, transparent),
       0 14px 26px -8px rgb(0 0 0 / 0.6);
   }
+  /* The hover lift is the drawing's alone (see .lift): the button stays where the pointer rests. */
   @media (hover: hover) and (pointer: fine) {
     .live .hand-card.legal:hover {
-      --lift: 30px;
+      --hover-lift: 16px;
       z-index: 20;
     }
   }
