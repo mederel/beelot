@@ -50,6 +50,39 @@ pub fn redirect_url(redirect: &str, code: &str, state: &str) -> String {
     url.to_string()
 }
 
+/// How long a device link waits for its approval (US-314).
+pub const LINK_KEPT_FOR: Duration = Duration::from_secs(300);
+/// The characters of a device link's code: 31 with no look-alikes (no 0, O, 1, I, L).
+const LINK_ALPHABET: &[u8] = b"ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+/// A new device link's code, eight characters: about 40 bits, shown as two groups of four. A byte past the last multiple
+/// of the alphabet's length is drawn again, so that every character has the same chance.
+pub fn link_code() -> String {
+    let alphabet = LINK_ALPHABET.len();
+    let mut code = Vec::with_capacity(8);
+    while code.len() < 8 {
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes).expect("the operating system's random generator");
+        for byte in bytes {
+            if code.len() < 8 && usize::from(byte) < alphabet * (256 / alphabet) {
+                code.push(LINK_ALPHABET[usize::from(byte) % alphabet]);
+            }
+        }
+    }
+    let code = String::from_utf8(code).expect("ASCII letters and digits");
+    format!("{}-{}", &code[..4], &code[4..])
+}
+
+/// A code as typed: case, dashes and spaces aside, eight characters of the alphabet. The canonical form has no dash.
+pub fn canonical_link_code(typed: &str) -> Option<String> {
+    let code: String = typed
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '-')
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    (code.len() == 8 && code.bytes().all(|byte| LINK_ALPHABET.contains(&byte))).then_some(code)
+}
+
 /// A PKCE verifier as RFC 7636 writes it: 43 to 128 unreserved characters.
 pub fn valid_verifier(verifier: &str) -> bool {
     (43..=128).contains(&verifier.len())
@@ -288,6 +321,23 @@ mod tests {
         let id = handoffs.keep_request(request).expect("room for a request");
         clock.advance(time::Duration::seconds(61));
         assert!(handoffs.take_request(&id).is_none(), "expired");
+    }
+
+    #[test]
+    fn a_link_code_is_eight_characters_and_reads_back_as_typed() {
+        let code = link_code();
+        assert_eq!(code.len(), 9);
+        assert_eq!(&code[4..5], "-");
+        let typed = code.to_ascii_lowercase();
+        assert_eq!(
+            canonical_link_code(&typed).as_deref(),
+            Some(code.replace('-', "").as_str())
+        );
+        assert!(
+            canonical_link_code("ABCD-EFG0").is_none(),
+            "0 is not in the alphabet"
+        );
+        assert!(canonical_link_code("ABCD-EF").is_none(), "too short");
     }
 
     #[test]
