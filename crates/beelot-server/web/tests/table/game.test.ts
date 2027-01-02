@@ -315,7 +315,7 @@ test("the lobby's countdown ticks for a public table that is filling with bots",
   assert.match(game.lobby!.countdown, / 25 s/);
 });
 
-test("a waiting table is read again without the event stream, and the owner\'s own action reads the table itself", async () => {
+test("a waiting table is read again without the event stream, and the owner's own action reads the table itself", async () => {
   const snapshot = read("lobby_waiting");
   client.currentSnapshot.mockResolvedValue(snapshot);
   client.api.table.mockResolvedValue({ ...snapshot, version: snapshot.version + 1 });

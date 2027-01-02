@@ -40,11 +40,18 @@ async function tapVisiblePart(page: Page, log: string[]): Promise<boolean> {
   // The pointer rests on the first legal card, as a mouse does on a desktop: the card it rests on is raised.
   await page.mouse.move(tap.first.x, tap.first.y);
   if (narrow) expect((await visibleLegalCards(page)).hidden, "a resting pointer does not hide a legal card").toEqual([]);
-  const hit = await page.evaluate(([x, y]) => {
-    const el = document.elementFromPoint(x, y);
-    const card = el?.closest("button.hand-card");
-    return { target: el?.className?.toString().slice(0, 60) ?? null, card: card?.getAttribute("aria-label") ?? null, cardClass: card?.className?.toString().slice(0, 140) ?? null };
-  }, [tap.first.x, tap.first.y]);
+  const hit = await page.evaluate(
+    ([x, y]) => {
+      const el = document.elementFromPoint(x, y);
+      const card = el?.closest("button.hand-card");
+      return {
+        target: el?.className?.toString().slice(0, 60) ?? null,
+        card: card?.getAttribute("aria-label") ?? null,
+        cardClass: card?.className?.toString().slice(0, 140) ?? null
+      };
+    },
+    [tap.first.x, tap.first.y]
+  );
   log.push(JSON.stringify({ t: Date.now(), x: Math.round(tap.first.x), y: Math.round(tap.first.y), hit }));
   await page.mouse.click(tap.first.x, tap.first.y);
   return true;
