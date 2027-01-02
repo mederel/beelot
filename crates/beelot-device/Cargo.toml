@@ -1,0 +1,17 @@
+[package]
+name = "beelot-device"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+rust-version = "1.88"
+description = "A Beelot solo or pass-and-play table on the device, with no server: the engine and the view, no I/O."
+
+[dependencies]
+beelot-game = { path = "../beelot-game" }
+beelot-table = { path = "../beelot-table" }
+beelot-view = { path = "../beelot-view" }
+time = { version = "0.3", features = ["macros"] }
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+serde_json = "1"
