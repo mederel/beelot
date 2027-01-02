@@ -39,42 +39,52 @@ pub async fn insert<'c>(
     created_at: OffsetDateTime,
     expires_at: OffsetDateTime,
 ) -> sqlx::Result<()> {
-    sqlx::query(
-        "INSERT INTO device_link (code_hash, secret_hash, created_at, expires_at) VALUES (?, ?, ?, ?)",
-    )
-    .bind(&code_hash[..])
-    .bind(&secret_hash[..])
-    .bind(utc(created_at))
-    .bind(utc(expires_at))
-    .execute(db)
-    .await?;
-    Ok(())
+    crate::traces::db("device_links.insert", async move {
+        sqlx::query(
+            "INSERT INTO device_link (code_hash, secret_hash, created_at, expires_at) \
+    VALUES (?, ?, ?, ?)",
+        )
+        .bind(&code_hash[..])
+        .bind(&secret_hash[..])
+        .bind(utc(created_at))
+        .bind(utc(expires_at))
+        .execute(db)
+        .await?;
+        Ok(())
+    })
+    .await
 }
 
 pub async fn find_by_code<'c>(
     db: impl Executor<'c, Database = MySql>,
     code_hash: &Hash,
 ) -> sqlx::Result<Option<StoredLink>> {
-    let row: Option<Row> = sqlx::query_as(
-        "SELECT secret_hash, expires_at, account_id FROM device_link WHERE code_hash = ?",
-    )
-    .bind(&code_hash[..])
-    .fetch_optional(db)
-    .await?;
-    Ok(row.map(StoredLink::from))
+    crate::traces::db("device_links.find_by_code", async move {
+        let row: Option<Row> = sqlx::query_as(
+            "SELECT secret_hash, expires_at, account_id FROM device_link WHERE code_hash = ?",
+        )
+        .bind(&code_hash[..])
+        .fetch_optional(db)
+        .await?;
+        Ok(row.map(StoredLink::from))
+    })
+    .await
 }
 
 pub async fn find_by_secret<'c>(
     db: impl Executor<'c, Database = MySql>,
     secret_hash: &Hash,
 ) -> sqlx::Result<Option<StoredLink>> {
-    let row: Option<Row> = sqlx::query_as(
-        "SELECT secret_hash, expires_at, account_id FROM device_link WHERE secret_hash = ?",
-    )
-    .bind(&secret_hash[..])
-    .fetch_optional(db)
-    .await?;
-    Ok(row.map(StoredLink::from))
+    crate::traces::db("device_links.find_by_secret", async move {
+        let row: Option<Row> = sqlx::query_as(
+            "SELECT secret_hash, expires_at, account_id FROM device_link WHERE secret_hash = ?",
+        )
+        .bind(&secret_hash[..])
+        .fetch_optional(db)
+        .await?;
+        Ok(row.map(StoredLink::from))
+    })
+    .await
 }
 
 /// Records the approving account. Approves only a link not yet approved; false when it was.
@@ -83,14 +93,17 @@ pub async fn approve<'c>(
     code_hash: &Hash,
     account: Uuid,
 ) -> sqlx::Result<bool> {
-    let done = sqlx::query(
-        "UPDATE device_link SET account_id = ? WHERE code_hash = ? AND account_id IS NULL",
-    )
-    .bind(id(account))
-    .bind(&code_hash[..])
-    .execute(db)
-    .await?;
-    Ok(done.rows_affected() > 0)
+    crate::traces::db("device_links.approve", async move {
+        let done = sqlx::query(
+            "UPDATE device_link SET account_id = ? WHERE code_hash = ? AND account_id IS NULL",
+        )
+        .bind(id(account))
+        .bind(&code_hash[..])
+        .execute(db)
+        .await?;
+        Ok(done.rows_affected() > 0)
+    })
+    .await
 }
 
 /// Removes the link; false when it was already gone (collected once).
@@ -98,11 +111,14 @@ pub async fn delete<'c>(
     db: impl Executor<'c, Database = MySql>,
     secret_hash: &Hash,
 ) -> sqlx::Result<bool> {
-    let done = sqlx::query("DELETE FROM device_link WHERE secret_hash = ?")
-        .bind(&secret_hash[..])
-        .execute(db)
-        .await?;
-    Ok(done.rows_affected() > 0)
+    crate::traces::db("device_links.delete", async move {
+        let done = sqlx::query("DELETE FROM device_link WHERE secret_hash = ?")
+            .bind(&secret_hash[..])
+            .execute(db)
+            .await?;
+        Ok(done.rows_affected() > 0)
+    })
+    .await
 }
 
 /// Removes the links past their expiry.
@@ -110,9 +126,12 @@ pub async fn delete_expired<'c>(
     db: impl Executor<'c, Database = MySql>,
     now: OffsetDateTime,
 ) -> sqlx::Result<u64> {
-    let done = sqlx::query("DELETE FROM device_link WHERE expires_at <= ?")
-        .bind(utc(now))
-        .execute(db)
-        .await?;
-    Ok(done.rows_affected())
+    crate::traces::db("device_links.delete_expired", async move {
+        let done = sqlx::query("DELETE FROM device_link WHERE expires_at <= ?")
+            .bind(utc(now))
+            .execute(db)
+            .await?;
+        Ok(done.rows_affected())
+    })
+    .await
 }
