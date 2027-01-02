@@ -47,7 +47,12 @@ async function tapVisiblePart(page: Page, log: string[]): Promise<boolean> {
       return {
         target: el?.className?.toString().slice(0, 60) ?? null,
         card: card?.getAttribute("aria-label") ?? null,
-        cardClass: card?.className?.toString().slice(0, 140) ?? null
+        cardClass: card?.className?.toString().slice(0, 140) ?? null,
+        // The guards of the table as the page shows them: the hand is live, a card is being played, the cards that are legal.
+        handClass: document.querySelector(".hand")?.className?.toString().slice(0, 120) ?? null,
+        playing: document.querySelectorAll("button.hand-card.playing").length,
+        legal: document.querySelectorAll("button.hand-card.legal").length,
+        status: document.querySelector("[role=status]")?.textContent?.slice(0, 80) ?? null
       };
     },
     [tap.first.x, tap.first.y]
