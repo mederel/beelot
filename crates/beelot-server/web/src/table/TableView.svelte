@@ -244,6 +244,10 @@
     /* The room the header, the margins, the notch, the home indicator and the hand take, whatever its size: the auction panel never grows past the rest of the screen. */
     --auction-reserve: calc(8.3rem + var(--hand-cw) * 1.4 + 1.6rem + env(safe-area-inset-top) + env(safe-area-inset-bottom));
   }
+  /* In the app shell the page keeps its insets (app.css): the table fills the room between them, not the whole screen. */
+  :global(html.in-app) .table-screen {
+    height: 100%;
+  }
   @media (min-width: 1024px) {
     .table-screen {
       --hand-cw: clamp(5rem, 7.2vw, 7rem);

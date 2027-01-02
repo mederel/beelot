@@ -64,6 +64,25 @@ jobs:
         working-directory: apps/shell
         run: cargo tauri android init --ci
 
+      # The system bars and the camera cut-out reach the page as --sys-inset-* (the WebView may not report them itself), and
+      # the status bar icons are light over the dark page. Applied to the generated activity, so the release build has them too.
+      - name: Pass the system insets to the page and make the status bar icons light
+        working-directory: apps/shell
+        run: |
+          python3 - <<'PY'
+          import glob
+          files = glob.glob("gen/android/app/src/main/java/**/MainActivity.kt", recursive=True)
+          assert len(files) == 1, f"expected one MainActivity.kt, found {files}"
+          path = files[0]
+          text = open(path, encoding="utf-8").read()
+          anchor = "super.onCreate(savedInstanceState)"
+          assert anchor in text, "the activity's onCreate has no super call to anchor on"
+          patch = open("android-patch/insets.kt.txt", encoding="utf-8").read()
+          text = text.replace(anchor, anchor + "\n" + patch.rstrip("\n"), 1)
+          open(path, "w", encoding="utf-8").write(text)
+          print("patched", path)
+          PY
+
       # Both ABIs: the emulator runs x86_64, and a phone runs arm64.
       - name: Build the debug APK
         working-directory: apps/shell
@@ -117,6 +136,12 @@ jobs:
           sleep 60
           adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; adb logcat -d | tail -200; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/home.png"
+          # The same screen on its side: the insets of the bars and the cut-out, in landscape.
+          adb shell settings put system accelerometer_rotation 0
+          adb shell settings put system user_rotation 1
+          sleep 5
+          adb exec-out screencap -p > "$RUNNER_TEMP/home-landscape.png"
+          adb shell settings put system user_rotation 0
           adb logcat -d > "$RUNNER_TEMP/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt"; then
             echo "::error::the app crashed"; grep -A5 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | head -40; exit 1
@@ -128,6 +153,7 @@ jobs:
           name: emulator-evidence
           path: |
             ${{ runner.temp }}/home.png
+            ${{ runner.temp }}/home-landscape.png
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn

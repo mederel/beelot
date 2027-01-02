@@ -105,6 +105,20 @@
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
   }
+  /* In the app shell the page is drawn under the status bar, the navigation bar and the camera cut-out. The insets are the
+     WebView's own (env) where it reports them, and the system's (--sys-inset-*, set by the app's activity, MainActivity.kt)
+     where it does not. The website is not in the app and keeps its own insets. */
+  html.in-app {
+    --shell-inset-top: max(env(safe-area-inset-top, 0px), var(--sys-inset-top, 0px));
+    --shell-inset-bottom: max(env(safe-area-inset-bottom, 0px), var(--sys-inset-bottom, 0px));
+    --shell-inset-left: max(env(safe-area-inset-left, 0px), var(--sys-inset-left, 0px));
+    --shell-inset-right: max(env(safe-area-inset-right, 0px), var(--sys-inset-right, 0px));
+  }
+  html.in-app #app {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: var(--shell-inset-top) var(--shell-inset-right) var(--shell-inset-bottom) var(--shell-inset-left);
+  }
   /* The text size chosen in Settings (US-236): a share of the browser's own size, which every rem length follows. */
   html[data-text-size="large"] {
     font-size: 125%;

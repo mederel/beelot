@@ -1,0 +1,22 @@
+                // Beelot: the page keeps clear of the system bars and the camera cut-out, and the status bar icons are light over the
+                // dark page. The insets are in CSS pixels and reach the page as --sys-inset-*; the page is not loaded at the first
+                // dispatch, so every dispatch sets them again.
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+                androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = false
+                window.statusBarColor = android.graphics.Color.TRANSPARENT
+                val beelotContent = findViewById<android.view.View>(android.R.id.content)
+                fun findWebView(view: android.view.View): android.webkit.WebView? = when (view) {
+                    is android.webkit.WebView -> view
+                    is android.view.ViewGroup -> (0 until view.childCount).asSequence().mapNotNull { findWebView(view.getChildAt(it)) }.firstOrNull()
+                    else -> null
+                }
+                androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(beelotContent) { _, insets ->
+                    val bars = insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout()
+                    )
+                    val density = resources.displayMetrics.density
+                    val js = listOf("top", "bottom", "left", "right").zip(listOf(bars.top, bars.bottom, bars.left, bars.right))
+                        .joinToString(";") { (side, px) -> "document.documentElement.style.setProperty('--sys-inset-$side','${px / density}px')" }
+                    findWebView(beelotContent)?.evaluateJavascript(js, null)
+                    insets
+                }
