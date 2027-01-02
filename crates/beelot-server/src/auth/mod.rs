@@ -34,7 +34,8 @@ impl FromRequestParts<AppState> for MaybeSession {
         if let Some(found) = parts.extensions.get::<MaybeSession>() {
             return Ok(found.clone());
         }
-        let session = match sessions::token(&parts.headers) {
+        let token = sessions::bearer(&parts.headers).or_else(|| sessions::token(&parts.headers));
+        let session = match token {
             Some(token) => sessions::lookup(&state.pool, token, state.clock.now()).await?,
             None => None,
         };
