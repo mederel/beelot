@@ -64,13 +64,16 @@ jobs:
           script: |
             adb install -r "$RUNNER_TEMP/shell.apk"
             adb shell monkey -p fr.beelot.shell -c android.intent.category.LAUNCHER 1
-            sleep 40
+            sleep 60
             adb shell pidof fr.beelot.shell && echo "ALIVE" || echo "NOT RUNNING"
             adb exec-out screencap -p > "$RUNNER_TEMP/home.png" || true
             adb logcat -d | grep -E 'AndroidRuntime|FATAL|beelot' | tail -80 > "$RUNNER_TEMP/logcat.txt" || true
-            cat "$RUNNER_TEMP/logcat.txt" | head -60
+            echo "FATAL count: $(grep -c 'FATAL EXCEPTION' "$RUNNER_TEMP/logcat.txt" || true)"
+            cat "$RUNNER_TEMP/logcat.txt" | grep -E 'FATAL|Displayed|AndroidRuntime' | head -20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: emulator-evidence
-          path: ${{ runner.temp }}/*.png ${{ runner.temp }}/logcat.txt
+          path: |
+            ${{ runner.temp }}/home.png
+            ${{ runner.temp }}/logcat.txt
