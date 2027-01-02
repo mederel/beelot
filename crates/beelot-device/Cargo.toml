@@ -13,6 +13,7 @@ beelot-view = { path = "../beelot-view" }
 serde = { version = "1", features = ["derive"] }
 time = { version = "0.3", features = ["macros"] }
 uuid = { version = "1", features = ["v4"] }
+serde_json = "1"
 
 [dev-dependencies]
 serde_json = "1"

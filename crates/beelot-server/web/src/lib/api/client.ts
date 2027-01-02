@@ -71,7 +71,28 @@ async function once<T>(url: string, options: RequestInit): Promise<T> {
 
 // A JSON answer; a status that is not a success is an ApiError with the server's message.
 export function apiJson<T = any>(url: string, options: RequestInit = {}): Promise<T> {
+  const device = deviceCall();
+  if (device) return device<T>(url, options);
   return withRetries(options, () => once<T>(url, options));
+}
+
+// In the desktop app (apps/shell), the device answers a solo table's calls itself (US-303): the shell's command carries
+// the request to beelot-device and returns the JSON the server would send. Any other call needs the server, so it fails
+// as a connection problem the screens already show as offline.
+type DeviceCall = <T>(url: string, options: RequestInit) => Promise<T>;
+
+function deviceCall(): DeviceCall | null {
+  const invoke = (globalThis as { __TAURI__?: { core?: { invoke?: (command: string, args: object) => Promise<unknown> } } }).__TAURI__?.core?.invoke;
+  if (!invoke) return null;
+  return async <T>(url: string, options: RequestInit): Promise<T> => {
+    try {
+      return (await invoke("table_request", { method: options.method ?? "GET", path: url, body: options.body ?? null })) as T;
+    } catch (failure) {
+      // The device's message is English: the screens show a connection problem, which they already translate.
+      const { status, code } = failure as { status?: number; code?: string };
+      throw new ApiError("", { status, network: code === "offline-only" });
+    }
+  };
 }
 
 // The answer itself, whatever its status, for a download or a call whose status the caller reads (export, delete, sign-out,

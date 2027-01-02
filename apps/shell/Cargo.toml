@@ -9,8 +9,11 @@ description = "The installed Beelot app for Linux, Windows and macOS (US-307, AD
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+beelot-device = { path = "../../crates/beelot-device" }
+serde_json = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
 tauri-plugin-window-state = "2"
+time = "0.3"
 
 [lib]
 name = "beelot_shell_lib"
