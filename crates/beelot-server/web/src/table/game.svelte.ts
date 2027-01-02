@@ -1500,18 +1500,16 @@ export class TableGame {
       this.playing = null;
       return;
     }
-    // A request that gets no answer must not lock the hand: after a while the hand takes plays again, and the table is read
-    // again, which shows whether the card was played.
-    let limit = 0;
-    const late = new Promise<"late">((resolve) => (limit = window.setTimeout(() => resolve("late"), PLAY_ANSWER_MS)));
+    // A request with no answer must not lock the hand: after a while the hand takes plays again and the table is read again.
+    const unstick = window.setTimeout(() => {
+      this.playing = null;
+      this.handLive = true;
+      this.loadSolo();
+    }, PLAY_ANSWER_MS);
     try {
       console.log("TAPDBG act sending", item.key);
-      const answer = await Promise.race([api.act(this.id, { type: "card", rank: item.card.rank, suit: item.card.suit, declare }).then(() => "done" as const), late]);
-      console.log("TAPDBG act done", item.key, answer);
-      if (answer === "late") {
-        this.playing = null;
-        this.handLive = true;
-      }
+      await api.act(this.id, { type: "card", rank: item.card.rank, suit: item.card.suit, declare });
+      console.log("TAPDBG act done", item.key);
       this.loadSolo();
     } catch (error) {
       console.log("TAPDBG act error", String(error));
@@ -1519,7 +1517,7 @@ export class TableGame {
       this.handLive = true;
       this.flash((error as Error).message);
     } finally {
-      window.clearTimeout(limit);
+      window.clearTimeout(unstick);
     }
   }
 
