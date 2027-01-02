@@ -1,9 +1,11 @@
 name: shell-android
 
-# The Android app of the Tauri shell (apps/shell/, ADR-010) as a debug build under the preview application id
-# fr.beelot.app.preview (tauri.android.conf.json), so it installs beside the current app and never replaces it (ADR-017).
-# The debug build is signed with the debug key that Tauri and Gradle make on the runner, never the upload key. The APK is
-# launched on an Android 16 emulator; the run fails if the app is not running afterwards. Nothing is published.
+# The Android app of the Tauri shell (apps/shell/, ADR-010) as a preview under the application id fr.beelot.app.preview
+# (tauri.android.conf.json), so it installs beside the app in Google Play and never replaces it (ADR-017). Nothing is
+# uploaded or published. Both APKs are signed with the debug key the runner makes, never the upload key:
+#   - phone: an optimised arm64 build for a phone;
+#   - emulator: an x86_64 debug build, launched on an Android 14 emulator, with a screenshot of the home screen and of a
+#     game if the screen offers one. The run fails if the app is not running or has crashed.
 on:
   pull_request:
     paths:
@@ -18,47 +20,106 @@ env:
 permissions:
   contents: read
 
+env:
+  PACKAGE: fr.beelot.app.preview
+  NDK_VERSION: 27.0.12077973
+  API: "34"
+  BUILD_TOOLS: "36.0.0"
+
 jobs:
-  emulator:
+  phone:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      PACKAGE: fr.beelot.app.preview
-      NDK_VERSION: 27.0.12077973
-      API: "34"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-          cache: npm
-          cache-dependency-path: crates/beelot-server/web/package-lock.json
-
-      - name: Build the frontend
-        working-directory: crates/beelot-server/web
-        run: npm ci && npm run build
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "25"
 
-      - name: Install the Rust toolchain and the Android targets
+      - name: Install the Rust toolchain and the arm64 target
         run: |
           rustup toolchain install --profile minimal
-          rustup target add aarch64-linux-android x86_64-linux-android
+          rustup target add aarch64-linux-android
 
       - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
         with:
           tool: tauri-cli@2
 
-      - name: Install the Android SDK parts (NDK, platform, build tools, emulator, system image)
+      - name: Install the Android SDK parts
+        run: |
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdk" --licenses >/dev/null || true
+          "$sdk" "ndk;$NDK_VERSION" "platforms;android-36" "build-tools;$BUILD_TOOLS" "platform-tools"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+
+      - name: Generate the Android project
+        working-directory: apps/shell
+        run: cargo tauri android init --ci
+
+      # The web app is built by tauri.conf.json's beforeBuildCommand (npm ci and npm run build:app in crates/beelot-server/web).
+      - name: Build the optimised arm64 APK
+        working-directory: apps/shell
+        run: cargo tauri android build --apk --target aarch64
+
+      - name: Sign with the debug key and check the package
+        run: |
+          apk=$(find apps/shell/gen/android -name '*.apk' -path '*release*' | grep -v unsigned | head -1)
+          if [ -z "$apk" ]; then apk=$(find apps/shell/gen/android -name '*release-unsigned.apk' | head -1); fi
+          test -n "$apk"
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          key="$HOME/.android/debug.keystore"
+          mkdir -p "$HOME/.android"
+          [ -f "$key" ] || keytool -genkeypair -keystore "$key" -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          "$bt/zipalign" -f -p 4 "$apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/apksigner" sign --ks "$key" --ks-pass pass:android --key-pass pass:android --ks-key-alias androiddebugkey \
+            --out "$RUNNER_TEMP/beelot-preview-arm64.apk" "$RUNNER_TEMP/aligned.apk"
+          "$bt/aapt2" dump badging "$RUNNER_TEMP/beelot-preview-arm64.apk" | grep -q "package: name='$PACKAGE'"
+          ls -l "$RUNNER_TEMP/beelot-preview-arm64.apk"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: beelot-preview-arm64
+          path: ${{ runner.temp }}/beelot-preview-arm64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Install the Rust toolchain and the x86_64 target
+        run: |
+          rustup toolchain install --profile minimal
+          rustup target add x86_64-linux-android
+
+      - uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+        with:
+          tool: tauri-cli@2
+
+      - name: Install the Android SDK parts (NDK, platforms, build tools, emulator, system image)
         run: |
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           yes | "$sdk" --licenses >/dev/null || true
           "$sdk" "ndk;$NDK_VERSION" "platforms;android-$API" "platforms;android-36" "build-tools;$API.0.0" \
-            "build-tools;36.0.0" "platform-tools" "emulator" "system-images;android-$API;google_apis;x86_64"
+            "build-tools;$BUILD_TOOLS" "platform-tools" "emulator" "system-images;android-$API;google_apis;x86_64"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
@@ -67,25 +128,16 @@ jobs:
         working-directory: apps/shell
         run: cargo tauri android init --ci
 
-      # Both ABIs: the emulator runs x86_64, and a phone runs arm64.
-      - name: Build the debug APK
+      - name: Build the x86_64 debug APK
         working-directory: apps/shell
-        run: cargo tauri android build --debug --apk --target aarch64 --target x86_64
+        run: cargo tauri android build --debug --apk --target x86_64
 
       - name: Check the package name and keep the APK
         run: |
           apk=$(find apps/shell/gen/android -name '*.apk' -path '*debug*' | grep -v unsigned | head -1)
           test -n "$apk"
-          aapt2=$(ls "$ANDROID_HOME"/build-tools/"$API".0.0/aapt2)
-          "$aapt2" dump badging "$apk" | grep -q "package: name='$PACKAGE'"
-          cp "$apk" "$RUNNER_TEMP/beelot-preview.apk"
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: beelot-android-preview
-          path: ${{ runner.temp }}/beelot-preview.apk
-          if-no-files-found: error
-          retention-days: 14
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2" dump badging "$apk" | grep -q "package: name='$PACKAGE'"
+          cp "$apk" "$RUNNER_TEMP/beelot-preview-x86_64.apk"
 
       - name: Enable KVM for the emulator
         run: |
@@ -93,18 +145,45 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
+      # avdmanager exits at its hardware-profile question without creating the device on this image, so the device's two
+      # files are written directly: the same layout avdmanager writes for a system image.
+      - name: Create the device
+        run: |
+          avd_home="$HOME/.android/avd"
+          mkdir -p "$avd_home/beelot.avd"
+          cat > "$avd_home/beelot.ini" <<EOF_INI
+          avd.ini.encoding=UTF-8
+          path=$avd_home/beelot.avd
+          path.rel=avd/beelot.avd
+          target=android-$API
+          EOF_INI
+          cat > "$avd_home/beelot.avd/config.ini" <<EOF_CFG
+          AvdId=beelot
+          avd.ini.displayname=beelot
+          abi.type=x86_64
+          hw.cpu.arch=x86_64
+          hw.cpu.ncore=2
+          hw.ramSize=3072
+          hw.lcd.width=1080
+          hw.lcd.height=2400
+          hw.lcd.density=420
+          hw.gpu.enabled=yes
+          hw.gpu.mode=swiftshader_indirect
+          hw.keyboard=yes
+          hw.sdCard=no
+          disk.dataPartition.size=4G
+          image.sysdir.1=system-images/android-$API/google_apis/x86_64/
+          tag.id=google_apis
+          tag.display=Google APIs
+          PlayStore.enabled=false
+          EOF_CFG
+          test -d "$ANDROID_HOME/system-images/android-$API/google_apis/x86_64"
+          emulator -list-avds | grep -qx beelot || { echo "::error::the device was not found by the emulator"; cat "$avd_home/beelot.ini"; exit 1; }
+
       - name: Start the emulator
         run: |
-          # avdmanager asks whether to make a custom hardware profile: answer no, and check that the device exists.
-          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n beelot \
-            -k "system-images;android-$API;google_apis;x86_64" -d pixel_7 --force
-          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx beelot || { echo "::error::the AVD was not created"; exit 1; }
-          setsid nohup "$ANDROID_HOME/emulator/emulator" -avd beelot -no-window -no-audio -no-boot-anim -no-snapshot \
-            -no-metrics -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
-          sleep 30
-          pgrep -fa "emulator" | head -3 || true
-          tail -5 "$RUNNER_TEMP/emulator.log" || true
-          # Bounded: an emulator that never appears must fail the job, not hang it until the timeout.
+          setsid nohup emulator -avd beelot -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+            -gpu swiftshader_indirect -feature -Vulkan -camera-back none -camera-front none > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
           timeout 300 adb wait-for-device || { echo "::error::no emulator device appeared"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
           for _ in $(seq 1 120); do
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
@@ -112,18 +191,69 @@ jobs:
           done
           adb shell getprop sys.boot_completed | grep -q 1 || { echo "::error::the emulator did not finish booting"; tail -50 "$RUNNER_TEMP/emulator.log"; exit 1; }
 
+      # Control: a system app on the same emulator. If the emulator drops off adb here too, the app is not the cause.
+      - name: Control run with a system app
+        run: |
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+          timeout 60 adb shell am start -W -a android.settings.SETTINGS || echo "settings start returned non-zero"
+          sleep 60
+          timeout 30 adb devices
+          timeout 30 adb shell pidof com.android.settings || echo "::warning::the system app is not running, so the emulator itself is the problem"
+          timeout 60 adb exec-out screencap -p > "$RUNNER_TEMP/settings.png" || true
+          timeout 30 adb shell getprop sys.boot_completed | grep -q 1 || { echo "::error::the emulator dropped off adb with a system app open"; tail -120 "$RUNNER_TEMP/emulator.log"; exit 1; }
+
       - name: Install and launch the app
         run: |
-          adb install -r "$RUNNER_TEMP/beelot-preview.apk"
+          # Each adb call is bounded: the previous run hung here for 30 minutes with no output.
+          APK="$RUNNER_TEMP/beelot-preview-x86_64.apk"
+          [ -f "$APK" ] || APK=apps/shell/gen/android/app/build/outputs/apk/x86_64/debug/app-x86_64-debug.apk
+          timeout 300 adb install -r "$APK" || { echo "::error::adb install failed or timed out"; timeout 30 adb devices; exit 1; }
           adb logcat -c
-          adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+          timeout 60 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 || echo "monkey returned non-zero"
           sleep 60
-          adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; adb logcat -d | tail -200; exit 1; }
+          # Diagnostics: which activity the package resolves to, whether am start reports an error, and the full logcat.
+          timeout 30 adb shell pm list packages | grep -i beelot || true
+          timeout 30 adb shell cmd package resolve-activity --brief "$PACKAGE" || true
+          timeout 60 adb shell am start -W -n "$PACKAGE/$(timeout 30 adb shell cmd package resolve-activity --brief "$PACKAGE" | tail -1 | cut -d/ -f2 | tr -d '\r')" || true
+          sleep 20
+          timeout 30 adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; timeout 30 adb shell dumpsys activity activities | grep -i -A3 beelot | head -40 || true; timeout 30 adb devices; tail -120 "$RUNNER_TEMP/emulator.log"; timeout 60 adb logcat -d > "$RUNNER_TEMP/logcat-fail.txt" 2>/dev/null || true; grep -i "beelot\|FATAL\|AndroidRuntime\|ActivityManager" "$RUNNER_TEMP/logcat-fail.txt" | tail -150 || true; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/home.png"
           adb logcat -d > "$RUNNER_TEMP/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt"; then
             echo "::error::the app crashed"; grep -A5 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | head -40; exit 1
           fi
+
+      # The web view is not in the accessibility tree, so a tap is aimed at the bot table button when the tree shows it, and
+      # otherwise at the centre of the screen. The screenshot says which one happened.
+      - name: Open a game and take a screenshot of the table
+        run: |
+          adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml "$RUNNER_TEMP/ui.xml" >/dev/null 2>&1 || true
+          python3 - "$RUNNER_TEMP/ui.xml" > "$RUNNER_TEMP/tap.txt" <<'PY'
+          import re, sys, xml.etree.ElementTree as ET
+          try:
+              tree = ET.parse(sys.argv[1])
+          except Exception:
+              print("centre"); sys.exit(0)
+          for node in tree.iter("node"):
+              label = (node.get("text") or "") + " " + (node.get("content-desc") or "")
+              if re.search(r"bot|jouer maintenant|play now", label, re.I):
+                  l, t, r, b = map(int, re.findall(r"\d+", node.get("bounds")))
+                  print(f"{(l + r) // 2} {(t + b) // 2}")
+                  sys.exit(0)
+          print("centre")
+          PY
+          if [ "$(cat "$RUNNER_TEMP/tap.txt")" = "centre" ]; then
+            size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${size%x*}; h=${size#*x}
+            adb shell input tap $((w / 2)) $((h / 2))
+          else
+            adb shell input tap $(cat "$RUNNER_TEMP/tap.txt")
+          fi
+          echo "tapped: $(cat "$RUNNER_TEMP/tap.txt")" | tee "$RUNNER_TEMP/tap-report.txt"
+          sleep 20
+          adb exec-out screencap -p > "$RUNNER_TEMP/table.png"
+          adb shell pidof "$PACKAGE" || { echo "::error::the app stopped after the tap"; exit 1; }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -131,6 +261,8 @@ jobs:
           name: emulator-evidence
           path: |
             ${{ runner.temp }}/home.png
+            ${{ runner.temp }}/table.png
+            ${{ runner.temp }}/tap-report.txt
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn
