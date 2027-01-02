@@ -158,7 +158,7 @@ export async function signInWithPasskey(): Promise<void> {
     }
   })) as PublicKeyCredential;
   const response = credential.response as AuthenticatorAssertionResponse;
-  await ceremonyStep(
+  const answer = await ceremonyStep(
     "/api/passkeys/sign-in",
     jsonBody({
       id: credential.id,
@@ -173,6 +173,11 @@ export async function signInWithPasskey(): Promise<void> {
       extensions: credential.getClientExtensionResults()
     })
   );
+  // An installed app started this sign-in (ADR-013): the server names the app's loopback address to continue at.
+  if (answer.status === 200) {
+    const { redirect } = (await answer.json()) as { redirect: string };
+    location.assign(redirect);
+  }
 }
 
 export async function signOut(): Promise<void> {

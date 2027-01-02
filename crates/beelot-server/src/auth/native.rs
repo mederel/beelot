@@ -41,6 +41,15 @@ pub fn loopback_redirect(uri: &str) -> Option<Url> {
     plain.then_some(url)
 }
 
+/// The loopback address with the one-time code and the app's state as query parameters.
+pub fn redirect_url(redirect: &str, code: &str, state: &str) -> String {
+    let mut url = Url::parse(redirect).expect("a redirect address checked by loopback_redirect");
+    url.query_pairs_mut()
+        .append_pair("code", code)
+        .append_pair("state", state);
+    url.to_string()
+}
+
 /// A PKCE verifier as RFC 7636 writes it: 43 to 128 unreserved characters.
 pub fn valid_verifier(verifier: &str) -> bool {
     (43..=128).contains(&verifier.len())
@@ -83,9 +92,31 @@ struct Handoff {
     expires: OffsetDateTime,
 }
 
-/// The codes in flight. Kept in memory like the passkey ceremonies, so a code is good on the server that issued it.
+/// A sign-in an app started in its browser, kept while the browser signs in (keyed by the `BEELOT_APP` cookie).
+pub struct AppRequest {
+    challenge: String,
+    redirect: String,
+    state: String,
+    expires: OffsetDateTime,
+}
+
+impl AppRequest {
+    /// An app's request as the browser route checked it; `expires` is set when the request is kept.
+    pub fn new(challenge: &str, redirect: &str, state: &str) -> Self {
+        Self {
+            challenge: challenge.to_owned(),
+            redirect: redirect.to_owned(),
+            state: state.to_owned(),
+            expires: OffsetDateTime::UNIX_EPOCH,
+        }
+    }
+}
+
+/// The codes and the requests in flight. Kept in memory like the passkey ceremonies, so a code is good on the server that
+/// issued it.
 pub struct Handoffs {
     codes: DashMap<String, Handoff>,
+    requests: DashMap<String, AppRequest>,
     clock: Arc<dyn Clock>,
 }
 
@@ -93,8 +124,44 @@ impl Handoffs {
     pub fn new(clock: Arc<dyn Clock>) -> Self {
         Self {
             codes: DashMap::new(),
+            requests: DashMap::new(),
             clock,
         }
+    }
+
+    /// Keeps an app's sign-in request for [`CODE_KEPT_FOR`], and returns the id its cookie carries.
+    pub fn keep_request(&self, request: AppRequest) -> Option<String> {
+        let now = self.clock.now();
+        if self.requests.len() >= MAX_CODES {
+            self.requests.retain(|_, request| request.expires > now);
+        }
+        if self.requests.len() >= MAX_CODES {
+            return None;
+        }
+        let mut bytes = [0u8; 24];
+        getrandom::fill(&mut bytes).expect("the operating system's random generator");
+        let id = URL_SAFE_NO_PAD.encode(bytes);
+        self.requests.insert(
+            id.clone(),
+            AppRequest {
+                expires: now + CODE_KEPT_FOR,
+                ..request
+            },
+        );
+        Some(id)
+    }
+
+    /// The app's request of that id, taken out: it answers once. None once it has expired.
+    pub fn take_request(&self, id: &str) -> Option<AppRequest> {
+        let (_, request) = self.requests.remove(id)?;
+        (request.expires > self.clock.now()).then_some(request)
+    }
+
+    /// The loopback address the browser is sent to after the account signed in for the app's request: a new one-time
+    /// code in it, bound to the request's challenge and redirect address. None when the code store is full.
+    pub fn complete(&self, account: Uuid, request: &AppRequest) -> Option<String> {
+        let code = self.issue(account, &request.challenge, &request.redirect)?;
+        Some(redirect_url(&request.redirect, &code, &request.state))
     }
 
     /// A new one-time code for the account, bound to the challenge and redirect address of its request.
@@ -193,6 +260,34 @@ mod tests {
         assert_eq!(bearer(Some("Basic abc")), None);
         assert_eq!(bearer(Some("Bearer ")), None);
         assert_eq!(bearer(None), None);
+    }
+
+    #[test]
+    fn the_redirect_carries_the_code_and_the_state() {
+        assert_eq!(
+            redirect_url("http://127.0.0.1:53682/callback", "c0de", "s t"),
+            "http://127.0.0.1:53682/callback?code=c0de&state=s+t"
+        );
+    }
+
+    #[test]
+    fn a_request_is_answered_once_and_only_in_time() {
+        let clock = Arc::new(crate::clock::FakeClock::new(OffsetDateTime::UNIX_EPOCH));
+        let handoffs = Handoffs::new(clock.clone());
+        let challenge = challenge_of(&"a".repeat(43));
+        let request = AppRequest::new(&challenge, "http://127.0.0.1:8080/callback", "st");
+        let id = handoffs.keep_request(request).expect("room for a request");
+        assert!(
+            handoffs.take_request("no such request").is_none(),
+            "a browser without the app's cookie takes nothing"
+        );
+        assert!(handoffs.take_request(&id).is_some());
+        assert!(handoffs.take_request(&id).is_none(), "answered once");
+
+        let request = AppRequest::new(&challenge, "http://127.0.0.1:8080/callback", "st");
+        let id = handoffs.keep_request(request).expect("room for a request");
+        clock.advance(time::Duration::seconds(61));
+        assert!(handoffs.take_request(&id).is_none(), "expired");
     }
 
     #[test]

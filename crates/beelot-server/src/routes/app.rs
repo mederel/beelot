@@ -3,22 +3,65 @@
 
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::State;
+use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
-use axum::response::{IntoResponse, Json, Response};
-use axum::routing::{delete, post};
+use axum::response::{IntoResponse, Json, Redirect, Response};
+use axum::routing::{delete, get, post};
 use serde::{Deserialize, Serialize};
 
 use crate::app::AppState;
-use crate::auth::{MaybeSession, native, sessions};
+use crate::auth::{MaybeSession, cookies, native, sessions};
 use crate::error::AppError;
 use crate::limits::ClientIp;
 use crate::privacy::events::{EventType, Outcome};
 
 pub fn routes() -> Router<AppState> {
     Router::new()
+        .route("/api/app/authorize", get(authorize))
         .route("/api/app/token", post(token))
         .route("/api/app/session", delete(sign_out))
+}
+
+#[derive(Deserialize)]
+struct Authorize {
+    redirect_uri: String,
+    state: String,
+    code_challenge: String,
+    code_challenge_method: String,
+}
+
+/// Starts an app's browser sign-in. A browser already signed in gets its code at once; any other browser is sent to
+/// the home page to sign in with its passkey, with a cookie that names the request. A bad request is refused, and
+/// never says why.
+async fn authorize(
+    State(state): State<AppState>,
+    session: MaybeSession,
+    Query(query): Query<Authorize>,
+) -> Result<Response, AppError> {
+    let valid = native::loopback_redirect(&query.redirect_uri).is_some()
+        && query.code_challenge_method == "S256"
+        && native::valid_challenge(&query.code_challenge)
+        && !query.state.is_empty()
+        && query.state.len() <= 256;
+    if !valid {
+        return Ok(StatusCode::BAD_REQUEST.into_response());
+    }
+    let request = native::AppRequest::new(&query.code_challenge, &query.redirect_uri, &query.state);
+    if let Some(account) = session.account() {
+        let Some(url) = state.handoffs.complete(account, &request) else {
+            return Err(AppError::CapacityExceeded);
+        };
+        return Ok(Redirect::to(&url).into_response());
+    }
+    let Some(id) = state.handoffs.keep_request(request) else {
+        return Err(AppError::CapacityExceeded);
+    };
+    let mut response = Redirect::to("/").into_response();
+    cookies::append(
+        response.headers_mut(),
+        [cookies::app_request(&id, state.secure_cookies())],
+    );
+    Ok(response)
 }
 
 #[derive(Deserialize)]
