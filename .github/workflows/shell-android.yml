@@ -272,11 +272,13 @@ jobs:
           adb shell dumpsys activity activities > "$RUNNER_TEMP/activities.txt"
           if grep -qi "chooser\|intentresolver\|resolver" "$RUNNER_TEMP/activities.txt"; then echo "share sheet: open"; else echo "::error::the share sheet did not open"; grep -i "activity" "$RUNNER_TEMP/activities.txt" | head -20; exit 1; fi
           mkdir -p "$RUNNER_TEMP/exports"
-          adb shell run-as "$PACKAGE" ls cache/exports > "$RUNNER_TEMP/exports/list.txt" 2>&1 || true
+          adb exec-out run-as "$PACKAGE" ls cache/exports > "$RUNNER_TEMP/exports/list.txt" 2>&1 || true
+          echo "exports folder:"; cat "$RUNNER_TEMP/exports/list.txt"
           name=$(grep -m1 '\.json' "$RUNNER_TEMP/exports/list.txt" | tr -d '\r')
-          test -n "$name" || { echo "::error::no exported file in the app's cache"; cat "$RUNNER_TEMP/exports/list.txt"; exit 1; }
-          adb shell run-as "$PACKAGE" cat "cache/exports/$name" > "$RUNNER_TEMP/exports/$name"
-          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('valid JSON, keys:', sorted(d)[:10])" "$RUNNER_TEMP/exports/$name"
+          test -n "$name" || { echo "::error::no exported file in the app's cache"; exit 1; }
+          adb exec-out run-as "$PACKAGE" cat "cache/exports/$name" > "$RUNNER_TEMP/exports/$name"
+          echo "exported $name: $(wc -c < "$RUNNER_TEMP/exports/$name") bytes"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1], encoding='utf-8')); print('valid JSON, keys:', sorted(d)[:10])" "$RUNNER_TEMP/exports/$name"
           adb exec-out screencap -p > "$RUNNER_TEMP/share-sheet.png" || true
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
