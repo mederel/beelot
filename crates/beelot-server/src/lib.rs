@@ -2,6 +2,7 @@
 
 pub mod api;
 pub mod app;
+pub mod app_version;
 pub mod auth;
 pub mod browser_traces;
 pub mod clock;
