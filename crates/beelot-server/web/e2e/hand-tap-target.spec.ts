@@ -44,13 +44,10 @@ test("a touch on a legal card reaches that card's button, under each variant", a
   const results: Record<string, Array<{ want: string; got: string | undefined }>> = {};
   for (const [name, css] of Object.entries(VARIANTS)) {
     await page.evaluate((text) => {
-      document.getElementById("variant")?.remove();
-      if (text) {
-        const style = document.createElement("style");
-        style.id = "variant";
-        style.textContent = text;
-        document.head.append(style);
-      }
+      // Adopted style sheets (not a <style> element): the page's CSP blocks inline styles, and the fixture fails on that.
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(text);
+      document.adoptedStyleSheets = [sheet];
     }, css);
     results[name] = [];
     const count = await legal.count();
