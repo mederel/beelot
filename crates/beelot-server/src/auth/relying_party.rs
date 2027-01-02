@@ -1,6 +1,8 @@
 //! Beelot as the relying party of passkeys: the host players reach it at, which a passkey is bound to, and the one
 //! origin its pages are served from.
 
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use url::Url;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -26,6 +28,25 @@ impl RelyingParty {
         };
         Ok(RelyingParty { id: host, origin })
     }
+}
+
+/// The origin an Android app's passkey calls carry: `android:apk-key-hash:` and the SHA-256 fingerprint of the app's
+/// signing certificate, in base64url without padding (the form Credential Manager sends). `fingerprint` is the
+/// colon-separated form of `BEELOT_ANDROID_CERT_SHA256`; `None` when it is not one.
+pub fn android_origin(fingerprint: &str) -> Option<Url> {
+    let bytes: Vec<u8> = fingerprint
+        .split(':')
+        .map(|pair| {
+            u8::from_str_radix(pair, 16)
+                .ok()
+                .filter(|_| pair.len() == 2)
+        })
+        .collect::<Option<_>>()?;
+    if bytes.len() != 32 {
+        return None;
+    }
+    let hash = URL_SAFE_NO_PAD.encode(bytes);
+    Url::parse(&format!("android:apk-key-hash:{hash}")).ok()
 }
 
 #[cfg(test)]
@@ -65,5 +86,16 @@ mod tests {
         );
         assert!(RelyingParty::of("beelot.fr").is_err());
         assert!(RelyingParty::of("ftp://beelot.fr").is_err());
+    }
+
+    #[test]
+    fn android_origin_is_the_apk_key_hash() {
+        let zeros = vec!["00"; 32].join(":");
+        assert_eq!(
+            android_origin(&zeros).map(|url| url.to_string()),
+            Some("android:apk-key-hash:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".into())
+        );
+        assert_eq!(android_origin("00:00"), None);
+        assert_eq!(android_origin(&vec!["zz"; 32].join(":")), None);
     }
 }

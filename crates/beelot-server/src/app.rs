@@ -63,8 +63,13 @@ impl AppState {
     /// A state on this configuration; a database URL that does not parse is an error, as in `db::connect` (US-190).
     pub fn new(config: Config, clock: Arc<dyn Clock>) -> anyhow::Result<Self> {
         let pool = MySqlPoolOptions::new().connect_lazy_with(crate::db::options(&config)?);
-        let passkeys = Passkeys::new(&config.public_url, &config.limits, clock.clone())
-            .expect("a public URL checked by the configuration");
+        let passkeys = Passkeys::new(
+            &config.public_url,
+            &config.android_cert_sha256,
+            &config.limits,
+            clock.clone(),
+        )
+        .expect("a public URL checked by the configuration");
         let leaderboard_cache = config.limits.leaderboard_cache;
         let lobby_activity_cache = config.limits.lobby_activity_cache;
         let measurement = Arc::new(crate::measurement::Measurement::new(
