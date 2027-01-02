@@ -35,6 +35,7 @@ test("a click low on a legal card still plays it after the card lifts under the 
   }
   const y = box.y + box.height * 0.85;
   await page.mouse.move(x, y);
+  const handBefore = await page.locator("button.hand-card").count();
   await page.evaluate(() => {
     const events: string[] = [];
     (window as unknown as { __events: string[] }).__events = events;
@@ -58,14 +59,18 @@ test("a click low on a legal card still plays it after the card lifts under the 
     }
   });
   await page.mouse.click(x, y);
-  const played = await page
-    .locator("button.hand-card.playing")
-    .count()
-    .catch(() => 0);
-  if (played !== 1) {
+  // The played card leaves the hand: the pointer's click on it was taken.
+  const played = await expect
+    .poll(() => page.locator("button.hand-card").count(), { timeout: 5000 })
+    .toBeLessThan(handBefore)
+    .then(
+      () => true,
+      () => false
+    );
+  if (!played) {
     const events = await page.evaluate(() => (window as unknown as { __events: string[] }).__events);
     const state = await page.evaluate(() => Array.from(document.querySelectorAll("button.hand-card")).map((b) => `${b.getAttribute("aria-label")} ${b.className}`));
     await writeFile(test.info().outputPath("hover.log"), [`point ${Math.round(x)},${Math.round(y)} label ${label}`, ...events, "--- hand", ...state].join("\n"));
+    expect(played, "the click on the raised card played it").toBe(true);
   }
-  await expect(page.locator("button.hand-card.playing")).toHaveCount(1);
 });
