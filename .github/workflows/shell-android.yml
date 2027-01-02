@@ -190,11 +190,14 @@ jobs:
 
       - name: Install and launch the app
         run: |
-          adb install -r "$RUNNER_TEMP/beelot-preview-x86_64.apk" || adb install -r apps/shell/gen/android/app/build/outputs/apk/x86_64/debug/app-x86_64-debug.apk
+          # Each adb call is bounded: the previous run hung here for 30 minutes with no output.
+          APK="$RUNNER_TEMP/beelot-preview-x86_64.apk"
+          [ -f "$APK" ] || APK=apps/shell/gen/android/app/build/outputs/apk/x86_64/debug/app-x86_64-debug.apk
+          timeout 300 adb install -r "$APK" || { echo "::error::adb install failed or timed out"; timeout 30 adb devices; exit 1; }
           adb logcat -c
-          adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1
+          timeout 60 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 || echo "monkey returned non-zero"
           sleep 60
-          adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; adb logcat -d | tail -200; exit 1; }
+          timeout 30 adb shell pidof "$PACKAGE" || { echo "::error::the app is not running after launch"; timeout 60 adb logcat -d | tail -200; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/home.png"
           adb logcat -d > "$RUNNER_TEMP/logcat.txt"
           if grep -q "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt"; then
