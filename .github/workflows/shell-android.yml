@@ -267,7 +267,7 @@ jobs:
         run: |
           pid=$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')
           test -n "$pid" || { echo "::error::the app is not running before the tap"; exit 1; }
-          adb forward tcp:9222 localabstract:webview_devtools_remote_$pid
+          adb forward tcp:9222 "localabstract:webview_devtools_remote_${pid}"
           python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/tap-report.txt" || { echo "::error::no table opened"; cat "$RUNNER_TEMP/tap-report.txt" || true; exit 1; }
           adb exec-out screencap -p > "$RUNNER_TEMP/table.png"
           adb shell pidof "$PACKAGE" || { echo "::error::the app stopped after the tap"; exit 1; }
