@@ -204,9 +204,5 @@ export function defaultPlayerName(): string {
 export const signInRequest = $state({ open: false, signUp: false });
 
 // An installed app started this sign-in in the browser (ADR-013): the panel says so, and opens at once.
-export const appSignIn = $state({ pending: false });
-if (typeof location !== "undefined" && new URLSearchParams(location.search).has("app-sign-in")) {
-  appSignIn.pending = true;
-  signInRequest.open = true;
-  signInRequest.signUp = false;
-}
+export const appSignIn = $state({ pending: new URLSearchParams(location.search).has("app-sign-in") });
+if (appSignIn.pending) signInRequest.open = true;
