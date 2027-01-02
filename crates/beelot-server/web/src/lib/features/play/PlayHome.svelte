@@ -12,7 +12,7 @@
   import { catalogOf } from "$lib/models/variant-catalog";
   import { fly, scale } from "$lib/ui/motion";
   import { onMount } from "svelte";
-  import { api, apiJson, ApiError, inDesktopApp, setPrivateSession } from "$lib/api/client";
+  import { api, apiJson, ApiError, setPrivateSession } from "$lib/api/client";
   import { t, formatNumber, language, localized } from "$lib/i18n/i18n.svelte";
   import { ONLINE_REFRESH_MS, playersOnline } from "$lib/models/players-online";
   import { forgetOnlineResume, forgetResume, onlineResumeCard, readOnlineResumes, readResume, resumeCard, type OnlineResumeCard, type ResumeCard } from "$lib/models/home-status";
@@ -164,7 +164,7 @@
   });
 
   // The desktop app has no server: the modes and the friend code that need one are left out (US-307).
-  const deviceApp = inDesktopApp();
+  const deviceApp = __DESKTOP_APP__;
   const shortcuts = [
     { href: "/daily", icon: CalendarDays, title: "Daily", tone: "violet" },
     { href: "/play/local", icon: Repeat2, title: "Pass and play", tone: "mint" },

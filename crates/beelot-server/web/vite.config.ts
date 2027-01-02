@@ -7,16 +7,19 @@ import { defineConfig } from "vitest/config";
 import { serviceWorker } from "./build/service-worker.ts";
 
 const server = process.env.BEELOT_SERVER ?? "http://localhost:8080";
+// The desktop app (apps/shell) is built from the same sources into its own folder, with the app code switched on.
+const desktop = process.env.BEELOT_DESKTOP === "1";
 
 export default defineConfig({
   plugins: [tailwindcss(), svelte(), serviceWorker()],
+  define: { __DESKTOP_APP__: JSON.stringify(desktop) },
   resolve: {
     alias: { $lib: fileURLToPath(new URL("./src/lib", import.meta.url)) },
     // The tests mount components in a DOM, so Svelte must resolve to its browser build there.
     conditions: process.env.VITEST ? ["browser"] : undefined
   },
   build: {
-    outDir: "../static",
+    outDir: desktop ? "../../../apps/shell/frontend" : "../static",
     emptyOutDir: true,
     target: "es2022",
     cssCodeSplit: false,
