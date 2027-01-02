@@ -6,6 +6,7 @@
   "build": { "frontendDist": "../../crates/beelot-server/static" },
   "app": {
     "windows": [{ "title": "Beelot", "width": 1280, "height": 800, "maximized": true, "minWidth": 360, "minHeight": 640 }],
+    "withGlobalTauri": true,
     "security": { "csp": null }
   },
   "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"] }

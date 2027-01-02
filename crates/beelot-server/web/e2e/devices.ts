@@ -83,6 +83,27 @@ export const DEVICES: Device[] = [
   },
   { name: "android-landscape", width: 915, height: 412, profile: { userAgent: ANDROID, deviceScaleFactor: 2.625 }, reason: "a large Android on its side" },
   { name: "tablet-landscape-1024", width: 1024, height: 768, descriptor: "iPad Mini landscape", reason: "a tablet on its side, and the smallest laptop window" },
+  {
+    name: "tablet-834",
+    width: 834,
+    height: 1194,
+    descriptor: "iPad Pro 11",
+    reason: "a large tablet in portrait (iPad Pro 11, iPad Air): the tablet size the app is most often run on"
+  },
+  {
+    name: "tablet-landscape-1194",
+    width: 1194,
+    height: 834,
+    descriptor: "iPad Pro 11 landscape",
+    reason: "a large tablet on its side (iPad Pro 11, iPad Air): the widest tablet screen of the matrix after the desktops"
+  },
+  {
+    name: "android-tablet-800",
+    width: 800,
+    height: 1280,
+    profile: { userAgent: "Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36", deviceScaleFactor: 2 },
+    reason: "an Android tablet in portrait (Galaxy Tab S series): the Android counterpart of the large iPad in portrait"
+  },
   { name: "desktop", width: 1280, height: 800, reason: "a laptop screen, the desktop size of the tests so far", longRound: true, accessibility: true, layoutShift: true },
   { name: "desktop-1920", width: 1920, height: 1080, reason: "a full-HD monitor, the most common desktop" },
   { name: "desktop-2560", width: 2560, height: 1440, reason: "a large monitor, where a layout that stretches shows" },

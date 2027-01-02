@@ -216,6 +216,11 @@ pub fn router(state: AppState) -> Router {
     let mut router = routes::api()
         .merge(routes::admin::routes())
         .route("/api/{*rest}", axum::routing::any(not_found));
+    // The installed apps' minimum version (US-317): an older app gets 426 on every API route but the version's.
+    router = router.layer(middleware::from_fn_with_state(
+        state.clone(),
+        crate::app_version::gate,
+    ));
     // The table's addresses also tell the browser to fetch the table's script now, not once the first script has run.
     let table_link = crate::preload::table_link(static_dir)
         .map(|link| SetResponseHeaderLayer::appending(header::LINK, link));

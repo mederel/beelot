@@ -40,6 +40,8 @@ async fn version(State(state): State<AppState>) -> Response {
         "repositoryUrl": state.config.repository_url.trim().trim_end_matches('/'),
         // The client loads its tracing script only when the spans have somewhere to go (US-158).
         "browserTraces": crate::browser_traces::active(&state.config),
+        // The oldest app that may call the API, for an app to show its update screen (US-317).
+        "minAppVersion": state.config.app_min_version.map(|version| version.to_string()),
     });
     let mut response = Json(body).into_response();
     response.headers_mut().insert(

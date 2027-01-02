@@ -9,7 +9,10 @@ description = "The installed Beelot app for Linux, Windows and macOS (US-307, AD
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+beelot-device = { path = "../../crates/beelot-device" }
+serde_json = "1"
 tauri = { version = "2", features = ["custom-protocol"] }
+time = "0.3"
 
 # The window state is kept on the desktop only; Android has one window.
 [target.'cfg(not(target_os = "android"))'.dependencies]
