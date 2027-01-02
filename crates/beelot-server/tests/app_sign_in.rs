@@ -486,7 +486,9 @@ async fn only_loopback_addresses_with_s256_are_accepted_to_start_a_sign_in() {
 }
 
 #[tokio::test]
-async fn a_browser_already_signed_in_gets_its_code_at_once() {
+async fn a_browser_already_signed_in_gets_no_code_without_its_passkey() {
+    // A program on the computer that opens the authorize address must not receive a session's code: the player
+    // confirms with the passkey on the page that says the sign-in is for the app.
     let world = world().await;
     let (mut browser, _) = world.signed_up().await;
     let challenge = challenge_of(VERIFIER);
@@ -494,9 +496,14 @@ async fn a_browser_already_signed_in_gets_its_code_at_once() {
         .authorize(&mut browser, &authorize_path(APP_REDIRECT, &challenge, "s"))
         .await;
     assert_eq!(status, StatusCode::SEE_OTHER);
-    let location = headers[header::LOCATION].to_str().unwrap();
-    assert!(location.starts_with(APP_REDIRECT), "{location}");
-    assert!(browser.app.is_none());
+    assert_eq!(headers[header::LOCATION], "/?app-sign-in");
+    assert!(browser.app.is_some());
+    assert!(
+        !headers[header::LOCATION]
+            .to_str()
+            .unwrap()
+            .starts_with(APP_REDIRECT)
+    );
 }
 
 #[tokio::test]

@@ -30,12 +30,12 @@ struct Authorize {
     code_challenge_method: String,
 }
 
-/// Starts an app's browser sign-in. A browser already signed in gets its code at once; any other browser is sent to
-/// the home page, which says that the sign-in is for the app, with a cookie that names the request. A bad request is refused, and
-/// never says why.
+/// Starts an app's browser sign-in. Every browser goes to the home page, which says that the sign-in is for the app, with
+/// a cookie that names the request; the code is sent only after the player's passkey sign-in on that page, so a program
+/// on the computer that opens this address gets nothing without the player's passkey (RFC 8252, 8.6). A bad request is
+/// refused, and never says why.
 async fn authorize(
     State(state): State<AppState>,
-    session: MaybeSession,
     Query(query): Query<Authorize>,
 ) -> Result<Response, AppError> {
     let valid = native::loopback_redirect(&query.redirect_uri).is_some()
@@ -47,12 +47,6 @@ async fn authorize(
         return Ok(StatusCode::BAD_REQUEST.into_response());
     }
     let request = native::AppRequest::new(&query.code_challenge, &query.redirect_uri, &query.state);
-    if let Some(account) = session.account() {
-        let Some(url) = state.handoffs.complete(account, &request) else {
-            return Err(AppError::CapacityExceeded);
-        };
-        return Ok(Redirect::to(&url).into_response());
-    }
     let Some(id) = state.handoffs.keep_request(request) else {
         return Err(AppError::CapacityExceeded);
     };
