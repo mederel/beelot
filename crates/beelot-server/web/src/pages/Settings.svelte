@@ -171,7 +171,8 @@
           <Button variant="secondary" size="sm" href="/leaderboard"><Trophy size={16} aria-hidden="true" />{t("Rankings")}</Button>
           <Button variant="ghost" size="sm" onclick={signOut}><LogOut size={16} aria-hidden="true" />{t("Sign out")}</Button>
         </div>
-      {:else}
+      {:else if !__APP_BUILD__}
+        <!-- The apps have no sign-in yet (ADR-013): the guest block, with its sign-in, is left out there. -->
         <div class="who">
           <span class="avatar guest"><UserRound size={24} aria-hidden="true" /></span>
           <div>
