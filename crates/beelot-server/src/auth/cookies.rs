@@ -19,6 +19,8 @@ pub const SESSION_HOST: &str = "__Host-BEELOT_SESSION";
 pub const CSRF: &str = "XSRF-TOKEN";
 pub const CSRF_HOST: &str = "__Host-XSRF-TOKEN";
 pub const CEREMONY: &str = "BEELOT_CEREMONY";
+/// The sign-in an installed app started in its browser (ADR-013); set only by `/api/app/authorize`.
+pub const APP_REQUEST: &str = "BEELOT_APP";
 pub const ADMIN: &str = "beelot_admin";
 
 const CEREMONY_PATH: &str = "/api/passkeys";
@@ -90,6 +92,22 @@ pub fn csrf(token: &str, secure: bool) -> Vec<String> {
 pub fn ceremony(id: &str, secure: bool) -> String {
     format!(
         "{CEREMONY}={id}; HttpOnly; SameSite=Strict; Path={CEREMONY_PATH}; Max-Age={CEREMONY_MAX_AGE}{}",
+        secure_attribute(secure)
+    )
+}
+
+/// The cookie that names the app's sign-in request. It lasts as long as the sign-in, and is sent only to the passkey routes.
+pub fn app_request(id: &str, secure: bool) -> String {
+    format!(
+        "{APP_REQUEST}={id}; HttpOnly; SameSite=Strict; Path={CEREMONY_PATH}; Max-Age={CEREMONY_MAX_AGE}{}",
+        secure_attribute(secure)
+    )
+}
+
+/// The cookie that ends an app's sign-in request, with the attributes of [`app_request`].
+pub fn app_request_cleared(secure: bool) -> String {
+    format!(
+        "{APP_REQUEST}=; HttpOnly; SameSite=Strict; Path={CEREMONY_PATH}; Max-Age=0{}",
         secure_attribute(secure)
     )
 }

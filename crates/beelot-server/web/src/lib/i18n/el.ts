@@ -152,6 +152,8 @@ export const el: Dictionary = {
   "Sign in to keep track of your matches.": "Συνδέσου για να κρατάς τις παρτίδες σου.",
   "Sign-in did not complete. Please try again.": "Η σύνδεση δεν ολοκληρώθηκε. Δοκίμασε ξανά.",
   "Sign in with a passkey": "Σύνδεση με passkey",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Συνδέεστε στην εφαρμογή Beelot. Αφού επιβεβαιώσετε με το κλειδί πρόσβασής σας, επιστρέφετε στην εφαρμογή.",
   "Create an account": "Δημιούργησε λογαριασμό",
   "Keep this result: create an account with a passkey.": "Κράτα αυτό το αποτέλεσμα: δημιούργησε λογαριασμό με passkey.",
   "Not now": "Όχι τώρα",

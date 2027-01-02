@@ -2,6 +2,7 @@
 
 pub mod cookies;
 pub mod csrf;
+pub mod native;
 pub mod passkeys;
 pub mod pseudonyms;
 pub mod relying_party;

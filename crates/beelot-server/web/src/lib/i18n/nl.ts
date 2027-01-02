@@ -160,6 +160,8 @@ export const nl: Dictionary = {
   "Sign in to keep track of your matches.": "Log in om je potjes bij te houden.",
   "Sign-in did not complete. Please try again.": "Inloggen is niet gelukt. Probeer het opnieuw.",
   "Sign in with a passkey": "Inloggen met een toegangssleutel",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Je logt in op de Beelot-app. Na bevestiging met je toegangssleutel keer je terug naar de app.",
   "Create an account": "Account aanmaken",
   "Keep this result: create an account with a passkey.": "Bewaar dit resultaat: maak een account met een toegangssleutel.",
   "Not now": "Nu niet",

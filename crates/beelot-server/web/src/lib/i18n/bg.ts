@@ -150,6 +150,8 @@ export const bg: Dictionary = {
   "Sign in to keep track of your matches.": "Влезте, за да следите партиите си.",
   "Sign-in did not complete. Please try again.": "Влизането не успя. Опитайте отново.",
   "Sign in with a passkey": "Вход с ключ за достъп",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Влизате в приложението Beelot. След потвърждение с вашия ключ за достъп се връщате в приложението.",
   "Create an account": "Създаване на профил",
   "Keep this result: create an account with a passkey.": "Запазете този резултат: създайте профил с ключ за достъп.",
   "Not now": "Не сега",

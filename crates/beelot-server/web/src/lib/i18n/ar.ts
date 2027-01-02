@@ -162,6 +162,8 @@ export const ar: Dictionary = {
   "Sign in to keep track of your matches.": "سجّل الدخول لتتتبّع مبارياتك.",
   "Sign-in did not complete. Please try again.": "لم يكتمل تسجيل الدخول. حاول مرة أخرى.",
   "Sign in with a passkey": "سجّل الدخول بمفتاح مرور",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "أنت تسجل الدخول إلى تطبيق Beelot. بعد التأكيد بمفتاح المرور، تعود إلى التطبيق.",
   "Create an account": "أنشئ حسابًا",
   "Keep this result: create an account with a passkey.": "احتفظ بهذه النتيجة: أنشئ حسابًا بمفتاح مرور.",
   "Not now": "ليس الآن",
