@@ -1,0 +1,4 @@
+target/
+dist/
+
+# Throwaway Tauri shell (ADR-010 experiment). Build: copy crates/beelot-server/static to dist/, then cargo build --release.
