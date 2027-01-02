@@ -92,7 +92,10 @@ jobs:
 
       - name: Start the emulator
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n beelot -k "system-images;android-$API;google_apis;x86_64" -d pixel_7 --force
+          # avdmanager asks whether to make a custom hardware profile: answer no, and check that the device exists.
+          echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n beelot \
+            -k "system-images;android-$API;google_apis;x86_64" -d pixel_7 --force
+          "$ANDROID_HOME/emulator/emulator" -list-avds | grep -qx beelot || { echo "::error::the AVD was not created"; exit 1; }
           setsid nohup "$ANDROID_HOME/emulator/emulator" -avd beelot -no-window -no-audio -no-boot-anim -no-snapshot \
             -no-metrics -gpu swiftshader_indirect > "$RUNNER_TEMP/emulator.log" 2>&1 < /dev/null &
           sleep 30
