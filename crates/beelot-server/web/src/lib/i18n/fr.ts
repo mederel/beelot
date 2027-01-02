@@ -160,6 +160,8 @@ export const fr: Dictionary = {
   "Sign in to keep track of your matches.": "Connectez-vous pour garder la trace de vos parties.",
   "Sign-in did not complete. Please try again.": "La connexion n’a pas abouti. Veuillez réessayer.",
   "Sign in with a passkey": "Se connecter avec une clé d’accès",
+  "You are signing in to the Beelot app. After you confirm with your passkey, you are sent back to the app.":
+    "Vous vous connectez à l’appli Beelot. Une fois confirmé avec votre clé d’accès, vous revenez dans l’appli.",
   "Create an account": "Créer un compte",
   "Keep this result: create an account with a passkey.": "Gardez ce résultat : créez un compte avec une clé d’accès.",
   "Not now": "Plus tard",

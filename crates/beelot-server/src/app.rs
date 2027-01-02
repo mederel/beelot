@@ -46,6 +46,8 @@ pub struct AppState {
     /// Lazy until a request needs it: guests' requests never do.
     pub pool: MySqlPool,
     pub passkeys: Arc<Passkeys>,
+    /// The one-time codes of the installed apps' browser sign-in (ADR-013).
+    pub handoffs: Arc<crate::auth::native::Handoffs>,
     pub events: Arc<SecurityEvents>,
     /// When the server started, for the operator's status page (US-152).
     pub started: std::time::Instant,
@@ -83,6 +85,7 @@ impl AppState {
             )),
             pool,
             passkeys: Arc::new(passkeys),
+            handoffs: Arc::new(crate::auth::native::Handoffs::new(clock.clone())),
             rate_limits: Arc::new(RateLimits::new(&config, clock.clone())),
             solvers: limits::SolverGate::new(config.limits.max_concurrent_solves),
             registry: Arc::new(TableRegistry::new(&config.limits, clock.clone())),

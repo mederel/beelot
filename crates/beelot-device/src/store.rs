@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use crate::{LocalGame, LocalSetup};
+use crate::{LocalGame, LocalSetup, ResumeError, SavedGame};
 
 /// A request the device does not answer: an HTTP-like status, a code and the English message.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -129,6 +129,24 @@ impl Store {
         let game = LocalGame::start(setup, now)?;
         self.games.insert(id, game);
         Ok(json!({ "tableId": id.to_string(), "playerToken": "device" }))
+    }
+
+    /// The game as it is now, for the device's private storage: None when the table is not on this device.
+    pub fn saved(&self, id: Uuid) -> Option<SavedGame> {
+        self.games.get(&id).map(LocalGame::save)
+    }
+
+    /// Brings back a saved game at start (US-306): its actions are replayed, and it answers the table calls again.
+    pub fn resume(&mut self, saved: &SavedGame) -> Result<Uuid, ResumeError> {
+        let game = LocalGame::resume(saved)?;
+        let id = game.id();
+        self.games.insert(id, game);
+        Ok(id)
+    }
+
+    /// Forgets a table: its saved game is removed from the device's storage by the app.
+    pub fn forget(&mut self, id: Uuid) {
+        self.games.remove(&id);
     }
 
     fn game(&self, id: &str) -> Result<&LocalGame, Failure> {

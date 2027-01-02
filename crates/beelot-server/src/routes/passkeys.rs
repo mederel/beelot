@@ -198,5 +198,30 @@ async fn sign_in(
     let updated = serde_json::to_string(&passkey).map_err(anyhow::Error::from)?;
     passkeys::update(&state.pool, account, &updated, now).await?;
     accounts::record_sign_in(&state.pool, account, now).await?;
+    // A sign-in an installed app started (ADR-013) answers with the app's loopback address instead of starting a browser
+    // session; the app then exchanges the code for its own token. Without that cookie the answer is the same as ever.
+    let app_request = cookies::value(&headers, cookies::APP_REQUEST)
+        .and_then(|id| state.handoffs.take_request(id));
+    if let Some(request) = app_request {
+        let Some(url) = state.handoffs.complete(account, &request) else {
+            return Err(AppError::CapacityExceeded);
+        };
+        let secure = state.secure_cookies();
+        let mut response = Json(AppRedirect { redirect: url }).into_response();
+        cookies::append(
+            response.headers_mut(),
+            [
+                cookies::app_request_cleared(secure),
+                cookies::ceremony_cleared(secure),
+            ],
+        );
+        return Ok(response);
+    }
     signed_in(&state, account, ip).await
+}
+
+/// The loopback address an app's browser sign-in continues at.
+#[derive(serde::Serialize)]
+struct AppRedirect {
+    redirect: String,
 }
