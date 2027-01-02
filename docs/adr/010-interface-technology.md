@@ -42,6 +42,25 @@ A throwaway shell must show the current screens on each target:
 If the experiment fails on a target, that target gets a separate decision
 rather than a different framework for all of them.
 
+## Experiment results (2027-01-02)
+
+Run in a throwaway shell on branch `claude/tauri-shell-experiment`
+(`experiments/tauri-shell/`, not on main). The shell is Tauri 2 with
+WebKitGTK 4.1 (2.52.6) on Ubuntu 24.04, showing the built Svelte screens from
+`crates/beelot-server/static` under Xvfb.
+
+- **Worked:** the home screen renders in WebKitGTK with fonts, the table
+  illustration, the bottom tiles and the French text, at 1280x800.
+- **Did not work:** the home screen calls `/api/daily`, `/api/lobby/activity`
+  and other server routes. The shell has no server, so those calls fail. Solo
+  play is server-backed today (no WebAssembly engine in the web client), so the
+  offline solo path in ADR-009 needs a local adapter for these calls.
+- **Not tested here:** Windows, macOS, iOS and Android rendering; right-to-left
+  text; touch behaviour; animation smoothness; the bot time budget on a phone.
+  No Android SDK or emulator was available in this container.
+- **Android** could be tested in the project's GitHub Actions emulator job (used
+  for the launch check of the current Android app), on a throwaway branch.
+
 ## Consequences
 
 - Rendering depends on each system's web view. WebKitGTK on Linux is the

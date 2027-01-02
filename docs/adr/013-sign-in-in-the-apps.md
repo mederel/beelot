@@ -43,8 +43,9 @@ installed app adds three questions:
   `tauri-plugin-p256-signer` (Android and iOS). None covers all five systems, and
   none is from the Tauri project. A plugin would still need review before use.
 
-Not yet tried: any of these in a running app. The container has no Android SDK and
-no WebKitGTK 4.1, so the experiment is not done.
+Tried in the throwaway shell (`claude/tauri-shell-experiment`): none. The shell
+has no passkey code yet. The Linux route (option 3) would need a system-browser
+redirect back to the app; that has not been built.
 
 ## Options
 
@@ -79,6 +80,13 @@ account, and option 3 as the fallback on Linux. Option 4 is not used.
 - Linking a device needs a signed-in device. A player who has only one device and
   loses it needs recovery; this ADR does not yet choose a recovery method.
 - Three paths to test per platform.
+
+## Experiment results (2027-01-02)
+
+- The shell runs on Linux with WebKitGTK 4.1. Whether WebKitGTK accepts a WebAuthn
+  call from a Tauri page was not tested; the WebAuthn plugins listed above cover
+  only part of the platforms.
+- Sign-in through the system browser (option 3) was not built.
 
 ## Open
 
