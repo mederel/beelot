@@ -274,18 +274,31 @@ jobs:
 
       # The cut-out: Android's emulation overlays, on for the portrait and the landscape screenshot of the table. The run
       # says which overlay it turned on; with none, the screenshots are still taken, without a cut-out.
+      # The overlay and the rotation recreate the activity, which drops the app back to the home screen. After each change
+      # the game is opened again over the debugging socket, and the job fails when no table opens.
       - name: Portrait and landscape screenshots with a camera cut-out
         run: |
+          open_table() {
+            pid=$(adb shell pidof "$PACKAGE" | tr -d '\r' | awk '{print $1}')
+            test -n "$pid" || { echo "::error::the app is not running ($1)"; exit 1; }
+            adb forward --remove-all
+            adb forward tcp:9222 "localabstract:webview_devtools_remote_${pid}"
+            python3 apps/shell/android-patch/open-game.py 9222 "$RUNNER_TEMP/cutout-open-$1.txt" || { echo "::error::no table opened ($1)"; cat "$RUNNER_TEMP/cutout-open-$1.txt" || true; exit 1; }
+          }
           overlay=$(adb shell cmd overlay list | tr -d '\r' | grep -o 'com.android.internal.display.cutout.emulation[^ ]*' | grep -m1 -E 'tall|corner' || true)
           if [ -n "$overlay" ]; then
             adb shell cmd overlay enable "$overlay"
             sleep 5
           fi
           echo "cut-out overlay: ${overlay:-none}" | tee "$RUNNER_TEMP/cutout-report.txt"
+          open_table portrait
+          sleep 5
           adb exec-out screencap -p > "$RUNNER_TEMP/cutout-portrait.png"
           adb shell settings put system accelerometer_rotation 0
           adb shell settings put system user_rotation 1
           sleep 6
+          open_table landscape
+          sleep 5
           adb exec-out screencap -p > "$RUNNER_TEMP/cutout-landscape.png"
           adb shell settings put system user_rotation 0
           adb shell pidof "$PACKAGE" || { echo "::error::the app stopped during the cut-out check"; exit 1; }
@@ -301,6 +314,8 @@ jobs:
             ${{ runner.temp }}/cutout-landscape.png
             ${{ runner.temp }}/cutout-report.txt
             ${{ runner.temp }}/tap-report.txt
+            ${{ runner.temp }}/cutout-open-portrait.txt
+            ${{ runner.temp }}/cutout-open-landscape.txt
             ${{ runner.temp }}/logcat.txt
             ${{ runner.temp }}/emulator.log
           if-no-files-found: warn
