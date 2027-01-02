@@ -246,7 +246,8 @@ jobs:
             size=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1); w=${size%x*}; h=${size#*x}
             adb shell input tap $((w / 2)) $((h / 2))
           else
-            adb shell input tap $(cat "$RUNNER_TEMP/tap.txt")
+            read -r tap_x tap_y < "$RUNNER_TEMP/tap.txt"
+            adb shell input tap "$tap_x" "$tap_y"
           fi
           echo "tapped: $(cat "$RUNNER_TEMP/tap.txt")" | tee "$RUNNER_TEMP/tap-report.txt"
           sleep 20
